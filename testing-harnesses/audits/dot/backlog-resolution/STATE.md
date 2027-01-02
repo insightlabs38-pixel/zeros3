@@ -8019,3 +8019,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual05:46 verified749e7951d65960b3935058228fc7053e4835f035 tree0f7fa1dd1c864fac4bec41ff7be413dc449b34b8 raw8/8+live, exact parent and identity. 5504 queued on exclusive native lock;5503 dormant. Count1098.
 
 - 05:47 UTC: 5505 exact original MA68 active-group scan/capacity native reference source ready, catalog includes 9 active, 5503 dormant. 5498 actual normal held05 high admitted exact; low grant ordinary fallback exact. No additional accepted count. 0544 source checkpoint verified raw8/8+live.
+
+- Actual05:48 verified74bd5c20359f233351993b41c9aa7ecb3bf92ace tree00bbdb4dd4b0defa99e280985157ccbec3fc70eb raw8/8+live, identity and parent exact. 5505 queued on exclusive native lock;5503 dormant. Count1098.
+
+- 05:51 UTC: Original5498 normal actual exit1 at 20m, stack in forced computed equality existing bagJoin; completed 18 native paired comparisons exact. Preserved full timeout log and exit, removed terminal5498 from active recovery, activate already verified5503 supplemental exact unchanged-engine direct join swapped projection ordinary oracle. Cohort5497/5499 starts native lock, other serial runs queued. Count1098 unchanged. 5506 separate low-priority external degree reference running, pending publication of exact source and outcome.

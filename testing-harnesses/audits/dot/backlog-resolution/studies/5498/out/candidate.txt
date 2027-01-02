@@ -1,0 +1,88 @@
+=== RUN   TestNativeFactorizedAcyclic5498
+    reference_test.go:87: oraclecrossover hThreshold64420018 cThreshold1597173540762784 ph560 pc3114 rows560 sum3879894984
+    reference_test.go:87: oraclenear hThreshold48460861 cThreshold1597173540762784 ph5824 pc3114 rows5612 sum61882855288
+    reference_test.go:87: oracleselective-c hThreshold21725117 cThreshold1461125917405357 ph182967 pc618 rows14988 sum270348820893
+    reference_test.go:87: oraclebroad-c hThreshold12353350 cThreshold1489855112193304 ph611713 pc1552 rows250007 sum4245870437407
+    reference_test.go:87: oracleheld01 hThreshold31225974 cThreshold1436914373190229 ph27872 pc31 rows0 sum0
+    reference_test.go:87: oracleheld02 hThreshold27581607 cThreshold1452138114246594 ph72808 pc308 rows2676 sum49651383958
+    reference_test.go:87: oracleheld03 hThreshold16632622 cThreshold1468865995636304 ph303621 pc926 rows88862 sum1993048686437
+    reference_test.go:87: oracleheld04 hThreshold9310065 cThreshold1505759605109320 ph941847 pc2181 rows467188 sum6724239546452
+    reference_test.go:87: oracleheld05 hThreshold6949575 cThreshold1530995214813883 ph1517298 pc3112 rows1119690 sum12469356915504
+    reference_test.go:87: oracleheld06 hThreshold4048620 cThreshold1530995214813883 ph2909682 pc3112 rows2317910 sum17036595406044
+    reference_test.go:87: oracleheld07 hThreshold12353350 cThreshold1570564131755830 ph611713 pc3112 rows489510 sum7598991585536
+    reference_test.go:87: oracleheld08 hThreshold21725117 cThreshold1591038946251955 ph182967 pc3113 rows143169 sum3704765865555
+    reference_test.go:210: layoutnatural cohortcrossover budget1048576 true560 admittedfalse scans3 peak638353
+    reference_test.go:210: layoutnatural cohortcrossover budget4194304 true560 admittedfalse scans3 peak776960
+    reference_test.go:210: layoutnatural cohortnear budget1048576 true5612 admittedfalse scans3 peak651793
+    reference_test.go:210: layoutnatural cohortnear budget4194304 true5612 admittedfalse scans3 peak794368
+    reference_test.go:210: layoutnatural cohortselective-c budget1048576 true14988 admittedfalse scans3 peak618001
+    reference_test.go:210: layoutnatural cohortselective-c budget4194304 true14988 admittedfalse scans3 peak889408
+    reference_test.go:210: layoutnatural cohortbroad-c budget1048576 true250007 admittedtrue scans3 peak569134
+    reference_test.go:210: layoutnatural cohortbroad-c budget4194304 true250007 admittedtrue scans3 peak581422
+    reference_test.go:210: layoutnatural cohortheld01 budget1048576 true0 admittedfalse scans3 peak609681
+    reference_test.go:210: layoutnatural cohortheld01 budget4194304 true0 admittedfalse scans3 peak823616
+    reference_test.go:210: layoutnatural cohortheld02 budget1048576 true2676 admittedfalse scans3 peak563921
+    reference_test.go:210: layoutnatural cohortheld02 budget4194304 true2676 admittedfalse scans3 peak772800
+    reference_test.go:210: layoutnatural cohortheld03 budget1048576 true88862 admittedtrue scans3 peak277038
+    reference_test.go:210: layoutnatural cohortheld03 budget4194304 true88862 admittedtrue scans3 peak289326
+    reference_test.go:210: layoutnatural cohortheld04 budget1048576 true467188 admittedfalse scans5 peak691025
+    reference_test.go:210: layoutnatural cohortheld04 budget4194304 true467188 admittedtrue scans3 peak659130
+    reference_test.go:210: layoutnatural cohortheld05 budget1048576 true1119690 admittedfalse scans5 peak755025
+    reference_test.go:210: layoutnatural cohortheld05 budget4194304 true1119690 admittedtrue scans3 peak776650
+panic: test timed out after 20m0s
+	running tests:
+		TestNativeFactorizedAcyclic5498 (20m0s)
+
+goroutine 174 [running]:
+testing.(*M).startAlarm.func1()
+	/tmp/zs-go1275/go/src/testing/testing.go:2961 +0x34a
+created by time.goFunc
+	/tmp/zs-go1275/go/src/time/sleep.go:182 +0x2d
+
+goroutine 1 [chan receive, 20 minutes]:
+testing.(*T).Run(0xd6aca0e0b48, {0xf69e6c?, 0xd6aca1dfaa0?}, 0x1925d98)
+	/tmp/zs-go1275/go/src/testing/testing.go:2268 +0x4f2
+testing.runTests.func1(0xd6aca0e0b48)
+	/tmp/zs-go1275/go/src/testing/testing.go:2744 +0x37
+testing.tRunner(0xd6aca0e0b48, 0xd6aca1dfbc8)
+	/tmp/zs-go1275/go/src/testing/testing.go:2195 +0xea
+testing.runTests({0x0, 0x0}, {0x0, 0x0}, 0xd6aca0b6f48, {0x26a4928, 0x2, 0x2}, {0xc2c641e7825b0fb3, 0x11765d0c43e, ...})
+	/tmp/zs-go1275/go/src/testing/testing.go:2742 +0x510
+testing.(*M).Run(0xd6aca118d20)
+	/tmp/zs-go1275/go/src/testing/testing.go:2602 +0x6af
+main.main()
+	_testmain.go:48 +0x9b
+
+goroutine 21 [runnable]:
+command-line-arguments.(*bagJoin).match.func1()
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:368560 +0x670
+command-line-arguments.(*bagJoin).match(0xd6aca4a0c08)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:368659 +0x998
+command-line-arguments.(*bagJoin).next(0xd6aca4a0c08)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:368754 +0x1ef
+command-line-arguments.(*sqlToRel).Next(0xd6aca598b70, {0x1924238?, 0x26e0700?})
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:382287 +0x45
+command-line-arguments.(*relFilter).Next(0xd6aca8d02a0, {0x1924238, 0x26e0700})
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:363463 +0x67
+command-line-arguments.(*sqlToBag).next(0xd6acb1f6b40)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:382186 +0x3e
+command-line-arguments.(*bagGroup).read(0xd6aca439408)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:370372 +0xbf
+command-line-arguments.(*bagGroup).next(0xd6aca439408)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:370334 +0x33
+command-line-arguments.(*sqlToRel).Next(0xd6aca598ea0, {0x1924238?, 0x26e0700?})
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:382287 +0x45
+command-line-arguments.(*sqlExec).rows(0xd6acae81d00, 0xd6aca858a00, 0xd6ac9fd7200)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:383025 +0x23a
+command-line-arguments.(*Store).sqlRun(0xd6aca88e008, {0x1924238, 0x26e0700}, 0xd6aca059838, 0xd6acb0c7800, 0xd6aca059200)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:383140 +0xb7e
+command-line-arguments.(*Store).SQL(0xd6aca88e008, {0x1924238, 0x26e0700}, 0xd6aca059838, 0x1926388, 0xd6aca059e38)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/zeros3.go:381745 +0x185
+command-line-arguments.TestNativeFactorizedAcyclic5498(0xd6aca0e0d88)
+	/tmp/zs-native-stage-dec31/factor5498.sQ39UN/reference_test.go:177 +0x22ad
+testing.tRunner(0xd6aca0e0d88, 0x1925d98)
+	/tmp/zs-go1275/go/src/testing/testing.go:2195 +0xea
+created by testing.(*T).Run in goroutine 1
+	/tmp/zs-go1275/go/src/testing/testing.go:2260 +0x4d4
+FAIL	command-line-arguments	1200.029s
+FAIL
