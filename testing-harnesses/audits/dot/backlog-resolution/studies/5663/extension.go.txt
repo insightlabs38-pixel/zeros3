@@ -1,0 +1,44 @@
+// warmRanks starts from the retained seed's rank representation, not its
+// unrounded internal Q63 vector. Each surviving stable vertex contributes
+// floor(rank*2^63); exact integer normalization redistributes lost mass.
+// It never substitutes a seed for the ordinary convergence proof.
+func (r *anaRun) warmRanks(x []uint64, src []uint32) (bool, error) {
+ t := r.seed
+ if t == nil { return false, nil }
+ defer r.s.beginRead()()
+ sel, err := t.pick(nil, false)
+ if err != nil { return false, err }
+ var row TypedRow
+ var sum uint64
+ it := t.rd.view.iter(typedPartRow)
+ for n := 0; it.next(); n++ {
+  if n&0xffff == 0 && r.ctx.Err() != nil { return false, r.ctx.Err() }
+  if err := sel.row(it.key, it.val, &row); err != nil { return false, err }
+  f := row.Values[1].F
+  if !(f >= 0 && f <= 1) || math.Signbit(f) { return false, anaErr("invalid seed rank") }
+  v, ok := r.ids.of(row.Values[0].Num.lo)
+  if !ok { continue }
+  q := uint64(f*anaOne)
+  var carry uint64
+  sum, carry = bits.Add64(sum, q, 0)
+  if carry != 0 { return false, anaErr("seed mass exceeds normalization range") }
+  x[v] = q
+ }
+ if err := it.err(); err != nil { return false, err }
+ if sum == 0 { return false, nil }
+ var used uint64
+ for i, v := range x {
+  hi, lo := bits.Mul64(v, uint64(anaOne))
+  x[i], _ = bits.Div64(hi, lo, sum)
+  used += x[i]
+ }
+ to := uint64(len(x))
+ if src != nil { to = uint64(len(src)) }
+ rem := uint64(anaOne)-used
+ if src == nil {
+  for i := range x { x[i] += rem/to+uint64(b2i(uint64(i)<rem%to)) }
+ } else {
+  for i, v := range src { x[v] += rem/to+uint64(b2i(uint64(i)<rem%to)) }
+ }
+ return true, nil
+}
