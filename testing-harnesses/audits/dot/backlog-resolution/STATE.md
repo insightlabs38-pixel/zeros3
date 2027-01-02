@@ -8219,3 +8219,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:47 verifiedf6f51ba3da3c2a804948ec756cc616f2bfeb80ef treefc82557abd3a21de4ae616d7328ec3016bee2654 raw28/28+live,28 changed, exact identity/parent. Accepted1110. Native5590 queued.
 
 - 09:53 UTC:5590 actual twelve histograms and six native proofs exact, final fold coverage gate failed (no partial fold), retained. 5596 corrected lab byte threshold plus packed-operation tests, no weakening. 5593 all24 actual graph partition panels0, coarse digests mostly churn. 5594 finer stable units active external. 5595 original MA8 independent native grouped journal scan scratch reference prepared. Catalog0953 replaces terminal5590 with5596 and5595 native sequential. Last verified f6f51ba3 raw28/28+live accepted1110. No cumulative.
+
+- Actual09:54 verifiede16da87e4450c6e8a05b4c6e050ea6c2289fa528 tree1c401b72c2d6335f78a6140bb115ed7aefe6312f raw30/30+live,30 changed, exact identity/parent. Accepted1110. Native5596 and5595 queued sequentially,5594 external ongoing.
+
+- 09:58 UTC:5596 actual native0 all six source proofs,40 complete/34 in-progress fold/7 partial/80 direction panels and packed op controls exact;5595 native running. 5594/5597/5598/5599 actual external all0, no native accepted count. Catalog0958 removes5596 and5594 external; active5595 only. Last verifiede16da87e raw30/30+live accepted1110. No cumulative.
