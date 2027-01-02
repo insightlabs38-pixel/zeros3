@@ -1,0 +1,15 @@
+=== RUN   TestNativeScalarAnswerCache5453
+    reference_test.go:156: casecold hitfalse cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+    reference_test.go:157: casewarm hittrue cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+    reference_test.go:158: casewarm-after-callback hittrue cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+    reference_test.go:181: caseexplicit-budget hitfalse cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+    reference_test.go:183: casedifferent-param hitfalse cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[105,"813778628"]
+    reference_test.go:184: casedifferent-param-repeat hittrue cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[105,"813778628"]
+    reference_test.go:201: casechanged hitfalse cutf92c728e2f47d6f7bebb1cc8be0969568ea436857bb444fc754c343d7e97b08c result[128,"821923656"]
+    reference_test.go:202: casechanged-repeat hittrue cutf92c728e2f47d6f7bebb1cc8be0969568ea436857bb444fc754c343d7e97b08c result[128,"821923656"]
+    reference_test.go:203: casehistorical hittrue cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+    reference_test.go:229: casereopened-cold hitfalse cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+    reference_test.go:230: casereopened-warm hittrue cut958ff31155a44b497c4029cff4984f866938d93da4b8ac2f4c5945553d57a789 result[128,"828311402"]
+--- PASS: TestNativeScalarAnswerCache5453 (0.32s)
+PASS
+ok  	command-line-arguments	0.357s
