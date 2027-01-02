@@ -8165,3 +8165,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:27 verified70e1bbeefb611f3cf5e95df7b8d5306bfa6d3d6b treef8366fda0e9c06740597f5261a14312e2e1fea15 raw12/12+live,12 changed, exact identity/parent. Count1106. 5560 actual terminal0; 5562 queued.
 
 - 08:28 UTC:5560 path witness actual native terminal0, 5563 shared-dictionary batch path proof and bounded zlib reference prepared. Catalog0828 replaces terminal5560 with5563 behind current5562. 0825 verified12/12+live1106. No cumulative.
+
+- Actual08:29 verified45f1888d17f936d03e30c72d74e52b479fa789ac tree45b43d4210b1502da39dcf7f8768692851f2509b raw11/11+live,11 changed, exact identity/parent. Count1106. 5563 queued behind5562. Read-only research/next remains exact DF263.
+
+- 08:35 UTC:5562 real native place block histories actual0 (logical storage65.1% smaller width32),5563 real native shared path carrier0,5564 external weighted bounded path actual828 exact0. Independently native5565 weighted max_depth path candidate prepared on exact DF263 stock source only, normal/targeted race/replay pending. Catalog0835 replaces terminal5562/5563 with5565. 0828 verified11/11+live accepted1106. No cumulative.

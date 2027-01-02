@@ -1,0 +1,335 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -395597,6 +395597,308 @@
+ 	}) < 0
+ }
+ 
++// trvBoundLabel is a nondominated cost/hop state. Parents and their edge bytes
++// remain immutable even when a label is superseded before settling.
++type trvBoundLabel struct {
++	cost               trvCost
++	v, par, edge, next uint32
++	dead               bool
++}
++type trvBoundSearch struct {
++	r      *trvRun
++	labels []trvBoundLabel // index zero is nil
++	heads  []uint32        // live labels for a vertex
++	queue  []uint32
++}
++
++func (x *trvBoundSearch) Len() int { return len(x.queue) }
++func (x *trvBoundSearch) Less(i, j int) bool {
++	a, b := x.labels[x.queue[i]], x.labels[x.queue[j]]
++	return a.cost.cmp(b.cost) < 0 || a.cost == b.cost && (bytes.Compare(x.r.src.ID(a.v), x.r.src.ID(b.v)) < 0 || a.v == b.v && x.queue[i] < x.queue[j])
++}
++func (x *trvBoundSearch) Swap(i, j int) { x.queue[i], x.queue[j] = x.queue[j], x.queue[i] }
++func (x *trvBoundSearch) Push(v any)    { x.queue = append(x.queue, v.(uint32)) }
++func (x *trvBoundSearch) Pop() any {
++	n := len(x.queue) - 1
++	v := x.queue[n]
++	x.queue = x.queue[:n]
++	return v
++}
++
++// trvBoundGrow charges the full retained capacity before allocating. The
++// previous buffer is not retained; label structures contain no pointers.
++func trvBoundGrow[T any](r *trvRun, a []T, n int, size int64) ([]T, error) {
++	if n <= cap(a) {
++		return a, nil
++	}
++	old := cap(a)
++	capNew := max(n, max(16, old+old/2))
++	if capNew < old || int64(capNew) > math.MaxInt64/size {
++		return nil, errTraverseBudget
++	}
++	if err := r.take(int64(capNew-old) * size); err != nil {
++		return nil, err
++	}
++	b := make([]T, len(a), capNew)
++	copy(b, a)
++	return b, nil
++}
++func (x *trvBoundSearch) growHeads(v uint32) error {
++	if uint64(v)+1 > uint64(math.MaxInt) {
++		return errTraverseBudget
++	}
++	n := int(v) + 1
++	if n <= len(x.heads) {
++		return nil
++	}
++	a, err := trvBoundGrow(x.r, x.heads, n, 4)
++	if err != nil {
++		return err
++	}
++	x.heads = a[:n]
++	return nil
++}
++func (x *trvBoundSearch) order(a, b uint32) int {
++	// Equal-hop labels: compare source ID and then the earliest divergent edge.
++	var ea, eb uint32
++	for a != b && x.labels[a].par != 0 && x.labels[b].par != 0 {
++		ea, eb = x.labels[a].edge, x.labels[b].edge
++		a, b = x.labels[a].par, x.labels[b].par
++	}
++	if a != b {
++		return bytes.Compare(x.r.src.ID(x.labels[a].v), x.r.src.ID(x.labels[b].v))
++	}
++	if ea == eb {
++		return 0
++	}
++	p, _ := x.r.keep.get(ea)
++	q, _ := x.r.keep.get(eb)
++	return bytes.Compare(p, q)
++}
++func (x *trvBoundSearch) comes(par uint32, id []byte, old trvBoundLabel) bool {
++	if par == 0 || old.par == 0 {
++		return false
++	}
++	if d := x.order(par, old.par); d != 0 {
++		return d < 0
++	}
++	had, _ := x.r.keep.get(old.edge)
++	return bytes.Compare(id, had) < 0
++}
++func trvBoundDominates(a, b trvCost) bool {
++	return a.hops <= b.hops && cmp.Or(cmp.Compare(a.hi, b.hi), cmp.Compare(a.lo, b.lo)) <= 0
++}
++func (x *trvBoundSearch) add(v, par uint32, c trvCost, id []byte, back bool) error {
++	if err := x.growHeads(v); err != nil {
++		return err
++	}
++	first := x.heads[v]
++	for j := first; j != 0; j = x.labels[j].next {
++		old := x.labels[j]
++		if trvBoundDominates(old.cost, c) && !(old.cost == c && x.comes(par, id, old)) {
++			return nil
++		}
++	}
++	if uint64(len(x.labels)) >= math.MaxUint32 {
++		return errTraverseBudget
++	}
++	// Allocate and account before editing the frontier. A 48-byte charge
++	// conservatively covers this pointer-free label on supported platforms.
++	a, err := trvBoundGrow(x.r, x.labels, len(x.labels)+1, 48)
++	if err != nil {
++		return err
++	}
++	x.labels = a
++	q, err := trvBoundGrow(x.r, x.queue, len(x.queue)+1, 4)
++	if err != nil {
++		return err
++	}
++	x.queue = q
++	edge := uint32(trvNone)
++	if par != 0 {
++		edge, err = x.r.keep.put(back, id)
++		if err != nil {
++			return err
++		}
++		if err = x.r.ok(); err != nil {
++			return err
++		}
++	}
++	// Rebuild only this vertex's nondominated list; parent indices never change.
++	var head, tail uint32
++	for j := first; j != 0; {
++		old := x.labels[j]
++		next := old.next
++		if trvBoundDominates(c, old.cost) {
++			x.labels[j].dead = true
++		} else {
++			if head == 0 {
++				head = j
++			} else {
++				x.labels[tail].next = j
++			}
++			tail = j
++		}
++		j = next
++	}
++	idx := uint32(len(x.labels))
++	x.labels = append(x.labels, trvBoundLabel{cost: c, v: v, par: par, edge: edge, next: head})
++	if tail != 0 {
++		x.labels[tail].next = 0
++	}
++	x.heads[v] = idx
++	if first == 0 {
++		x.r.st.Seen++
++	}
++	heap.Push(x, idx)
++	return nil
++}
++func (x *trvBoundSearch) path(j uint32) (*trvPath, error) {
++	n := int64(x.labels[j].cost.hops)
++	if n >= int64(math.MaxInt) || n > math.MaxInt64/8-1 {
++		return nil, errTraverseBudget
++	}
++	if err := x.r.take(8 * (n + 1)); err != nil {
++		return nil, err
++	}
++	p := &trvPath{verts: make([]uint32, n+1), edges: make([]uint32, n)}
++	for i := int(n); i >= 0; i-- {
++		l := x.labels[j]
++		p.verts[i] = l.v
++		if i > 0 {
++			p.edges[i-1] = l.edge
++		}
++		j = l.par
++	}
++	if j != 0 {
++		return nil, errRecordsNode
++	}
++	return p, nil
++}
++
++// cheapestBounded finds minimum cost then minimum hops among paths with at
++// most most edges; keeping only one state per vertex is not sufficient.
++func (r *trvRun) cheapestBounded(p *trvStep, w *trvWeigh, from, to []uint32, most int, emit func(*trvPath) (bool, error)) (*trvFound, error) {
++	x := &trvBoundSearch{r: r}
++	if err := r.take(48); err != nil {
++		return nil, err
++	}
++	x.labels = make([]trvBoundLabel, 1)
++	// Growing the exact cost unit rescales every live label. Heap compares
++	// labels by index, so its order is preserved by the common shift.
++	w.all = append(w.all, func(n int) bool {
++		for i := 1; i < len(x.labels); i++ {
++			if !x.labels[i].dead {
++				v, ok := x.labels[i].cost.shift(n)
++				if !ok {
++					return false
++				}
++				x.labels[i].cost = v
++			}
++		}
++		return true
++	})
++	for _, v := range from {
++		if err := x.add(v, 0, trvCost{}, nil, false); err != nil {
++			return nil, err
++		}
++	}
++	ends := slices.Clone(to)
++	slices.Sort(ends)
++	if err := r.take(4 * int64(cap(ends))); err != nil {
++		return nil, err
++	}
++	res := &trvFound{way: "one", length: -1, end: "exhausted"}
++	var best uint32
++	cut := false
++	for x.Len() > 0 {
++		if err := r.ok(); err != nil {
++			return nil, err
++		}
++		j := heap.Pop(x).(uint32)
++		l := x.labels[j]
++		if l.dead {
++			continue
++		}
++		if best != 0 && l.cost.cmp(x.labels[best].cost) > 0 {
++			break
++		}
++		if w.over(l.cost) {
++			res.end = "max_cost"
++			break
++		}
++		if _, ok := slices.BinarySearch(ends, l.v); ok {
++			if best == 0 || x.order(j, best) < 0 {
++				best = j
++			}
++			continue
++		}
++		if best != 0 {
++			continue
++		}
++		if uint64(l.cost.hops) >= uint64(most) {
++			cut = true
++			continue
++		}
++		if l.cost.hops == math.MaxUint32 {
++			return nil, errTraverseBudget
++		}
++		if err := p.read([]uint32{l.v}, false, func(e *TraverseEdges, sel []int32, back bool) error {
++			if p.vconj != nil {
++				ask := make([]uint32, 0, len(sel))
++				for _, i := range sel {
++					ask = append(ask, e.To[i])
++				}
++				if _, err := p.judge(ask); err != nil {
++					return err
++				}
++				sel = slices.DeleteFunc(sel, func(i int32) bool { return !p.pass.has(e.To[i]) })
++			}
++			c := p.weight.eval(&p.x, &e.RelBatch, sel)
++			if p.x.err != nil {
++				return p.failed(e)
++			}
++			for _, i := range sel {
++				weight, err := w.cost(c, p.weight.typ, i)
++				if err != nil {
++					return fmt.Errorf("edge %s: %w", r.src.AppendEdge(nil, e.ID(i)), err)
++				}
++				weight.hops = 1
++				// cost() can refine the float unit, so reload the parent's shifted cost.
++				sum, ok := x.labels[j].cost.add(weight)
++				if !ok {
++					return errTrvWide
++				}
++				if err = x.add(e.To[i], j, sum, e.ID(i), back); err != nil {
++					return err
++				}
++			}
++			return nil
++		}); err != nil {
++			return nil, err
++		}
++	}
++	if best == 0 {
++		if res.end == "exhausted" && cut {
++			res.end = "max_depth"
++		}
++		return res, nil
++	}
++	pth, err := x.path(best)
++	if err != nil {
++		return nil, err
++	}
++	if pth.cost, err = w.value(x.labels[best].cost); err != nil {
++		return nil, err
++	}
++	if err = r.ok(); err != nil {
++		return nil, err
++	}
++	res.end, res.length = "found", len(pth.edges)
++	_, err = emit(pth)
++	return res, err
++}
++
+ // ---- what steps reach ---------------------------------------------------------------------------------------------------
+ 
+ // trvReach gives vertices in the order of depth, or of cost, each level or some at a time.
+@@ -396053,8 +396355,10 @@
+ 		return nil, trvErr("walks have steps, reach and path have one step")
+ 	case walks && (q.Weight != nil || q.MaxDepth != nil) || !walks && q.Unique != "":
+ 		return nil, trvErr("walks have unique, min and max of steps, and no weight or max_depth; the others have no unique")
+-	case q.Weight != nil && q.MaxDepth != nil:
+-		return nil, trvErr("with a weight max_cost is the bound, not max_depth: the cheapest path of so many edges is another question")
++	case q.Weight != nil && q.MaxDepth != nil && !path:
++		return nil, trvErr("weighted max_depth is supported for path only")
++	case q.Weight != nil && q.MaxDepth != nil && q.Way == "both":
++		return nil, trvErr("weighted max_depth uses a one-way search")
+ 	case q.Weight == nil && (q.MaxCost != nil || q.CheckWeights):
+ 		return nil, trvErr("max_cost and check_weights need a weight")
+ 	case q.All && (!path || q.Weight != nil):
+@@ -396367,7 +396671,9 @@
+ 		both := q.Way == "both" || q.Way == "" && x.either()
+ 		var res *trvFound
+ 		var err error
+-		if x.w != nil {
++		if x.w != nil && most >= 0 {
++			res, err = r.cheapestBounded(x.step, x.w, x.from, x.to, most, give)
++		} else if x.w != nil {
+ 			res, err = r.cheapest(x.step, x.w, x.from, x.to, both, give)
+ 		} else {
+ 			res, err = r.path(x.step, x.from, x.to, most, both, q.All, give)

@@ -1,0 +1,12 @@
+=== RUN   TestNativePathWitness5556
+=== RUN   TestNativePathWitness5556/roadNet-CA.txt.gz.subset
+    reference_test.go:593: batch sourceroadNet-CA.txt.gz.subset independent1004873 shared199326 packed95526 expanded1004873 queries12
+    reference_test.go:597: native path sourceroadNet-CA.txt.gz.subset queries12 hops377 uniqueProofBytes1004873 repeatedRawMembershipBytes8025512 uniqueNodes259 outsideRows84638
+=== RUN   TestNativePathWitness5556/roadNet-PA.txt.gz.subset
+    reference_test.go:593: batch sourceroadNet-PA.txt.gz.subset independent919501 shared204590 packed93146 expanded919501 queries12
+    reference_test.go:597: native path sourceroadNet-PA.txt.gz.subset queries12 hops358 uniqueProofBytes919501 repeatedRawMembershipBytes9286986 uniqueNodes232 outsideRows77307
+--- PASS: TestNativePathWitness5556 (3.20s)
+    --- PASS: TestNativePathWitness5556/roadNet-CA.txt.gz.subset (1.91s)
+    --- PASS: TestNativePathWitness5556/roadNet-PA.txt.gz.subset (1.28s)
+PASS
+ok  	command-line-arguments	3.231s
