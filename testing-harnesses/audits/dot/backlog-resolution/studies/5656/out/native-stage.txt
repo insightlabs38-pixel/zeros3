@@ -1,0 +1,13 @@
+=== RUN   TestNativeFactorizedDelta5656
+    reference_test.go:567: epoch0 actualEdges66753 edits0 changedLabels547 fullPayloadB170872 deltaPayloadB170872 nativeNodeB158375 nativeChunkB25288 fullScanNs133198932 sourceDiffNs0 selectedQueries128 exact
+    reference_test.go:567: epoch1 actualEdges66752 edits1 changedLabels1 fullPayloadB170872 deltaPayloadB1052 nativeNodeB18085 nativeChunkB0 fullScanNs24154415 sourceDiffNs44386 selectedQueries128 exact
+    reference_test.go:567: epoch2 actualEdges66753 edits-1 changedLabels1 fullPayloadB170872 deltaPayloadB1052 nativeNodeB4061 nativeChunkB0 fullScanNs26856731 sourceDiffNs122491 selectedQueries128 exact
+    reference_test.go:567: epoch3 actualEdges66733 edits20 changedLabels19 fullPayloadB170834 deltaPayloadB18392 nativeNodeB128601 nativeChunkB8746 fullScanNs29505588 sourceDiffNs190352 selectedQueries128 exact
+    reference_test.go:567: epoch4 actualEdges66753 edits-20 changedLabels19 fullPayloadB170872 deltaPayloadB18430 nativeNodeB4061 nativeChunkB0 fullScanNs41788219 sourceDiffNs305352 selectedQueries128 exact
+    reference_test.go:567: epoch5 actualEdges66553 edits200 changedLabels109 fullPayloadB170619 deltaPayloadB84799 nativeNodeB156501 nativeChunkB25220 fullScanNs127267125 sourceDiffNs3293282 selectedQueries128 exact
+    reference_test.go:567: epoch6 actualEdges66753 edits-200 changedLabels109 fullPayloadB170872 deltaPayloadB85052 nativeNodeB4061 nativeChunkB0 fullScanNs68925503 sourceDiffNs4694559 selectedQueries128 exact
+    reference_test.go:567: epoch7 actualEdges65753 edits1000 changedLabels260 fullPayloadB170211 deltaPayloadB132274 nativeNodeB157919 nativeChunkB25091 fullScanNs26695303 sourceDiffNs7581448 selectedQueries128 exact
+    reference_test.go:567: epoch8 actualEdges66753 edits-1000 changedLabels260 fullPayloadB170872 deltaPayloadB132935 nativeNodeB4062 nativeChunkB0 fullScanNs40157508 sourceDiffNs3147506 selectedQueries128 exact
+--- PASS: TestNativeFactorizedDelta5656 (6.25s)
+PASS
+ok  	command-line-arguments	6.270s

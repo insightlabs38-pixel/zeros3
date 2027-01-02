@@ -1,0 +1,14 @@
+import os,subprocess,sys,re,time
+from pathlib import Path
+out=Path(sys.argv[1]);stock,candidate=map(Path,sys.argv[2:4])
+expect=None
+for i,(arm,exe,mode) in enumerate([('original',stock,'stock'),('stock',candidate,'stock'),('candidate',candidate,'candidate'),('candidate',candidate,'candidate'),('stock',candidate,'stock')]):
+ dst=out/f'arm-{i}.txt';env=os.environ.copy();env['ZS_RDF5657_MODE']=mode;st=time.monotonic_ns()
+ with dst.open('wb') as f:
+  p=subprocess.Popen([str(exe),'-test.v','-test.run','^TestRDFBulkActual5657$','-test.timeout','20m'],env=env,stdout=f,stderr=subprocess.STDOUT);_,status,u=os.wait4(p.pid,0);p.returncode=os.waitstatus_to_exitcode(status)
+ b=dst.read_text();assert p.returncode==0,b
+ m=re.search(r'digest=([0-9a-f]{64}) note=(".*?") rows=(\d+) terms=(\d+)',b);assert m,b
+ identity=m.groups()
+ if expect is None:expect=identity
+ else:assert identity==expect,(identity,expect)
+ print('arm',arm,'wallNs',time.monotonic_ns()-st,'peakRSSKiB',u.ru_maxrss, next(l.strip() for l in b.splitlines()if 'actual mode=' in l),flush=True)

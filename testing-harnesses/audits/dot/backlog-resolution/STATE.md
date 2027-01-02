@@ -8353,3 +8353,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual12:03 verified6d83a4a10de39db67c15b81db513d500907064ca treee30da375591a292469aaca7a5642fb6d018e4928 raw11/11+live exact identity/parent. Accepted1111. Native5656 launched. Read-only integrated DF267 now cd62e7e792a79ee058d6b00142d87c5ba508c3fa tree6735db198f0b21e5bf96f76ea7d68ae33132bf7a engine blob08ae5dfe8dfbe46c8d827c5d97676c5ae8282722 SHA cfab7ef914e208323a4cd56882931d2ed6ab5d5b791541dadcc6187ce18adfed exact14262653B Go1.27.5. Previous pinned jobs keep exact originals. 5654/5655 terminal0 publish next.
 
 - 12:04 UTC:5654 native historic lab0 and5655 original role band sort0 actual; integrated exact new owner DF267 pinned. Catalog1204 native5656 only. Latest verified6d83a4a1 raw11/11+live accepted1111. New independent native implementation next; no rebase/cumulative.
+
+- Actual12:13 verified0fde22b18d4187af00af96cc6e8e2a2627aa6aa7 treef29f95312bc377e46230e875751947e269a6cf71 raw11/11+live exact parent/identity. Accepted1111. 5656 native actual0. First direct new owner candidate5657 internal native RDF large fresh ntriples source, engine b72fc620ab31efd63225eccd469ecb753b5f9c43 SHA9a7005d3bc4a62da2377b847c0b16503617df198e8dcf0d8468770befd264ec5, source ready.
+
+- 12:14 UTC:5656 actual native0 source-diff factor update,5657 direct native candidate on exact integrated DF267 prepared. Catalog1214 active5657 only. Latest verified0fde22b1 raw11/11+live accepted1111.

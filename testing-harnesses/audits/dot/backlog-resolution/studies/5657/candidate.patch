@@ -1,0 +1,787 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -386336,17 +386336,19 @@
+ 
+ // gphLoad makes records of elements; they come out of it as rows of (key, value) for a sort.
+ type gphLoad struct {
+-	g     *GraphReader
+-	src   GraphSource
+-	st    gphState
+-	n     [2]int64
+-	item  int64
+-	named map[string]gphNamed
+-	end   bool
+-	set   *rdfSet // the edges are a set (section 16zz29)
+-	fs    []tqField
+-	b     bagBatch
+-	stats BagStats
++	resolvedNumeric bool    // the private RDF term plan supplies numeric endpoints
++	stageMemory     *bagMem // same grant as the outer sorted load
++	g               *GraphReader
++	src             GraphSource
++	st              gphState
++	n               [2]int64
++	item            int64
++	named           map[string]gphNamed
++	end             bool
++	set             *rdfSet // the edges are a set (section 16zz29)
++	fs              []tqField
++	b               bagBatch
++	stats           BagStats
+ }
+ 
+ func (x *gphLoad) fields() []tqField    { return x.fs }
+@@ -386421,6 +386423,9 @@
+ 
+ // vertex finds or foresees the vertex of a key.
+ func (x *gphLoad) vertex(key string) (gphNamed, error) {
++	if x.resolvedNumeric {
++		return gphNamed{}, gphErr("a resolved source named an endpoint by key")
++	}
+ 	if v, ok := x.named[key]; ok {
+ 		return v, nil
+ 	}
+@@ -386480,7 +386485,7 @@
+ 		default:
+ 			l.id = v.id
+ 		}
+-		if e.Key != "" {
++		if e.Key != "" && !x.resolvedNumeric {
+ 			x.named[strings.Clone(e.Key)] = gphNamed{l.id, true}
+ 		}
+ 	} else {
+@@ -386812,7 +386817,7 @@
+ 	}
+ 	defer m.close()
+ 	names := len(g.def.names())
+-	in := &gphLoad{g: g, st: g.st, named: map[string]gphNamed{}, fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "value", Type: TypedType{Kind: TypedBinary}}}}
++	in := &gphLoad{g: g, st: g.st, named: map[string]gphNamed{}, stageMemory: m, fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "value", Type: TypedType{Kind: TypedBinary}}}}
+ 	in.stats.Op = "load"
+ 	for i := range in.fs {
+ 		in.fs[i].seal()
+@@ -416072,14 +416077,15 @@
+ 
+ // rdfFeed makes vertices and edges of quads, for a load that it is a part of.
+ type rdfFeed struct {
+-	x     *gphLoad
+-	r     *RDFReader
+-	o     *RDFLoadOptions
+-	queue []*GraphItem
+-	at    int
+-	blank map[string]uint64
+-	graph uint32 // the ID of the edges' property
+-	quads int64
++	nextQuad func() (RDFQuad, bool, error)
++	x        *gphLoad
++	r        *RDFReader
++	o        *RDFLoadOptions
++	queue    []*GraphItem
++	at       int
++	blank    map[string]uint64
++	graph    uint32 // the ID of the edges' property
++	quads    int64
+ }
+ 
+ func (f *rdfFeed) vertex(key string, label uint32, cells []TypedCell) (uint64, error) {
+@@ -416129,7 +416135,11 @@
+ 	for f.at == len(f.queue) {
+ 		clear(f.queue)
+ 		f.queue, f.at = f.queue[:0], 0
+-		q, ok, err := f.r.Next()
++		read := f.r.Next
++		if f.nextQuad != nil {
++			read = f.nextQuad
++		}
++		q, ok, err := read()
+ 		if err != nil || !ok {
+ 			return nil, err
+ 		}
+@@ -416192,6 +416202,12 @@
+ 		}
+ 	}
+ 	f := &rdfFeed{r: in, o: &o, blank: map[string]uint64{}}
++	var bulk *rdfBulkPlan
++	defer func() {
++		if bulk != nil {
++			bulk.close()
++		}
++	}()
+ 	var was uint64
+ 	res, err := s.graphLoad(ctx, id, func(x *gphLoad) (GraphSource, error) {
+ 		d := x.g.def
+@@ -416206,6 +416222,22 @@
+ 		x.g.def, f.x, was = def, x, x.g.st.n[1]
+ 		x.set = &rdfSet{gone: map[uint64]bool{}}
+ 		f.graph = def.side[1].Fields[def.side[1].vals[0]].ID
++		if x.g.rd.root.Gen == 1 && x.g.st.n[0] == 0 && x.g.st.n[1] == 0 && x.stageMemory.limit >= 64<<20 && rdfBulkEligible(r, o) {
++			var e error
++			bulk, e = rdfBulkPrepare(ctx, in, x.stageMemory)
++			if e != nil {
++				return nil, e
++			}
++			if bulk.keys != nil {
++				x.resolvedNumeric = true
++				bulk.start = x.g.st.next[0]
++				if bulk.assigned > gphNoID-bulk.start {
++					return nil, rdfErr("bulk vertex range")
++				}
++				return func() (*GraphItem, error) { return bulk.next(f) }, nil
++			}
++			f.nextQuad = bulk.nextQuad
++		}
+ 		return f.next, nil
+ 	}, GraphLoadOptions{Expect: o.Expect, Note: o.Note, Memory: o.Memory})
+ 	if err != nil {
+@@ -416213,6 +416245,9 @@
+ 	}
+ 	out.Root, out.Committed, out.Quads, out.Inserted, out.Terms = res.Root, res.Committed, res.Edges, int64(res.Edges-was), res.Vertex.Inserted
+ 	out.NodeBytes, out.ChunkBytes, out.Spilled = res.NodeBytes, res.ChunkBytes, res.Spilled
++	if bulk != nil {
++		out.Spilled += bulk.written
++	}
+ 	out.Present = f.quads - out.Inserted
+ 	return out, nil
+ }
+@@ -442007,3 +442042,642 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// rdfBulkEligible chooses the bounded term-sort path only for a large regular
++// local N-Triples file on a fresh unscoped dataset (checked under its lock).
++// Smaller/nonseekable inputs and named/scoped/skip loads retain streaming.
++func rdfBulkEligible(r io.Reader, o RDFLoadOptions) bool {
++	if o.Format != "ntriples" || o.Scope != "" || o.Skip || o.Graph != nil || o.Memory != 0 && o.Memory < 64<<20 {
++		return false
++	}
++	f, ok := r.(*os.File)
++	if !ok {
++		return false
++	}
++	st, e := f.Stat()
++	if e != nil || !st.Mode().IsRegular() {
++		return false
++	}
++	at, e := f.Seek(0, io.SeekCurrent)
++	return e == nil && at >= 0 && st.Size()-at >= 8<<20
++}
++
++type rdfBulkRows struct {
++	ctx     context.Context
++	nextRow func() ([]byte, []byte, error)
++	fs      []tqField
++	b       bagBatch
++	st      BagStats
++}
++
++func rdfBulkRowsOf(ctx context.Context, next func() ([]byte, []byte, error)) *rdfBulkRows {
++	x := &rdfBulkRows{ctx: ctx, nextRow: next, fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "position", Type: TypedType{Kind: TypedBinary}}}}
++	for i := range x.fs {
++		x.fs[i].seal()
++	}
++	x.b.cols = make([]tqCol, 2)
++	x.st.Op = "rdf-term-sort"
++	return x
++}
++func (x *rdfBulkRows) fields() []tqField    { return x.fs }
++func (x *rdfBulkRows) ordered() []tqOrdered { return nil }
++func (x *rdfBulkRows) stats() *BagStats     { return &x.st }
++func (x *rdfBulkRows) close()               {}
++func (x *rdfBulkRows) next() (*bagBatch, error) {
++	x.b.n = 0
++	for i := range x.b.cols {
++		clear(x.b.cols[i].b)
++		x.b.cols[i].b = x.b.cols[i].b[:0]
++		x.b.cols[i].state = x.b.cols[i].state[:0]
++	}
++	size := 0
++	for x.b.n < bagBatchRows && size < 1<<20 {
++		if e := x.ctx.Err(); e != nil {
++			return nil, e
++		}
++		a, b, e := x.nextRow()
++		if e == io.EOF {
++			break
++		}
++		if e != nil {
++			return nil, e
++		}
++		for i, v := range [][]byte{a, b} {
++			c := &x.b.cols[i]
++			c.b = append(c.b, v)
++			c.state = append(c.state, TypedPresent)
++		}
++		x.b.n++
++		size += len(a) + len(b)
++	}
++	if x.b.n == 0 {
++		return nil, nil
++	}
++	return &x.b, nil
++}
++
++// Framing is private scratch, never a persisted store format.
++func rdfBulkWrite(w io.Writer, b []byte) error {
++	if uint64(len(b)) > math.MaxUint32 {
++		return rdfErr("bulk term too long")
++	}
++	var h [4]byte
++	binary.BigEndian.PutUint32(h[:], uint32(len(b)))
++	if _, e := w.Write(h[:]); e != nil {
++		return e
++	}
++	_, e := w.Write(b)
++	return e
++}
++func rdfBulkWriteString(w io.Writer, s string) error {
++	if uint64(len(s)) > math.MaxUint32 {
++		return rdfErr("bulk term too long")
++	}
++	var h [4]byte
++	binary.BigEndian.PutUint32(h[:], uint32(len(s)))
++	if _, e := w.Write(h[:]); e != nil {
++		return e
++	}
++	_, e := io.WriteString(w, s)
++	return e
++}
++func rdfBulkRead(r io.Reader) ([]byte, error) {
++	var h [4]byte
++	if _, e := io.ReadFull(r, h[:]); e != nil {
++		return nil, e
++	}
++	n := binary.BigEndian.Uint32(h[:])
++	if uint64(n) > uint64(gphLineMax)*6+1 {
++		return nil, rdfErr("bulk scratch term length")
++	}
++	b := make([]byte, int(n))
++	_, e := io.ReadFull(r, b)
++	return b, e
++}
++
++type rdfBulkPlan struct {
++	dir            string
++	files          []*os.File
++	quad           *bufio.Reader
++	keys, ids      *bufio.Reader
++	assigned, seen uint64
++	start          uint64
++	written        int64
++}
++
++func (p *rdfBulkPlan) close() {
++	for _, f := range p.files {
++		f.Close()
++	}
++	if p.dir != "" {
++		os.RemoveAll(p.dir)
++	}
++}
++func (p *rdfBulkPlan) open(name string) (*os.File, error) {
++	f, e := os.Open(filepath.Join(p.dir, name))
++	if e == nil {
++		p.files = append(p.files, f)
++	}
++	return f, e
++}
++func (p *rdfBulkPlan) replay() error {
++	f, e := p.open("quads")
++	if e != nil {
++		return e
++	}
++	p.quad = bufio.NewReaderSize(f, 64<<10)
++	return nil
++}
++func rdfBulkWriteQuad(w io.Writer, q RDFQuad) error {
++	for _, v := range []RDFTerm{q.S, q.P, q.O} {
++		if _, e := w.Write([]byte{v.Kind}); e != nil {
++			return e
++		}
++		for _, s := range []string{v.Value, v.Type, v.Lang, v.Dir} {
++			if e := rdfBulkWriteString(w, s); e != nil {
++				return e
++			}
++		}
++	}
++	return nil
++}
++func (p *rdfBulkPlan) nextQuad() (q RDFQuad, ok bool, e error) {
++	for i, v := range []*RDFTerm{&q.S, &q.P, &q.O} {
++		k, e := p.quad.ReadByte()
++		if e == io.EOF && i == 0 {
++			return q, false, nil
++		}
++		if e != nil {
++			return q, false, e
++		}
++		v.Kind = k
++		for _, s := range []*string{&v.Value, &v.Type, &v.Lang, &v.Dir} {
++			b, e := rdfBulkRead(p.quad)
++			if e != nil {
++				return q, false, e
++			}
++			*s = string(b)
++		}
++	}
++	return q, true, nil
++}
++func (p *rdfBulkPlan) next(f *rdfFeed) (*GraphItem, error) {
++	if p.keys != nil {
++		k, e := rdfBulkRead(p.keys)
++		if e == nil {
++			if len(k) < 2 || p.seen >= p.assigned {
++				return nil, rdfErr("bulk dictionary coverage")
++			}
++			v, e := rdfTermText(string(k[1:]))
++			if e != nil || v.Kind != k[0] {
++				return nil, rdfErr("bulk term identity")
++			}
++			id := p.start + p.seen
++			p.seen++
++			var key string
++			var label uint32
++			var cells []TypedCell
++			d := f.x.g.def
++			switch v.Kind {
++			case rdfIRI:
++				label = rdfIsIRI
++				var long bool
++				key, long = rdfKeyIRI(v.Value)
++				if long {
++					cells = rdfCells(d, v, true)
++				}
++			case rdfLiteral:
++				label = rdfIsLiteral
++				key = rdfKeyLiteral(v)
++				cells = rdfCells(d, v, false)
++			case rdfBlank:
++				label = rdfIsBlank
++			default:
++				return nil, rdfErr("bulk term kind")
++			}
++			return &GraphItem{Vertex: &GraphElement{ID: &id, Key: key, Labels: &[]string{rdfLabels[label-1]}, Set: cells}}, nil
++		}
++		if e != io.EOF || p.seen != p.assigned {
++			return nil, rdfErr("bulk dictionary incomplete")
++		}
++		p.keys = nil
++	}
++	q, ok, e := p.nextQuad()
++	if e != nil {
++		return nil, e
++	}
++	if !ok {
++		if _, e = p.ids.Peek(1); e != io.EOF {
++			return nil, rdfErr("bulk occurrence tail")
++		}
++		return nil, nil
++	}
++	get := func() (uint64, error) {
++		var b [8]byte
++		if _, e := io.ReadFull(p.ids, b[:]); e != nil {
++			return 0, e
++		}
++		v := binary.BigEndian.Uint64(b[:])
++		if v == 0 || v > p.assigned {
++			return 0, rdfErr("bulk occurrence ID")
++		}
++		return p.start + v - 1, nil
++	}
++	a, e := get()
++	if e != nil {
++		return nil, e
++	}
++	b, e := get()
++	if e != nil {
++		return nil, e
++	}
++	if q.G.Kind != 0 {
++		return nil, rdfErr("bulk source is not triples")
++	}
++	d := f.x.g.def
++	if _, ok := d.typ[q.P.Value]; !ok {
++		if e = d.add(nil, []GraphType{rdfType(strings.Clone(q.P.Value))}); e != nil {
++			return nil, rdfErr("predicate <%.300s>: %v", q.P.Value, e)
++		}
++	}
++	f.quads++
++	return &GraphItem{Edge: &GraphElement{Type: q.P.Value, From: GraphID(a), To: GraphID(b)}}, nil
++}
++
++// Use the graph load's existing grant, not a second grant that could deadlock.
++// The canonical spool permits exact ordinary fallback after the original is consumed.
++func rdfBulkPrepare(ctx context.Context, in *RDFReader, m *bagMem) (p *rdfBulkPlan, err error) {
++	p = &rdfBulkPlan{}
++	var e error
++	p.dir, e = os.MkdirTemp(m.dir, "rdf-terms-")
++	if e != nil {
++		return nil, e
++	}
++	plan := p
++	success := false
++	defer func() {
++		if !success {
++			plan.close()
++		}
++	}()
++	spool, e := os.Create(filepath.Join(p.dir, "quads"))
++	if e != nil {
++		return nil, e
++	}
++	defer spool.Close()
++	if e = m.need(2 << 20); e != nil {
++		return nil, e
++	}
++	defer m.charge(-2 << 20)
++	qw := bufio.NewWriterSize(spool, 64<<10)
++	var ord uint64
++	var pending []byte
++	done, fallbackOnly := false, false
++	makeKey := func(t RDFTerm) []byte { return append([]byte{t.Kind}, t.String()...) }
++	rows := rdfBulkRowsOf(ctx, func() ([]byte, []byte, error) {
++		var k []byte
++		if pending != nil {
++			k, pending = pending, nil
++		} else {
++			for {
++				if e := ctx.Err(); e != nil {
++					return nil, nil, e
++				}
++				q, ok, e := in.Next()
++				if e != nil {
++					return nil, nil, e
++				}
++				if !ok {
++					done = true
++					return nil, nil, io.EOF
++				}
++				if q.G.Kind != 0 {
++					return nil, nil, rdfErr("bulk input is not triples")
++				}
++				if e = rdfBulkWriteQuad(qw, q); e != nil {
++					return nil, nil, e
++				}
++				for _, v := range []RDFTerm{q.S, q.O} {
++					if int64(len(v.Value)+len(v.Type)+len(v.Lang)+len(v.Dir)) > m.limit/48 {
++						fallbackOnly = true
++					}
++				}
++				if fallbackOnly {
++					continue
++				}
++				k = makeKey(q.S)
++				pending = makeKey(q.O)
++				break
++			}
++		}
++		if ord == math.MaxUint64 {
++			return nil, nil, rdfErr("bulk occurrence overflow")
++		}
++		b := binary.BigEndian.AppendUint64(nil, ord)
++		ord++
++		return k, b, nil
++	})
++	sort1, e := bagSortBy(m, rows, []bagOrder{{field: 0}, {field: 1}}, -1, 0)
++	if e != nil {
++		return nil, e
++	}
++	defer sort1.close()
++	block, e := sort1.next()
++	if e != nil {
++		return nil, e
++	}
++	if !done {
++		return nil, rdfErr("bulk source was not fully read")
++	}
++	if e = qw.Flush(); e != nil {
++		return nil, e
++	}
++	st, e := spool.Stat()
++	if e != nil {
++		return nil, e
++	}
++	p.written += st.Size()
++	if e = spool.Close(); e != nil {
++		return nil, e
++	}
++	fallback := func() (*rdfBulkPlan, error) {
++		if entries, e := os.ReadDir(p.dir); e == nil {
++			for _, v := range entries {
++				if v.Name() != "quads" {
++					os.Remove(filepath.Join(p.dir, v.Name()))
++				}
++			}
++		}
++		if e := p.replay(); e != nil {
++			return nil, e
++		}
++		success = true
++		return p, nil
++	}
++	// Bounds here restrict the fast path only; the ordinary reader consumes the exact spool.
++	const band = uint64(1 << 16)
++	bands := (ord + band - 1) / band
++	if fallbackOnly || bands == 0 || bands > 128 || ord > uint64(m.limit/4/8) {
++		sort1.close()
++		return fallback()
++	}
++	charge := int64(bands) * (16 << 10)
++	if e = m.need(charge); e != nil {
++		sort1.close()
++		return fallback()
++	}
++	charged := true
++	defer func() {
++		if charged {
++			m.charge(-charge)
++		}
++	}()
++	files := make([]*os.File, int(bands))
++	writers := make([]*bufio.Writer, int(bands))
++	defer func() {
++		for _, f := range files {
++			if f != nil {
++				f.Close()
++			}
++		}
++	}()
++	for i := range files {
++		f, e := os.Create(filepath.Join(p.dir, fmt.Sprintf("occ-%04d", i)))
++		if e != nil {
++			return nil, e
++		}
++		files[i] = f
++		writers[i] = bufio.NewWriterSize(f, 8<<10)
++	}
++	first, e := os.Create(filepath.Join(p.dir, "first"))
++	if e != nil {
++		return nil, e
++	}
++	defer first.Close()
++	fw := bufio.NewWriterSize(first, 64<<10)
++	var last []byte
++	var lex, seen uint64
++	for block != nil {
++		for i := 0; i < block.rows(); i++ {
++			j := block.at(i)
++			key, pos := block.cols[0].b[j], block.cols[1].b[j]
++			if len(pos) != 8 {
++				return nil, rdfErr("bulk ordinal shape")
++			}
++			at := binary.BigEndian.Uint64(pos)
++			if at >= ord {
++				return nil, rdfErr("bulk ordinal range")
++			}
++			if lex == 0 || !bytes.Equal(last, key) {
++				last = append(last[:0], key...)
++				lex++
++				var h [16]byte
++				binary.BigEndian.PutUint64(h[:8], at)
++				binary.BigEndian.PutUint64(h[8:], lex)
++				if _, e = fw.Write(h[:]); e != nil {
++					return nil, e
++				}
++				if e = rdfBulkWrite(fw, key); e != nil {
++					return nil, e
++				}
++			}
++			var d [10]byte
++			binary.BigEndian.PutUint16(d[:2], uint16(at%band))
++			binary.BigEndian.PutUint64(d[2:], lex)
++			if _, e = writers[at/band].Write(d[:]); e != nil {
++				return nil, e
++			}
++			seen++
++		}
++		block, e = sort1.next()
++		if e != nil {
++			return nil, e
++		}
++	}
++	sort1.close()
++	if seen != ord {
++		return nil, rdfErr("bulk occurrence coverage")
++	}
++	if e = fw.Flush(); e != nil {
++		return nil, e
++	}
++	st, e = first.Stat()
++	if e != nil {
++		return nil, e
++	}
++	p.written += st.Size()
++	if e = first.Close(); e != nil {
++		return nil, e
++	}
++	for i, f := range files {
++		if e = writers[i].Flush(); e != nil {
++			return nil, e
++		}
++		st, e = f.Stat()
++		if e != nil {
++			return nil, e
++		}
++		p.written += st.Size()
++		if e = f.Close(); e != nil {
++			return nil, e
++		}
++		files[i] = nil
++	}
++	writers = nil
++	last = nil
++	m.charge(-charge)
++	charged = false
++	mapCharge := int64(lex+1) * 8
++	if lex == 0 || mapCharge > m.limit/4 {
++		return fallback()
++	}
++	if e = m.need(mapCharge + int64(band)*8); e != nil {
++		return fallback()
++	}
++	defer m.charge(-mapCharge - int64(band)*8)
++	mapping := make([]uint64, lex+1)
++	fr, e := os.Open(filepath.Join(p.dir, "first"))
++	if e != nil {
++		return nil, e
++	}
++	defer fr.Close()
++	br := bufio.NewReaderSize(fr, 64<<10)
++	second := rdfBulkRowsOf(ctx, func() ([]byte, []byte, error) {
++		var h [16]byte
++		if _, e := io.ReadFull(br, h[:]); e != nil {
++			return nil, nil, e
++		}
++		key, e := rdfBulkRead(br)
++		return h[:], key, e
++	})
++	sort2, e := bagSortBy(m, second, []bagOrder{{field: 0}}, -1, 0)
++	if e != nil {
++		return nil, e
++	}
++	defer sort2.close()
++	dict, e := os.Create(filepath.Join(p.dir, "keys"))
++	if e != nil {
++		return nil, e
++	}
++	defer dict.Close()
++	dw := bufio.NewWriterSize(dict, 64<<10)
++	var assigned, prev uint64
++	var any bool
++	for {
++		b, e := sort2.next()
++		if e != nil {
++			return nil, e
++		}
++		if b == nil {
++			break
++		}
++		for i := 0; i < b.rows(); i++ {
++			j := b.at(i)
++			h, k := b.cols[0].b[j], b.cols[1].b[j]
++			if len(h) != 16 {
++				return nil, rdfErr("bulk first shape")
++			}
++			at, l := binary.BigEndian.Uint64(h[:8]), binary.BigEndian.Uint64(h[8:])
++			if l == 0 || l > lex || mapping[l] != 0 || at >= ord || any && at <= prev {
++				return nil, rdfErr("bulk first identity")
++			}
++			prev, any = at, true
++			assigned++
++			mapping[l] = assigned
++			if e = rdfBulkWrite(dw, k); e != nil {
++				return nil, e
++			}
++		}
++	}
++	sort2.close()
++	if assigned != lex {
++		return nil, rdfErr("bulk dictionary coverage")
++	}
++	if e = dw.Flush(); e != nil {
++		return nil, e
++	}
++	st, e = dict.Stat()
++	if e != nil {
++		return nil, e
++	}
++	p.written += st.Size()
++	if e = dict.Close(); e != nil {
++		return nil, e
++	}
++	ids, e := os.Create(filepath.Join(p.dir, "ids"))
++	if e != nil {
++		return nil, e
++	}
++	defer ids.Close()
++	iw := bufio.NewWriterSize(ids, 64<<10)
++	slots := make([]uint64, band)
++	for i := uint64(0); i < bands; i++ {
++		if e = ctx.Err(); e != nil {
++			return nil, e
++		}
++		clear(slots)
++		n := min(band, ord-i*band)
++		f, e := os.Open(filepath.Join(p.dir, fmt.Sprintf("occ-%04d", i)))
++		if e != nil {
++			return nil, e
++		}
++		e = func() error {
++			defer f.Close()
++			r := bufio.NewReaderSize(f, 64<<10)
++			for range n {
++				var b [10]byte
++				if _, e := io.ReadFull(r, b[:]); e != nil {
++					return e
++				}
++				at, l := uint64(binary.BigEndian.Uint16(b[:2])), binary.BigEndian.Uint64(b[2:])
++				if at >= n || l == 0 || l > lex || slots[at] != 0 {
++					return rdfErr("bulk band identity")
++				}
++				slots[at] = l
++			}
++			if _, e := r.Peek(1); e != io.EOF {
++				return rdfErr("bulk band tail")
++			}
++			for _, l := range slots[:n] {
++				if l == 0 || mapping[l] == 0 {
++					return rdfErr("bulk missing ordinal")
++				}
++				var b [8]byte
++				binary.BigEndian.PutUint64(b[:], mapping[l])
++				if _, e := iw.Write(b[:]); e != nil {
++					return e
++				}
++			}
++			return nil
++		}()
++		if e != nil {
++			return nil, e
++		}
++	}
++	if e = iw.Flush(); e != nil {
++		return nil, e
++	}
++	st, e = ids.Stat()
++	if e != nil {
++		return nil, e
++	}
++	p.written += st.Size()
++	if e = ids.Close(); e != nil {
++		return nil, e
++	}
++	if e = p.replay(); e != nil {
++		return nil, e
++	}
++	kf, e := p.open("keys")
++	if e != nil {
++		return nil, e
++	}
++	idf, e := p.open("ids")
++	if e != nil {
++		return nil, e
++	}
++	p.keys, p.ids = bufio.NewReaderSize(kf, 64<<10), bufio.NewReaderSize(idf, 64<<10)
++	p.assigned = assigned
++	success = true
++	return p, nil
++}
