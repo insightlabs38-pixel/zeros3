@@ -87349,6 +87349,8 @@ type syncDiscoveryResponse struct {
 	TypedRecords int `json:"typed_records,omitempty"`
 	// Graphs (DF260) is the version of the operations on property graphs below zeros3RecordsPrefix + "graph/" (section 16zz22).
 	Graphs int `json:"graphs,omitempty"`
+	// Analytics (DF264) is the version of the operations on results of graph analytics below zeros3RecordsPrefix + "analytics/" (section 16zz26).
+	Analytics int `json:"analytics,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Actions (DF221) is the version of messages zeros3ActionsPath speaks (section 16zf2).
@@ -88761,7 +88763,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Derive = deriveAPI
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
-	d.Records, d.TypedRecords, d.Graphs = recAPIVersion, typedAPIVersion, gphAPIVersion
+	d.Records, d.TypedRecords, d.Graphs, d.Analytics = recAPIVersion, typedAPIVersion, gphAPIVersion, anaAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views, d.GenLifecycle = 1, stageVersion, viewSelectVersion, 1
@@ -282996,6 +282998,7 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "rdf/graphs": true, "GET " + zeros3RecordsPrefix + "rdf/export": true, "GET " + zeros3RecordsPrefix + "rdf/diff": true, "GET " + zeros3RecordsPrefix + "rdf/digest": true, "GET " + zeros3RecordsPrefix + "rdf/canonical": true,
 	"POST " + zeros3RecordsPrefix + "graph/sheet": true, "POST " + zeros3RecordsPrefix + "graph/refresh": true, "GET " + zeros3RecordsPrefix + "graph/pending": true, "POST " + zeros3RecordsPrefix + "graph/vectors": true,
 	"POST " + zeros3RecordsPrefix + "graph/fork": true, "POST " + zeros3RecordsPrefix + "graph/merge": true, "POST " + zeros3RecordsPrefix + "graph/build": true, "GET " + zeros3RecordsPrefix + "graph/roots": true, "GET " + zeros3RecordsPrefix + "graph/graphml": true, // 16zz25, DF263
+	"GET " + zeros3RecordsPrefix + "analytics/list": true, "GET " + zeros3RecordsPrefix + "analytics/show": true, "GET " + zeros3RecordsPrefix + "analytics/for": true, "GET " + zeros3RecordsPrefix + "analytics/verify": true, "POST " + zeros3RecordsPrefix + "analytics/run": true, "POST " + zeros3RecordsPrefix + "analytics/create": true, "POST " + zeros3RecordsPrefix + "analytics/refresh": true, // 16zz26, DF264
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
 	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true,
 	"POST " + zeros3RecordsPrefix + "vectors/keep": true, "GET " + zeros3RecordsPrefix + "vectors/snapshots": true, "GET " + zeros3RecordsPrefix + "vectors/places": true, "GET " + zeros3RecordsPrefix + "vectors/index-status": true, "GET " + zeros3RecordsPrefix + "vectors/index-check": true, "POST " + zeros3RecordsPrefix + "vectors/index-build": true,
@@ -283075,7 +283078,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	switch op {
 	case "GET list", "POST create", "POST import", "POST typed/create", "POST graph/create", "POST graph/import", "POST rdf/create":
 		return nil
-	case "GET index-list", "GET adjacency/list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+	case "GET index-list", "GET adjacency/list", "GET analytics/list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
 			return nil
 		}
@@ -283085,7 +283088,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 				return err
 			}
 		}
-	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation", "POST relate", "POST plan", "POST analyze", "POST traverse", "POST graph/build": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST analytics/run", "POST analytics/create", "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation", "POST relate", "POST plan", "POST analyze", "POST traverse", "POST graph/build": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -306665,7 +306668,7 @@ func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) er
 			return fmt.Errorf("%w: %s and %s: a collection is typed from its first generation or never", errRecordsTyped, p.id, p.src.id)
 		}
 		next = p.rsrc.root.as(next)
-		if idxDerived(p.rsrc.root.Note) && note == "" { // an index is one by its note (section 16zz7)
+		if recDerived(p.rsrc.root.Note) && note == "" { // an index is one by its note (section 16zz7)
 			next.Note = p.rsrc.root.Note
 		}
 		if g := p.rsrc.root.graph(); p.recs != nil && g != p.recs.root.graph() {
@@ -329701,8 +329704,8 @@ func (s *Store) RecordsCreate(note string) (*RecordsRoot, error) {
 
 // recordsCreateAs is RecordsCreate of an ID that the caller made (an owner's row is there first, DF239).
 func (s *Store) recordsCreateAs(id, note string) (*RecordsRoot, error) {
-	if len(note) > recMaxNote || gphIs(note) {
-		return nil, fmt.Errorf("%w: a note has at most %d bytes, and does not begin with %q", errRecords, recMaxNote, gphNote)
+	if len(note) > recMaxNote || gphIs(note) || anaIs(note) {
+		return nil, fmt.Errorf("%w: a note has at most %d bytes, and does not begin with %q or %q", errRecords, recMaxNote, gphNote, anaNote)
 	}
 	defer s.beginOp()()
 	r := &RecordsRoot{ID: id, Gen: 1, Created: time.Now().UTC(), Note: note}
@@ -329726,7 +329729,7 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	defer rd.Close()
 	defer s.beginOp()()
 	src := rd.root
-	if idxDerived(src.Note) && note == "" {
+	if recDerived(src.Note) && note == "" {
 		note = src.Note // a fork of an index is an index of the same source (section 16zz7)
 	}
 	if src.graph() {
@@ -330242,10 +330245,10 @@ func (b *RecordBatch) check() error {
 	if b.Version != 0 && b.Version != recAPIVersion {
 		return fmt.Errorf("%w: version %d (this build speaks %d)", errRecords, b.Version, recAPIVersion)
 	}
-	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps {
+	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps && !b.index { // an index that lets runs go deletes all their pages at once
 		return fmt.Errorf("%w: a batch has 1 to %d operations", errRecords, recBatchOps)
 	}
-	if len(b.Note) > recMaxNote || !b.index && (idxDerived(b.Note) || gphIs(b.Note)) {
+	if len(b.Note) > recMaxNote || !b.index && (recDerived(b.Note) || gphIs(b.Note)) {
 		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q, %q or %q", errRecords, recMaxNote, idxNote, annNote, gphNote)
 	}
 	var total int64
@@ -331773,6 +331776,10 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.adjOp(ctx, o, op, rawQuery, body)
 	}
+	if strings.Contains(op, " analytics/") { // section 16zz26
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.anaOp(ctx, o, op, rawQuery, body)
+	}
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
@@ -331808,6 +331815,16 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errTraverseWeight, http.StatusUnprocessableEntity, "InvalidWeight"},
 		{errTraverseBudget, http.StatusBadRequest, "BudgetExhausted"},
 		{errTraverse, http.StatusBadRequest, "InvalidArgument"},
+		{errAnaNoVertex, http.StatusNotFound, "NoSuchVertex"}, // section 16zz26
+		{errAnaStale, http.StatusConflict, "ResultStale"},
+		{errAnaRecords, http.StatusConflict, "RecordsAreResult"},
+		{errNoAna, http.StatusBadRequest, "NotAResult"},
+		{errAnaMemory, http.StatusBadRequest, "MemoryBudgetTooSmall"},
+		{errAnaWeight, http.StatusUnprocessableEntity, "InvalidWeight"},
+		{errAnaRange, http.StatusUnprocessableEntity, "OutOfRange"},
+		{errAnaPartial, http.StatusUnprocessableEntity, "NotConverged"},
+		{errAnaProof, http.StatusInternalServerError, "DamagedResult"},
+		{errAna, http.StatusBadRequest, "InvalidArgument"},
 		{errRecordsBase, http.StatusConflict, "NoMergeBase"},
 		{errRecordsMerge, http.StatusConflict, "RecordsMergeConflict"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
@@ -332309,7 +332326,7 @@ func recordsCaller(cmd, op string, q url.Values, body *[]byte, dir string, onlin
 	var only struct {
 		Plan bool `json:"plan"`
 	}
-	writes := method != "GET" && op != "POST query" && op != "POST plan" && op != "POST typed/nearest" && op != "POST nearest" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
+	writes := method != "GET" && op != "POST query" && op != "POST plan" && op != "POST typed/nearest" && op != "POST nearest" && op != "POST analytics/run" && !(op == "POST merge" && json.Unmarshal(*body, &only) == nil && only.Plan)
 	lock, err := acquireStoreLock(dir, writes)
 	if err != nil {
 		return nil, nil, done, err
@@ -335149,6 +335166,9 @@ func (s *Store) typedCreateAs(id string, x *TypedSchema, note string) (*RecordsR
 	if first.Number != 1 {
 		return nil, fmt.Errorf("%w: a collection begins with schema 1, not %d", errRecords, first.Number)
 	}
+	if recDerived(note) {
+		return nil, fmt.Errorf("%w: a note does not begin as that of an index or a result of analytics", errRecords)
+	}
 	defer s.recLock(id)()
 	defer s.beginOp()()
 	rd := &RecordsReader{s: s, root: &RecordsRoot{ID: id}, view: ftView{s: s, kind: recMap}}
@@ -335222,6 +335242,9 @@ func (t *TypedReader) stageRows(b *TypedBatch) (*RecordBatch, *recTyped, *TypedB
 	}
 	vecs := vecChanges{}
 	head, x := t.rd.root, t.schema
+	if anaIs(head.Note) || recDerived(b.Note) { // section 16zz26
+		return none(fmt.Errorf("%w: %s", errAnaRecords, head.ID))
+	}
 	if b.Expect != 0 && b.Expect != head.Gen {
 		return none(fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, head.Gen, b.Expect))
 	}
@@ -335713,6 +335736,11 @@ func (s *Store) recAdmit(r *RecordsRoot) error {
 	if r.graph() {
 		_, err = s.graphAdmit(r, base)
 		return err
+	}
+	if anaIs(r.Note) { // section 16zz26
+		if _, err := anaAdmit(r); err != nil {
+			return err
+		}
 	}
 	if r.Schema == 0 {
 		return nil
@@ -343016,7 +343044,7 @@ func (s *Store) recMergeOf(ours *RecordsReader, q *RecordsMergeRequest) (p *recM
 			rd.Close()
 		}
 	}
-	if idxDerived(ours.root.Note) {
+	if recDerived(ours.root.Note) {
 		return nil, done, fmt.Errorf("%w: %s", errIndexRecords, ours.root.ID)
 	}
 	if ours.root.graph() {
@@ -343184,7 +343212,7 @@ func (x *captureSide) forkRecords(s *Store, i int, made map[string]int, r *Trans
 
 // mergeRecords is mergeTree for a collection.
 func (s *Store) mergeRecords(x *mergedMember, base, ours, theirs *captureSide, b, o, j int, take string, resolve []RecordsResolve, limit int) error {
-	if idxDerived(ours.records(o).Note) {
+	if recDerived(ours.records(o).Note) {
 		return nil // it follows its source
 	}
 	if ours.records(o).graph() { // no merge of records keeps what a graph promises (section 16zz22): one side's graph is taken whole
@@ -346168,6 +346196,9 @@ var (
 func idxDerived(note string) bool {
 	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote)
 }
+
+// recDerived reports an index, or a result of graph analytics (section 16zz26), which is no index, so that it can have some.
+func recDerived(note string) bool { return idxDerived(note) || anaIs(note) }
 
 // ---- definition ----------------------------------------------------------------
 
@@ -388944,6 +388975,7 @@ const graphUsage = `usage: zeros3 graph COMMAND [-store DIR | -endpoint URL] ...
   diff ID -gen N [-to N] [-to-id ID2]   what changed, as JSON lines
   check ID [-gen N]                 read all of it and prove that it is a graph
   export ID [-gen N] [-out FILE]    the graph as text, the same for the same graph; its last line has counts and SHA-256
+  analytics COMMAND                 components, ranks, levels, distances and products, kept as results bound to a generation (graph analytics: its commands)
 Flags: -fields A,B (properties; "-": none), -sizes (large values by size and digest), -gen N (0: the head). Forks, retention, exports with history and deletion are those of "zeros3 records".
 ` + graphLifeUsage + "\n" + sheetUsage
 
@@ -388962,6 +388994,10 @@ func runGraph(args []string) {
 		usage()
 	}
 	cmd := args[0]
+	if cmd == "analytics" { // section 16zz26
+		runAnalytics(args[1:])
+		return
+	}
 	ok, err := graphLife(cmd, args[1:], os.Stdout, os.Stderr) // section 16zz25
 	if !ok {
 		ok, err = rdfCommand("graph", cmd, args[1:], os.Stdout, os.Stderr) // section 16zz29
@@ -401791,7 +401827,7 @@ type GraphArchived struct {
 // GraphArchivedBy is an index, and the generation of the graph that it answers for.
 type GraphArchivedBy struct {
 	RecordsAt
-	Kind string `json:"kind"` // values, adjacency, sheet, or vectors of one
+	Kind string `json:"kind"` // values, adjacency, analytics, sheet, or vectors of one
 	For  uint64 `json:"for,omitempty"`
 	Why  string `json:"why,omitempty"`
 }
@@ -402513,6 +402549,9 @@ func gtIndexNote(note string) (kind string, b IndexBinding, ok bool) {
 	if b, _, ok = adjNoteParse(note); ok {
 		return "adjacency", b, true
 	}
+	if k, ok := anaParse(note); ok { // section 16zz26
+		return "analytics", k.Source, true
+	}
 	return "", b, false
 }
 
@@ -402528,6 +402567,17 @@ func (s *Store) gtIndexAt(ctx context.Context, kind, id string, src *RecordsRoot
 		}
 		defer x.Close()
 		return x.Root(), nil
+	}
+	if kind == "analytics" {
+		t, _, err := s.AnalyticsFor(ctx, id, src)
+		if errors.Is(err, errAnaStale) || errors.Is(err, errNoAna) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		defer t.Close()
+		return t.rd.root, nil
 	}
 	ix, err := s.IndexFor(id, src)
 	if errors.Is(err, errIndexStale) || errors.Is(err, errNoIndex) {
@@ -403291,6 +403341,3873 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 		}
 	}
 	return x, err
+}
+
+// =============================================================================
+// 16zz26. Graph analytics: components, ranks, levels, distances and products over one generation of a graph, kept as results bound to it (`zeros3 graph analytics`, DF264)
+//
+// A run reads one pinned generation of a graph (section 16zz22) and gives a value to its vertices. A run that is kept is a typed collection (section 16zz6) of a row for each vertex that has one, whose note says what
+// was computed from which generation and how it ended; it is queried, joined, archived and deleted as any other.
+//
+// Which graph. types and labels narrow it: edges of these types, vertices with one of these labels and the edges between them. direction says which way an edge leads: out (from its first end, if nothing is said), in, or both.
+// Edges of undirected types lead both ways in any case. Parallel edges count each, a loop once. A vertex without edges is a vertex.
+//
+//	weak        component  the least ID of a vertex that edges lead to, whichever way they lead
+//	strong      component  the least ID of those that are reached from the vertex and reach it
+//	levels      level      the fewest edges from a source; vertices that are not reached have no row
+//	distances   distance   the least sum of weight from a source
+//	pagerank    rank       the part of its time that a walk spends there which follows one of the edges that lead on, each as likely (or as weight says), and with probability 1-damping, or where no edge leads
+//	                       on, jumps to a vertex, or if there are sources to one of them
+//	multiply    value      the sources' vector times the graph's matrix, steps times, in a semiring: reach (or, and) whether a walk of just so many edges leads there; count (+, x) how many do, or with weight the sum of the
+//	                       products of their weights; least (min, +) the least sum of weight, or without one of edges
+//
+// What is exact. Components, levels, reach and count without weight are exact; a count beyond 64 bits is an error. A distance is the least over all paths of the sum of their weights, added up from the source on and rounded as
+// float64 after each edge; since rounding never turns two numbers round and weights are not negative that is one number, however it was found. Weighted counts are added up in ascending order of the vertices that edges come from, and then of weights.
+//
+// Ranks are integers, parts of 2^63, and the sum of all is always just that: what rounding down loses is given out as what jumps is. Integers add up to the same in any order, so a rank is the same bit for bit whatever the
+// number of workers, the order of edges and where they were read. With it goes a proof: a step brings any two vectors nearer by damping (in the sum of absolute differences), so the distance of an answer to the true ranks is at most
+// (damping * what the last step changed + what rounding can have done in it) / (1 - damping). That is the error of a result, and tolerance is a bound of it, not of the change of a step. A run that does not get there in
+// iterations ends "iterations"; it is kept only if the request says partial.
+//
+// Partitions. Vertices have numbers 0, 1, .. in the order of their IDs, and a partition is the lists of some 2^k neighbours in that order, one direction: a piece of a matrix in compressed rows, 4 bytes an edge. It is read from
+// what the store has: an adjacency index that answers for the generation (16zz23), or else the two orders of edges that the graph itself has. It stays in memory while the budget lasts; where all of them would
+// not fit at 4 bytes, they stay as differences, 1 to 3 bytes an edge, and are decoded at each use. One that found no place is read again each time. Which ones stay does not change: a cache that drops the one
+// used longest ago would never find anything in a loop over all. So nothing is stored a second time, a graph that fits is computed in memory, one that does not needs memory for its vertices alone (up to
+// 44 bytes each) and the lists of one partition for each worker, and the answer is the same. With weights all edges have to fit, at 12 bytes, and twice that while they are read.
+//
+//	weak goes over the edges once and keeps none (union-find). pagerank pulls: lists of the edges that come in, and each vertex is written by one worker. levels and distances push from a frontier, a bitmap, and read the
+//	partitions that it touches whole, or the lists of its vertices alone as long as there were few; levels pull where the lists of both directions are the same ones, in memory, and the frontier is large. distances go on by a
+//	bound that rises, so that few vertices are left with a distance that is not their last. strong is Tarjan's algorithm if all lists fit, and if not, passes over them (trimming, and the spread of the least number
+//	forwards, then back). multiply pushes from few vertices and pulls where there are many; both add up in one order.
+//
+// Results. A result answers for a generation of the graph if it was made from it, if that has the same contents, or if nothing differs that the run has read (AnalyticsFor finds out from the difference: properties may change without an end to
+// a result that did not ask for them). For any other it is stale, and says so. refresh makes the next generation of the result: computed anew, or if it still holds only bound anew. Nothing else writes to one. verify reads result and graph and proves
+// the one from the other by other means than those that made it.
+// =============================================================================
+
+const (
+	anaNote       = "zeros3.analytics/1 "
+	anaAPIVersion = 1
+	anaOne        = 1 << 63 // all ranks together
+	anaNone       = math.MaxUint32
+	anaMaxSources = 32 // named in a result's note; more by source_label
+
+	anaWeak, anaStrong, anaLevels, anaDistances, anaPagerank, anaMultiply = "weak", "strong", "levels", "distances", "pagerank", "multiply"
+	anaReach, anaCount, anaLeast                                          = "reach", "count", "least"
+	anaField                                                              = "vertex"
+)
+
+// Variables for tests and the lab.
+var (
+	anaMemoryDefault = int64(1 << 30)
+	anaPartEdges     = 1 << 16 // edges of a partition, about
+	anaSeek          = 64      // one in so many vertices of a partition is the time to read it whole, if it stays; if not, two (DF264 raw/lab.txt)
+	anaPull          = 16      // levels, multiply: pull where the frontier has one vertex in so many
+	anaStep          = 2.0     // distances: how many mean weights a bound goes on by
+	anaForce         = 0       // 1: strong by passes, 2: push, 4: pull, 8: nothing stays in memory, 16: no index, 32: what stays is coded
+	anaChanges       = 1 << 20 // differences that AnalyticsFor looks at
+)
+
+var (
+	errAna         = errors.New("analytics: invalid argument")
+	errNoAna       = errors.New("analytics: the collection is not a result of analytics")
+	errAnaStale    = errors.New("analytics: no generation of the result answers for this generation of the graph")
+	errAnaMemory   = errors.New("analytics: the budget of memory is too small")
+	errAnaWeight   = errors.New("analytics: an edge has no weight that counts")
+	errAnaRange    = errors.New("analytics: a number is out of range")
+	errAnaPartial  = errors.New("analytics: the ranks did not come as near as tolerance says")
+	errAnaProof    = errors.New("analytics: the result is not what its graph gives")
+	errAnaRecords  = errors.New("analytics: the collection is a result of analytics: it changes by refresh only")
+	errAnaNoVertex = errors.New("analytics: a source is not in the graph")
+)
+
+func anaErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errAna}, a...)...)
+}
+
+// AnalyticsRequest says what is to be computed. Names are those of the graph's schema.
+type AnalyticsRequest struct {
+	Graph       string     `json:"graph"`
+	Generation  uint64     `json:"generation,omitempty"` // 0: the head
+	Algorithm   string     `json:"algorithm"`
+	Types       []string   `json:"types,omitempty"`
+	Labels      []string   `json:"labels,omitempty"`
+	Direction   string     `json:"direction,omitempty"`
+	Sources     []GraphRef `json:"sources,omitempty"`
+	SourceLabel string     `json:"source_label,omitempty"` // all vertices with it
+	Weight      string     `json:"weight,omitempty"`       // a property of edges
+	Depth       uint32     `json:"depth,omitempty"`        // levels: no further; 0: to the end
+	Steps       uint32     `json:"steps,omitempty"`        // multiply
+	Semiring    string     `json:"semiring,omitempty"`
+	Damping     *float64   `json:"damping,omitempty"`    // none: 0.85
+	Tolerance   float64    `json:"tolerance,omitempty"`  // 0: 1e-6
+	Iterations  int        `json:"iterations,omitempty"` // 0: 200
+	Partial     bool       `json:"partial,omitempty"`
+
+	AnalyticsOptions
+}
+
+// AnalyticsOptions change no answer.
+type AnalyticsOptions struct {
+	Memory  int64 `json:"memory,omitempty"`  // bytes; 0: 1 GiB
+	Workers int   `json:"workers,omitempty"` // 0: one for each processor
+}
+
+// AnalyticsDef is a request by the numbers that the graph gives to names, which renaming does not change. It is kept with a result.
+type AnalyticsDef struct {
+	Graph       string   `json:"graph"`
+	Algorithm   string   `json:"algorithm"`
+	Types       []uint32 `json:"types,omitempty"`
+	Labels      []uint32 `json:"labels,omitempty"`
+	Direction   string   `json:"direction,omitempty"`
+	Sources     []uint64 `json:"sources,omitempty"`
+	SourceLabel uint32   `json:"source_label,omitempty"`
+	Weight      uint32   `json:"weight,omitempty"`
+	Depth       uint32   `json:"depth,omitempty"`
+	Steps       uint32   `json:"steps,omitempty"`
+	Semiring    string   `json:"semiring,omitempty"`
+	Damping     float64  `json:"damping,omitempty"`
+	Tolerance   float64  `json:"tolerance,omitempty"`
+	Iterations  int      `json:"iterations,omitempty"`
+	Partial     bool     `json:"partial,omitempty"`
+}
+
+// AnalyticsOutcome is how a run ended: a function of graph and definition.
+type AnalyticsOutcome struct {
+	End      string  `json:"end"` // exact; rounded: sums of floats; of ranks: converged, iterations
+	Vertices uint64  `json:"vertices"`
+	Edges    uint64  `json:"edges"` // those that count, each once
+	Rows     uint64  `json:"rows"`
+	Groups   uint64  `json:"components,omitempty"`
+	Largest  uint64  `json:"largest,omitempty"`
+	Most     float64 `json:"most,omitempty"` // the greatest level or distance
+	Rounds   int     `json:"iterations,omitempty"`
+	Change   float64 `json:"change,omitempty"` // of the last step
+	Error    float64 `json:"error,omitempty"`  // the ranks are no further than this from the true ones, all differences together
+}
+
+// AnalyticsWork is what a run did. It depends on memory, workers and indexes, and is not kept.
+type AnalyticsWork struct {
+	Way       string `json:"way"` // adjacency: an index gave the edges; keys: the graph
+	Workers   int    `json:"workers"`
+	Passes    int    `json:"passes"`              // over edges: rounds, frontiers
+	Pulls     int    `json:"pulls,omitempty"`     // of these from the other end
+	Visits    int64  `json:"edge_visits"`         // edges that the algorithm looked at
+	Read      int64  `json:"edges_read"`          // from the store
+	Kept      int64  `json:"kept_bytes"`          // of partitions that stayed in memory
+	Parts     int    `json:"partitions"`          // that there are, and
+	KeptParts int    `json:"kept_partitions"`     // that stayed
+	Peak      int64  `json:"peak_bytes"`          // charged at once
+	Memory    int64  `json:"memory"`              // the budget
+	Bound     bool   `json:"unchanged,omitempty"` // nothing was computed: what the run reads is as it was
+}
+
+// ---- vertices by number -------------------------------------------------------------------
+
+// anaIDs are the vertices of a run.
+type anaIDs struct {
+	n      int
+	first  uint64
+	list   []uint64 // ascending; nil: first, first+1, ..
+	blocks []anaBlock
+	dir    []int32 // block by its place after the first, +1; nil: blocks are searched
+}
+
+// anaBlock is 2^16 IDs of which some are there.
+type anaBlock struct {
+	hi   uint64
+	at   uint32 // the number of its first vertex
+	bits []uint64
+	rank []uint16 // vertices before each word
+}
+
+func (x *anaIDs) id(v uint32) uint64 {
+	if x.list == nil {
+		return x.first + uint64(v)
+	}
+	return x.list[v]
+}
+
+// of is the number of a vertex.
+func (x *anaIDs) of(id uint64) (uint32, bool) {
+	if x.list == nil {
+		return uint32(id - x.first), id-x.first < uint64(x.n)
+	}
+	if x.blocks == nil {
+		i, ok := slices.BinarySearch(x.list, id)
+		return uint32(i), ok
+	}
+	hi := id >> 16
+	var i int
+	if x.dir != nil {
+		d := hi - x.blocks[0].hi
+		if d >= uint64(len(x.dir)) || x.dir[d] == 0 {
+			return 0, false
+		}
+		i = int(x.dir[d] - 1)
+	} else {
+		var ok bool
+		if i, ok = slices.BinarySearchFunc(x.blocks, hi, func(b anaBlock, hi uint64) int { return cmp.Compare(b.hi, hi) }); !ok {
+			return 0, false
+		}
+	}
+	b := &x.blocks[i]
+	w, bit := id>>6&1023, uint64(1)<<(id&63)
+	if b.bits[w]&bit == 0 {
+		return 0, false
+	}
+	return b.at + uint32(b.rank[w]) + uint32(bits.OnesCount64(b.bits[w]&(bit-1))), true
+}
+
+// seal makes the ways back from IDs that list has.
+func (x *anaIDs) seal(m *anaMem) error {
+	x.n = len(x.list)
+	if x.n == 0 {
+		return nil
+	}
+	if x.first = x.list[0]; x.list[x.n-1]-x.first == uint64(x.n-1) {
+		m.free(8 * int64(cap(x.list)))
+		x.list = nil
+		return nil
+	}
+	n, last := 0, uint64(math.MaxUint64)
+	for _, id := range x.list {
+		if id>>16 != last {
+			n, last = n+1, id>>16
+		}
+	}
+	const each = 1024*10 + 64
+	if n*each > 32*x.n+4*each {
+		return nil
+	}
+	if err := m.need(int64(n) * each); err != nil {
+		return err
+	}
+	x.blocks = make([]anaBlock, 0, n)
+	var b *anaBlock
+	for i, id := range x.list {
+		if b == nil || b.hi != id>>16 {
+			x.blocks = append(x.blocks, anaBlock{hi: id >> 16, at: uint32(i), bits: make([]uint64, 1024), rank: make([]uint16, 1024)})
+			b = &x.blocks[len(x.blocks)-1]
+		}
+		b.bits[id>>6&1023] |= 1 << (id & 63)
+	}
+	for i := range x.blocks {
+		b, sum := &x.blocks[i], 0
+		for w := range b.bits {
+			b.rank[w] = uint16(sum) // at most 65,535 before the last word
+			sum += bits.OnesCount64(b.bits[w])
+		}
+	}
+	if span := x.blocks[n-1].hi - x.blocks[0].hi + 1; span <= uint64(16*n+1024) {
+		x.dir = make([]int32, span)
+		for i := range x.blocks {
+			x.dir[x.blocks[i].hi-x.blocks[0].hi] = int32(i + 1)
+		}
+	}
+	return nil
+}
+
+// ---- memory ---------------------------------------------------------------------------------
+
+// anaMem counts what a run holds.
+type anaMem struct {
+	limit      int64
+	used, peak atomic.Int64
+}
+
+func (m *anaMem) take(n int64) bool {
+	u := m.used.Add(n)
+	if u > m.limit {
+		m.used.Add(-n)
+		return false
+	}
+	for {
+		p := m.peak.Load()
+		if u <= p || m.peak.CompareAndSwap(p, u) {
+			return true
+		}
+	}
+}
+
+func (m *anaMem) need(n int64) error {
+	if !m.take(n) {
+		return fmt.Errorf("%w: %d bytes and %d more", errAnaMemory, m.used.Load(), n)
+	}
+	return nil
+}
+
+func (m *anaMem) free(n int64) { m.used.Add(-n) }
+
+func anaMake[T any](m *anaMem, n int) ([]T, error) {
+	if err := m.need(int64(n) * int64(reflect.TypeFor[T]().Size())); err != nil {
+		return nil, err
+	}
+	return make([]T, n), nil
+}
+
+// ---- partitions -----------------------------------------------------------------------------
+
+// anaPart is the lists of the vertices of a partition.
+type anaPart struct {
+	off  []uint32 // where the list of its i-th vertex begins, and one more
+	to   []uint32
+	w    []float64 // weights; nil: none
+	frac []uint64  // of ranks: the part of what the other end gives, of 2^63
+	pack []byte    // instead of all others: for each vertex the number of its edges, the first other end less its own, and what each one is more than the one before
+}
+
+func (p *anaPart) bytes() int64 {
+	return 4*int64(len(p.off)+len(p.to)) + 8*int64(len(p.w)+len(p.frac)) + int64(len(p.pack)) + 128
+}
+
+// anaLists are all partitions of a direction.
+type anaLists struct {
+	r     *anaRun
+	back  bool // edges by where they lead
+	parts []atomic.Pointer[anaPart]
+	full  atomic.Bool    // no more stay
+	spent []atomic.Int32 // vertices of a partition whose lists were read by themselves
+}
+
+// anaScratch is a worker's.
+type anaScratch struct {
+	p        anaPart
+	at, to   []uint32 // edges as they are read
+	mix, pos []uint32
+	far      []uint64
+	vs       []uint32
+	coded    []byte
+	visits   int64
+}
+
+// anaRun is a run that has its graph open.
+type anaRun struct {
+	ctx     context.Context
+	s       *Store
+	g       *GraphReader
+	ix      *AdjReader
+	def     *AnalyticsDef
+	ids     anaIDs
+	n       int
+	m       *anaMem
+	all     bool   // no labels: an end that is no vertex is damage
+	want    []bool // by type; nil: all
+	two     []bool // by type: leads both ways
+	some    bool   // one does
+	compact bool   // partitions that stay are coded
+	flip    bool   // edges lead to their first end
+	typ     []uint32
+	bits    uint // of a number within its partition
+	part    int  // partitions
+
+	out, in *anaLists
+	sc      []*anaScratch
+	work    AnalyticsWork
+	read    atomic.Int64
+	edges   atomic.Uint64
+	seen    []atomic.Bool // partitions whose edges are counted
+}
+
+// anaOpen pins the graph and numbers its vertices.
+func (s *Store) anaOpen(ctx context.Context, g *GraphReader, def *AnalyticsDef, o AnalyticsOptions) (_ *anaRun, err error) {
+	if o.Memory < 0 || o.Workers < 0 || o.Workers > relWorkers {
+		return nil, anaErr("memory is not negative, workers are 0 to %d", relWorkers)
+	}
+	limit, err := bagGrant(cmp.Or(o.Memory, anaMemoryDefault))
+	if err != nil {
+		return nil, err
+	}
+	r := &anaRun{ctx: ctx, s: s, g: g, def: def, m: &anaMem{limit: limit}, all: def.Labels == nil, flip: def.Direction == "in"}
+	defer func() {
+		if err != nil {
+			r.close()
+		}
+	}()
+	types := len(g.def.Types)
+	r.two = make([]bool, types+1)
+	if def.Types != nil {
+		r.want = make([]bool, types+1)
+		for _, t := range def.Types {
+			r.want[t] = true
+		}
+	}
+	for t := 1; t <= types; t++ {
+		r.two[t] = (def.Direction == "both" || g.def.Types[t-1].Undirected) && (r.want == nil || r.want[t])
+		r.some = r.some || r.two[t]
+	}
+	if anaForce&16 == 0 {
+		near, err := s.gtNearOf(ctx, g)
+		if err != nil {
+			return nil, err
+		}
+		r.ix = near.ix
+	}
+	if r.ix != nil {
+		r.typ = make([]uint32, len(r.ix.labels))
+		for i, l := range r.ix.labels {
+			t, ok := adjOwn(l)
+			if !ok || t == 0 || t > uint64(types) {
+				return nil, adjBad("a label of the edges of a graph")
+			}
+			r.typ[i] = uint32(t)
+		}
+	}
+	r.work.Workers = min(cmp.Or(o.Workers, runtime.GOMAXPROCS(0)), relWorkers)
+	for range r.work.Workers {
+		r.sc = append(r.sc, &anaScratch{})
+	}
+	if err := r.vertices(); err != nil {
+		return nil, err
+	}
+	r.n = r.ids.n
+	_, edges := g.Counts()
+	r.bits = 6 // words of bitmaps are of one partition
+	for per := edges/uint64(max(r.n, 1)) + 1; r.bits < 16 && per<<(r.bits+1) <= uint64(anaPartEdges); {
+		r.bits++
+	}
+	r.part = (r.n + 1<<r.bits - 1) >> r.bits
+	r.work.Workers = min(r.work.Workers, max(r.part, 1))
+	r.work.Memory, r.work.Parts = limit, r.part
+	most := 4 * int64(min(edges, 1<<58)) << b2i(r.some) // of lists, about
+	r.compact = anaForce&32 != 0 || most+most/16 > limit-limit/8-44*int64(r.n)
+	if r.work.Way = "keys"; r.ix != nil {
+		r.work.Way = "adjacency"
+	}
+	r.seen = make([]atomic.Bool, r.part)
+	r.sc = r.sc[:r.work.Workers]
+	r.out = &anaLists{r: r, parts: make([]atomic.Pointer[anaPart], r.part), spent: make([]atomic.Int32, r.part)}
+	r.in = &anaLists{r: r, back: true, parts: make([]atomic.Pointer[anaPart], r.part), spent: make([]atomic.Int32, r.part)}
+	if r.symmetric() {
+		r.in = r.out
+	}
+	return r, nil
+}
+
+// symmetric: every edge that counts leads both ways.
+func (r *anaRun) symmetric() bool {
+	for t := 1; t < len(r.two); t++ {
+		if !r.two[t] && (r.want == nil || r.want[t]) {
+			return false
+		}
+	}
+	return true
+}
+
+func (r *anaRun) close() {
+	if r.ix != nil {
+		r.ix.Close()
+	}
+	bagGrants.Lock()
+	bagGrants.held -= r.m.limit
+	bagGrants.Unlock()
+}
+
+// vertices reads the IDs.
+func (r *anaRun) vertices() error {
+	defer r.s.beginRead()()
+	var l []uint64
+	held := int64(0)
+	add := func(id uint64) error {
+		if len(l) == cap(l) {
+			if len(l) >= math.MaxUint32-1 {
+				return anaErr("more than 2^32 vertices")
+			}
+			if err := r.ctx.Err(); err != nil {
+				return err
+			}
+			more := max(1<<12, len(l)/2)
+
+			if err := r.m.need(8 * int64(len(l)+more)); err != nil {
+				return err
+			}
+			l = append(make([]uint64, 0, len(l)+more), l...)
+			r.m.free(held)
+			held = 8 * int64(cap(l))
+		}
+		l = append(l, id)
+		return nil
+	}
+	if r.all {
+		// In parts of as many IDs each, as the graph gives them out; those it did not give lie where they lie.
+		part := make([][]uint64, r.work.Workers*4)
+		step := r.g.st.next[gphVertices]/uint64(len(part)) + 1
+		if err := r.each(len(part), func(_ *anaScratch, i int) error {
+			end := "\x11"
+			if i < len(part)-1 {
+				end = gphVertexKey(uint64(i+1) * step)
+			}
+			n := 0
+			return r.g.each(gphVertexKey(uint64(i)*step), end, func(k string, _ []byte) error {
+				id, rest, ok := gphTakeID(k[1:])
+				if !ok || rest != "" {
+					return gphBad("vertex key %x", k)
+				}
+				if n++; n&0xffff == 0 && r.ctx.Err() != nil {
+					return r.ctx.Err()
+				}
+				if x := &part[i]; len(*x) == cap(*x) {
+					more := max(1<<10, len(*x)/2)
+					if err := r.m.need(8 * int64(more)); err != nil {
+						return err
+					}
+					*x = append(make([]uint64, 0, len(*x)+more), *x...)
+				}
+				part[i] = append(part[i], id)
+				return nil
+			})
+		}); err != nil {
+			return err
+		}
+		sum, had := 0, int64(0)
+		for _, x := range part {
+			sum, had = sum+len(x), had+8*int64(cap(x))
+		}
+		if sum >= math.MaxUint32-1 {
+			return anaErr("more than 2^32 vertices")
+		}
+		if err := r.m.need(8 * int64(sum)); err != nil {
+			return err
+		}
+		l = make([]uint64, 0, sum)
+		for _, x := range part {
+			l = append(l, x...)
+		}
+		r.m.free(had)
+		if uint64(len(l)) != r.g.st.n[0] {
+			return gphBad("%d vertices, its root says %d", len(l), r.g.st.n[0])
+		}
+	} else {
+		for _, n := range r.def.Labels {
+			if err := r.labelled(n, add); err != nil {
+				return err
+			}
+		}
+		if len(r.def.Labels) > 1 {
+			slices.Sort(l)
+			l = slices.Compact(l)
+		}
+	}
+	r.ids.list = l
+	return r.ids.seal(r.m)
+}
+
+// labelled calls fn for the vertices with a label.
+func (r *anaRun) labelled(label uint32, fn func(id uint64) error) error {
+	part := string(gphAppendID([]byte(gphPartLabel), uint64(label)))
+	end, _ := recPrefixEnd(part)
+	return r.g.each(part, end, func(k string, _ []byte) error {
+		id, rest, ok := gphTakeID(k[len(part):])
+		if !ok || rest != "" {
+			return gphBad("label key %x", k)
+		}
+		return fn(id)
+	})
+}
+
+// each calls fn for 0 to n-1, by all workers, until one fails or the run is cancelled.
+func (r *anaRun) each(n int, fn func(sc *anaScratch, i int) error) error {
+	var next atomic.Int64
+	var once sync.Once
+	var failed atomic.Bool
+	var first error
+	one := func(sc *anaScratch) {
+		defer r.s.beginRead()()
+		for !failed.Load() {
+			i := int(next.Add(1)) - 1
+			if i >= n {
+				break
+			}
+			err := r.ctx.Err()
+			if err == nil {
+				err = fn(sc, i)
+			}
+			if err != nil {
+				once.Do(func() { first = err })
+				failed.Store(true)
+			}
+		}
+	}
+	if n == 1 || len(r.sc) == 1 {
+		one(r.sc[0])
+	} else {
+		var wg sync.WaitGroup
+		for _, sc := range r.sc[:min(n, len(r.sc))] {
+			wg.Go(func() { one(sc) })
+		}
+		wg.Wait()
+	}
+	return first
+}
+
+// span is the numbers of the vertices of partition c.
+func (r *anaRun) span(c int) (lo, hi uint32) {
+	return uint32(c << r.bits), uint32(min((c+1)<<r.bits, r.n))
+}
+
+// stored calls fn for the edges of wanted types as the store has them, by their first ends (second: by their second ones) from vertex lo to before hi: near is the end that they are
+// ordered by, far the others, all of one type and lent. types says which ones, nil: all.
+func (r *anaRun) stored(sc *anaScratch, second bool, lo, hi uint32, types []bool, fn func(near uint64, far []uint64) error) error {
+	if lo >= hi {
+		return nil
+	}
+	from, to := r.ids.id(lo), r.ids.id(hi-1)
+	if r.ix != nil {
+		return r.pages(sc, second, from, to, types, fn)
+	}
+	part := gphPartEdge
+	if second {
+		part = gphPartIn
+	}
+	end, _ := recPrefixEnd(string(gphAppendID([]byte(part), to)))
+	it := r.g.rd.view.iter(string(gphAppendID([]byte(part), from)))
+	n := int64(0)
+	defer func() { r.read.Add(n) }()
+	var at gphLink
+	far := sc.far[:0]
+	give := func() error {
+		if sc.far = far; len(far) == 0 {
+			return nil
+		}
+		err := fn(at.from, far)
+		far = far[:0]
+		return err
+	}
+	for it.next() && it.key < end {
+		l, _, ok := gphEnds(it.key[1:]) // the near one comes first in either order
+		if !ok || int(l.typ) >= len(r.two) {
+			return gphBad("edge key %x", it.key)
+		}
+		if n++; types != nil && !types[l.typ] {
+			continue
+		}
+		if l.from != at.from || l.typ != at.typ || len(far) >= anaFar {
+			if err := give(); err != nil {
+				return err
+			}
+			at = l
+		}
+		far = append(far, l.to)
+	}
+	return cmp.Or(it.err(), give())
+}
+
+const anaFar = 1 << 12 // edges given at once, about
+
+// pages is stored from an adjacency index.
+func (r *anaRun) pages(sc *anaScratch, second bool, from, to uint64, types []bool, fn func(near uint64, far []uint64) error) error {
+	var cs []*adjCursor
+	for _, x := range r.ix.runs {
+		c := r.ix.cursor(x, b2i(second))
+		if c.seek(adjEnt{a: from}, false); c.err != nil {
+			return c.err
+		}
+		if c.ok && c.a <= to {
+			cs = append(cs, c)
+		}
+	}
+	n := int64(0)
+	defer func() { r.read.Add(n) }()
+	if len(cs) == 1 && cs[0].p.ops == nil { // the base alone: whole lists
+		c := cs[0]
+		for c.ok && c.a <= to {
+			if int(c.label) >= len(r.typ) {
+				return adjBad("a label that is not there")
+			}
+			l := c.p.lists[c.li] // c is at its first edge
+			if n += int64(l.n); types == nil || types[r.typ[l.label]] {
+				far, x, b := append(sc.far[:0], c.b), c.b, c.p.near[c.at:]
+				for range l.n - 1 {
+					d, k := uint64(b[0]), 1
+					if d >= 0x80 {
+						d, k = binary.Uvarint(b)
+					}
+					b = b[k:]
+					x += d
+					far = append(far, x)
+				}
+				sc.far = far
+				if err := fn(l.a, far); err != nil {
+					return err
+				}
+			}
+			c.list(c.li + 1)
+		}
+		return c.err
+	}
+	var at adjEnt
+	far := sc.far[:0]
+	give := func() error {
+		if sc.far = far; len(far) == 0 {
+			return nil
+		}
+		err := fn(at.a, far)
+		far = far[:0]
+		return err
+	}
+	for len(cs) > 0 {
+		best := cs[0] // the newest run first
+		if len(cs) > 1 {
+			for _, c := range cs[1:] {
+				if c.cmpTo(best) < 0 {
+					best = c
+				}
+			}
+			for _, c := range cs { // older ones have been overruled
+				if c != best && c.cmpTo(best) == 0 {
+					c.next()
+				}
+				if c.err != nil {
+					return c.err
+				}
+			}
+		}
+		if best.p.ops == nil || best.op() != adjGone {
+			if int(best.label) >= len(r.typ) {
+				return adjBad("a label that is not there")
+			}
+			if n++; types == nil || types[r.typ[best.label]] {
+				if best.a != at.a || best.label != at.label || len(far) >= anaFar {
+					if err := give(); err != nil {
+						return err
+					}
+					at = adjEnt{a: best.a, label: best.label}
+				}
+				far = append(far, best.b)
+			}
+		}
+		best.next()
+		for i := 0; i < len(cs); i++ {
+			if c := cs[i]; c.err != nil {
+				return c.err
+			} else if !c.ok || c.a > to {
+				cs = slices.Delete(cs, i, i+1)
+				i--
+			}
+		}
+	}
+	return give()
+}
+
+// lists reads the lists of vertices lo to hi into the scratch: where edges lead, or back: where they come from.
+func (r *anaRun) lists(sc *anaScratch, back bool, lo, hi uint32) (*anaPart, error) {
+	sc.at, sc.to = sc.at[:0], sc.to[:0]
+	pass := func(second bool, types []bool, loops bool) error {
+		return r.stored(sc, second, lo, hi, types, func(near uint64, far []uint64) error {
+			v, ok := r.ids.of(near)
+			if !ok {
+				if r.all {
+					return gphBad("an edge ends at vertex %d, which is not there", near)
+				}
+				return nil
+			}
+			if more := len(sc.to) + len(far) - cap(sc.to); more > 0 {
+				more = max(more, len(sc.to), 1<<10)
+				if err := r.room(int64(8+4*b2i(r.some)) * int64(more)); err != nil { // one partition for each worker is in memory in any case
+					return err
+				}
+				sc.at, sc.to = append(make([]uint32, 0, len(sc.to)+more), sc.at...), append(make([]uint32, 0, len(sc.to)+more), sc.to...)
+			}
+			for _, id := range far {
+				if id == near && !loops {
+					continue
+				}
+				u, ok := r.ids.of(id)
+				if !ok {
+					if r.all {
+						return gphBad("an edge ends at vertex %d, which is not there", id)
+					}
+					continue
+				}
+				sc.at, sc.to = append(sc.at, v-lo), append(sc.to, u)
+			}
+			return nil
+		})
+	}
+	main := back != r.flip
+	if err := pass(main, r.want, true); err != nil {
+		return nil, err
+	}
+	first := len(sc.to)
+	if c := lo >> r.bits; int(hi-lo) == min(1<<r.bits, r.n-int(c<<r.bits)) && lo&(1<<r.bits-1) == 0 && !r.seen[c].Swap(true) {
+		r.edges.Add(uint64(first))
+	}
+	if r.some {
+		if err := pass(!main, r.two, false); err != nil {
+			return nil, err
+		}
+	}
+	p := &sc.p
+	n := int(hi - lo)
+	p.off = slices.Grow(p.off[:0], n+1)[:n+1]
+	clear(p.off)
+	for _, v := range sc.at {
+		p.off[v+1]++
+	}
+	for i := range n {
+		p.off[i+1] += p.off[i]
+	}
+	if first == len(sc.to) {
+		p.to = sc.to
+		return p, nil
+	}
+	sc.mix, sc.pos = slices.Grow(sc.mix[:0], len(sc.to))[:len(sc.to)], append(sc.pos[:0], p.off[:n]...)
+	for i, v := range sc.at { // each list: the first pass, then the second
+		sc.mix[sc.pos[v]] = sc.to[i]
+		sc.pos[v]++
+	}
+	p.to = sc.mix
+	return p, nil
+}
+
+// get gives partition c: the one that stayed, or as it is read into the scratch, and then it stays if there is room.
+func (l *anaLists) get(sc *anaScratch, c int) (*anaPart, error) {
+	lo, hi := l.r.span(c)
+	if p := l.parts[c].Load(); p != nil {
+		if p.pack != nil {
+			return l.r.unpack(sc, p.pack, lo, hi)
+		}
+		return p, nil
+	}
+	p, err := l.r.lists(sc, l.back, lo, hi)
+	if err != nil || l.full.Load() {
+		return p, err
+	}
+	if q := (&anaPart{}); l.r.compact {
+		if q.pack = sc.pack(p, lo); anaForce&8 == 0 && l.r.m.used.Load()+q.bytes() <= l.r.m.limit-l.r.m.limit/8 && l.r.m.take(q.bytes()) {
+			q.pack = slices.Clone(q.pack)
+			l.parts[c].Store(q)
+		} else {
+			l.full.Store(true)
+		}
+		return p, nil
+	}
+	if n := p.bytes(); anaForce&8 != 0 || l.r.m.used.Load()+n > l.r.m.limit-l.r.m.limit/8 || !l.r.m.take(n) { // an eighth is left for lists that grow
+		l.full.Store(true)
+		return p, nil
+	}
+	q := &anaPart{off: slices.Clone(p.off), to: slices.Clone(p.to)}
+	l.parts[c].Store(q) // one worker has a partition at a time
+	return q, nil
+}
+
+// pack codes a partition, whose lists it sorts.
+func (sc *anaScratch) pack(p *anaPart, lo uint32) []byte {
+	b := sc.coded[:0]
+	for i, a := range p.off[:len(p.off)-1] {
+		to := p.to[a:p.off[i+1]]
+		b = binary.AppendUvarint(b, uint64(len(to)))
+		if len(to) == 0 {
+			continue
+		}
+		slices.Sort(to)
+		b = binary.AppendUvarint(b, adjZig(uint64(lo)+uint64(i), uint64(to[0])))
+		for j, x := range to[1:] {
+			b = binary.AppendUvarint(b, uint64(x-to[j]))
+		}
+	}
+	sc.coded = b
+	return b
+}
+
+// unpack reads what pack wrote into the scratch.
+func (r *anaRun) unpack(sc *anaScratch, b []byte, lo, hi uint32) (*anaPart, error) {
+	p := &sc.p
+	p.off, p.to = append(p.off[:0], 0), sc.to[:0]
+	next := func() uint64 {
+		x := uint64(b[0])
+		if b = b[1:]; x < 0x80 {
+			return x
+		}
+		for s := 7; ; s += 7 {
+			c := b[0]
+			b = b[1:]
+			if x = x&^(1<<s) | uint64(c)<<s; c < 0x80 {
+				return x
+			}
+		}
+	}
+	for v := lo; v < hi; v++ {
+		n := int(next())
+		if n > 0 {
+			if more := len(p.to) + n - cap(p.to); more > 0 {
+				more = max(more, len(p.to), 1<<10)
+				if err := r.room(int64(8+4*b2i(r.some)) * int64(more)); err != nil {
+					return nil, err
+				}
+				p.to = append(make([]uint32, 0, len(p.to)+more), p.to...)
+				sc.to, sc.at = p.to, make([]uint32, 0, cap(p.to))
+			}
+			z := next()
+			u := v + uint32(int64(z>>1)^-int64(z&1))
+			p.to = append(p.to, u)
+			for range n - 1 {
+				if x := b[0]; x < 0x80 {
+					u += uint32(x)
+					b = b[1:]
+				} else {
+					u += uint32(next())
+				}
+				p.to = append(p.to, u)
+			}
+		}
+		p.off = append(p.off, uint32(len(p.to)))
+	}
+	return p, nil
+}
+
+// room takes memory that a worker cannot do without: partitions that stayed go for it.
+func (r *anaRun) room(n int64) error {
+	for !r.m.take(n) {
+		gone := false
+		for _, l := range []*anaLists{r.in, r.out} {
+			l.full.Store(true)
+			for i := range l.parts {
+				p := l.parts[len(l.parts)-1-i].Load()
+				if p == nil || p.w != nil || p.frac != nil || !l.parts[len(l.parts)-1-i].CompareAndSwap(p, nil) {
+					continue
+				}
+				r.m.free(p.bytes())
+				gone = true
+				break
+			}
+		}
+		if !gone {
+			return r.m.need(n)
+		}
+	}
+	return nil
+}
+
+// whole: all partitions are in memory.
+func (l *anaLists) whole() bool {
+	for i := range l.parts {
+		if l.parts[i].Load() == nil {
+			return false
+		}
+	}
+	return true
+}
+
+func (l *anaLists) drop() {
+	for i := range l.parts {
+		if p := l.parts[i].Swap(nil); p != nil {
+			l.r.m.free(p.bytes())
+		}
+	}
+}
+
+// weigh reads all edges with their weights and makes the partitions of both directions, which all stay.
+func (r *anaRun) weigh() error {
+	f, ok := r.g.def.side[gphEdges].byID(r.def.Weight)
+	if !ok {
+		return gphBad("property %d is not there", r.def.Weight)
+	}
+	field := r.g.def.side[gphEdges].Fields[f]
+	type raw struct {
+		at, to []uint32 // at: in the partition
+		w      []float64
+		two    []bool
+	}
+	rows := make([]raw, r.part)
+	held := atomic.Int64{}
+	defer func() { r.m.free(held.Load()) }()
+	need := func(n int64) error {
+		err := r.m.need(n)
+		if err == nil {
+			held.Add(n)
+		}
+		return err
+	}
+	each := int64(16 + b2i(r.some))
+	err := r.each(r.part, func(sc *anaScratch, c int) error {
+		sel, err := r.g.pick(gphEdges, []string{field.Name}, false)
+		if err != nil {
+			return err
+		}
+		x := &rows[c]
+		lo, hi := r.span(c)
+		end, _ := recPrefixEnd(string(gphAppendID([]byte(gphPartEdge), r.ids.id(hi-1))))
+		it := r.g.rd.view.iter(string(gphAppendID([]byte(gphPartEdge), r.ids.id(lo))))
+		var e GraphEdge
+		n := int64(0)
+		defer func() { r.read.Add(n) }()
+		for it.next() && it.key < end {
+			n++
+			l, err := gphLinkOf(it.key)
+			if err != nil {
+				return err
+			}
+			if int(l.typ) >= len(r.two) {
+				return gphBad("edge %d has a type that the schema lacks", l.id)
+			}
+			if r.want != nil && !r.want[l.typ] {
+				continue
+			}
+			a, ok := r.ids.of(l.from)
+			b, ok2 := r.ids.of(l.to)
+			if !ok || !ok2 {
+				if r.all {
+					return gphBad("an end of edge %d is not there", l.id)
+				}
+				continue
+			}
+			if err := sel.edge(it.key, it.val, &e); err != nil {
+				return err
+			}
+			v := &e.Values[0]
+			if v.State != TypedPresent {
+				return fmt.Errorf("%w: edge %d has no value of %q", errAnaWeight, l.id, field.Name)
+			}
+			w := anaWeightOf(field.Type, v)
+			if !(w >= 0) || math.IsInf(w, 0) {
+				return fmt.Errorf("%w: %q of edge %d is %v", errAnaWeight, field.Name, l.id, w)
+			}
+			if len(x.to) == cap(x.to) {
+				more := max(len(x.to)/2, 1<<10)
+				if err := need(each * int64(more)); err != nil {
+					return err
+				}
+				x.at, x.to, x.w = slices.Grow(x.at, more), slices.Grow(x.to, more), slices.Grow(x.w, more)
+				if r.some {
+					x.two = slices.Grow(x.two, more)
+				}
+			}
+			x.at, x.to, x.w = append(x.at, a-lo), append(x.to, b), append(x.w, w+0) // -0 is 0
+			if r.some {
+				x.two = append(x.two, r.two[l.typ] && a != b)
+			}
+		}
+		return it.err()
+	})
+	if err != nil {
+		return err
+	}
+	for i := range rows {
+		r.edges.Add(uint64(len(rows[i].to)))
+	}
+	// Each list has the edges as they are stored first and then those that lead back, both in the order of the graph: sums over a list do not depend on workers.
+	both := [2]*anaLists{r.out, r.in} // by first ends, by second ones
+	if r.flip {
+		both[0], both[1] = both[1], both[0]
+	}
+	for side, l := range both {
+		if side == 1 && both[0] == both[1] {
+			break
+		}
+		n, err := anaMake[uint32](r.m, r.n)
+		if err != nil {
+			return err
+		}
+		walk := func(fn func(v, u uint32, w float64)) {
+			for _, back := range []bool{side == 1, side == 0} {
+				if back != (side == 1) && !r.some {
+					continue
+				}
+				for c := range rows {
+					x := &rows[c]
+					base := uint32(c << r.bits)
+					for i, a := range x.at {
+						if back != (side == 1) && !x.two[i] {
+							continue
+						}
+						if a += base; back {
+							fn(x.to[i], a, x.w[i])
+						} else {
+							fn(a, x.to[i], x.w[i])
+						}
+					}
+				}
+			}
+		}
+		walk(func(v, _ uint32, _ float64) { n[v]++ })
+		ps := make([]*anaPart, r.part)
+		for c := range ps {
+			lo, hi := r.span(c)
+			p := &anaPart{off: make([]uint32, hi-lo+1)}
+			sum := uint64(0)
+			for v := lo; v < hi; v++ {
+				p.off[v-lo] = uint32(sum)
+				sum += uint64(n[v])
+				n[v] = p.off[v-lo]
+			}
+			if sum > math.MaxUint32 {
+				return anaErr("more than 2^32 edges at %d vertices", hi-lo)
+			}
+			p.off[hi-lo] = uint32(sum)
+			if err := r.m.need(4*int64(len(p.off)) + 12*int64(sum) + 128); err != nil {
+				return err
+			}
+			p.to, p.w = make([]uint32, sum), make([]float64, sum)
+			ps[c] = p
+		}
+		if err := r.ctx.Err(); err != nil {
+			return err
+		}
+		walk(func(v, u uint32, w float64) {
+			p := ps[v>>r.bits]
+			p.to[n[v]], p.w[n[v]] = u, w
+			n[v]++
+		})
+		r.m.free(4 * int64(r.n))
+		for c, p := range ps {
+			l.parts[c].Store(p)
+		}
+	}
+	return nil
+}
+
+// anaWeightOf is a number as float64, rounded to the nearest.
+func anaWeightOf(t TypedType, v *TypedValue) float64 {
+	switch t.Kind {
+	case TypedFloat32, TypedFloat64:
+		return v.F
+	case TypedDecimal:
+		return relToFloat(v.Num, int(t.Scale))
+	}
+	return relToFloat(v.Num, 0)
+}
+
+// ---- sets of vertices ---------------------------------------------------------------------------
+
+// anaSet is a set of vertices. Workers may add to it at the same time.
+type anaSet struct {
+	w   []uint64
+	any []atomic.Bool // by partition
+	r   *anaRun
+}
+
+func (r *anaRun) set() (*anaSet, error) {
+	w, err := anaMake[uint64](r.m, (r.n+63)/64)
+	return &anaSet{w, make([]atomic.Bool, r.part), r}, err
+}
+
+func (x *anaSet) has(v uint32) bool { return x.w[v>>6]&(1<<(v&63)) != 0 }
+
+// add says whether v was not there.
+func (x *anaSet) add(v uint32) bool {
+	w, bit := &x.w[v>>6], uint64(1)<<(v&63)
+	if atomic.LoadUint64(w)&bit != 0 || atomic.OrUint64(w, bit)&bit != 0 {
+		return false
+	}
+	if a := &x.any[v>>x.r.bits]; !a.Load() {
+		a.Store(true)
+	}
+	return true
+}
+
+// words are those of partition c.
+func (x *anaSet) words(c int) []uint64 {
+	lo, hi := x.r.span(c)
+	return x.w[lo>>6 : (hi+63)>>6]
+}
+
+// take appends the members in partition c and takes them out.
+func (x *anaSet) take(c int, l []uint32) []uint32 {
+	if !x.any[c].Load() {
+		return l
+	}
+	x.any[c].Store(false)
+	base := uint32(c << x.r.bits)
+	ws := x.words(c)
+	for i := range ws {
+		for w := atomic.SwapUint64(&ws[i], 0); w != 0; w &= w - 1 {
+			l = append(l, base+uint32(i<<6+bits.TrailingZeros64(w)))
+		}
+	}
+	return l
+}
+
+func (x *anaSet) empty() bool {
+	for i := range x.any {
+		if x.any[i].Load() {
+			return false
+		}
+	}
+	return true
+}
+
+func (x *anaSet) len() (n int) {
+	for c := range x.any {
+		if x.any[c].Load() {
+			for _, w := range x.words(c) {
+				n += bits.OnesCount64(w)
+			}
+		}
+	}
+	return n
+}
+
+// expand calls fn with the lists of some vertices of partition c.
+func (r *anaRun) expand(sc *anaScratch, l *anaLists, c int, vs []uint32, fn func(v uint32, to []uint32, w []float64) error) error {
+	if len(vs) == 0 {
+		return nil
+	}
+	lo, hi := r.span(c)
+	// A partition is read whole once it would have cost no more to do so at first; if it will not stay, only where that is less now.
+	some := len(vs) * anaSeek / 2
+	if !l.full.Load() {
+		some = int(l.spent[c].Add(int32(len(vs)))) * anaSeek
+	}
+	if l.parts[c].Load() == nil && some < int(hi-lo) {
+		for _, v := range vs {
+			p, err := r.lists(sc, l.back, v, v+1)
+			if err == nil {
+				sc.visits += int64(len(p.to))
+				err = fn(v, p.to, nil)
+			}
+			if err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	p, err := l.get(sc, c)
+	if err != nil {
+		return err
+	}
+	for _, v := range vs {
+		a, b := p.off[v-lo], p.off[v-lo+1]
+		sc.visits += int64(b - a)
+		var w []float64
+		if p.w != nil {
+			w = p.w[a:b]
+		}
+		if err := fn(v, p.to[a:b], w); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// sources are the numbers of the vertices that a run begins at, ascending.
+func (r *anaRun) sources() (l []uint32, err error) {
+	for _, id := range r.def.Sources {
+		v, ok := r.ids.of(id)
+		if !ok {
+			return nil, fmt.Errorf("%w: %d", errAnaNoVertex, id)
+		}
+		l = append(l, v)
+	}
+	if r.def.SourceLabel != 0 {
+		defer r.s.beginRead()()
+		if err := r.labelled(r.def.SourceLabel, func(id uint64) error {
+			if v, ok := r.ids.of(id); ok {
+				if len(l) == cap(l) {
+					if err := r.m.need(4 * int64(max(len(l), 1<<10))); err != nil {
+						return err
+					}
+					l = slices.Grow(l, max(len(l), 1<<10))
+				}
+				l = append(l, v)
+			}
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+	}
+	slices.Sort(l)
+	return slices.Compact(l), nil
+}
+
+// ---- components --------------------------------------------------------------------------------------
+
+// weak joins the ends of each edge. A root is always the least of its set, so it is the answer, whoever comes first.
+func (r *anaRun) weak() ([]uint32, error) {
+	up, err := anaMake[uint32](r.m, r.n)
+	if err != nil {
+		return nil, err
+	}
+	for i := range up {
+		up[i] = uint32(i)
+	}
+	find := func(v uint32) uint32 {
+		for {
+			p := atomic.LoadUint32(&up[v])
+			if p == v {
+				return v
+			}
+			g := atomic.LoadUint32(&up[p])
+			if g != p {
+				atomic.CompareAndSwapUint32(&up[v], p, g)
+			}
+			v = g
+		}
+	}
+	r.work.Passes++
+	if err := r.each(r.part, func(sc *anaScratch, c int) error {
+		lo, hi := r.span(c)
+		n := uint64(0)
+		err := r.stored(sc, false, lo, hi, r.want, func(near uint64, far []uint64) error {
+			a, ok := r.ids.of(near)
+			for _, id := range far {
+				b, ok2 := r.ids.of(id)
+				if !ok || !ok2 {
+					if r.all {
+						return gphBad("an end of an edge from %d to %d is not there", near, id)
+					}
+					continue
+				}
+				n++
+				for x, y := a, b; ; {
+					if x, y = find(x), find(y); x == y {
+						break
+					}
+					if x < y {
+						x, y = y, x
+					}
+					if atomic.CompareAndSwapUint32(&up[x], x, y) {
+						break
+					}
+				}
+			}
+			return nil
+		})
+		sc.visits += int64(n)
+		r.edges.Add(n)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	return up, r.each(r.part, func(_ *anaScratch, c int) error {
+		lo, hi := r.span(c)
+		for v := lo; v < hi; v++ {
+			atomic.StoreUint32(&up[v], find(v))
+		}
+		return nil
+	})
+}
+
+// strong gives each vertex the least one of its component.
+func (r *anaRun) strong() ([]uint32, error) {
+	r.work.Passes++
+	if anaForce&1 == 0 && !r.compact && r.m.take(24*int64(r.n)) {
+		if err := r.each(r.part, func(sc *anaScratch, c int) error {
+			if r.out.full.Load() {
+				return nil
+			}
+			_, err := r.out.get(sc, c)
+			return err
+		}); err != nil {
+			return nil, err
+		}
+		if r.out.whole() {
+			return r.tarjan()
+		}
+		r.m.free(24 * int64(r.n))
+	}
+	return r.spread()
+}
+
+// tarjan has all lists in memory, and place for six numbers for each vertex.
+func (r *anaRun) tarjan() ([]uint32, error) {
+	buf := make([]uint32, 6*r.n)
+	num, low, comp, stack, path, next := buf[:r.n], buf[r.n:2*r.n], buf[2*r.n:3*r.n], buf[3*r.n:3*r.n:4*r.n], buf[4*r.n:4*r.n:5*r.n], buf[5*r.n:]
+	for i := range comp {
+		comp[i] = anaNone
+	}
+	parts := make([]*anaPart, r.part)
+	visits := int64(0)
+	for c := range parts {
+		parts[c] = r.out.parts[c].Load()
+		visits += int64(len(parts[c].to))
+	}
+	mask := uint32(1)<<r.bits - 1
+	seen, tick := uint32(0), 0
+	for s := range uint32(r.n) {
+		if num[s] != 0 {
+			continue
+		}
+		for path = append(path, s); len(path) > 0; {
+			if tick++; tick&0xfffff == 0 && r.ctx.Err() != nil {
+				return nil, r.ctx.Err()
+			}
+			v := path[len(path)-1]
+			if num[v] == 0 {
+				seen++
+				num[v], low[v] = seen, seen
+				stack = append(stack, v)
+			}
+			p := parts[v>>r.bits]
+			to := p.to[p.off[v&mask]:p.off[v&mask+1]]
+			i := next[v]
+			for ; int(i) < len(to); i++ {
+				u := to[i]
+				if num[u] == 0 {
+					break
+				}
+				if comp[u] == anaNone {
+					low[v] = min(low[v], low[u]) // of a vertex that is done, or on the path: either way in the same component
+				}
+			}
+			if int(i) < len(to) {
+				next[v] = i // u is looked at again when it is done
+				path = append(path, to[i])
+				continue
+			}
+			path = path[:len(path)-1]
+			if low[v] != num[v] {
+				continue
+			}
+			k, least := len(stack), v
+			for {
+				k--
+				least = min(least, stack[k])
+				if stack[k] == v {
+					break
+				}
+			}
+			for _, u := range stack[k:] {
+				comp[u] = least
+			}
+			stack = stack[:k]
+		}
+	}
+	r.sc[0].visits += visits
+	return comp, nil
+}
+
+// spread finds strong components by passes over the lists, in the memory of a few numbers for each vertex.
+//
+// Until none is left: vertices that no edge from others leads to, or none leads on from, are their own components. Then the least number spreads along the edges: a vertex gets that of the least vertex
+// it can be reached from. Of those with one number the ones that reach that vertex are its component.
+func (r *anaRun) spread() ([]uint32, error) {
+	comp, err := anaMake[uint32](r.m, r.n)
+	if err != nil {
+		return nil, err
+	}
+	color, err := anaMake[uint32](r.m, r.n)
+	if err != nil {
+		return nil, err
+	}
+	for i := range comp {
+		comp[i] = anaNone
+	}
+	entered, err := r.set()
+	if err != nil {
+		return nil, err
+	}
+	left := make([]atomic.Int64, r.part) // vertices without a component
+	for c := range left {
+		lo, hi := r.span(c)
+		left[c].Store(int64(hi - lo))
+	}
+	dirty := make([]atomic.Bool, r.part)
+	pass := func(only []atomic.Bool, fn func(sc *anaScratch, c int, p *anaPart, lo, hi uint32) error) error {
+		r.work.Passes++
+		return r.each(r.part, func(sc *anaScratch, c int) error {
+			if left[c].Load() == 0 || only != nil && !only[c].Swap(false) {
+				return nil
+			}
+			p, err := r.out.get(sc, c)
+			if err != nil {
+				return err
+			}
+			sc.visits += int64(len(p.to))
+			lo, hi := r.span(c)
+			return fn(sc, c, p, lo, hi)
+		})
+	}
+	alone := func(v uint32) bool { return atomic.LoadUint32(&comp[v]) == anaNone }
+	done := func(c int, v, to uint32) { atomic.StoreUint32(&comp[v], to); left[c].Add(-1) }
+	for {
+		// Trimming, while it is worth a pass.
+		for {
+			clear(entered.w)
+			var cut atomic.Int64
+			if err := pass(nil, func(_ *anaScratch, c int, p *anaPart, lo, hi uint32) error {
+				for v := lo; v < hi; v++ {
+					if !alone(v) {
+						continue
+					}
+					on := false
+					for _, u := range p.to[p.off[v-lo]:p.off[v-lo+1]] {
+						if u != v && alone(u) {
+							on = true
+							entered.add(u)
+						}
+					}
+					if !on {
+						done(c, v, v)
+						cut.Add(1)
+					}
+				}
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+			all := int64(0)
+			for c := range left {
+				if left[c].Load() == 0 {
+					continue
+				}
+				lo, hi := r.span(c)
+				for v := lo; v < hi; v++ { // whom an edge entered that was cut in the same pass counts as entered: the next pass finds it
+					if comp[v] == anaNone && !entered.has(v) {
+						done(c, v, v)
+						cut.Add(1)
+					}
+				}
+				all += left[c].Load()
+			}
+			if all == 0 {
+				return comp, nil
+			}
+			if cut.Load() <= all/16 {
+				break
+			}
+		}
+		for c := range dirty {
+			dirty[c].Store(left[c].Load() > 0)
+		}
+		for i := range color {
+			color[i] = uint32(i)
+		}
+		for again := true; again; {
+			if err := pass(dirty, func(_ *anaScratch, c int, p *anaPart, lo, hi uint32) error {
+				for more := true; more; { // within a partition at once
+					more = false
+					for v := lo; v < hi; v++ {
+						if !alone(v) {
+							continue
+						}
+						x := atomic.LoadUint32(&color[v])
+						for _, u := range p.to[p.off[v-lo]:p.off[v-lo+1]] {
+							if !alone(u) {
+								continue
+							}
+							for {
+								y := atomic.LoadUint32(&color[u])
+								if y <= x {
+									break
+								}
+								if atomic.CompareAndSwapUint32(&color[u], y, x) {
+									if d := int(u >> r.bits); d != c {
+										dirty[d].Store(true)
+									} else if u < v {
+										more = true
+									}
+									break
+								}
+							}
+						}
+					}
+				}
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+			again = false
+			for c := range dirty {
+				again = again || dirty[c].Load()
+			}
+		}
+		for v := range uint32(r.n) {
+			if comp[v] == anaNone && color[v] == v {
+				done(int(v>>r.bits), v, v)
+			}
+		}
+		for {
+			var found atomic.Int64
+			if err := pass(nil, func(_ *anaScratch, c int, p *anaPart, lo, hi uint32) error {
+				for more := true; more; {
+					more = false
+					for v := hi; v > lo; {
+						if v--; !alone(v) {
+							continue
+						}
+						x := color[v]
+						for _, u := range p.to[p.off[v-lo]:p.off[v-lo+1]] {
+							if color[u] == x && atomic.LoadUint32(&comp[u]) == x {
+								done(c, v, x)
+								found.Add(1)
+								more = true
+								break
+							}
+						}
+					}
+				}
+				return nil
+			}); err != nil {
+				return nil, err
+			}
+			if found.Load() == 0 {
+				break
+			}
+		}
+	}
+}
+
+// ---- levels and distances -----------------------------------------------------------------------------------
+
+// levels counts edges from the sources on.
+func (r *anaRun) levels() ([]uint32, error) {
+	level, err := anaMake[uint32](r.m, r.n)
+	if err != nil {
+		return nil, err
+	}
+	for i := range level {
+		level[i] = anaNone
+	}
+	src, err := r.sources()
+	if err != nil {
+		return nil, err
+	}
+	var s [3]*anaSet // seen, the frontier, the next one
+	for i := range s {
+		if s[i], err = r.set(); err != nil {
+			return nil, err
+		}
+	}
+	seen, now, next := s[0], s[1], s[2]
+	for _, v := range src {
+		level[v] = 0
+		seen.add(v)
+		now.add(v)
+	}
+	for d := uint32(1); !now.empty() && (r.def.Depth == 0 || d <= r.def.Depth); d++ {
+		r.work.Passes++
+		// The other end is asked only where its lists are at hand: of edges that lead both ways, or read before.
+		pull := anaForce&4 != 0 || anaForce&2 == 0 && r.in == r.out && r.in.whole() && now.len()*anaPull > r.n
+		if pull {
+			r.work.Pulls++
+			err = r.each(r.part, func(sc *anaScratch, c int) error {
+				lo, hi := r.span(c)
+				var p *anaPart
+				ws := seen.words(c)
+				for i := range ws {
+					w := ^atomic.LoadUint64(&ws[i])
+					for ; w != 0; w &= w - 1 {
+						v := lo + uint32(i<<6+bits.TrailingZeros64(w))
+						if v >= hi {
+							break
+						}
+						if p == nil {
+							var err error
+							if p, err = r.in.get(sc, c); err != nil {
+								return err
+							}
+						}
+						for _, u := range p.to[p.off[v-lo]:p.off[v-lo+1]] {
+							if sc.visits++; now.has(u) {
+								level[v] = d
+								next.add(v)
+								break
+							}
+						}
+					}
+				}
+				return nil
+			})
+			for c := range next.any {
+				if next.any[c].Load() {
+					for i, w := range next.words(c) {
+						seen.words(c)[i] |= w
+					}
+					seen.any[c].Store(true)
+				}
+			}
+			clear(now.w)
+			for c := range now.any {
+				now.any[c].Store(false)
+			}
+		} else {
+			err = r.each(r.part, func(sc *anaScratch, c int) error {
+				sc.vs = now.take(c, sc.vs[:0])
+				return r.expand(sc, r.out, c, sc.vs, func(_ uint32, to []uint32, _ []float64) error {
+					for _, u := range to {
+						if seen.add(u) {
+							level[u] = d
+							next.add(u)
+						}
+					}
+					return nil
+				})
+			})
+		}
+		if err != nil {
+			return nil, err
+		}
+		now, next = next, now
+	}
+	return level, nil
+}
+
+// distances adds up weights from the sources on. Vertices wait until the bound of the moment has reached them, so that few go on with a distance that is not their last.
+func (r *anaRun) distances() ([]uint64, error) {
+	if err := r.weigh(); err != nil {
+		return nil, err
+	}
+	if r.in != r.out {
+		r.in.drop()
+	}
+	dist, err := anaMake[uint64](r.m, r.n) // of floats, not negative: their bits order as they do
+	if err != nil {
+		return nil, err
+	}
+	for i := range dist {
+		dist[i] = math.MaxUint64
+	}
+	src, err := r.sources()
+	if err != nil {
+		return nil, err
+	}
+	var s [3]*anaSet
+	for i := range s {
+		if s[i], err = r.set(); err != nil {
+			return nil, err
+		}
+	}
+	now, next, later := s[0], s[1], s[2]
+	for _, v := range src {
+		dist[v] = 0
+		now.add(v)
+	}
+	step, n := 0.0, 0.0
+	for c := range r.out.parts {
+		for _, w := range r.out.parts[c].Load().w {
+			step += w
+			n++
+		}
+	}
+	step = step / max(n, 1) * anaStep // what is rounded here changes the order of work alone
+	for bound := step; ; {
+		for !now.empty() {
+			r.work.Passes++
+			if err := r.each(r.part, func(sc *anaScratch, c int) error {
+				sc.vs = now.take(c, sc.vs[:0])
+				return r.expand(sc, r.out, c, sc.vs, func(v uint32, to []uint32, w []float64) error {
+					d := math.Float64frombits(atomic.LoadUint64(&dist[v]))
+					if d > bound {
+						later.add(v)
+						return nil
+					}
+					for i, u := range to {
+						x := d + w[i]
+						b := math.Float64bits(x)
+						for {
+							old := atomic.LoadUint64(&dist[u])
+							if old <= b {
+								break
+							}
+							if math.IsInf(x, 0) {
+								return fmt.Errorf("%w: a distance is beyond all floats", errAnaRange)
+							}
+							if atomic.CompareAndSwapUint64(&dist[u], old, b) {
+								if x > bound {
+									later.add(u)
+								} else {
+									next.add(u)
+								}
+								break
+							}
+						}
+					}
+					return nil
+				})
+			}); err != nil {
+				return nil, err
+			}
+			now, next = next, now
+		}
+		if later.empty() {
+			return dist, nil
+		}
+		least := math.Inf(1)
+		for c := range later.any {
+			if !later.any[c].Load() {
+				continue
+			}
+			lo, _ := r.span(c)
+			for i, w := range later.words(c) {
+				for ; w != 0; w &= w - 1 {
+					least = min(least, math.Float64frombits(dist[lo+uint32(i<<6+bits.TrailingZeros64(w))]))
+				}
+			}
+		}
+		bound = max(bound, least) + step
+		now, later = later, now
+	}
+}
+
+// ---- ranks -----------------------------------------------------------------------------------------------------
+
+// anaPart64 is x * f / 2^63, rounded down.
+func anaPart64(x, f uint64) uint64 {
+	hi, lo := bits.Mul64(x, f)
+	return hi<<1 | lo>>63
+}
+
+// anaUp is x parts of 2^63 as a float, not less than it is; x is below 2^127.
+func anaUp(hi, lo uint64) float64 {
+	return math.Nextafter((float64(hi)*(1<<64)+float64(lo))/anaOne, math.Inf(1))
+}
+
+func (r *anaRun) pagerank(o *AnalyticsOutcome) ([]uint64, error) {
+	x, err := anaMake[uint64](r.m, r.n)
+	if err != nil || r.n == 0 {
+		o.End = "converged"
+		return x, err
+	}
+	y, err := anaMake[uint64](r.m, r.n)
+	if err != nil {
+		return nil, err
+	}
+	gives, err := anaMake[uint64](r.m, r.n) // what a vertex gives along each of its edges, or with weights along all
+	if err != nil {
+		return nil, err
+	}
+	deg, err := anaMake[uint32](r.m, r.n)
+	if err != nil {
+		return nil, err
+	}
+	src, err := r.sources()
+	if err != nil {
+		return nil, err
+	}
+	if r.def.SourceLabel != 0 && len(src) == 0 {
+		return nil, fmt.Errorf("%w: none has the label", errAnaNoVertex)
+	}
+	weighted := r.def.Weight != 0
+	edges, most := uint64(0), uint32(0)
+	r.work.Passes++
+	if weighted {
+		if err := r.shares(deg); err != nil {
+			return nil, err
+		}
+	}
+	if err := r.each(r.part, func(sc *anaScratch, c int) error {
+		p, err := r.in.get(sc, c)
+		if err != nil {
+			return err
+		}
+		sc.visits += int64(len(p.to))
+		atomic.AddUint64(&edges, uint64(len(p.to)))
+		if !weighted {
+			for _, u := range p.to {
+				if atomic.AddUint32(&deg[u], 1) == math.MaxUint32 {
+					return anaErr("a vertex with 2^32 edges")
+				}
+			}
+		}
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	for _, d := range deg {
+		most = max(most, d)
+	}
+	// What rounding does in one step: every edge and every vertex loses less than a part, and what is lost is given out elsewhere. Of weights, each share of a sum of up to most floats is a little off, too.
+	wrong := 2*edges + 4*uint64(r.n)
+	if weighted {
+		wrong += (uint64(most) + 4) << 12
+	}
+	d := uint64(r.def.Damping * anaOne) // exact: a float from 1/1024 on has no smaller parts
+	rest := 1 - r.def.Damping
+	if least := anaUp(0, wrong) / rest; least*2 > r.def.Tolerance {
+		return nil, anaErr("a tolerance below %.3g cannot be proven for this graph", least*2)
+	}
+	// What is missing in sum goes to all, or to the sources: as much to each, and the parts that are left over to the first ones.
+	to := uint64(r.n)
+	if src != nil {
+		to = uint64(len(src))
+	}
+	extra := func(i, sum uint64) uint64 { return (anaOne-sum)/to + uint64(b2i(i < (anaOne-sum)%to)) }
+	if src == nil {
+		for v := range x {
+			x[v] = extra(uint64(v), 0)
+		}
+	}
+	for i, v := range src {
+		x[v] = extra(uint64(i), 0)
+	}
+	sums := make([]struct{ in, hi, lo uint64 }, r.part)
+	for {
+		o.Rounds++
+		r.work.Passes++
+		if err := r.each(r.part, func(_ *anaScratch, c int) error {
+			lo, hi := r.span(c)
+			for v := lo; v < hi; v++ {
+				if gives[v] = anaPart64(x[v], d); !weighted && deg[v] > 0 {
+					gives[v] /= uint64(deg[v])
+				}
+			}
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		if err := r.each(r.part, func(sc *anaScratch, c int) error {
+			p, err := r.in.get(sc, c)
+			if err != nil {
+				return err
+			}
+			sc.visits += int64(len(p.to))
+			lo, _ := r.span(c)
+			all := uint64(0)
+			for i, from := range p.off[:len(p.off)-1] {
+				sum := uint64(0)
+				if weighted {
+					for j, u := range p.to[from:p.off[i+1]] {
+						sum += anaPart64(gives[u], p.frac[int(from)+j])
+					}
+				} else {
+					for _, u := range p.to[from:p.off[i+1]] {
+						sum += gives[u]
+					}
+				}
+				y[int(lo)+i] = sum
+				all += sum
+			}
+			sums[c].in = all
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		in := uint64(0)
+		for c := range sums {
+			in += sums[c].in
+		}
+		if in > anaOne {
+			return nil, fmt.Errorf("%w: ranks add up to more than one", errAnaRange)
+		}
+		each, more := (anaOne-in)/to, uint32((anaOne-in)%to)
+		if src != nil {
+			for i, v := range src {
+				y[v] += extra(uint64(i), in)
+			}
+			each, more = 0, 0
+		}
+		if err := r.each(r.part, func(_ *anaScratch, c int) error {
+			lo, hi := r.span(c)
+			a, b := uint64(0), uint64(0)
+			for v := lo; v < hi; v++ {
+				if y[v] += each; v < more {
+					y[v]++
+				}
+				var c uint64
+				b, c = bits.Add64(b, max(x[v], y[v])-min(x[v], y[v]), 0)
+				a += c
+			}
+			sums[c].hi, sums[c].lo = a, b
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		hi, lo := uint64(0), uint64(0)
+		for c := range sums {
+			var more uint64
+			lo, more = bits.Add64(lo, sums[c].lo, 0)
+			hi += sums[c].hi + more
+		}
+		x, y = y, x
+		o.Change = anaUp(hi, lo)
+		o.Error = math.Nextafter((float64(r.def.Damping*o.Change)+anaUp(0, wrong))/rest, math.Inf(1)) * (1 + 0x1p-50)
+		if o.Error <= r.def.Tolerance {
+			o.End = "converged"
+			return x, nil
+		}
+		if o.Rounds >= r.def.Iterations {
+			if o.End = "iterations"; !r.def.Partial {
+				return nil, fmt.Errorf("%w: after %d steps they may be %.3g off, %.3g is allowed", errAnaPartial, o.Rounds, o.Error, r.def.Tolerance)
+			}
+			return x, nil
+		}
+	}
+}
+
+// shares reads weights and puts in their place which part of a vertex's rank goes along an edge. deg gets the number of its edges, if any of them has a weight.
+func (r *anaRun) shares(deg []uint32) error {
+	if err := r.weigh(); err != nil {
+		return err
+	}
+	total, err := anaMake[float64](r.m, r.n)
+	if err != nil {
+		return err
+	}
+	defer r.m.free(8 * int64(r.n))
+	if err := r.each(r.part, func(_ *anaScratch, c int) error {
+		p := r.out.parts[c].Load()
+		lo, hi := r.span(c)
+		for v := lo; v < hi; v++ {
+			a, b := p.off[v-lo], p.off[v-lo+1]
+			sum := 0.0
+			for _, w := range p.w[a:b] {
+				sum += w
+			}
+			if math.IsInf(sum, 0) {
+				return fmt.Errorf("%w: the weights at vertex %d add up to more than a float", errAnaRange, r.ids.id(v))
+			}
+			if total[v] = sum; sum > 0 {
+				deg[v] = b - a
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	if r.in != r.out {
+		r.out.drop()
+	}
+	return r.each(r.part, func(_ *anaScratch, c int) error {
+		p := r.in.parts[c].Load()
+		frac := make([]uint64, len(p.to))
+		for i, u := range p.to {
+			if t := total[u]; t > 0 {
+				frac[i] = uint64(float64(p.w[i]/t) * anaOne) // those of a vertex may add up to a little more than one: damping leaves room for it
+			}
+		}
+		r.in.parts[c].Store(&anaPart{off: p.off, to: p.to, frac: frac})
+		return nil
+	})
+}
+
+// ---- products ------------------------------------------------------------------------------------------------------
+
+// anaEmit is what a push has for a vertex.
+type anaEmit struct {
+	to uint32
+	x  uint64
+}
+
+// multiply is x times the matrix, steps times. Values are counts, or the bits of floats.
+func (r *anaRun) multiply() (x []uint64, has *anaSet, err error) {
+	weighted := r.def.Weight != 0
+	if weighted {
+		if err := r.weigh(); err != nil {
+			return nil, nil, err
+		}
+		if err := r.neighbours(); err != nil {
+			return nil, nil, err
+		}
+	}
+	if x, err = anaMake[uint64](r.m, r.n); err != nil {
+		return nil, nil, err
+	}
+	y, err := anaMake[uint64](r.m, r.n)
+	if err != nil {
+		return nil, nil, err
+	}
+	src, err := r.sources()
+	if err != nil {
+		return nil, nil, err
+	}
+	var s [2]*anaSet
+	for i := range s {
+		if s[i], err = r.set(); err != nil {
+			return nil, nil, err
+		}
+	}
+	now, next := s[0], s[1]
+	one := uint64(0) // of least
+	if r.def.Semiring == anaCount {
+		if one = 1; weighted {
+			one = math.Float64bits(1)
+		}
+	}
+	for _, v := range src {
+		x[v] = one
+		now.add(v)
+	}
+	// along is a value after an edge, join of two for one vertex.
+	along := func(a uint64, w []float64, i int) uint64 {
+		switch {
+		case r.def.Semiring == anaReach:
+			return 0
+		case r.def.Semiring == anaLeast && w == nil:
+			return a + 1
+		case r.def.Semiring == anaLeast:
+			return math.Float64bits(math.Float64frombits(a) + w[i])
+		case w == nil:
+			return a
+		}
+		return math.Float64bits(math.Float64frombits(a) * w[i])
+	}
+	join := func(a, b uint64) (uint64, bool) {
+		switch {
+		case r.def.Semiring == anaReach:
+			return 0, true
+		case r.def.Semiring == anaLeast:
+			return min(a, b), true
+		case !weighted:
+			c, over := bits.Add64(a, b, 0)
+			return c, over == 0
+		}
+		f := math.Float64frombits(a) + math.Float64frombits(b)
+		return math.Float64bits(f), !math.IsInf(f, 0)
+	}
+	over := func(v uint32) error {
+		return fmt.Errorf("%w: the count of vertex %d is beyond 64 bits", errAnaRange, r.ids.id(v))
+	}
+	finite := func(v uint32) error {
+		if f := math.Float64frombits(y[v]); weighted && (math.IsInf(f, 0) || math.IsNaN(f)) {
+			return over(v)
+		}
+		return nil
+	}
+	for range r.def.Steps {
+		r.work.Passes++
+		if anaForce&4 != 0 || anaForce&2 == 0 && now.len()*anaPull > r.n {
+			r.work.Pulls++
+			if err := r.each(r.part, func(sc *anaScratch, c int) error {
+				p, err := r.in.get(sc, c)
+				if err != nil {
+					return err
+				}
+				sc.visits += int64(len(p.to))
+				lo, hi := r.span(c)
+				for v := lo; v < hi; v++ {
+					a, b := p.off[v-lo], p.off[v-lo+1]
+					var w []float64
+					if p.w != nil {
+						w = p.w[a:b]
+					}
+					sum, any := uint64(0), false
+					for i, u := range p.to[a:b] {
+						if !now.has(u) {
+							continue
+						}
+						z, ok := along(x[u], w, i), true
+						if any {
+							z, ok = join(sum, z)
+						}
+						if sum, any = z, true; !ok {
+							return over(v)
+						}
+						if r.def.Semiring == anaReach {
+							break
+						}
+					}
+					if any {
+						y[v] = sum
+						next.add(v)
+						if err := finite(v); err != nil {
+							return err
+						}
+					}
+				}
+				return nil
+			}); err != nil {
+				return nil, nil, err
+			}
+			clear(now.w)
+			for c := range now.any {
+				now.any[c].Store(false)
+			}
+		} else if err := r.push(now, x, along, func(v uint32, z uint64) error {
+			if next.has(v) {
+				var ok bool
+				if z, ok = join(y[v], z); !ok {
+					return over(v)
+				}
+			}
+			next.add(v)
+			y[v] = z
+			return finite(v)
+		}); err != nil {
+			return nil, nil, err
+		}
+		now, next, x, y = next, now, y, x
+	}
+	return x, now, nil
+}
+
+// push sends values from the members of now along their edges: what comes to one vertex is given to fn in the order of the vertices it comes from, by one worker.
+func (r *anaRun) push(now *anaSet, x []uint64, along func(uint64, []float64, int) uint64, fn func(v uint32, z uint64) error) error {
+	from := make([][][]anaEmit, r.part) // by partition they come from, then by a group of those they go to
+	group := max((r.part+255)/256, 1)
+	var held atomic.Int64
+	defer func() { r.m.free(held.Load()) }()
+	if err := r.each(r.part, func(sc *anaScratch, c int) error {
+		if sc.vs = now.take(c, sc.vs[:0]); len(sc.vs) == 0 {
+			return nil
+		}
+		out := make([][]anaEmit, (r.part+group-1)/group)
+		from[c] = out
+		return r.expand(sc, r.out, c, sc.vs, func(v uint32, to []uint32, w []float64) error {
+			for i, u := range to {
+				o := &out[int(u>>r.bits)/group]
+				if len(*o) == cap(*o) {
+					more := max(len(*o), 16)
+					if err := r.m.need(16 * int64(more)); err != nil {
+						return err
+					}
+					held.Add(16 * int64(more))
+					*o = slices.Grow(*o, more)
+				}
+				*o = append(*o, anaEmit{u, along(x[v], w, i)})
+			}
+			return nil
+		})
+	}); err != nil {
+		return err
+	}
+	return r.each((r.part+group-1)/group, func(_ *anaScratch, g int) error {
+		for _, out := range from {
+			if out == nil {
+				continue
+			}
+			for _, e := range out[g] {
+				if err := fn(e.to, e.x); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+}
+
+// neighbours puts lists with weights in the order of the other ends, and of weights between the same two: what is added up is so from either side.
+func (r *anaRun) neighbours() error {
+	return r.each(r.part, func(_ *anaScratch, c int) error {
+		for i, l := range []*anaLists{r.out, r.in} {
+			if i == 1 && r.in == r.out {
+				break
+			}
+			p := l.parts[c].Load()
+			type edge struct {
+				to uint32
+				w  float64
+			}
+			var es []edge
+			for i, a := range p.off[:len(p.off)-1] {
+				to, w := p.to[a:p.off[i+1]], p.w[a:p.off[i+1]]
+				es = es[:0]
+				for j := range to {
+					es = append(es, edge{to[j], w[j]})
+				}
+				slices.SortFunc(es, func(a, b edge) int { return cmp.Or(cmp.Compare(a.to, b.to), cmp.Compare(a.w, b.w)) })
+				for j := range es {
+					to[j], w[j] = es[j].to, es[j].w
+				}
+			}
+		}
+		return nil
+	})
+}
+
+// ---- a run ---------------------------------------------------------------------------------------------------------------
+
+// AnalyticsRun is a computed answer.
+type AnalyticsRun struct {
+	Def     AnalyticsDef
+	Source  IndexBinding
+	Outcome AnalyticsOutcome
+	Work    AnalyticsWork
+
+	r   *anaRun
+	num []uint32 // components, by number, or levels
+	val []uint64
+	has *anaSet // nil: all whose value is not the greatest
+}
+
+// resolve turns names into numbers and fills in what is not said.
+func (g *GraphReader) anaDef(q *AnalyticsRequest) (*AnalyticsDef, error) {
+	d := &AnalyticsDef{Graph: g.rd.root.ID, Algorithm: q.Algorithm, Direction: q.Direction, Depth: q.Depth, Steps: q.Steps, Semiring: q.Semiring, Tolerance: q.Tolerance, Iterations: q.Iterations, Partial: q.Partial}
+	numbers := func(l []string, of func(string) (uint32, bool)) (out []uint32, err error) {
+		for _, x := range l {
+			n, ok := of(x)
+			if !ok {
+				return nil, anaErr("the graph has no label, type or property %q", x)
+			}
+			out = append(out, n)
+		}
+		slices.Sort(out)
+		return slices.Compact(out), nil
+	}
+	var err error
+	if d.Types, err = numbers(q.Types, g.Type); err == nil {
+		d.Labels, err = numbers(q.Labels, g.Label)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if q.SourceLabel != "" {
+		l, err := numbers([]string{q.SourceLabel}, g.Label)
+		if err != nil {
+			return nil, err
+		}
+		d.SourceLabel = l[0]
+	}
+	if q.Weight != "" {
+		l, err := numbers([]string{q.Weight}, g.def.property(gphEdges))
+		if err != nil {
+			return nil, err
+		}
+		d.Weight = l[0]
+	}
+	for _, x := range q.Sources {
+		id := x.id
+		switch x.kind {
+		case gphRefID:
+		case gphRefKey:
+			var ok bool
+			if id, ok, err = g.VertexByKey(x.key); err != nil {
+				return nil, err
+			} else if !ok {
+				return nil, fmt.Errorf("%w: key %q", errAnaNoVertex, x.key)
+			}
+		default:
+			return nil, anaErr("a source is an ID or a key")
+		}
+		d.Sources = append(d.Sources, id)
+	}
+	slices.Sort(d.Sources)
+	d.Sources = slices.Compact(d.Sources)
+	if d.Algorithm == anaPagerank {
+		if d.Damping = 0.85; q.Damping != nil {
+			d.Damping = *q.Damping
+		}
+		d.Tolerance, d.Iterations = cmp.Or(d.Tolerance, 1e-6), cmp.Or(d.Iterations, 200)
+	}
+	if d.Algorithm == anaMultiply {
+		d.Steps, d.Semiring = cmp.Or(d.Steps, 1), cmp.Or(d.Semiring, anaReach)
+	}
+	return d, d.check(g)
+}
+
+// check says whether a definition is one, for a graph.
+func (d *AnalyticsDef) check(g *GraphReader) error {
+	from, damped := len(d.Sources) > 0 || d.SourceLabel != 0, d.Algorithm == anaPagerank
+	switch d.Algorithm {
+	case anaWeak, anaStrong:
+		if from || d.Weight != 0 || d.Algorithm == anaWeak && d.Direction != "" {
+			return anaErr("components have no sources and no weight, and weak ones no direction")
+		}
+	case anaLevels, anaDistances, anaMultiply:
+		if !from {
+			return anaErr("%s begins at sources", d.Algorithm)
+		}
+		if d.Algorithm == anaDistances && d.Weight == 0 || d.Algorithm == anaLevels && d.Weight != 0 {
+			return anaErr("distances have a weight, levels have none")
+		}
+	case anaPagerank:
+		if !(d.Damping >= 1.0/1024 && d.Damping <= 0.9999) || !(d.Tolerance > 0 && d.Tolerance <= 1) || d.Iterations < 1 || d.Iterations > 1e6 {
+			return anaErr("damping is 1/1024 to 0.9999, tolerance above 0 and at most 1, iterations 1 to 1000000")
+		}
+	default:
+		return anaErr("algorithm is weak, strong, levels, distances, pagerank or multiply")
+	}
+	if !damped && (d.Damping != 0 || d.Tolerance != 0 || d.Iterations != 0 || d.Partial) {
+		return anaErr("damping, tolerance, iterations and partial are of pagerank")
+	}
+	if d.Depth != 0 && d.Algorithm != anaLevels || d.Depth == anaNone {
+		return anaErr("depth is of levels")
+	}
+	if m := d.Algorithm == anaMultiply; m != (d.Steps != 0) || m != (d.Semiring != "") || d.Steps > 1<<20 {
+		return anaErr("steps (1 to 2^20) and semiring are of multiply")
+	}
+	if d.Semiring != "" && d.Semiring != anaReach && d.Semiring != anaCount && d.Semiring != anaLeast || d.Semiring == anaReach && d.Weight != 0 {
+		return anaErr("a semiring is reach, which has no weight, count or least")
+	}
+	if d.Direction != "" && d.Direction != "out" && d.Direction != "in" && d.Direction != "both" {
+		return anaErr("direction is out, in or both")
+	}
+	if len(d.Sources) > anaMaxSources {
+		return anaErr("at most %d sources are named; give more of them a label (source_label)", anaMaxSources)
+	}
+	for i, l := range [][]uint32{d.Types, d.Labels, {d.SourceLabel}} {
+		most := len(g.def.Labels)
+		if i == 0 {
+			most = len(g.def.Types)
+		}
+		for j, n := range l {
+			if int(n) > most || i < 2 && n == 0 || j > 0 && n <= l[j-1] {
+				return anaErr("a type or label %d", n)
+			}
+		}
+	}
+	if !slices.IsSorted(d.Sources) {
+		return anaErr("the order of sources")
+	}
+	if d.Weight != 0 {
+		i, ok := g.def.side[gphEdges].byID(d.Weight)
+		if !ok || d.Weight == 1 {
+			return anaErr("no property %d of edges", d.Weight)
+		}
+		switch t := g.def.side[gphEdges].Fields[i].Type; t.Kind {
+		case TypedText, TypedBinary, TypedBool, TypedTimestamp, TypedVector, TypedSparse:
+			return anaErr("a weight is a number, not %s", t)
+		}
+	}
+	if len((&anaKept{Def: *d, Source: IndexBinding{Source: d.Graph, Gen: math.MaxUint64, Commitment: strings.Repeat("0", 64), Contents: strings.Repeat("0", 64), Records: math.MaxInt64}}).note()) > recMaxNote-200 {
+		return anaErr("too many types, labels and sources for the note of a result")
+	}
+	return nil
+}
+
+func anaBinding(r *RecordsRoot) IndexBinding {
+	return IndexBinding{r.ID, r.Gen, hex.EncodeToString(r.commit[:]), hex.EncodeToString(r.tree.sum[:]), r.Records}
+}
+
+// Analytics computes what a request asks for. fn gets the run while its graph is open.
+func (s *Store) Analytics(ctx context.Context, q *AnalyticsRequest, fn func(*AnalyticsRun) error) error {
+	g, err := s.GraphOpen(q.Graph, q.Generation)
+	if err != nil {
+		return err
+	}
+	defer g.Close()
+	d, err := g.anaDef(q)
+	if err != nil {
+		return err
+	}
+	return s.anaCompute(ctx, g, d, q.AnalyticsOptions, fn)
+}
+
+func (s *Store) anaCompute(ctx context.Context, g *GraphReader, d *AnalyticsDef, o AnalyticsOptions, fn func(*AnalyticsRun) error) error {
+	r, err := s.anaOpen(ctx, g, d, o)
+	if err != nil {
+		return err
+	}
+	defer r.close()
+	a := &AnalyticsRun{Def: *d, Source: anaBinding(g.rd.root), r: r}
+	a.Outcome.End = "exact"
+	switch d.Algorithm {
+	case anaWeak:
+		a.num, err = r.weak()
+	case anaStrong:
+		a.num, err = r.strong()
+	case anaLevels:
+		a.num, err = r.levels()
+	case anaDistances:
+		a.Outcome.End = "rounded"
+		a.val, err = r.distances()
+	case anaPagerank:
+		a.val, err = r.pagerank(&a.Outcome)
+	case anaMultiply:
+		if d.Weight != 0 {
+			a.Outcome.End = "rounded"
+		}
+		a.val, a.has, err = r.multiply()
+	}
+	if err != nil {
+		return err
+	}
+	a.finish()
+	return fn(a)
+}
+
+// finish adds up the outcome.
+func (a *AnalyticsRun) finish() {
+	r, o, w := a.r, &a.Outcome, &a.r.work
+	o.Vertices = uint64(r.n)
+	if a.Def.Algorithm != anaLevels && a.Def.Algorithm != anaMultiply { // those read what they need
+		o.Edges = r.edges.Load()
+	}
+	switch a.Def.Algorithm {
+	case anaWeak, anaStrong:
+		o.Rows = o.Vertices
+		size := make([]uint32, r.n)
+		for _, c := range a.num {
+			if size[c]++; size[c] == 1 {
+				o.Groups++
+			}
+			o.Largest = max(o.Largest, uint64(size[c]))
+		}
+	case anaLevels:
+		for _, l := range a.num {
+			if l != anaNone {
+				o.Rows++
+				o.Most = max(o.Most, float64(l))
+			}
+		}
+	case anaDistances:
+		for _, d := range a.val {
+			if d != math.MaxUint64 {
+				o.Rows++
+				o.Most = max(o.Most, math.Float64frombits(d))
+			}
+		}
+	case anaPagerank:
+		o.Rows = o.Vertices
+	case anaMultiply:
+		o.Rows = uint64(a.has.len())
+	}
+	for _, sc := range r.sc {
+		w.Visits += sc.visits
+	}
+	w.Read, w.Peak = r.read.Load(), r.m.peak.Load()
+	for i, l := range []*anaLists{r.out, r.in} {
+		if i == 1 && l == r.out {
+			break
+		}
+		for c := range l.parts {
+			if p := l.parts[c].Load(); p != nil {
+				w.Kept += p.bytes()
+				w.KeptParts++
+			}
+		}
+	}
+	a.Work = *w
+}
+
+// Name and type of what a vertex gets.
+func (d *AnalyticsDef) column() (name string, t TypedType) {
+	switch d.Algorithm {
+	case anaWeak, anaStrong:
+		return "component", TypedType{Kind: TypedUint64}
+	case anaLevels:
+		return "level", TypedType{Kind: TypedUint32}
+	case anaDistances:
+		return "distance", TypedType{Kind: TypedFloat64}
+	case anaPagerank:
+		return "rank", TypedType{Kind: TypedFloat64}
+	}
+	switch {
+	case d.Semiring == anaReach:
+		return "value", TypedType{Kind: TypedBool}
+	case d.Weight != 0:
+		return "value", TypedType{Kind: TypedFloat64}
+	}
+	return "value", TypedType{Kind: TypedUint64}
+}
+
+// Each calls fn for every vertex that has a value, by ID.
+func (a *AnalyticsRun) Each(fn func(vertex uint64, v TypedValue) error) error {
+	_, t := a.Def.column()
+	for i := range a.r.n {
+		v := uint32(i)
+		var x TypedValue
+		switch {
+		case a.num != nil && a.num[v] == anaNone, a.has != nil && !a.has.has(v), a.has == nil && a.val != nil && a.val[v] == math.MaxUint64:
+			continue
+		case a.Def.Algorithm == anaLevels:
+			x = TypedUint(uint64(a.num[v]))
+		case a.num != nil:
+			x = TypedUint(a.r.ids.id(a.num[v]))
+		case a.Def.Algorithm == anaPagerank:
+			x = TypedFloat(float64(a.val[v]) / anaOne)
+		case t.Kind == TypedBool:
+			x = TypedBoolean(true)
+		case t.Kind == TypedFloat64:
+			x = TypedFloat(math.Float64frombits(a.val[v]))
+		default:
+			x = TypedUint(a.val[v])
+		}
+		if err := fn(a.r.ids.id(v), x); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// AnalyticsRow is a vertex with its value; of components in a summary, the component with its size.
+type AnalyticsRow struct {
+	Vertex uint64          `json:"vertex"`
+	Value  json.RawMessage `json:"value"`
+}
+
+// Top are the k rows that say most: the greatest ranks and counts, the largest components by size, the nearest and then least vertices.
+func (a *AnalyticsRun) Top(k int) ([]AnalyticsRow, error) {
+	_, t := a.Def.column()
+	type row struct {
+		id uint64
+		v  TypedValue
+		by float64
+	}
+	var l []row
+	least := func(x, y row) int { return cmp.Or(cmp.Compare(y.by, x.by), cmp.Compare(x.id, y.id)) }
+	add := func(x row) {
+		if k <= 0 || len(l) == k && least(x, l[k-1]) > 0 {
+			return
+		}
+		i, _ := slices.BinarySearchFunc(l, x, least)
+		if l = slices.Insert(l, i, x); len(l) > k {
+			l = l[:k]
+		}
+	}
+	if a.Def.Algorithm == anaWeak || a.Def.Algorithm == anaStrong {
+		t = TypedType{Kind: TypedUint64}
+		size := make([]uint32, a.r.n)
+		for _, c := range a.num {
+			size[c]++
+		}
+		for c, n := range size {
+			if n > 0 {
+				add(row{a.r.ids.id(uint32(c)), TypedUint(uint64(n)), float64(n)})
+			}
+		}
+	} else if err := a.Each(func(id uint64, v TypedValue) error {
+		by := v.F
+		if t.Kind != TypedFloat64 {
+			by = float64(v.Num.lo)
+		}
+		if a.Def.Algorithm != anaPagerank && a.Def.Semiring != anaCount {
+			by = -by
+		}
+		add(row{id, v, by})
+		return nil
+	}); err != nil {
+		return nil, err
+	}
+	out := []AnalyticsRow{}
+	for i := range l {
+		out = append(out, AnalyticsRow{l[i].id, t.appendJSON(nil, &l[i].v)})
+	}
+	return out, nil
+}
+
+// ---- results -------------------------------------------------------------------------------------------------------------------------
+
+// anaKept is what the note of a result says.
+type anaKept struct {
+	Def     AnalyticsDef     `json:"def"`
+	Source  IndexBinding     `json:"source"`
+	Outcome AnalyticsOutcome `json:"outcome"`
+}
+
+func (k *anaKept) note() string {
+	b, _ := json.Marshal(k)
+	return anaNote + string(b)
+}
+
+func anaIs(note string) bool { return strings.HasPrefix(note, anaNote) }
+
+// anaParse reads such a note; only what note writes is one.
+func anaParse(note string) (k *anaKept, ok bool) {
+	rest, ok := strings.CutPrefix(note, anaNote)
+	if !ok {
+		return nil, false
+	}
+	k = &anaKept{}
+	if exactJSON([]byte(rest), k) != nil || k.note() != note || k.Source.Source != k.Def.Graph {
+		return nil, false
+	}
+	return k, true
+}
+
+// schema is that of a result.
+func (d *AnalyticsDef) schema() (*TypedSchema, error) {
+	name, t := d.column()
+	x := &TypedSchema{Number: 1, Next: 3, Key: []uint32{1}, Fields: []TypedField{{ID: 1, Name: anaField, Type: TypedType{Kind: TypedUint64}, Since: 1}, {ID: 2, Name: name, Type: t, Since: 1}}}
+	return x, x.seal()
+}
+
+// AnalyticsResult says what a result is, or became.
+type AnalyticsResult struct {
+	Root      *RecordsRoot     `json:"root"`
+	Def       AnalyticsDef     `json:"definition"`
+	Source    IndexBinding     `json:"source"`
+	Outcome   AnalyticsOutcome `json:"outcome"`
+	Work      *AnalyticsWork   `json:"work,omitempty"`
+	Committed bool             `json:"committed"`
+	Behind    bool             `json:"behind,omitempty"` // the graph has gone on since
+	Answers   string           `json:"answers,omitempty"`
+	NodeBytes int64            `json:"node_bytes,omitempty"`
+}
+
+// anaStore writes a run as the generation after root, which has an ID and if it is 0 no generation yet.
+func (s *Store) anaStore(ctx context.Context, a *AnalyticsRun, head *RecordsRoot) (*AnalyticsResult, error) {
+	k := &anaKept{a.Def, a.Source, a.Outcome}
+	note := k.note()
+	if len(note) > recMaxNote {
+		return nil, anaErr("too many types, labels and sources for the note of a result")
+	}
+	x, err := a.Def.schema()
+	if err != nil {
+		return nil, err
+	}
+	defer s.beginOp()() // nodes without a root are safe from maintenance until it is there
+	r := head.succeed(note)
+	r.tree, r.Records, r.KeyBytes, r.ValueBytes = volRef{}, 0, 0, 0
+	r.Schema, r.SchemaHash, r.Rows = 1, x.hash, int64(a.Outcome.Rows)
+	var st VolumeCommitStats
+	var rows []ftRow
+	size := 0
+	store := func() error {
+		if err := ctx.Err(); err != nil || len(rows) == 0 {
+			return err
+		}
+		sink := s.newVolSink(int64(size), &st)
+		defer sink.abort()
+		tree, err := recMap.edit(s, sink, r.tree, rows)
+		if err == nil {
+			err = sink.flush()
+		}
+		r.tree = tree
+		clear(rows)
+		rows, size = rows[:0], 0
+		return err
+	}
+	add := func(key string, val []byte) error {
+		v := recVal{inline: val}
+		r.Records++
+		r.KeyBytes += int64(len(key))
+		r.ValueBytes += int64(len(val))
+		size += len(key) + len(val)
+		if rows = append(rows, ftRow{key: key, val: v.encode()}); len(rows) >= gphLoadRows {
+			return store()
+		}
+		return nil
+	}
+	if err := add(typedSchemaKey(1), x.raw); err != nil {
+		return nil, err
+	}
+	vals := make([]TypedValue, 1)
+	if err := a.Each(func(id uint64, v TypedValue) error {
+		vals[0] = v
+		row, _, err := x.encodeRow(vals, nil)
+		if err != nil {
+			return err
+		}
+		return add(string(gphAppendID([]byte(typedPartRow), id)), row)
+	}); err != nil {
+		return nil, err
+	}
+	if err := store(); err != nil {
+		return nil, err
+	}
+	if err := s.recPublish(r); err != nil {
+		return nil, err
+	}
+	return &AnalyticsResult{Root: r, Def: a.Def, Source: a.Source, Outcome: a.Outcome, Work: &a.Work, Committed: true, NodeBytes: st.NodeBytes}, nil
+}
+
+// behind asks whether the graph has a newer generation than the result.
+func (s *Store) anaBehind(x *AnalyticsResult) *AnalyticsResult {
+	if gens, err := s.RecordsGenerations(x.Def.Graph); err == nil {
+		x.Behind = gens[len(gens)-1] > x.Source.Gen
+	}
+	return x
+}
+
+// AnalyticsCreate computes what a request asks for and keeps it as a new result, which has one generation then, or if it fails is not there.
+func (s *Store) AnalyticsCreate(ctx context.Context, q *AnalyticsRequest) (*AnalyticsResult, error) {
+	return s.analyticsCreateAs(ctx, newUUIDv7(), q)
+}
+
+func (s *Store) analyticsCreateAs(ctx context.Context, id string, q *AnalyticsRequest) (out *AnalyticsResult, err error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	unlock, err := s.recLockFor(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	err = s.Analytics(ctx, q, func(a *AnalyticsRun) error {
+		out, err = s.anaStore(ctx, a, &RecordsRoot{ID: id})
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return s.anaBehind(out), nil
+}
+
+// AnalyticsRefresh makes the next generation of a result, for generation gen of its graph (0: the head). If it answers for that already nothing is computed, and nothing is written if it was made from it.
+func (s *Store) AnalyticsRefresh(ctx context.Context, id string, gen uint64, o AnalyticsOptions) (out *AnalyticsResult, err error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	unlock, err := s.recLockFor(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	head, k, err := s.anaRoot(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	g, err := s.GraphOpen(k.Def.Graph, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	how, err := s.anaAnswers(ctx, k, g.rd.root)
+	if err != nil {
+		return nil, err
+	}
+	switch now := anaBinding(g.rd.root); how {
+	case "generation":
+		return s.anaBehind(&AnalyticsResult{Root: head, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Answers: how}), nil
+	case "contents", "unchanged":
+		defer s.beginOp()()
+		k.Source = now
+		r := head.succeed(k.note())
+		if err := s.recPublish(r); err != nil {
+			return nil, err
+		}
+		return s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: now, Outcome: k.Outcome, Work: &AnalyticsWork{Bound: true}, Committed: true, Answers: how}), nil
+	}
+	if err := k.Def.check(g); err != nil {
+		return nil, err
+	}
+	if err := s.anaCompute(ctx, g, &k.Def, o, func(a *AnalyticsRun) error {
+		out, err = s.anaStore(ctx, a, head)
+		return err
+	}); err != nil {
+		return nil, err
+	}
+	return s.anaBehind(out), nil
+}
+
+// anaRoot reads the root of a result and what its note says.
+func (s *Store) anaRoot(id string, gen uint64) (*RecordsRoot, *anaKept, error) {
+	r, err := s.RecordsRootAt(id, gen)
+	if err != nil {
+		return nil, nil, err
+	}
+	k, err := anaAdmit(r)
+	return r, k, err
+}
+
+// anaAdmit checks the root of a result: its note, and that its schema is the one that goes with it.
+func anaAdmit(r *RecordsRoot) (*anaKept, error) {
+	if !anaIs(r.Note) {
+		return nil, fmt.Errorf("%w: %s", errNoAna, r.ID)
+	}
+	k, ok := anaParse(r.Note)
+	if !ok {
+		return nil, fmt.Errorf("%w: %s: the note of a result", errRecordsRoot, volKey(r.ID, r.Gen))
+	}
+	if x, err := k.Def.schema(); err != nil || r.Schema != 1 || r.SchemaHash != x.hash || uint64(r.Rows) != k.Outcome.Rows {
+		return nil, fmt.Errorf("%w: %s: rows or schema are not those of its definition", errRecordsRoot, volKey(r.ID, r.Gen))
+	}
+	return k, nil
+}
+
+// anaAnswers says whether a result holds for a generation of its graph: "generation", "contents", "unchanged", or "".
+func (s *Store) anaAnswers(ctx context.Context, k *anaKept, src *RecordsRoot) (string, error) {
+	now := anaBinding(src)
+	switch {
+	case now == k.Source:
+		return "generation", nil
+	case now.Contents == k.Source.Contents && now.Records == k.Source.Records:
+		return "contents", nil
+	case src.ID != k.Def.Graph: // a fork that went on is another graph
+		return "", nil
+	}
+	old, err := s.GraphOpen(k.Def.Graph, k.Source.Gen)
+	if errors.Is(err, errNoSuchRecords) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+	defer old.Close()
+	if anaBinding(old.rd.root) != k.Source {
+		return "", nil
+	}
+	return s.anaSame(ctx, &k.Def, old, src)
+}
+
+// anaSame compares what a run with a definition reads in two generations.
+func (s *Store) anaSame(ctx context.Context, d *AnalyticsDef, old *GraphReader, src *RecordsRoot) (string, error) {
+	now, err := s.GraphOpen(src.ID, src.Gen)
+	if err != nil {
+		return "", err
+	}
+	defer now.Close()
+	defer s.beginRead()()
+	wanted := func(t uint32) bool { return d.Types == nil || slices.Contains(d.Types, t) }
+	for t := range now.def.Types { // a type may have been made undirected by no change, but types are added
+		if t < len(old.def.Types) && wanted(uint32(t+1)) && old.def.Types[t].Undirected != now.def.Types[t].Undirected {
+			return "", nil
+		}
+	}
+	type span struct {
+		from, to string
+		fn       func(k string, x, y []byte) (same bool, err error)
+	}
+	gone := func(_ string, x, y []byte) (bool, error) { return x != nil && y != nil, nil }
+	edge := func(k string, x, y []byte) (bool, error) {
+		l, err := gphLinkOf(k)
+		if err != nil || !wanted(l.typ) {
+			return err == nil, err
+		}
+		if d.Weight == 0 || x == nil || y == nil {
+			return x != nil && y != nil, nil
+		}
+		var v [2]TypedValue
+		for i, g := range []*GraphReader{old, now} {
+			at, ok := g.def.side[gphEdges].byID(d.Weight)
+			if !ok {
+				return false, nil
+			}
+			f := g.def.side[gphEdges].Fields[at]
+			c, err := g.pick(gphEdges, []string{f.Name}, false)
+			if err != nil {
+				return false, err
+			}
+			var e GraphEdge
+			if err := c.edge(k, [][]byte{x, y}[i], &e); err != nil || e.Values[0].State != TypedPresent {
+				return false, err
+			}
+			v[i] = TypedFloat(anaWeightOf(f.Type, &e.Values[0]))
+		}
+		return math.Float64bits(v[0].F+0) == math.Float64bits(v[1].F+0), nil
+	}
+	spans := []span{{gphPartIn, "\x41", edge}} // the ends of edges without what else they have
+	if d.Weight != 0 {
+		spans[0] = span{gphPartEdge, "\x31", edge}
+	}
+	if d.Labels == nil {
+		spans = append(spans, span{gphPartVertex, "\x11", gone})
+	}
+	for _, l := range append(slices.Clone(d.Labels), d.SourceLabel) {
+		if l != 0 {
+			p := string(gphAppendID([]byte(gphPartLabel), uint64(l)))
+			end, _ := recPrefixEnd(p)
+			spans = append(spans, span{p, end, gone})
+		}
+	}
+	n := 0
+	for _, x := range spans {
+		df := s.idxDiffFrom(old.rd.root.tree, now.rd.root.tree, x.from)
+		for {
+			key, a, b, ok := df.next()
+			if !ok || key >= x.to {
+				break
+			}
+			if n++; n&1023 == 0 && ctx.Err() != nil {
+				return "", ctx.Err()
+			}
+			if n > anaChanges {
+				return "", nil
+			}
+			if key < x.from {
+				continue
+			}
+			if same, err := x.fn(key, a, b); err != nil || !same {
+				return "", err
+			}
+		}
+		if df.err != nil {
+			return "", df.err
+		}
+	}
+	return "unchanged", nil
+}
+
+// AnalyticsFor opens the newest generation of a result that holds for a generation of its graph, and says why it does: it was made from it, that has the same contents, or nothing that the run reads has changed.
+func (s *Store) AnalyticsFor(ctx context.Context, id string, src *RecordsRoot) (t *TypedReader, how string, err error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, "", err
+	}
+	known := map[IndexBinding]bool{} // that do not hold
+	for _, gen := range slices.Backward(gens) {
+		t, err := s.TypedOpen(id, gen)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, "", err
+		}
+		k, err := anaAdmit(t.rd.root)
+		if err == nil && !known[k.Source] {
+			if how, err = s.anaAnswers(ctx, k, src); how != "" {
+				return t, how, nil
+			}
+			known[k.Source] = true
+		}
+		t.Close()
+		if err != nil {
+			return nil, "", err
+		}
+	}
+	return nil, "", fmt.Errorf("%w: %s, %s", errAnaStale, id, volKey(src.ID, src.Gen))
+}
+
+// AnalyticsList lists the results of a graph ("": of all) as their heads are.
+func (s *Store) AnalyticsList(graph string) ([]*AnalyticsResult, error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	out := []*AnalyticsResult{}
+	for _, id := range ids {
+		r, k, err := s.anaRoot(id, 0)
+		if errors.Is(err, errNoSuchRecords) || errors.Is(err, errNoAna) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if graph == "" || k.Def.Graph == graph {
+			out = append(out, s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: k.Source, Outcome: k.Outcome}))
+		}
+	}
+	return out, nil
+}
+
+// ---- proving a result ------------------------------------------------------------------------------------------------------------
+
+// AnalyticsProof says what a proof looked at.
+type AnalyticsProof struct {
+	Root     *RecordsRoot     `json:"root"`
+	Source   IndexBinding     `json:"source"`
+	Outcome  AnalyticsOutcome `json:"outcome"`
+	Vertices uint64           `json:"vertices"`
+	Edges    uint64           `json:"edges"`
+	Error    float64          `json:"error,omitempty"` // of ranks, as it was found here
+}
+
+// anaProver has a result and its graph in hand. It reads the graph by its own order alone, in one goroutine, and uses nothing of the code that computes.
+type anaProver struct {
+	ctx  context.Context
+	g    *GraphReader
+	d    *AnalyticsDef
+	o    *AnalyticsOutcome
+	m    *anaMem
+	ids  []uint64
+	has  []bool
+	val  []uint64 // as in a run
+	n    uint64   // edges
+	from []uint32 // kept
+	to   []uint32
+	w    []float64
+}
+
+func (p *anaProver) bad(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errAnaProof}, a...)...)
+}
+
+func (p *anaProver) at(id uint64) (uint32, bool) {
+	i, ok := slices.BinarySearch(p.ids, id)
+	return uint32(i), ok
+}
+
+// AnalyticsVerify proves generation gen (0: the head) of a result against the generation of the graph that it names.
+func (s *Store) AnalyticsVerify(ctx context.Context, id string, gen uint64, o AnalyticsOptions) (*AnalyticsProof, error) {
+	t, err := s.TypedOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	k, err := anaAdmit(t.rd.root)
+	if err != nil {
+		return nil, err
+	}
+	g, err := s.GraphOpen(k.Def.Graph, k.Source.Gen)
+	if err != nil {
+		return nil, fmt.Errorf("the graph as it was: %w", err)
+	}
+	defer g.Close()
+	if anaBinding(g.rd.root) != k.Source {
+		return nil, fmt.Errorf("%w: generation %d of the graph is not the one that was read", errAnaProof, k.Source.Gen)
+	}
+	if err := k.Def.check(g); err != nil {
+		return nil, err
+	}
+	if o.Memory < 0 {
+		return nil, anaErr("memory is not negative")
+	}
+	limit, err := bagGrant(cmp.Or(o.Memory, anaMemoryDefault))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	defer s.beginRead()()
+	if _, err := s.typedAdmit(t.rd.root, nil); err != nil {
+		return nil, err
+	}
+	p := &anaProver{ctx: ctx, g: g, d: &k.Def, o: &k.Outcome, m: &anaMem{limit: limit}}
+	if err := p.rows(t); err != nil {
+		return nil, err
+	}
+	out := &AnalyticsProof{Root: t.rd.root, Source: k.Source, Outcome: k.Outcome, Vertices: uint64(len(p.ids))}
+	switch k.Def.Algorithm {
+	case anaWeak:
+		err = p.weak()
+	case anaStrong:
+		err = p.strong()
+	case anaLevels:
+		err = p.levels()
+	case anaDistances:
+		err = p.distances()
+	case anaPagerank:
+		out.Error, err = p.ranks()
+	case anaMultiply:
+		err = p.product()
+	}
+	if err != nil {
+		return nil, err
+	}
+	if out.Edges = p.n; k.Outcome.Edges != 0 && k.Outcome.Edges != p.n {
+		return nil, p.bad("the note says %d edges, there are %d", k.Outcome.Edges, p.n)
+	}
+	return out, p.outcome()
+}
+
+// rows reads the vertices that count, and what the result says of them.
+func (p *anaProver) rows(t *TypedReader) error {
+	if err := p.m.need(17 * int64(p.g.st.n[0])); err != nil {
+		return err
+	}
+	if err := p.g.Vertices(GraphScan{Fields: []string{}}, func(v *GraphVertex) error {
+		if p.d.Labels == nil || slices.ContainsFunc(v.Labels, func(l uint32) bool { return slices.Contains(p.d.Labels, l) }) {
+			p.ids = append(p.ids, v.ID)
+		}
+		if len(p.ids)&0xfff == 0 {
+			return p.ctx.Err()
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	p.has, p.val = make([]bool, len(p.ids)), make([]uint64, len(p.ids))
+	_, typ := p.d.column()
+	sel, err := t.pick(nil, false)
+	if err != nil {
+		return err
+	}
+	var r TypedRow
+	it := t.rd.view.iter(typedPartRow)
+	for n := 0; it.next(); n++ { // typedAdmit has seen that rows are all there is
+		if n&0xffff == 0 && p.ctx.Err() != nil {
+			return p.ctx.Err()
+		}
+		if err := sel.row(it.key, it.val, &r); err != nil {
+			return err
+		}
+		i, ok := p.at(r.Values[0].Num.lo)
+		if !ok {
+			return p.bad("vertex %d is not one of them", r.Values[0].Num.lo)
+		}
+		v := r.Values[1]
+		p.has[i] = true
+		switch {
+		case p.d.Algorithm == anaWeak || p.d.Algorithm == anaStrong:
+			c, ok := p.at(v.Num.lo)
+			if !ok || c > i {
+				return p.bad("vertex %d is in component %d", p.ids[i], v.Num.lo)
+			}
+			p.val[i] = uint64(c)
+		case typ.Kind == TypedFloat64:
+			if !(v.F >= 0) || math.IsInf(v.F, 0) || math.Signbit(v.F) {
+				return p.bad("vertex %d has %v", p.ids[i], v.F)
+			}
+			p.val[i] = math.Float64bits(v.F)
+		default:
+			p.val[i] = v.Num.lo
+		}
+	}
+	return it.err()
+}
+
+// arcs calls fn for each way that an edge leads.
+func (p *anaProver) arcs(fn func(a, b uint32, w float64) error) error {
+	if p.from != nil {
+		for i, a := range p.from {
+			w := 1.0
+			if p.w != nil {
+				w = p.w[i]
+			}
+			if err := fn(a, p.to[i], w); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	q := GraphScan{Bare: true}
+	var typ TypedType
+	if p.d.Weight != 0 {
+		i, _ := p.g.def.side[gphEdges].byID(p.d.Weight)
+		f := p.g.def.side[gphEdges].Fields[i]
+		q, typ = GraphScan{Fields: []string{f.Name}}, f.Type
+	}
+	p.n = 0
+	return p.g.Edges(q, func(e *GraphEdge) error {
+		if p.d.Types != nil && !slices.Contains(p.d.Types, e.Type) {
+			return nil
+		}
+		a, ok := p.at(e.From)
+		b, ok2 := p.at(e.To)
+		if !ok || !ok2 {
+			return nil
+		}
+		if p.n++; p.n&0xffff == 0 && p.ctx.Err() != nil {
+			return p.ctx.Err()
+		}
+		w := 1.0
+		if p.d.Weight != 0 {
+			if e.Values[0].State != TypedPresent {
+				return fmt.Errorf("%w: edge %d", errAnaWeight, e.ID)
+			}
+			if w = anaWeightOf(typ, &e.Values[0]); !(w >= 0) || math.IsInf(w, 0) {
+				return fmt.Errorf("%w: edge %d", errAnaWeight, e.ID)
+			}
+		}
+		if p.d.Direction == "in" {
+			a, b = b, a
+		}
+		err := fn(a, b, w)
+		if err == nil && a != b && (p.d.Direction == "both" || p.g.def.Types[e.Type-1].Undirected) {
+			err = fn(b, a, w)
+		}
+		return err
+	})
+}
+
+// keep has arcs in memory from now on.
+func (p *anaProver) keep() error {
+	var from, to []uint32
+	var ws []float64
+	if err := p.arcs(func(a, b uint32, w float64) error {
+		if len(from) == cap(from) {
+			more := max(len(from)/2, 1<<12)
+			if err := p.m.need(int64(8+8*b2i(p.d.Weight != 0)) * int64(more)); err != nil {
+				return err
+			}
+			from, to = append(make([]uint32, 0, len(from)+more), from...), append(make([]uint32, 0, len(from)+more), to...)
+			if p.d.Weight != 0 {
+				ws = append(make([]float64, 0, len(ws)+more), ws...)
+			}
+		}
+		if from, to = append(from, a), append(to, b); p.d.Weight != 0 {
+			ws = append(ws, w)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	p.from, p.to, p.w = append(make([]uint32, 0, len(from)+1), from...), to, ws
+	return nil
+}
+
+func (p *anaProver) weak() error {
+	up := make([]uint32, len(p.ids))
+	for i := range up {
+		up[i] = uint32(i)
+	}
+	find := func(v uint32) uint32 {
+		root := v
+		for up[root] != root {
+			root = up[root]
+		}
+		for up[v] != root {
+			up[v], v = root, up[v]
+		}
+		return root
+	}
+	if err := p.arcs(func(a, b uint32, _ float64) error {
+		if p.val[a] != p.val[b] {
+			return p.bad("an edge joins %d and %d, which are in two components", p.ids[a], p.ids[b])
+		}
+		up[find(a)] = find(b)
+		return nil
+	}); err != nil {
+		return err
+	}
+	// As many sets as components, and none of them in two: they are the same. The name of each is its least vertex.
+	sets := 0
+	for v := range up {
+		sets += b2i(up[v] == uint32(v))
+	}
+	return p.named(sets)
+}
+
+// named checks that components are named by their least vertices, and how many there are (-1: unknown).
+func (p *anaProver) named(sets int) error {
+	for v, c := range p.val {
+		if !p.has[v] {
+			return p.bad("vertex %d has no row", p.ids[v])
+		}
+		if c > uint64(v) || p.val[c] != c {
+			return p.bad("component %d is not named by its least vertex", p.ids[c])
+		}
+		if c == uint64(v) {
+			sets--
+		}
+	}
+	if sets != 0 {
+		return p.bad("the edges make %d components more than there are", sets)
+	}
+	return nil
+}
+
+// strong orders vertices by the end of a search along edges, and goes back from the last one on (Kosaraju).
+func (p *anaProver) strong() error {
+	if err := p.keep(); err != nil {
+		return err
+	}
+	n := len(p.ids)
+	if err := p.m.need(int64(8*len(p.from) + 24*n)); err != nil {
+		return err
+	}
+	lists := func(at, to []uint32) (off, out []uint32) {
+		off, out = make([]uint32, n+2), make([]uint32, len(at))
+		for _, v := range at {
+			off[v+2]++
+		}
+		for i := 2; i < len(off); i++ {
+			off[i] += off[i-1]
+		}
+		for i, v := range at {
+			out[off[v+1]] = to[i]
+			off[v+1]++
+		}
+		return off[:n+1], out
+	}
+	off, out := lists(p.from, p.to)
+	seen, next := make([]bool, n), slices.Clone(off[:n])
+	var order, path []uint32
+	for s := range uint32(n) {
+		if seen[s] {
+			continue
+		}
+		seen[s] = true
+		for path = append(path, s); len(path) > 0; {
+			v := path[len(path)-1]
+			if next[v] == off[v+1] {
+				path, order = path[:len(path)-1], append(order, v)
+				continue
+			}
+			u := out[next[v]]
+			if next[v]++; !seen[u] {
+				seen[u] = true
+				path = append(path, u)
+			}
+		}
+		if p.ctx.Err() != nil {
+			return p.ctx.Err()
+		}
+	}
+	off, out = lists(p.to, p.from)
+	clear(seen)
+	sets := 0
+	for _, s := range slices.Backward(order) {
+		if seen[s] {
+			continue
+		}
+		sets++
+		seen[s] = true
+		for path = append(path, s); len(path) > 0; {
+			v := path[len(path)-1]
+			path = path[:len(path)-1]
+			if p.val[v] != p.val[s] {
+				return p.bad("%d and %d reach each other, and are in two components", p.ids[v], p.ids[s])
+			}
+			for _, u := range out[off[v]:off[v+1]] {
+				if !seen[u] {
+					seen[u] = true
+					path = append(path, u)
+				}
+			}
+		}
+	}
+	return p.named(sets)
+}
+
+// begins are the vertices that a run began at.
+func (p *anaProver) begins() ([]bool, error) {
+	l := make([]bool, len(p.ids))
+	for _, id := range p.d.Sources {
+		v, ok := p.at(id)
+		if !ok {
+			return nil, p.bad("source %d is not there", id)
+		}
+		l[v] = true
+	}
+	if p.d.SourceLabel != 0 {
+		return l, p.g.Vertices(GraphScan{Fields: []string{}, Label: p.d.SourceLabel}, func(v *GraphVertex) error {
+			if i, ok := p.at(v.ID); ok {
+				l[i] = true
+			}
+			return nil
+		})
+	}
+	return l, nil
+}
+
+// levels: no edge leads further than one level on, and every vertex has one from the level before. Both together leave one answer.
+func (p *anaProver) levels() error {
+	good, err := p.begins()
+	if err != nil {
+		return err
+	}
+	for v, s := range good {
+		if s != (p.has[v] && p.val[v] == 0) {
+			return p.bad("vertex %d: level 0 is that of the sources", p.ids[v])
+		}
+	}
+	if err := p.arcs(func(a, b uint32, _ float64) error {
+		if !p.has[a] || p.d.Depth != 0 && p.val[a] >= uint64(p.d.Depth) {
+			return nil
+		}
+		if !p.has[b] || p.val[b] > p.val[a]+1 {
+			return p.bad("an edge leads from %d, level %d, to %d", p.ids[a], p.val[a], p.ids[b])
+		}
+		if p.val[b] == p.val[a]+1 {
+			good[b] = true
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	for v := range good {
+		if p.has[v] && !good[v] {
+			return p.bad("no edge leads to %d from the level before %d", p.ids[v], p.val[v])
+		}
+	}
+	return nil
+}
+
+// distances: no edge makes one shorter, and each is reached by an edge from one that is less and with it makes just this one, or along edges that add nothing from one that is.
+func (p *anaProver) distances() error {
+	good, err := p.begins()
+	if err != nil {
+		return err
+	}
+	for v, s := range good {
+		if s && !(p.has[v] && p.val[v] == 0) {
+			return p.bad("source %d is not at distance 0", p.ids[v])
+		}
+	}
+	type pair struct{ a, b uint32 }
+	var level []pair
+	if err := p.arcs(func(a, b uint32, w float64) error {
+		if !p.has[a] {
+			return nil
+		}
+		x, y := math.Float64frombits(p.val[a]), math.Float64frombits(p.val[b])
+		if !p.has[b] || y > x+w {
+			return p.bad("an edge leads from %d, distance %v, to %d by less", p.ids[a], x, p.ids[b])
+		}
+		if y == x+w {
+			if y > x {
+				good[b] = true
+			} else if a != b {
+				if len(level) == cap(level) {
+					if err := p.m.need(8 * int64(max(len(level), 1<<10))); err != nil {
+						return err
+					}
+					level = slices.Grow(level, max(len(level), 1<<10))
+				}
+				level = append(level, pair{a, b})
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+	slices.SortFunc(level, func(x, y pair) int { return cmp.Compare(x.a, y.a) })
+	var l []uint32
+	for v := range good {
+		if good[v] {
+			l = append(l, uint32(v))
+		}
+	}
+	for len(l) > 0 {
+		v := l[len(l)-1]
+		l = l[:len(l)-1]
+		i, _ := slices.BinarySearchFunc(level, v, func(x pair, v uint32) int { return cmp.Compare(x.a, v) })
+		for ; i < len(level) && level[i].a == v; i++ {
+			if b := level[i].b; !good[b] {
+				good[b] = true
+				l = append(l, b)
+			}
+		}
+	}
+	for v := range good {
+		if p.has[v] && !good[v] {
+			return p.bad("no path makes the distance %v of %d", math.Float64frombits(p.val[v]), p.ids[v])
+		}
+	}
+	return nil
+}
+
+// ranks takes one more step, in floats, and says how far from the true ranks they can be by what it changes.
+func (p *anaProver) ranks() (float64, error) {
+	n := len(p.ids)
+	if n == 0 {
+		return 0, nil
+	}
+	if err := p.m.need(24 * int64(n)); err != nil {
+		return 0, err
+	}
+	jump, err := p.begins()
+	if err != nil {
+		return 0, err
+	}
+	to := 0
+	for _, s := range jump {
+		to += b2i(s)
+	}
+	all := len(p.d.Sources) == 0 && p.d.SourceLabel == 0
+	if all {
+		to = n
+	}
+	total, y, deg := make([]float64, n), make([]float64, n), make([]uint32, n)
+	if err := p.arcs(func(a, b uint32, w float64) error {
+		total[a] += w
+		deg[a]++
+		deg[b]++
+		return nil
+	}); err != nil {
+		return 0, err
+	}
+	if err := p.arcs(func(a, b uint32, w float64) error {
+		if total[a] > 0 {
+			y[b] += float64(float64(math.Float64frombits(p.val[a])*p.d.Damping) * float64(w/total[a]))
+		}
+		return nil
+	}); err != nil {
+		return 0, err
+	}
+	rest, sum := 1.0, 0.0
+	for v := range y {
+		if !p.has[v] {
+			return 0, p.bad("vertex %d has no row", p.ids[v])
+		}
+		rest -= y[v]
+		sum += math.Float64frombits(p.val[v])
+	}
+	off := 0.0
+	for v := range y {
+		if all || jump[v] {
+			y[v] += rest / float64(to)
+		}
+		off += math.Abs(y[v] - math.Float64frombits(p.val[v]))
+	}
+	slack := (float64(slices.Max(deg)) + math.Sqrt(float64(n)) + 16) * 0x1p-50 // of floats added up here
+	if math.Abs(sum-1) > slack {
+		return 0, p.bad("the ranks add up to %v", sum)
+	}
+	found := off / (1 - p.d.Damping)
+	if found > p.o.Error+slack/(1-p.d.Damping) {
+		return 0, p.bad("the ranks may be %.3g off, the note says %.3g", found, p.o.Error)
+	}
+	if p.o.End == "converged" && p.o.Error > p.d.Tolerance || p.o.End != "converged" && (p.o.End != "iterations" || !p.d.Partial) {
+		return 0, p.bad("it ended %q with an error of %v", p.o.End, p.o.Error)
+	}
+	return found, nil
+}
+
+// product multiplies edge by edge.
+func (p *anaProver) product() error {
+	if err := p.keep(); err != nil {
+		return err
+	}
+	n := len(p.ids)
+	if err := p.m.need(18 * int64(n)); err != nil {
+		return err
+	}
+	now, err := p.begins()
+	if err != nil {
+		return err
+	}
+	floats := p.d.Weight != 0
+	x, y, next := make([]uint64, n), make([]uint64, n), make([]bool, n)
+	f, h := make([]float64, n), make([]float64, n)
+	count := p.d.Semiring == anaCount
+	for v := range now {
+		if now[v] && count {
+			x[v], f[v] = 1, 1
+		}
+	}
+	most, deg := uint32(0), make([]uint32, n)
+	for _, b := range p.to {
+		deg[b]++
+		most = max(most, deg[b])
+	}
+	for range p.d.Steps {
+		if p.ctx.Err() != nil {
+			return p.ctx.Err()
+		}
+		clear(next)
+		clear(y)
+		clear(h)
+		if err := p.arcs(func(a, b uint32, w float64) error {
+			if !now[a] {
+				return nil
+			}
+			if count {
+				var over uint64
+				if y[b], over = bits.Add64(y[b], x[a], 0); over != 0 && !floats {
+					return p.bad("the count of %d is beyond 64 bits", p.ids[b])
+				}
+				h[b] += float64(f[a] * w)
+			} else if d := x[a] + 1; !next[b] || d < y[b] {
+				y[b] = d
+			}
+			if d := f[a] + w; !count && (!next[b] || d < h[b]) {
+				h[b] = d
+			}
+			next[b] = true
+			return nil
+		}); err != nil {
+			return err
+		}
+		now, next, x, y, f, h = next, now, y, x, h, f
+	}
+	near := float64(most+2) * float64(p.d.Steps) * 0x1p-51 // the order of a sum is another here
+	for v := range now {
+		if now[v] != p.has[v] {
+			return p.bad("vertex %d: a row %v, a walk %v", p.ids[v], p.has[v], now[v])
+		}
+		if !now[v] {
+			continue
+		}
+		switch got := math.Float64frombits(p.val[v]); {
+		case p.d.Semiring == anaReach:
+			if p.val[v] != 1 {
+				return p.bad("vertex %d is reached", p.ids[v])
+			}
+		case !floats && p.val[v] != x[v], floats && !count && got != f[v], floats && count && math.Abs(got-f[v]) > near*f[v]+0x1p-1000:
+			return p.bad("vertex %d has another value", p.ids[v])
+		}
+	}
+	return nil
+}
+
+// outcome adds up what the note says.
+func (p *anaProver) outcome() error {
+	o := AnalyticsOutcome{End: "exact", Vertices: uint64(len(p.ids))}
+	size := map[uint64]uint64{}
+	for v, x := range p.val {
+		if !p.has[v] {
+			continue
+		}
+		o.Rows++
+		switch p.d.Algorithm {
+		case anaWeak, anaStrong:
+			size[x]++
+			o.Largest = max(o.Largest, size[x])
+		case anaLevels:
+			o.Most = max(o.Most, float64(x))
+		case anaDistances:
+			o.Most = max(o.Most, math.Float64frombits(x))
+		}
+	}
+	o.Groups = uint64(len(size))
+	if p.d.Algorithm == anaDistances || p.d.Algorithm == anaMultiply && p.d.Weight != 0 {
+		o.End = "rounded"
+	}
+	if p.d.Algorithm != anaLevels && p.d.Algorithm != anaMultiply {
+		o.Edges = p.n
+	}
+	if p.d.Algorithm == anaPagerank {
+		o.End, o.Rounds, o.Change, o.Error = p.o.End, p.o.Rounds, p.o.Change, p.o.Error
+	}
+	if o != *p.o {
+		return p.bad("the note says %+v, the rows %+v", *p.o, o)
+	}
+	return nil
+}
+
+// ---- the API and the command -----------------------------------------------------------------------------------------------------
+
+// AnalyticsReply is a run that is not kept, with the rows that say most.
+type AnalyticsReply struct {
+	Def     AnalyticsDef     `json:"definition"`
+	Source  IndexBinding     `json:"source"`
+	Outcome AnalyticsOutcome `json:"outcome"`
+	Work    AnalyticsWork    `json:"work"`
+	Top     []AnalyticsRow   `json:"top"` // of components their sizes
+}
+
+const anaTopMax = 10_000
+
+// anaOp carries out one operation below "analytics/" for recordsOp. o is the owner whose prefix the request is below, or nil.
+func (s *Store) anaOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
+	q := parseVolQuery(rawQuery, "id", "gen", "top", "memory", "workers")
+	id, gen, top := q.q.Get("id"), uint64(q.num("gen", false)), int(q.num("top", false))
+	opt := AnalyticsOptions{Memory: int64(q.num("memory", false)), Workers: int(q.num("workers", false))}
+	if q.err != nil {
+		return nil, q.err
+	}
+	_, name, _ := strings.Cut(op, " analytics/")
+	var ask AnalyticsRequest
+	switch name {
+	case "run", "create":
+		if err := exactJSON(body, &ask); err != nil {
+			return nil, err
+		}
+		if err := s.ownHas(o, "records", ask.Graph, errNoSuchRecords); err != nil {
+			return nil, err
+		}
+	case "list":
+	default: // what a result says of a graph is for whom the graph is, too
+		if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+			return nil, err
+		}
+		if o != nil {
+			_, k, err := s.anaRoot(id, 0)
+			if err != nil {
+				return nil, err
+			}
+			if err := s.ownHas(o, "records", k.Def.Graph, errNoSuchRecords); err != nil {
+				return nil, err
+			}
+		}
+	}
+	switch op {
+	case "POST analytics/run":
+		if top > anaTopMax {
+			return nil, anaErr("top is at most %d", anaTopMax)
+		}
+		var out *AnalyticsReply
+		err := s.Analytics(ctx, &ask, func(a *AnalyticsRun) error {
+			l, err := a.Top(cmp.Or(top, 10))
+			out = &AnalyticsReply{a.Def, a.Source, a.Outcome, a.Work, l}
+			return err
+		})
+		return out, err
+	case "POST analytics/create":
+		id := newUUIDv7()
+		if o != nil { // the row first, as for any new root of an owner (DF239)
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", id}}}); err != nil {
+				return nil, err
+			}
+		}
+		return s.analyticsCreateAs(ctx, id, &ask)
+	case "POST analytics/refresh":
+		return s.AnalyticsRefresh(ctx, id, gen, opt)
+	case "GET analytics/list":
+		l, err := s.AnalyticsList(id)
+		if err != nil {
+			return nil, err
+		}
+		return slices.DeleteFunc(l, func(x *AnalyticsResult) bool {
+			return s.ownHas(o, "records", x.Root.ID, errNoSuchRecords) != nil || s.ownHas(o, "records", x.Def.Graph, errNoSuchRecords) != nil
+		}), nil
+	case "GET analytics/show":
+		r, k, err := s.anaRoot(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		return s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: k.Source, Outcome: k.Outcome}), nil
+	case "GET analytics/for":
+		_, k, err := s.anaRoot(id, 0)
+		if err != nil {
+			return nil, err
+		}
+		src, err := s.RecordsRootAt(k.Def.Graph, gen)
+		if err != nil {
+			return nil, err
+		}
+		t, how, err := s.AnalyticsFor(ctx, id, src)
+		if err != nil {
+			return nil, err
+		}
+		defer t.Close()
+		k, err = anaAdmit(t.rd.root)
+		if err != nil {
+			return nil, err
+		}
+		return &AnalyticsResult{Root: t.rd.root, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Answers: how}, nil
+	case "GET analytics/verify":
+		return s.AnalyticsVerify(ctx, id, gen, opt)
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+const anaUsage = `usage: zeros3 graph analytics COMMAND [-store DIR | -endpoint URL] ...
+  run GRAPH ALGORITHM [-top N] ...  compute, and print how it ended and the N vertices (of components: the largest ones with their sizes) that say most
+  create GRAPH ALGORITHM ...        compute, and keep the values as a typed collection: a row {"vertex":ID, NAME:VALUE} for each vertex that has one
+  refresh RESULT [-gen N]           its next generation, for generation N of the graph (0: the head); nothing is computed if nothing that it reads has changed
+  list [GRAPH] | show RESULT [-gen N]   results, what they are of, and how they ended
+  for RESULT [-gen N]               the generation of the result that holds for generation N of the graph, and why; an error if none does
+  verify RESULT [-gen N]            prove it from its graph, by another way than it was made
+ALGORITHM is weak or strong (component: the least vertex of it), levels (level), distances (distance; -weight), pagerank (rank) or multiply (value; -semiring, -steps). Its flags:
+  -types T,U  -labels L,M           only these edges; only these vertices and the edges between them
+  -direction out|in|both            which way edges lead (none: out); undirected types lead both ways
+  -source REF ...  -source-label L  levels, distances, multiply: begin there; pagerank: jump there. REF is an ID, or a key in quotes of JSON
+  -weight P                         a property of edges, a number that is not negative
+  -depth N                          levels: no further
+  -semiring reach|count|least  -steps N   multiply: whether a walk of N edges leads there, how many do (with a weight: the sum of their products), the least sum
+  -damping D  -tolerance T  -iterations N  -partial   pagerank (0.85, 1e-6, 200): all ranks together are at most T off; -partial keeps what does not get there
+-memory BYTES and -workers N change no value. Rows are read by "zeros3 typed scan RESULT" or queries (zeros3 sql).`
+
+func runAnalytics(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, anaUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	need, known := map[string][2]int{"run": {2, 2}, "create": {2, 2}, "refresh": {1, 1}, "list": {0, 1}, "show": {1, 1}, "for": {1, 1}, "verify": {1, 1}}[cmd]
+	if !known {
+		usage()
+	}
+	f := flag.NewFlagSet("graph analytics "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), anaUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	var a AnalyticsRequest
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	top := f.Int("top", 10, "run: so many rows")
+	types, labels := f.String("types", "", "edges of these types"), f.String("labels", "", "vertices with one of these labels")
+	var sources idxList
+	f.Var(&sources, "source", "a vertex to begin at")
+	f.StringVar(&a.SourceLabel, "source-label", "", "begin at all vertices with this label")
+	f.StringVar(&a.Direction, "direction", "", "out, in or both")
+	f.StringVar(&a.Weight, "weight", "", "a property of edges")
+	f.StringVar(&a.Semiring, "semiring", "", "multiply: reach, count or least")
+	depth, steps := f.Uint("depth", 0, "levels: no further"), f.Uint("steps", 0, "multiply: how many edges")
+	damping := f.Float64("damping", math.NaN(), "pagerank: the chance to follow an edge (0.85)")
+	f.Float64Var(&a.Tolerance, "tolerance", 0, "pagerank: how far all ranks together may be off (1e-6)")
+	f.IntVar(&a.Iterations, "iterations", 0, "pagerank: at most so many steps (200)")
+	f.BoolVar(&a.Partial, "partial", false, "pagerank: keep what did not get there")
+	f.Int64Var(&a.Memory, "memory", 0, "bytes (1 GiB)")
+	f.IntVar(&a.Workers, "workers", 0, "goroutines (0: one for each processor)")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) < need[0] || len(arg) > need[1] || *depth > math.MaxUint32 || *steps > math.MaxUint32 {
+		usage()
+	}
+	q := url.Values{}
+	set := func(k string, v int64) {
+		if v != 0 {
+			q.Set(k, strconv.FormatInt(v, 10))
+		}
+	}
+	set("gen", int64(*gen))
+	method, body := "GET", []byte(nil)
+	switch cmd {
+	case "run", "create":
+		method = "POST"
+		if a.Graph, a.Algorithm, a.Generation = arg[0], arg[1], *gen; *types != "" {
+			a.Types = strings.Split(*types, ",")
+		}
+		if *labels != "" {
+			a.Labels = strings.Split(*labels, ",")
+		}
+		for _, x := range sources {
+			var r GraphRef
+			recordsFail(r.UnmarshalJSON([]byte(x)))
+			a.Sources = append(a.Sources, r)
+		}
+		a.Depth, a.Steps = uint32(*depth), uint32(*steps)
+		if !math.IsNaN(*damping) {
+			a.Damping = damping
+		}
+		var err error
+		body, err = json.Marshal(&a)
+		recordsFail(err)
+		if q = (url.Values{}); cmd == "run" {
+			set("top", int64(*top))
+		}
+	default:
+		if len(arg) > 0 {
+			q.Set("id", arg[0])
+		}
+		if cmd == "refresh" {
+			method = "POST"
+		}
+		if cmd == "refresh" || cmd == "verify" {
+			set("memory", a.Memory)
+			set("workers", int64(a.Workers))
+		}
+	}
+	call, _, done, err := recordsCaller("graph analytics "+cmd, method+" analytics/"+cmd, q, &body, *dir, online, false)
+	recordsFail(err)
+	data, err := call()
+	if cerr := done(); err == nil {
+		err = cerr
+	}
+	recordsFail(err)
+	var out bytes.Buffer
+	recordsFail(json.Indent(&out, data, "", "  "))
+	fmt.Println(out.String())
 }
 
 // =============================================================================
