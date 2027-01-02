@@ -1,0 +1,7 @@
+# DF267 final gates on the combined tree of DF264-DF267 (4 vCPU, 15 GiB, Go 1.27.5, full clone). VALIDATE_LOG_DIR=/tmp/v267
+1. fast, candidate 1abac21d: PASS rc=0, 264 s. 3577 selected of 4266, all fresh: 3285 pass, 292 skip, 0 unexpected skips, 0 failing. bin dab08c23326a run 20270102T103910Z-1f751db2266b.
+2. authority, same commit and binary: **FAIL** rc=1, 1197 s. Retired lane: 4141 selected, all fresh: 3858 pass, 282 skip, **1 fail**. run 20270102T104335Z-ca6c7c51e0f2. Native lane: 125 selected, 0 failing. run 20270102T110230Z-ad6150bdd884.
+     TestDF258Remote: 22 requests for the plan that is chosen, 19 for the one it is compared with; 2 more are allowed.
+   Cause: both counts depend on how busy the host is, and each was taken once. Idle both are 19 or 20; with 8 at a time in retire-all mode 19 to 24, each of them. It is as old as the test: the pin df968783 fails 4 of 24 such runs, this tree 3 of 24.
+   Repair: each way costs the least of up to 6 measurements, taken again only if the bound is not met (zeros3_df258_test.go). Bounds, rows and all other assertions are as they were; no engine code changed.
+   With it 128 of 128 such runs pass, and a way made to cost three requests more always fails.
