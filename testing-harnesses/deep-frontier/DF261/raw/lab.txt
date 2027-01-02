@@ -1,0 +1,162 @@
+# DF261 lab (zeros3_df261_lab_test.go, tag df261lab). zeros3.go blob 2c836f4a; 4 vCPU, 15 GiB, ext4, Go 1.27.5; nothing else ran. Graphs: SNAP. One process for a graph; 'again' is the same work twice.
+# neighbourhoods: out lists of 4000 vertices, half drawn by vertex, half by edge (so hubs), 400 of them with empty caches (the files stay in the page cache). On disk right after the build: what the steps of a large build wrote and gave up is in it; pages is what lives.
+soc-Epinions1.txt.gz: 508837 edges, ids int, key id, pages of 8192
+  load: 0.49 s, CPU 0.82 s, heap +169 MiB, allocated 1022 MiB
+  source: 11.7 bytes an edge on disk
+  adjacency: build 1.11 s, CPU 1.52 s, heap +191 MiB, allocated 692 MiB
+  adjacency: 9.80 bytes an edge on disk (both ways); pages 9.56, names 0.00; 836 rows, 1 steps, form number, 60341 vertices
+  adjacency: neighbourhoods, cold caches: p50 22.4 p95 71.3 p99 111.2 us
+  adjacency: neighbourhoods, warm: p50 0.9 p95 2.5 p99 11.8 us; again p50 0.9 p95 2.6 p99 12.3 us; with keys p50 1.8 p95 28.5 p99 99.4 us
+  adjacency: all lists in order, in false, keys false: 19.2 M edges/s (508837)
+  adjacency: all lists in order, in false, keys true: 20.3 M edges/s (508837)
+  adjacency: all lists in order, in true, keys false: 14.5 M edges/s (483889)
+  adjacency: all lists in order, in true, keys true: 17.1 M edges/s (483889)
+  adjacency: 1 new edges: 1.0 ms, 2765 bytes of nodes and pages, 3190 on disk, 1 runs, 0 folded
+  adjacency: 20 new edges: 0.8 ms, 3157 bytes of nodes and pages, 3582 on disk, 1 runs, 0 folded
+  adjacency: 1000 new edges: 2.2 ms, 21939 bytes of nodes and pages, 22428 on disk, 1 runs, 0 folded
+  adjacency: 1 new edges: 0.8 ms, 3109 bytes of nodes and pages, 3534 on disk, 2 runs, 0 folded
+  adjacency: 20 new edges: 0.8 ms, 3501 bytes of nodes and pages, 3926 on disk, 2 runs, 0 folded
+  adjacency: 1000 new edges: 2.7 ms, 39921 bytes of nodes and pages, 40442 on disk, 1 runs, 0 folded
+  adjacency: 20000 new edges: 37.6 ms, 346620 bytes of nodes and pages, 347845 on disk, 1 runs, 0 folded
+  adjacency: vertices that have no edges: p50 0.8 p95 1.1 p99 1.4 us
+  adjacency: neighbourhoods with 1 runs, warm: p50 1.4 p95 8.8 p99 25.5 us
+  adjacency: proof 0.6 s
+  postings: build 3.29 s, CPU 4.91 s, heap +157 MiB, allocated 4126 MiB
+  postings: 56.22 bytes an edge on disk (both ways)
+  postings: neighbourhoods, cold caches: p50 28.9 p95 105.9 p99 214.2 us
+  postings: neighbourhoods, warm: p50 6.1 p95 56.5 p99 139.3 us; again p50 5.8 p95 52.5 p99 109.2 us
+  postings: all in order: 7.0 M edges/s
+  postings: 1 new edges: 1.5 ms, 34129 bytes of nodes, 35019 on disk
+  postings: 20 new edges: 1.4 ms, 15974 bytes of nodes, 16832 on disk
+  postings: 1000 new edges: 4.1 ms, 55660 bytes of nodes, 56710 on disk
+  postings: 1 new edges: 5.6 ms, 22291 bytes of nodes, 23181 on disk
+  postings: 20 new edges: 2.4 ms, 23123 bytes of nodes, 24013 on disk
+  postings: 1000 new edges: 6.0 ms, 93715 bytes of nodes, 94941 on disk
+  postings: 20000 new edges: 324.7 ms, 12759736 bytes of nodes, 12830114 on disk
+web-Stanford.txt.gz: 2312497 edges, ids int, key id, pages of 8192
+  load: 2.09 s, CPU 3.63 s, heap +247 MiB, allocated 4686 MiB
+  source: 13.3 bytes an edge on disk
+  adjacency: build 6.77 s, CPU 8.70 s, heap +310 MiB, allocated 5104 MiB
+  adjacency: 23.17 bytes an edge on disk (both ways); pages 10.98, names 0.00; 4121 rows, 7 steps, form number, 281731 vertices
+  adjacency: neighbourhoods, cold caches: p50 19.5 p95 45.1 p99 66.1 us
+  adjacency: neighbourhoods, warm: p50 1.6 p95 2.3 p99 2.9 us; again p50 1.4 p95 1.9 p99 2.5 us; with keys p50 2.0 p95 7.1 p99 18.5 us
+  adjacency: all lists in order, in false, keys false: 18.9 M edges/s (2312497)
+  adjacency: all lists in order, in false, keys true: 17.5 M edges/s (2312497)
+  adjacency: all lists in order, in true, keys false: 15.9 M edges/s (2312087)
+  adjacency: all lists in order, in true, keys true: 16.0 M edges/s (2312087)
+  adjacency: 1 new edges: 1.0 ms, 20005 bytes of nodes and pages, 20462 on disk, 1 runs, 0 folded
+  adjacency: 20 new edges: 0.8 ms, 20437 bytes of nodes and pages, 20894 on disk, 1 runs, 0 folded
+  adjacency: 1000 new edges: 2.4 ms, 41104 bytes of nodes and pages, 41625 on disk, 1 runs, 0 folded
+  adjacency: 1 new edges: 0.9 ms, 20351 bytes of nodes and pages, 20808 on disk, 2 runs, 0 folded
+  adjacency: 20 new edges: 0.9 ms, 20772 bytes of nodes and pages, 21229 on disk, 2 runs, 0 folded
+  adjacency: 1000 new edges: 2.8 ms, 61395 bytes of nodes and pages, 61948 on disk, 1 runs, 0 folded
+  adjacency: 20000 new edges: 29.6 ms, 420364 bytes of nodes and pages, 928933 on disk, 1 runs, 0 folded
+  adjacency: vertices that have no edges: p50 1.6 p95 2.1 p99 2.5 us
+  adjacency: neighbourhoods with 1 runs, warm: p50 2.3 p95 3.6 p99 7.9 us
+  adjacency: proof 3.2 s
+  postings: build 14.56 s, CPU 19.49 s, heap +246 MiB, allocated 18372 MiB
+  postings: 64.61 bytes an edge on disk (both ways)
+  postings: neighbourhoods, cold caches: p50 33.4 p95 81.9 p99 122.7 us
+  postings: neighbourhoods, warm: p50 20.5 p95 52.1 p99 80.2 us; again p50 20.1 p95 55.1 p99 86.4 us
+  postings: all in order: 6.1 M edges/s
+  postings: 1 new edges: 1.9 ms, 36412 bytes of nodes, 37270 on disk
+  postings: 20 new edges: 1.9 ms, 37295 bytes of nodes, 38153 on disk
+  postings: 1000 new edges: 5.0 ms, 79872 bytes of nodes, 81002 on disk
+  postings: 1 new edges: 1.7 ms, 41917 bytes of nodes, 42823 on disk
+  postings: 20 new edges: 1.8 ms, 42742 bytes of nodes, 43632 on disk
+  postings: 1000 new edges: 6.2 ms, 121304 bytes of nodes, 122626 on disk
+  postings: 20000 new edges: 66.0 ms, 891186 bytes of nodes, 897308 on disk
+web-Stanford.txt.gz: 2312497 edges, ids url, key ends, pages of 8192
+  load: 14.83 s, CPU 20.20 s, heap +278 MiB, allocated 17095 MiB
+  source: 257.8 bytes an edge on disk
+  adjacency: build 9.85 s, CPU 12.40 s, heap +343 MiB, allocated 8843 MiB
+  adjacency: 25.09 bytes an edge on disk (both ways); pages 11.27, names 0.82; 5042 rows, 9 steps, form name, 281903 vertices
+  adjacency: neighbourhoods, cold caches: p50 46.3 p95 76.7 p99 87.1 us
+  adjacency: neighbourhoods, warm: p50 3.5 p95 4.6 p99 15.7 us; again p50 3.2 p95 4.1 p99 5.3 us; with keys p50 15.9 p95 78.9 p99 186.4 us
+  adjacency: all lists in order, in false, keys false: 14.2 M edges/s (2312497)
+  adjacency: all lists in order, in false, keys true: 0.7 M edges/s (2312497)
+  adjacency: all lists in order, in true, keys false: 11.8 M edges/s (2312087)
+  adjacency: all lists in order, in true, keys true: 0.9 M edges/s (2312087)
+  adjacency: 1 new edges: 1.0 ms, 14235 bytes of nodes and pages, 14708 on disk, 1 runs, 0 folded
+  adjacency: 20 new edges: 1.0 ms, 10072 bytes of nodes and pages, 10529 on disk, 1 runs, 0 folded
+  adjacency: 1000 new edges: 34.3 ms, 30749 bytes of nodes and pages, 1258662 on disk, 1 runs, 0 folded
+  adjacency: 1 new edges: 0.9 ms, 9988 bytes of nodes and pages, 10445 on disk, 2 runs, 0 folded
+  adjacency: 20 new edges: 1.2 ms, 10413 bytes of nodes and pages, 10870 on disk, 2 runs, 0 folded
+  adjacency: 1000 new edges: 31.8 ms, 51088 bytes of nodes and pages, 51641 on disk, 1 runs, 0 folded
+  adjacency: 20000 new edges: 416.7 ms, 409992 bytes of nodes and pages, 411393 on disk, 1 runs, 0 folded
+  adjacency: vertices that have no edges: p50 1.7 p95 3.1 p99 3.9 us
+  adjacency: neighbourhoods with 1 runs, warm: p50 4.1 p95 6.1 p99 17.2 us
+  adjacency: proof 5.1 s
+web-Google.txt.gz: 5105039 edges, ids int, key id, pages of 8192
+  load: 4.44 s, CPU 7.46 s, heap +320 MiB, allocated 10359 MiB
+  source: 13.5 bytes an edge on disk
+  adjacency: build 15.89 s, CPU 19.65 s, heap +428 MiB, allocated 11436 MiB
+  adjacency: 25.72 bytes an edge on disk (both ways); pages 12.08, names 0.00; 10076 rows, 12 steps, form number, 739454 vertices
+  adjacency: neighbourhoods, cold caches: p50 19.1 p95 31.0 p99 46.3 us
+  adjacency: neighbourhoods, warm: p50 1.9 p95 2.5 p99 3.0 us; again p50 1.5 p95 2.1 p99 12.9 us; with keys p50 2.1 p95 3.8 p99 7.8 us
+  adjacency: all lists in order, in false, keys false: 14.4 M edges/s (5105039)
+  adjacency: all lists in order, in false, keys true: 11.6 M edges/s (5105039)
+  adjacency: all lists in order, in true, keys false: 12.5 M edges/s (4779314)
+  adjacency: all lists in order, in true, keys true: 10.7 M edges/s (4779314)
+  adjacency: 1 new edges: 0.9 ms, 10116 bytes of nodes and pages, 10573 on disk, 1 runs, 0 folded
+  adjacency: 20 new edges: 1.0 ms, 10558 bytes of nodes and pages, 11015 on disk, 1 runs, 0 folded
+  adjacency: 1000 new edges: 2.3 ms, 32631 bytes of nodes and pages, 33152 on disk, 1 runs, 0 folded
+  adjacency: 1 new edges: 0.9 ms, 10462 bytes of nodes and pages, 10919 on disk, 2 runs, 0 folded
+  adjacency: 20 new edges: 1.0 ms, 10910 bytes of nodes and pages, 11367 on disk, 2 runs, 0 folded
+  adjacency: 1000 new edges: 2.7 ms, 54992 bytes of nodes and pages, 55545 on disk, 1 runs, 0 folded
+  adjacency: 20000 new edges: 30.5 ms, 478913 bytes of nodes and pages, 480394 on disk, 1 runs, 0 folded
+  adjacency: vertices that have no edges: p50 1.0 p95 1.6 p99 2.0 us
+  adjacency: neighbourhoods with 1 runs, warm: p50 2.4 p95 3.2 p99 4.0 us
+  adjacency: proof 6.7 s
+== revisions
+31 revisions, the last of 106762 edges; 15719 changed a revision; map[refreshed:30], at most 1 runs
+  adjacency:             374038 bytes and   33.3 ms a revision
+  adjacency, all new:    234505 bytes and  135.3 ms
+  two postings:         2876974 bytes and   87.5 ms
+  as-caida20040503.txt: generation, 70026 edges
+  as-caida20060424.txt: generation, 88944 edges
+  as-caida20060911.txt: generation, 94386 edges
+  as-caida20071105.txt: generation, 106762 edges
+== remote, 20 ms, soc-Epinions1
+  2 packs, 11.0 MB offloaded
+  one vertex                   p50 20642.3 p95 20804.0 p99 20875.6 us; 1.0 requests, 23 KB, 64 edges
+  its neighbours, Expand       p50 21477.5 p95 41443.2 p99 41594.5 us; 4.4 requests, 616 KB, 5864 edges
+  its neighbours, one by one   p50 369669.9 p95 778949.7 p99 823032.9 us; 19.2 requests, 610 KB, 6588 edges
+== remote, 20 ms, soc-Epinions1, text ids (run alone)
+  9 packs, 50.9 MB offloaded
+  one vertex                   p50 20647.0 p95 20869.9 p99 20873.9 us; 1.0 requests, 24 KB, 64 edges
+  its neighbours, Expand       p50 21578.8 p95 44129.0 p99 61820.3 us; 5.0 requests, 1031 KB, 5258 edges
+  its neighbours, one by one   p50 622278.8 p95 966729.7 p99 987512.3 us; 30.5 requests, 1013 KB, 6301 edges
+== sizes of pages (8 KiB: above)
+== pages of 2048, soc-Epinions1
+  adjacency: 10.51 bytes an edge on disk (both ways); pages 9.61, names 0.00; 3184 rows, 1 steps, form number, 60341 vertices
+  adjacency: neighbourhoods, cold caches: p50 10.5 p95 40.4 p99 65.3 us
+  adjacency: neighbourhoods, warm: p50 1.2 p95 2.8 p99 7.1 us; again p50 1.1 p95 2.6 p99 6.4 us; with keys p50 1.8 p95 27.8 p99 84.1 us
+  adjacency: all lists in order, in false, keys false: 16.6 M edges/s (508837)
+  adjacency: neighbourhoods with 1 runs, warm: p50 1.6 p95 9.3 p99 29.2 us
+  one vertex                   p50 20987.8 p95 21433.4 p99 21439.0 us; 1.0 requests, 16 KB, 64 edges
+  its neighbours, Expand       p50 21606.2 p95 43441.2 p99 44372.7 us; 4.5 requests, 599 KB, 5864 edges
+== pages of 4096, soc-Epinions1
+  adjacency: 10.05 bytes an edge on disk (both ways); pages 9.58, names 0.00; 1632 rows, 1 steps, form number, 60341 vertices
+  adjacency: neighbourhoods, cold caches: p50 13.9 p95 42.7 p99 62.6 us
+  adjacency: neighbourhoods, warm: p50 1.1 p95 2.6 p99 6.5 us; again p50 0.9 p95 2.5 p99 6.4 us; with keys p50 1.8 p95 26.9 p99 69.6 us
+  adjacency: all lists in order, in false, keys false: 22.0 M edges/s (508837)
+  adjacency: neighbourhoods with 1 runs, warm: p50 1.5 p95 9.2 p99 29.3 us
+  one vertex                   p50 20872.4 p95 21126.1 p99 21436.9 us; 1.0 requests, 20 KB, 64 edges
+  its neighbours, Expand       p50 21533.2 p95 43516.6 p99 47417.5 us; 4.5 requests, 606 KB, 5864 edges
+== pages of 16384, soc-Epinions1
+  adjacency: 9.68 bytes an edge on disk (both ways); pages 9.55, names 0.00; 425 rows, 1 steps, form number, 60341 vertices
+  adjacency: neighbourhoods, cold caches: p50 36.9 p95 90.5 p99 155.7 us
+  adjacency: neighbourhoods, warm: p50 0.8 p95 2.2 p99 5.7 us; again p50 0.9 p95 2.3 p99 5.7 us; with keys p50 1.7 p95 28.6 p99 81.5 us
+  adjacency: all lists in order, in false, keys false: 22.1 M edges/s (508837)
+  adjacency: neighbourhoods with 1 runs, warm: p50 1.4 p95 9.0 p99 26.0 us
+  one vertex                   p50 20932.6 p95 21231.5 p99 21260.7 us; 1.0 requests, 27 KB, 64 edges
+  its neighbours, Expand       p50 21611.3 p95 41874.4 p99 41954.1 us; 4.2 requests, 646 KB, 5864 edges
+== pages of 32768, soc-Epinions1
+  adjacency: 9.62 bytes an edge on disk (both ways); pages 9.55, names 0.00; 216 rows, 1 steps, form number, 60341 vertices
+  adjacency: neighbourhoods, cold caches: p50 63.8 p95 100.9 p99 128.3 us
+  adjacency: neighbourhoods, warm: p50 0.9 p95 2.3 p99 6.2 us; again p50 0.9 p95 2.3 p99 6.0 us; with keys p50 1.5 p95 26.1 p99 71.1 us
+  adjacency: all lists in order, in false, keys false: 22.9 M edges/s (508837)
+  adjacency: neighbourhoods with 1 runs, warm: p50 1.4 p95 8.9 p99 25.3 us
+  one vertex                   p50 20793.6 p95 41184.4 p99 41206.8 us; 1.1 requests, 37 KB, 64 edges
+  its neighbours, Expand       p50 21438.1 p95 24910.8 p99 42042.1 us; 3.9 requests, 693 KB, 5864 edges

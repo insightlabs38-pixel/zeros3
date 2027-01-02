@@ -387454,6 +387454,7 @@ func (s *Store) adjDegree(ctx context.Context, id, source string, gen uint64, q 
 
 const adjUsage = `usage: zeros3 records adjacency COMMAND [-store DIR | -endpoint URL] ...
   create SOURCE -from SPEC -to SPEC [-label SPEC] [-include SPEC ...] [-gen N] [-steps N]   an index of the edges that the records of SOURCE are
+  create GRAPH -format graph.edges [-include SPEC ...]   of the edges of a graph (zeros3 graph): ends are vertex IDs, labels the numbers of types
   refresh INDEX [-gen N] [-rebuild] [-steps N]   bring it to a generation of its source, or go on with what was stopped
   list [SOURCE]                     indexes and what they answer for
   show INDEX [-gen N]               a generation of the index
@@ -387463,7 +387464,7 @@ const adjUsage = `usage: zeros3 records adjacency COMMAND [-store DIR | -endpoin
   degree INDEX VERTEX [-label V ...] [-gen N]   how many there are, both ways
   verify INDEX [-gen N]             prove it against its source, edge by edge
   prune INDEX                       delete its generations whose source generations are gone
-SPEC is PATH:TYPE, as for records index, or of a typed collection a field's name. VERTEX and V are JSON: 5, "x", null, {"missing":true}; a VERTEX that is
+SPEC is PATH:TYPE, as for records index, or of a typed collection a field's name, or $key/N:TYPE, element N of the record's key. VERTEX and V are JSON: 5, "x", null, {"missing":true}; a VERTEX that is
 none is text. A condition (-where) is as those of zeros3 relation, over from, to, label, edge and the included fields.`
 
 func runAdjacency(args []string) {
@@ -387487,6 +387488,7 @@ func runAdjacency(args []string) {
 	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
 	gen := f.Uint64("gen", 0, "generation (0: the head)")
 	from, to := f.String("from", "", "create: the field with the vertex that an edge leaves"), f.String("to", "", "create: the field with the one that it enters")
+	format := f.String("format", "", "create: how records are read (json, typed, graph.edges; none: as the source says)")
 	var labels, include idxList
 	f.Var(&labels, "label", "create: the field with the label; edges, degree: a label")
 	f.Var(&include, "include", "create: a field whose value the index carries")
@@ -387496,7 +387498,7 @@ func runAdjacency(args []string) {
 	values, plan := f.Bool("values", false, "edges: with the records"), f.String("plan", "", "edges: index or scan (none: the index if it can)")
 	bridge, fallback := f.Int("bridge", 0, "edges: at most so many edits are laid over an older generation of the index (-1: none)"), f.Bool("fallback", false, "edges: scan the source when the index cannot answer")
 	arg := recordsArgs(f, args[1:])
-	if len(arg) < need || cmd == "create" && (*from == "" || *to == "" || len(labels) > 1) {
+	if len(arg) < need || cmd == "create" && (*format != adjGraph && (*from == "" || *to == "") || len(labels) > 1) {
 		usage()
 	}
 	q := url.Values{}
@@ -387513,8 +387515,15 @@ func runAdjacency(args []string) {
 	var body []byte
 	switch cmd {
 	case "create":
-		d := AdjacencyDef{Version: adjVersion, Source: arg[0]}
-		spec := func(s string) IndexField { x, err := idxSpec(s); recordsFail(err); return x }
+		d := AdjacencyDef{Version: adjVersion, Source: arg[0], Format: *format}
+		spec := func(s string) (x IndexField) {
+			if s != "" {
+				var err error
+				x, err = idxSpec(s)
+				recordsFail(err)
+			}
+			return x
+		}
 		d.From, d.To = spec(*from), spec(*to)
 		if len(labels) > 0 {
 			l := spec(labels[0])

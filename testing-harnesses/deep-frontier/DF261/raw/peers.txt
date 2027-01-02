@@ -1,0 +1,10 @@
+# With the peers' heads DF260 8a234978 and DF262 95a668da, by code/insert.py (no conflicts): TestDF261Graph, TestDF261Traverse pass. The timings were taken on earlier heads of theirs (DF260 4871cc01, DF262 6d5ec17b)
+## DF260 (graphs under one root), code/graph_test.go.txt, soc-Epinions1 as a graph: what the graph keeps and what the index adds
+508837 edges; rows of the graph: out 12.2, in 10.1, places 13.1 bytes an edge; index, both ways 9.7, built in 0.76 s
+out lists of the ends of random edges, warm: graph p50 9.8 p95 53.9 us; index p50 1.4 p95 21.5 us
+out lists of the ends of random edges, warm: graph p50 9.9 p95 50.2 us; index p50 1.4 p95 5.1 us
+out lists of the ends of random edges, warm: graph p50 9.4 p95 48.1 us; index p50 1.4 p95 5.0 us
+## DF262 (traversals), code/traverse_test.go.txt: reach by 3 steps over soc-Epinions1 from 30 vertices, the same answers, by two postings of section 16zz7 and by one adjacency index
+three steps out, postings        p50  31.60 ms, p95  69.24 ms
+three steps out, adjacency       p50  19.41 ms, p95  35.37 ms
+three steps out, postings again  p50  27.03 ms, p95  71.35 ms

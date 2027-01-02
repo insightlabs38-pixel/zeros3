@@ -11,7 +11,6 @@ import (
 	"cmp"
 	"compress/gzip"
 	"context"
-	"encoding/binary"
 	"fmt"
 	"io"
 	"math/rand/v2"
@@ -298,9 +297,17 @@ func TestDF261Lab(t *testing.T) {
 			res := must2(s.AdjRefresh(res.ID, AdjRefreshOptions{}))
 			say("adjacency: %d new edges: %.1f ms, %d bytes of nodes and pages, %d on disk, %d runs, %d folded", n, time.Since(at).Seconds()*1000, res.Written, df261LabDisk(dir)-d, len(res.State.Runs), res.Folded)
 		}
-		for _, e := range l[:0] {
-			_ = e
+		var none []time.Duration
+		x = must2(s.AdjOpen(res.ID, 0))
+		for i := range 3000 { // vertices without edges
+			at := time.Now()
+			if n, ok, err := x.Vertex(elem(1<<40 + uint64(i)*7919)); err != nil || ok && must2(x.Degree(false, n, nil)) != 0 {
+				t.Fatal(ok, err)
+			}
+			none = append(none, time.Since(at))
 		}
+		say("adjacency: vertices that have no edges: %s", df261LabP(none))
+		x.Close()
 		x = must2(s.AdjOpen(res.ID, 0))
 		clear(deg)
 		for _, v := range some {
@@ -373,7 +380,6 @@ func TestDF261Lab(t *testing.T) {
 			say("postings: %d new edges: %.1f ms, %d bytes of nodes, %d on disk", n, time.Since(at).Seconds()*1000, w, df261LabDisk(dir)-d)
 		}
 	}
-	_ = binary.MaxVarintLen64
 }
 
 // TestDF261LabRevisions follows real revisions of a graph: DF261_DIR has edge lists, one a file, in the order of their names; edges are keyed by their ends, so the label of one may change. It compares
