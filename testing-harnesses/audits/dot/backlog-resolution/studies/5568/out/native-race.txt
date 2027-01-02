@@ -1,0 +1,28 @@
+=== RUN   TestNativeAdjNumber5568
+=== RUN   TestNativeAdjNumber5568/flights
+    census_test.go:150: number sourceflights form"" bitmapfalse selectednumber names0 labels1 alloc14448232 ns101162010
+    census_test.go:150: number sourceflights form"" bitmaptrue selectednumber names0 labels1 alloc14174952 ns76032910
+    census_test.go:150: number sourceflights form"name" bitmapfalse selectedname names3214 labels1 alloc14753808 ns1177277526
+    census_test.go:150: number sourceflights form"name" bitmaptrue selectedname names3214 labels1 alloc14753808 ns167350208
+    census_test.go:170: build sourceflights bitmapfalse formnumber rootTree73d5e5ece61540dc16afd30068ba3dc79ae598632d96fdf14ea87b0431803174 nodesRead260 written668654 ns924142420
+    census_test.go:170: build sourceflights bitmaptrue formnumber rootTree73d5e5ece61540dc16afd30068ba3dc79ae598632d96fdf14ea87b0431803174 nodesRead260 written0 ns2206989091
+=== RUN   TestNativeAdjNumber5568/road-dense
+    census_test.go:150: number sourceroad-dense form"" bitmapfalse selectednumber names0 labels1 alloc2777432 ns37007552
+    census_test.go:150: number sourceroad-dense form"" bitmaptrue selectednumber names0 labels1 alloc2276392 ns52414332
+    census_test.go:150: number sourceroad-dense form"name" bitmapfalse selectedname names4096 labels1 alloc3309368 ns90328534
+    census_test.go:150: number sourceroad-dense form"name" bitmaptrue selectedname names4096 labels1 alloc3309368 ns61445299
+    census_test.go:170: build sourceroad-dense bitmapfalse formnumber rootTree782ae20e9906ab246fe7b82dd660ca9d51cbd4f7fb938b9174491ed9ac3cecca nodesRead33 written133567 ns478841856
+    census_test.go:170: build sourceroad-dense bitmaptrue formnumber rootTree782ae20e9906ab246fe7b82dd660ca9d51cbd4f7fb938b9174491ed9ac3cecca nodesRead33 written0 ns141912855
+=== RUN   TestNativeAdjNumber5568/road-sparse
+    census_test.go:150: number sourceroad-sparse form"" bitmapfalse selectednumber names0 labels1 alloc2777320 ns29990733
+    census_test.go:150: number sourceroad-sparse form"" bitmaptrue selectednumber names0 labels1 alloc2777824 ns31237310
+    census_test.go:150: number sourceroad-sparse form"name" bitmapfalse selectedname names4096 labels1 alloc3309368 ns34751126
+    census_test.go:150: number sourceroad-sparse form"name" bitmaptrue selectedname names4096 labels1 alloc3309368 ns37421713
+    census_test.go:170: build sourceroad-sparse bitmapfalse formnumber rootTreee232278083b9bb9c28673e8890952649e6b3c4755ab354e3b488fb9797bb52b5 nodesRead33 written133659 ns191675496
+    census_test.go:170: build sourceroad-sparse bitmaptrue formnumber rootTreee232278083b9bb9c28673e8890952649e6b3c4755ab354e3b488fb9797bb52b5 nodesRead33 written0 ns359090474
+--- PASS: TestNativeAdjNumber5568 (17.83s)
+    --- PASS: TestNativeAdjNumber5568/flights (11.06s)
+    --- PASS: TestNativeAdjNumber5568/road-dense (4.08s)
+    --- PASS: TestNativeAdjNumber5568/road-sparse (2.69s)
+PASS
+ok  	command-line-arguments	18.903s

@@ -8181,3 +8181,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:49 verified8a5be5208d3855da22f79fefb798a3dae0739b87 treed19155ea9e762165c5bc78929ab619ac6dd12024 raw16/16+live,16 changed, exact identity/parent. Count1106. 5567 random actual864 exact normal0, expanded race running;5568 queued.
 
 - 08:54 UTC:5567 same native weighted hop bounded candidate expanded normal.216s/full producer+random race23.206s/replay0, all exact including864 random. Independent #1107 accepted pending publication. Native5568 running. 5570/5571/5572 actual directed weighted ALT and selective page refs all0;5573 native root-bound weighted persisted reference source prepared. Catalog0854 removes terminal5567 adds5573 behind5568. 0847 verified16/16+live accepted1106. No cumulative.
+
+- Actual08:57 verified3ee56bce2bafb7e34455da9e6702b55db844a269 treeff8f0220fd9791aad440816d305bec1ca8a18019 raw38/38+live,38 changed, exact identity/parent. Accepted1107. 5568 normal5.585s exact root/state source proofs, race continuing. 5573 queued.
+
+- 09:01 UTC:5568 initial native normal5.585s/race18.903s/replay0, exact native index roots/proofs; same engine5574 full original PA graph scale number census prepared before acceptance. 5575 native graph frontier/whole promotion original DF263 reference prepared. Catalog0901 removes terminal5568; active5573/5574/5575 native sequential. 0854 verified38/38+live accepted1107, no cumulative.
