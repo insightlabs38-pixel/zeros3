@@ -1,0 +1,27 @@
+=== RUN   TestNativeGuardedAggregate5544
+    reference_test.go:549: chainfalse nullablefalse cohortnear budget4194304 source16384 joined5612 groups2 hkeys2 ckeys5806 admittedfalse scans3 peak986376 stockPeak986376 candidateNs40739680 ordinaryNs31022717
+    reference_test.go:549: chainfalse nullablefalse cohortnear budget16777216 source16384 joined5612 groups2 hkeys2 ckeys5806 admittedfalse scans3 peak2788608 stockPeak2788608 candidateNs29191091 ordinaryNs41538288
+    reference_test.go:549: chainfalse nullablefalse cohortbroad budget4194304 source16384 joined250007 groups4 hkeys4 ckeys1530 admittedtrue scans3 peak1076572 stockPeak1303048 candidateNs38143024 ordinaryNs119686768
+    reference_test.go:549: chainfalse nullablefalse cohortbroad budget16777216 source16384 joined250007 groups4 hkeys4 ckeys1530 admittedtrue scans3 peak1715548 stockPeak3285376 candidateNs33138944 ordinaryNs156029653
+    reference_test.go:549: chainfalse nullablefalse cohortheld04 budget4194304 source16384 joined467188 groups5 hkeys5 ckeys2136 admittedtrue scans3 peak1310708 stockPeak1287624 candidateNs29009942 ordinaryNs193549024
+    reference_test.go:549: chainfalse nullablefalse cohortheld04 budget16777216 source16384 joined467188 groups5 hkeys5 ckeys2136 admittedtrue scans3 peak1949684 stockPeak3155200 candidateNs17394560 ordinaryNs204354454
+    reference_test.go:549: chainfalse nullablefalse cohortheld06 budget4194304 source16384 joined2317910 groups6 hkeys6 ckeys3053 admittedfalse scans5 peak1382088 stockPeak1386184 candidateNs1801783482 ordinaryNs864874319
+    reference_test.go:524: integer group exact groups2101 peak6783178
+    reference_test.go:549: chainfalse nullablefalse cohortheld06 budget16777216 source16384 joined2317910 groups6 hkeys6 ckeys3053 admittedtrue scans3 peak2303252 stockPeak3317120 candidateNs16303313 ordinaryNs890127565
+    reference_test.go:549: chainfalse nullabletrue cohortbroad budget4194304 source16384 joined209800 groups5 hkeys4 ckeys1481 admittedtrue scans3 peak1058780 stockPeak1284552 candidateNs38059891 ordinaryNs90683464
+    reference_test.go:549: chainfalse nullabletrue cohortbroad budget16777216 source16384 joined209800 groups5 hkeys4 ckeys1481 admittedtrue scans3 peak1697756 stockPeak3218752 candidateNs29914458 ordinaryNs99510272
+    reference_test.go:549: chaintrue nullablefalse cohortnear budget4194304 source13312 joined212 groups1 hkeys2 ckeys5806 admittedfalse scans3 peak927640 stockPeak927640 candidateNs26961216 ordinaryNs17898465
+    reference_test.go:549: chaintrue nullablefalse cohortnear budget16777216 source13312 joined212 groups1 hkeys2 ckeys5806 admittedfalse scans3 peak2540736 stockPeak2540736 candidateNs30764895 ordinaryNs23173916
+    reference_test.go:549: chaintrue nullablefalse cohortbroad budget4194304 source13312 joined7729 groups3 hkeys4 ckeys1530 admittedfalse scans3 peak1198232 stockPeak1213656 candidateNs22128323 ordinaryNs23221556
+    reference_test.go:549: chaintrue nullablefalse cohortbroad budget16777216 source13312 joined7729 groups3 hkeys4 ckeys1530 admittedfalse scans3 peak3060928 stockPeak3062976 candidateNs23319837 ordinaryNs23361018
+    reference_test.go:549: chaintrue nullablefalse cohortheld04 budget4194304 source13312 joined32135 groups3 hkeys4 ckeys2136 admittedfalse scans3 peak1200280 stockPeak1216728 candidateNs48191734 ordinaryNs42131608
+    reference_test.go:549: chaintrue nullablefalse cohortheld04 budget16777216 source13312 joined32135 groups3 hkeys4 ckeys2136 admittedfalse scans3 peak2932800 stockPeak3064000 candidateNs41284004 ordinaryNs39435253
+    reference_test.go:549: chaintrue nullablefalse cohortheld06 budget4194304 source13312 joined149441 groups5 hkeys6 ckeys3053 admittedfalse scans3 peak1247448 stockPeak1263896 candidateNs72561666 ordinaryNs441882720
+    reference_test.go:549: chaintrue nullablefalse cohortheld06 budget16777216 source13312 joined149441 groups5 hkeys6 ckeys3053 admittedfalse scans3 peak3162368 stockPeak3162368 candidateNs763647383 ordinaryNs102779783
+    reference_test.go:549: chaintrue nullabletrue cohortbroad budget4194304 source13312 joined5861 groups4 hkeys4 ckeys1481 admittedfalse scans3 peak1195160 stockPeak1214680 candidateNs29749942 ordinaryNs48838995
+    reference_test.go:549: chaintrue nullabletrue cohortbroad budget16777216 source13312 joined5861 groups4 hkeys4 ckeys1481 admittedfalse scans3 peak2996352 stockPeak2993280 candidateNs28089131 ordinaryNs28264155
+--- PASS: TestNativeGuardedAggregate5544 (14.09s)
+=== RUN   TestNativeFGWide5544
+--- PASS: TestNativeFGWide5544 (0.00s)
+PASS
+ok  	command-line-arguments	14.112s

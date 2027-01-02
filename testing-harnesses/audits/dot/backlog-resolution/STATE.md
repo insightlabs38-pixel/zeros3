@@ -8117,3 +8117,9 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual07:38 verified8af156ff6248fa224a3bb020fb913c470fecd3a7 tree17af8bdc2ae2f5e3358e51bef3d96564f895e423 raw38/38+live,29 changed plus9 identical, exact identity/parent. Count1104. 5544 then5543 queued after publication. 5545 external inverted certificate active.
 
 - 07:45 UTC: external5545 indexed potential terminal0 economically held;5546 actual bounded disk spill terminal0;5547 selective authenticated compact landmark pages0;5548 actual multi-stage/absence0. Native5544 same grouped candidate normal14.112s exact7 admitted/13 fallback+int group and wide, race underway. 5543 queued. 0737 verified38/38+live count1104, research/next exact DF263 unchanged. No cumulative.
+
+- Actual07:46 verifiedb1129af562de8b5b2068a164306118a684aaf0df tree6387aaf28cfb7a4fda5ac71afa6879e13e23a2b1 raw40/40+live,40 changed, exact identity/parent. Count1104. 5549 external graph potential generation reuse run active.
+
+- 07:50 UTC: 5549 dynamic potential reuse external actual0 economically held (rebuild work unchanged). 5550 native DF257 spilled group partition census prepared. Catalog0750 adds5550 behind actual 5544 race and5543 queued. 0745 verified40/40+live count1104 unchanged. No cumulative.
+
+- 07:51 UTC: 5544 same grouped production candidate exact normal/race/replay all0; independently qualified #1105 pending publication. Catalog0751 removes terminal5544, active5543/5550. 5549 terminal0 held,5550 queue source staged. No cumulative.
