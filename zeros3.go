@@ -148494,7 +148494,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature // so do volume, file tree and record roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -184609,7 +184609,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature {
 			return x
 		}
 	}
@@ -282992,6 +282992,9 @@ var ownerOps = map[string]bool{
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"POST " + zeros3RecordsPrefix + "graph/create": true, "POST " + zeros3RecordsPrefix + "graph/batch": true, "POST " + zeros3RecordsPrefix + "graph/load": true, "POST " + zeros3RecordsPrefix + "graph/import": true, "GET " + zeros3RecordsPrefix + "graph/show": true, "GET " + zeros3RecordsPrefix + "graph/get": true, "GET " + zeros3RecordsPrefix + "graph/scan": true, "GET " + zeros3RecordsPrefix + "graph/adjacent": true, "GET " + zeros3RecordsPrefix + "graph/diff": true, "GET " + zeros3RecordsPrefix + "graph/check": true, "GET " + zeros3RecordsPrefix + "graph/export": true, // graphs (16zz22, DF260)
+	"POST " + zeros3RecordsPrefix + "rdf/create": true, "POST " + zeros3RecordsPrefix + "rdf/load": true, "POST " + zeros3RecordsPrefix + "rdf/apply": true, "POST " + zeros3RecordsPrefix + "rdf/drop": true, "GET " + zeros3RecordsPrefix + "rdf/show": true, // 16zz29, DF267
+	"GET " + zeros3RecordsPrefix + "rdf/graphs": true, "GET " + zeros3RecordsPrefix + "rdf/export": true, "GET " + zeros3RecordsPrefix + "rdf/diff": true, "GET " + zeros3RecordsPrefix + "rdf/digest": true, "GET " + zeros3RecordsPrefix + "rdf/canonical": true,
+	"POST " + zeros3RecordsPrefix + "graph/sheet": true, "POST " + zeros3RecordsPrefix + "graph/refresh": true, "GET " + zeros3RecordsPrefix + "graph/pending": true, "POST " + zeros3RecordsPrefix + "graph/vectors": true,
 	"POST " + zeros3RecordsPrefix + "graph/fork": true, "POST " + zeros3RecordsPrefix + "graph/merge": true, "POST " + zeros3RecordsPrefix + "graph/build": true, "GET " + zeros3RecordsPrefix + "graph/roots": true, "GET " + zeros3RecordsPrefix + "graph/graphml": true, // 16zz25, DF263
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
 	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true,
@@ -283070,13 +283073,13 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	}
 	q, _ := url.ParseQuery(rawQuery)
 	switch op {
-	case "GET list", "POST create", "POST import", "POST typed/create", "POST graph/create", "POST graph/import":
+	case "GET list", "POST create", "POST import", "POST typed/create", "POST graph/create", "POST graph/import", "POST rdf/create":
 		return nil
 	case "GET index-list", "GET adjacency/list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
 			return nil
 		}
-	case "GET diff", "GET typed/diff", "GET graph/diff":
+	case "GET diff", "GET typed/diff", "GET graph/diff", "GET rdf/diff":
 		if to := q.Get("to_id"); to != "" {
 			if err := s.ownHas(o, "records", to, errNoSuchRecords); err != nil {
 				return err
@@ -331773,7 +331776,10 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
-	if strings.Contains(op, " graph/") { // section 16zz22
+	if strings.Contains(op, " graph/") || strings.Contains(op, " rdf/") { // section 16zz22
+		if v, ok, err := s.rdfOp(ctx, op, rawQuery, body); ok { // section 16zz29
+			return v, err
+		}
 		if v, ok, err := s.graphLifeOp(ctx, op, rawQuery, body); ok { // section 16zz25
 			return v, err
 		}
@@ -331824,6 +331830,13 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errRecordsCheck, http.StatusPreconditionFailed, "RecordsConditionFailed"},
 		{errRecordsTyped, http.StatusConflict, "RecordsTyped"},
 		{errGraphOffers, http.StatusNotImplemented, "NotOffered"},
+		{errRDFPlain, http.StatusConflict, "GraphIsDataset"}, // section 16zz29
+		{errNoRDF, http.StatusBadRequest, "NotADataset"},
+		{errRDFSyntax, http.StatusBadRequest, "InvalidSyntax"},
+		{errRDFOffers, http.StatusNotImplemented, "NotOffered"},
+		{errRDFHard, http.StatusUnprocessableEntity, "BlankNodesTooAlike"},
+		{errRDF, http.StatusBadRequest, "InvalidArgument"},
+		{errSheetValue, http.StatusUnprocessableEntity, "ValueDoesNotFit"},
 		{errGraph, http.StatusBadRequest, "InvalidArgument"},
 		{errNoGraph, http.StatusBadRequest, "NotAGraph"},
 		{errGraphRecords, http.StatusConflict, "RecordsAreGraph"},
@@ -331896,6 +331909,10 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 	}
 	if op == "GET graph/graphml" {
 		srv.store.serveGraphML(w, r, rawQuery)
+		return
+	}
+	if rdfStreams[op] != "" { // section 16zz29
+		srv.store.serveRDF(w, r, op, rawQuery)
 		return
 	}
 	if op == "GET graph/export" {
@@ -343025,6 +343042,9 @@ func (s *Store) recMergeOf(ours *RecordsReader, q *RecordsMergeRequest) (p *recM
 // indexNext is the next generation of an index for the one that root at of the transaction makes of its source.
 func indexNext(s *Store, at int, source string) rootNext {
 	return func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		if strings.HasPrefix(head.root.Note, sheetNote) { // a sheet of a graph (section 16zz29)
+			return s.sheetFollows(head, &made[at], sink)
+		}
 		if _, _, is := annNoteParse(head.root.Note); is { // a vector index (section 16zz11)
 			b, err := s.annFollow(head, made[at].reader(s), source)
 			if err != nil {
@@ -349817,7 +349837,7 @@ func (r *nearRun) exact(ctx context.Context) ([]nearFound, error) {
 		st.Measured, st.Without = st.Measured+measured, st.Without+without
 		return err
 	}
-	if len(r.p.conj) == 0 {
+	if len(r.p.conj) == 0 && r.keys == nil {
 		err := take(nil)
 		st.Matches = r.p.src.count()
 		st.Without = st.Matches - st.Measured
@@ -350080,7 +350100,7 @@ func (r *nearRun) walk(ctx context.Context, g nearGraph) ([]nearFound, error) {
 		for _, i := range nearSpread(len(some), nearSeeds) {
 			seeds = append(seeds, some[i])
 		}
-	} else if len(r.p.conj) > 0 {
+	} else if len(r.p.conj) > 0 || r.keys != nil {
 		if err := w.find(ctx); err != nil {
 			return w.wide(err)
 		}
@@ -350209,7 +350229,7 @@ func (w *nearWalk) judge(ctx context.Context, l []uint32) error {
 		return err
 	}
 	r := w.r
-	if len(r.p.conj) == 0 {
+	if len(r.p.conj) == 0 && r.keys == nil {
 		for i, x := range ask {
 			if w.keys[i] != "" {
 				w.selected.set(x)
@@ -367099,10 +367119,15 @@ func (r *bagRun) add(p bagPage) {
 	r.pages = append(r.pages, p)
 }
 
+// fits says whether a row of n bytes can go into the page. A row is found by where it begins in 16 bits, which a page that was made for a larger row is longer than.
+func (p *bagPage) fits(n int) bool {
+	return p.b != nil && cap(p.b)-len(p.b) >= n && len(p.b) <= 0xffff
+}
+
 // room adds n bytes for a row, to be filled at once, and says where they are.
 func (r *bagRun) room(n int) (b []byte, ref uint64, err error) {
 	l := len(r.pages) - 1
-	if l < 0 || r.pages[l].b == nil || cap(r.pages[l].b)-len(r.pages[l].b) < n {
+	if l < 0 || !r.pages[l].fits(n) {
 		if r.out && l >= 0 && r.pages[l].b != nil {
 			old, err := r.shed(l)
 			if err != nil {
@@ -369747,7 +369772,7 @@ func (t *bagGroups) reserve(i, n int) error {
 			}
 			continue
 		}
-		if l := len(p.rows.pages) - 1; l >= 0 && cap(p.rows.pages[l].b)-len(p.rows.pages[l].b) >= n {
+		if l := len(p.rows.pages) - 1; l >= 0 && p.rows.pages[l].fits(n) {
 			return nil
 		}
 		page, err := t.m.rowPage(n)
@@ -370890,7 +370915,7 @@ func (x *bagSort) put(row []byte) error {
 			x.refs = refs
 			continue
 		}
-		if l := len(x.rows.pages) - 1; l >= 0 && cap(x.rows.pages[l].b)-len(x.rows.pages[l].b) >= len(row) {
+		if l := len(x.rows.pages) - 1; l >= 0 && x.rows.pages[l].fits(len(row)) {
 			break
 		}
 		page, err := x.m.rowPage(len(row))
@@ -376966,6 +376991,7 @@ type sqlFrom struct {
 	on      *sqlNode
 	using   []sqlTok
 	graph   *gtTable
+	near    *sqlNear // nearest (section 16zz29)
 }
 
 type sqlSelect struct {
@@ -377407,6 +377433,11 @@ func (p *sqlParser) source() (*sqlFrom, error) {
 		}
 	} else if p.took("graph_table", "(") {
 		if err := p.graphTable(f); err != nil {
+			return nil, err
+		}
+		p.names = append(p.names, f)
+	} else if p.took("nearest", "(") {
+		if err := p.nearest(f); err != nil {
 			return nil, err
 		}
 		p.names = append(p.names, f)
@@ -378063,6 +378094,7 @@ type sqlRel struct {
 	est    float64 // rows, as a sample or an order of joins expects them; 0: nobody asked
 	hop    *gtHop
 	steps  *gtSteps
+	near   *sqlNearest
 	ask    bool // scan: of a few keys, which are its first condition
 	sure   bool // join, semi: nearly all rows have a match; inner: every row has exactly one
 }
@@ -380055,6 +380087,12 @@ func (b *sqlBinder) from(f *sqlFrom, env *sqlEnv, up *sqlScope) (*sqlRel, []sqlS
 			return nil, nil, err
 		}
 		return named(r, names)
+	case "nearest":
+		r, names, err := b.bindNearest(f, env)
+		if err != nil {
+			return nil, nil, err
+		}
+		return named(r, names)
 	case "sub":
 		return sub(f.sub, env, nil)
 	case "name":
@@ -380294,6 +380332,11 @@ func (p *sqlPlanner) push(r *sqlRel, conj []*sqlExpr) *sqlRel {
 		return over(r, conj)
 	case "walk", "steps":
 		return p.pushGraph(r, conj)
+	case "nearest":
+		for i := range r.in {
+			r.in[i] = p.push(r.in[i], nil)
+		}
+		return over(r, conj)
 	case "project":
 		down, stay := part(conj, func(*sqlExpr) bool { return true })
 		for i, e := range down {
@@ -380641,6 +380684,12 @@ func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 		use(e[0], e[1])
 	}
 	switch r.op {
+	case "nearest":
+		r.in = slices.Clone(r.in)
+		for i := range r.in {
+			r.in[i] = p.prune(r.in[i], sqlSetOf(r.in[i].out))
+		}
+		return r
 	case "scan": // what only its own conditions need is read, and not handed on
 		var out, fields []int
 		for i, id := range r.out {
@@ -380773,6 +380822,8 @@ func sqlRows(r *sqlRel) (rows, whole float64) {
 	switch r.op {
 	case "one":
 		return 1, 1
+	case "nearest":
+		return float64(r.near.q.K), float64(r.near.q.K)
 	case "scan":
 		rows = float64(max(r.src.rows, 1))
 		whole = rows
@@ -381144,6 +381195,8 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 		}
 	case "walk", "hop", "steps":
 		b.explainGraph(out, r)
+	case "nearest":
+		r.explainNearest(out)
 	case "join":
 		fmt.Fprintf(out, " %s", r.kind)
 		for i, e := range r.eq {
@@ -381330,6 +381383,13 @@ func sqlRefs(q *sqlQuery, fn func(*sqlFrom)) {
 			node(f.on, with)
 		case "graph":
 			fn(f)
+		case "nearest":
+			if fn(f); f.near.bound != nil {
+				fn(f.near.bound)
+			}
+			if f.near.among != nil {
+				query(f.near.among, with)
+			}
 		default:
 			if !slices.ContainsFunc(with, func(t sqlTok) bool { return sqlNamed(&f.name, t.text) }) {
 				fn(f)
@@ -382974,6 +383034,8 @@ func (x *sqlExec) flow(r *sqlRel) (*sqlFlow, error) {
 		return x.hopFlow(r, nil)
 	case "steps":
 		return x.stepsFlow(r)
+	case "nearest":
+		return x.nearestFlow(r)
 	case "union":
 		u := &sqlUnion{st: BagStats{Op: "union"}}
 		at := map[int]int{}
@@ -385189,6 +385251,8 @@ type GraphBatch struct {
 	Evolve *GraphEvolve `json:"evolve,omitempty"`
 	Note   string       `json:"note,omitempty"` // "": the graph keeps the one it has
 	Ops    []GraphOp    `json:"ops,omitempty"`
+
+	rdf bool // it keeps a dataset one (section 16zz29)
 }
 
 func (b *GraphBatch) UnmarshalJSON(raw []byte) error {
@@ -386009,6 +386073,9 @@ func (g *GraphReader) staged(b *GraphBatch) (*RecordBatch, *GraphResult, error) 
 			return nil, nil, err
 		}
 	}
+	if !b.rdf && (g.def.rdf() || def.rdf()) {
+		return nil, nil, errRDFPlain
+	}
 	x := g.stage(def)
 	x.res.IDs, x.sides = make([]uint64, len(b.Ops)), make([]int, len(b.Ops))
 	for i := range b.Ops {
@@ -386048,6 +386115,11 @@ func (s *Store) graphCreateAs(id string, x *GraphSchema, note string) (*RecordsR
 	}
 	if err := gphUserNote(note); err != nil {
 		return nil, err
+	}
+	if d.rdf() {
+		if err := s.ensureFeature(rdfFeature); err != nil {
+			return nil, err
+		}
 	}
 	defer s.recLock(id)()
 	defer s.beginOp()()
@@ -386137,6 +386209,7 @@ type gphLoad struct {
 	item  int64
 	named map[string]gphNamed
 	end   bool
+	set   *rdfSet // the edges are a set (section 16zz29)
 	fs    []tqField
 	b     bagBatch
 	stats BagStats
@@ -386360,6 +386433,7 @@ type gphSorted struct {
 	rows  []ftRow
 	size  int
 	st    VolumeCommitStats
+	set   *rdfSet
 }
 
 type gphLoaded struct {
@@ -386449,6 +386523,16 @@ func (x *gphSorted) add(key string, val []byte) error {
 			return err
 		}
 		t := &d.Types[l.typ-1]
+		if x.set != nil {
+			if part == gphPartIn && x.set.gone[l.id] {
+				return nil
+			}
+			if part == gphPartEdge {
+				if again, err := x.again(l, val); again || err != nil {
+					return err
+				}
+			}
+		}
 		one := func(what string) error {
 			return gphFail(fmt.Sprintf("vertices %d and %d", l.from, l.to), fmt.Sprintf("more than one edge of type %q%s", t.Name, what))
 		}
@@ -386488,6 +386572,11 @@ func (x *gphSorted) add(key string, val []byte) error {
 		}
 		if !gphFits(want, labels) {
 			return gphFail(fmt.Sprintf("vertex %d", id), fmt.Sprintf("edges of type %q have there a vertex with one of the labels %q", t.Name, d.labels(want)))
+		}
+	}
+	if x.set != nil && part == gphPartPlace {
+		if id, _, _ := gphTakeID(key[1:]); x.set.gone[id] {
+			return nil
 		}
 	}
 	if key == x.last {
@@ -386542,6 +386631,16 @@ func (x *gphSorted) store() error {
 
 // GraphLoad inserts all elements of a source into the head of a graph as one new generation, or none. The result is that of a batch of inserts, if one could hold them; elements may come in any order, edges before their ends too.
 func (s *Store) GraphLoad(ctx context.Context, id string, src GraphSource, o GraphLoadOptions) (*GraphResult, error) {
+	return s.graphLoad(ctx, id, func(x *gphLoad) (GraphSource, error) {
+		if x.g.def.rdf() {
+			return nil, errRDFPlain
+		}
+		return src, nil
+	}, o)
+}
+
+// graphLoad is GraphLoad of a source that knows the load it is for. A source of a dataset sets x.set, and may have added types to x.g.def, which then is its own.
+func (s *Store) graphLoad(ctx context.Context, id string, source func(x *gphLoad) (GraphSource, error), o GraphLoadOptions) (*GraphResult, error) {
 	if s.sharedOpen {
 		return nil, errors.New("records: the store is open read-only")
 	}
@@ -386578,12 +386677,17 @@ func (s *Store) GraphLoad(ctx context.Context, id string, src GraphSource, o Gra
 		return nil, err
 	}
 	defer m.close()
-	in := &gphLoad{g: g, src: src, st: g.st, named: map[string]gphNamed{}, fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "value", Type: TypedType{Kind: TypedBinary}}}}
+	names := len(g.def.names())
+	in := &gphLoad{g: g, st: g.st, named: map[string]gphNamed{}, fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "value", Type: TypedType{Kind: TypedBinary}}}}
 	in.stats.Op = "load"
 	for i := range in.fs {
 		in.fs[i].seal()
 	}
 	in.b.cols = make([]tqCol, 2)
+	types := len(g.def.Types)
+	if in.src, err = source(in); err != nil {
+		return nil, err
+	}
 	sorted, err := bagSortBy(m, gphFeed{in}, []bagOrder{{field: 0}}, -1, 0)
 	if err != nil {
 		return nil, err
@@ -386599,7 +386703,7 @@ func (s *Store) GraphLoad(ctx context.Context, id string, src GraphSource, o Gra
 	}
 	defer s.beginOp()() // nodes without a root are safe from maintenance until it is there
 	r := g.rd.root.succeed("")
-	x := &gphSorted{g: g, r: r, sets: map[string]uint32{}, head: s.recSeeker(g.rd.root.tree)}
+	x := &gphSorted{g: g, r: r, sets: map[string]uint32{}, head: s.recSeeker(g.rd.root.tree), set: in.set}
 	for ; b != nil && err == nil; b, err = sorted.next() {
 		for i := range b.rows() {
 			r := b.at(i)
@@ -386611,8 +386715,18 @@ func (s *Store) GraphLoad(ctx context.Context, id string, src GraphSource, o Gra
 	if err == nil {
 		err = cmp.Or(ctx.Err(), x.store())
 	}
+	if err == nil && len(g.def.Types) > types { // the names of the schema are in the place of those before
+		r.Records, r.KeyBytes, r.ValueBytes = r.Records-1, r.KeyBytes-int64(len(gphDefNames)), r.ValueBytes-int64(names)
+		x.rows = append(x.rows, ftRow{key: gphDefNames, val: g.def.names()})
+		err = x.store()
+	}
 	if err != nil {
 		return nil, err
+	}
+	if in.set != nil {
+		if in.n[1] -= int64(len(in.set.gone)); in.n[0]+in.n[1] == 0 { // it was all there
+			return res, nil
+		}
 	}
 	st := in.st
 	st.n[0], st.n[1], st.user = st.n[0]+uint64(in.n[0]), st.n[1]+uint64(in.n[1]), cmp.Or(o.Note, st.user)
@@ -386923,6 +387037,11 @@ func (s *Store) graphAdmit(r, base *RecordsRoot) (*GraphChecked, error) {
 		err = x.against(base)
 	} else {
 		err = x.whole()
+	}
+	if err == nil && g.def.rdf() { // section 16zz29
+		if err = rdfAdmit(g); err == nil && !s.sharedOpen {
+			err = s.ensureFeature(rdfFeature)
+		}
 	}
 	if err != nil {
 		return bad(err)
@@ -388826,7 +388945,7 @@ const graphUsage = `usage: zeros3 graph COMMAND [-store DIR | -endpoint URL] ...
   check ID [-gen N]                 read all of it and prove that it is a graph
   export ID [-gen N] [-out FILE]    the graph as text, the same for the same graph; its last line has counts and SHA-256
 Flags: -fields A,B (properties; "-": none), -sizes (large values by size and digest), -gen N (0: the head). Forks, retention, exports with history and deletion are those of "zeros3 records".
-` + graphLifeUsage
+` + graphLifeUsage + "\n" + sheetUsage
 
 func runGraph(args []string) {
 	fail := func(err error) {
@@ -388843,7 +388962,11 @@ func runGraph(args []string) {
 		usage()
 	}
 	cmd := args[0]
-	if ok, err := graphLife(cmd, args[1:], os.Stdout, os.Stderr); ok { // section 16zz25
+	ok, err := graphLife(cmd, args[1:], os.Stdout, os.Stderr) // section 16zz25
+	if !ok {
+		ok, err = rdfCommand("graph", cmd, args[1:], os.Stdout, os.Stderr) // section 16zz29
+	}
+	if ok {
 		if errors.Is(err, flag.ErrHelp) {
 			os.Exit(2)
 		}
@@ -399267,6 +399390,10 @@ func (x *sqlExec) edges(r *sqlRel, h *gtHop, path bool, st *BagStats) *gtEdges {
 	a.near = gtForce&8 == 0 && from.pack == nil && (h.adj != nil || x.canAsk(r, from.key[0]))
 	if a.most = gtSize(r, from.exprs()[0].col) / 16; h.adj != nil {
 		a.most = float64(h.adj.g.st.n[gphEdges]) / 16
+	} else if r.op == "scan" {
+		if t, ok := r.src.handle.(*Relation); ok && t.graph != nil { // a type bounds nothing that is read: all edges are, and a vertex that is asked for costs as much as some 30 (DF267 raw/lab.txt)
+			a.most = max(a.most, float64(r.src.rows)/32)
+		}
 	}
 	if gtForce&4 != 0 {
 		a.most = math.Inf(1)
@@ -401662,7 +401789,7 @@ type GraphArchived struct {
 // GraphArchivedBy is an index, and the generation of the graph that it answers for.
 type GraphArchivedBy struct {
 	RecordsAt
-	Kind string `json:"kind"` // values or adjacency
+	Kind string `json:"kind"` // values, adjacency, sheet, or vectors of one
 	For  uint64 `json:"for,omitempty"`
 	Why  string `json:"why,omitempty"`
 }
@@ -401728,7 +401855,7 @@ func (s *Store) GraphArchive(ctx context.Context, id string, gen uint64, all boo
 			out.LeftOut = append(out.LeftOut, GraphArchivedBy{RecordsAt: at(r), Kind: kind, For: b.Gen, Why: "no generation of it answers for what is archived"})
 		}
 	}
-	return out, nil
+	return out, s.sheetsArchived(ids, roots, out)
 }
 
 // ---- GraphML -------------------------------------------------------------------------------------------------------------
@@ -403165,6 +403292,4209 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 }
 
 // =============================================================================
+// 16zz29. RDF: datasets as graphs, and graphs with rows and vectors (`zeros3 rdf`, `zeros3 graph sheet`, DF267)
+//
+// A dataset of RDF 1.2 is a graph (section 16zz22) with a schema of its own, which marks it: a vertex is a term, an edge is a quad, and its type is the predicate. So
+// generations, forks, archives, adjacency, traversals and patterns are those of graphs, and a vertex of a pattern is a term.
+//
+//	vertex   label    key                                    properties
+//	         iri      the IRI                                (longer than a key may be: "<" and its digest, and the IRI in lexical)
+//	         literal  '"' and the digest of its text         lexical, datatype (none: xsd:string, or what a tag implies), language, direction
+//	         blank    none, or "_:" scope " " label          its ID is its identity: it is written as _:b and the ID, in every generation and fork
+//	         graph    "@" and the key of its name            (of a blank one "@_:" and the ID). It is the graph with this name, and no end of an edge
+//	edge     type: the predicate; from, to: subject and object; graph: the ID of the vertex of its graph; none: the default graph
+//
+// Terms are kept as they are. "01"^^xsd:integer and "1"^^xsd:integer are two terms, as RDF has it, and nothing is said of a lexical form that its datatype does not have. Language tags are in lower case, in which they are
+// compared; xsd:string is the datatype of a literal that names none. IRIs are not resolved or normalized.
+//
+// A set. A graph of this store may have two edges with the same type and ends; a dataset has a quad once, and the same triple in two graphs is two quads. What comes again is counted and changes nothing. That is why a batch of section 16zz22 on a
+// dataset is refused, as is a load or merge of graphs: patches are for that, and since a dataset is a set, a patch between two generations applied to a third one is a merge. Terms without a quad go with the last one. A named graph stays when its last quad goes,
+// until it is dropped: RDF has empty graphs, and N-Quads cannot write them.
+//
+// Blank nodes. A label is a name within one document, so that two loads of one file bring two sets of nodes, unless they say that they have one scope. Two datasets are the same if there is a way to name the nodes of one as those of the other;
+// labels and numbers say nothing of that. The canonical form (RDFC-1.0) does, and its digest is how datasets are compared.
+//
+// Refused, by name: triples as terms (RDF 1.2), relative IRIs, prefixes and other syntaxes than N-Quads and N-Triples, more than 4,096 predicates or ones longer than 255 bytes. There is no inference, and this is no SPARQL: patterns are those of section 16zz25, whose
+// edges are quads, so that a triple that is in two graphs fits twice where a pattern does not say which graph is meant.
+// =============================================================================
+
+// ---- terms and their text --------------------------------------------------------------------------
+
+const (
+	rdfXSD        = "http://www.w3.org/2001/XMLSchema#"
+	rdfSyntax     = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+	rdfMaxKey     = gphMaxKey - 1 // of an IRI that is a key as it is; a "@" may come before it
+	rdfIRI        = 'i'
+	rdfBlank      = 'b'
+	rdfLiteral    = 'l'
+	rdfAPIVersion = 1
+)
+
+var (
+	errRDF       = errors.New("rdf: invalid argument")
+	errRDFSyntax = errors.New("rdf: not in the syntax of N-Quads")
+	errRDFOffers = errors.New("rdf: not offered")
+	errRDFPlain  = errors.New("graph: the graph is an RDF dataset (zeros3 rdf): it changes by quads only")
+	errNoRDF     = errors.New("rdf: the graph is no RDF dataset")
+	errRDFHard   = errors.New("rdf: the blank nodes are too much alike to be named within the bound")
+)
+
+func rdfErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errRDF}, a...)...)
+}
+
+// RDFTerm is a term of RDF as it is, and not what it may mean: two literals are one term if lexical form, datatype, language and direction are the same. Kind 0 is none: the default graph.
+type RDFTerm struct {
+	Kind  byte   // rdfIRI, rdfBlank, rdfLiteral
+	Value string // the IRI, the label of a blank node, the lexical form
+	Type  string // of a literal: the IRI of its datatype; "": xsd:string, or the one that a language tag implies
+	Lang  string // in lower case
+	Dir   string // ltr, rtl
+}
+
+// RDFQuad is a triple in the graph G; the default graph has none.
+type RDFQuad struct{ S, P, O, G RDFTerm }
+
+// append writes the term in the canonical form of N-Quads 1.2.
+func (t *RDFTerm) append(b []byte) []byte {
+	switch t.Kind {
+	case rdfIRI:
+		return append(append(append(b, '<'), t.Value...), '>')
+	case rdfBlank:
+		return append(append(b, "_:"...), t.Value...)
+	}
+	b = append(b, '"')
+	at := 0
+	for i := 0; i < len(t.Value); {
+		c, n := rune(t.Value[i]), 1
+		if c >= utf8.RuneSelf {
+			c, n = utf8.DecodeRuneInString(t.Value[i:])
+		}
+		if c >= 0x20 && c != '"' && c != '\\' && c < 0x7f || c > 0x7f && c != 0xfffe && c != 0xffff {
+			i += n
+			continue
+		}
+		b = append(b, t.Value[at:i]...)
+		if k := strings.IndexRune("\b\t\n\f\r\"\\", c); k >= 0 {
+			b = append(b, '\\', `btnfr"\`[k])
+		} else {
+			b = fmt.Appendf(b, `\u%04X`, c)
+		}
+		i += n
+		at = i
+	}
+	b = append(append(b, t.Value[at:]...), '"')
+	if t.Lang != "" {
+		if b = append(append(b, '@'), t.Lang...); t.Dir != "" {
+			b = append(append(b, "--"...), t.Dir...)
+		}
+	} else if t.Type != "" {
+		b = append(append(append(b, "^^<"...), t.Type...), '>')
+	}
+	return b
+}
+
+func (t RDFTerm) String() string { return string(t.append(nil)) }
+
+// append writes the quad as a line of canonical N-Quads.
+func (q *RDFQuad) append(b []byte) []byte {
+	for _, t := range []*RDFTerm{&q.S, &q.P, &q.O, &q.G} {
+		if t.Kind != 0 {
+			b = append(t.append(b), ' ')
+		}
+	}
+	return append(b, '.', '\n')
+}
+
+// rdfText reads terms from one line.
+type rdfText struct {
+	s  string
+	i  int
+	nt bool // N-Triples: no graph
+}
+
+func (p *rdfText) fail(format string, a ...any) error {
+	return fmt.Errorf("%w: column %d: %s", errRDFSyntax, utf8.RuneCountInString(p.s[:min(p.i, len(p.s))])+1, fmt.Sprintf(format, a...))
+}
+
+func (p *rdfText) space() {
+	for p.i < len(p.s) && (p.s[p.i] == ' ' || p.s[p.i] == '\t') {
+		p.i++
+	}
+}
+
+func (p *rdfText) has(s string) bool { return strings.HasPrefix(p.s[p.i:], s) }
+
+// escape reads what follows a backslash: a number, and in a literal a letter too.
+func (p *rdfText) escape(letters bool) (rune, error) {
+	p.i++
+	if p.i >= len(p.s) {
+		return 0, p.fail("an escape without its end")
+	}
+	c := p.s[p.i]
+	if k := strings.IndexByte(`btnfr"'\`, c); letters && k >= 0 {
+		p.i++
+		return rune("\b\t\n\f\r\"'\\"[k]), nil
+	}
+	n := 0
+	switch c {
+	case 'u':
+		n = 4
+	case 'U':
+		n = 8
+	default:
+		return 0, p.fail("\\%c is no escape here", c)
+	}
+	if p.i+1+n > len(p.s) {
+		return 0, p.fail("an escape without its end")
+	}
+	x := uint32(0)
+	for _, h := range []byte(p.s[p.i+1 : p.i+1+n]) {
+		switch {
+		case h >= '0' && h <= '9':
+			h -= '0'
+		case h|0x20 >= 'a' && h|0x20 <= 'f':
+			h = h | 0x20 - 'a' + 10
+		default:
+			return 0, p.fail("\\%c has %d digits", c, n)
+		}
+		x = x<<4 | uint32(h)
+	}
+	if x > utf8.MaxRune || x >= 0xd800 && x < 0xe000 {
+		return 0, p.fail("U+%04X is no character", x)
+	}
+	p.i += 1 + n
+	return rune(x), nil
+}
+
+// quoted reads up to end, which it takes; what is between has no escape in most texts, and is then a part of the line.
+func (p *rdfText) quoted(end byte) (string, error) {
+	p.i++
+	at := p.i
+	var b []byte
+	for p.i < len(p.s) {
+		c := p.s[p.i]
+		switch {
+		case c == end:
+			s := p.s[at:p.i]
+			if b != nil {
+				s = string(append(b, s...))
+			}
+			p.i++
+			return s, nil
+		case c == '\\':
+			b = append(b, p.s[at:p.i]...)
+			r, err := p.escape(end == '"')
+			if err != nil {
+				return "", err
+			}
+			if end == '>' && rdfNoIRI(r) {
+				return "", p.fail("an IRI has no U+%04X", r)
+			}
+			b, at = utf8.AppendRune(b, r), p.i
+		case end == '>' && rdfNoIRI(rune(c)):
+			return "", p.fail("an IRI has no %q", c)
+		default:
+			p.i++
+		}
+	}
+	return "", p.fail("a term without its end (%c)", end)
+}
+
+func rdfNoIRI(r rune) bool { return r <= 0x20 || r < 0x80 && strings.ContainsRune("<>\"{}|^`\\", r) }
+
+// rdfAbsolute says whether an IRI begins with a scheme: N-Quads has no others, and resolves none.
+func rdfAbsolute(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c|0x20 >= 'a' && c|0x20 <= 'z':
+		case i > 0 && (c >= '0' && c <= '9' || c == '+' || c == '-' || c == '.'):
+		default:
+			return i > 0 && c == ':'
+		}
+	}
+	return false
+}
+
+func (p *rdfText) iri() (string, error) {
+	if !p.has("<") || p.has("<<") {
+		return "", p.fail("expected an IRI")
+	}
+	at := p.i
+	s, err := p.quoted('>')
+	if err == nil && !rdfAbsolute(s) {
+		p.i = at
+		err = p.fail("<%s> is not absolute", s)
+	}
+	return s, err
+}
+
+func rdfNameStart(r rune) bool {
+	return r|0x20 >= 'a' && r|0x20 <= 'z' || r == '_' || r >= 0xc0 && r != 0xd7 && r != 0xf7 && (r <= 0x2ff || r >= 0x370 && r != 0x37e && r <= 0x1fff || r == 0x200c || r == 0x200d ||
+		r >= 0x2070 && r <= 0x218f || r >= 0x2c00 && r <= 0x2fef || r >= 0x3001 && r <= 0xd7ff || r >= 0xf900 && r <= 0xfdcf || r >= 0xfdf0 && r <= 0xfffd || r >= 0x10000 && r <= 0xeffff)
+}
+
+func rdfNamePart(r rune) bool {
+	return rdfNameStart(r) || r == '-' || r >= '0' && r <= '9' || r == 0xb7 || r >= 0x300 && r <= 0x36f || r == 0x203f || r == 0x2040
+}
+
+func (p *rdfText) blank() (string, error) {
+	p.i += 2
+	at, end := p.i, p.i
+	for p.i < len(p.s) {
+		r, n := utf8.DecodeRuneInString(p.s[p.i:])
+		if p.i == at && !rdfNameStart(r) && (r < '0' || r > '9') || p.i > at && !rdfNamePart(r) && r != '.' {
+			break
+		}
+		if p.i += n; r != '.' { // the last character is none
+			end = p.i
+		}
+	}
+	if p.i = end; end == at {
+		return "", p.fail("a blank node without a label")
+	}
+	return p.s[at:end], nil
+}
+
+func (p *rdfText) literal() (t RDFTerm, err error) {
+	t.Kind = rdfLiteral
+	if t.Value, err = p.quoted('"'); err != nil {
+		return t, err
+	}
+	end := p.i
+	if p.space(); p.has("^^") {
+		p.i += 2
+		p.space()
+		if t.Type, err = p.iri(); err != nil {
+			return t, err
+		}
+		switch t.Type {
+		case rdfXSD + "string":
+			t.Type = ""
+		case rdfSyntax + "langString", rdfSyntax + "dirLangString":
+			return t, p.fail("a literal of type <%s> has a language tag", t.Type)
+		}
+		return t, nil
+	}
+	if !p.has("@") {
+		p.i = end
+		return t, nil
+	}
+	p.i++
+	at := p.i
+	for part := 0; ; part++ {
+		n := p.i
+		for p.i < len(p.s) && (p.s[p.i]|0x20 >= 'a' && p.s[p.i]|0x20 <= 'z' || part > 0 && p.s[p.i] >= '0' && p.s[p.i] <= '9') {
+			p.i++
+		}
+		if p.i == n || p.i > n+8 {
+			return t, p.fail("a language tag is letters, and parts of letters and digits after -, of 1 to 8 each")
+		}
+		if p.has("--") || !p.has("-") {
+			break
+		}
+		p.i++
+	}
+	t.Lang = strings.ToLower(p.s[at:p.i])
+	if p.has("--") {
+		p.i += 2
+		if t.Dir = p.s[p.i:min(p.i+3, len(p.s))]; t.Dir != "ltr" && t.Dir != "rtl" {
+			return t, p.fail("the direction of a text is ltr or rtl")
+		}
+		p.i += 3
+	}
+	return t, nil
+}
+
+// statement reads a line. ok is false if it says nothing: it is empty, a comment or a version.
+func (p *rdfText) statement() (q RDFQuad, ok bool, err error) {
+	if p.space(); p.i == len(p.s) || p.s[p.i] == '#' {
+		return q, false, nil
+	}
+	if p.has("VERSION") {
+		p.i += len("VERSION")
+		if p.space(); !p.has(`"`) {
+			return q, false, p.fail("VERSION says which, in quotes")
+		}
+		v, err := p.quoted('"')
+		if err != nil {
+			return q, false, err
+		}
+		if v != "1.1" && v != "1.2" && v != "1.2-basic" {
+			return q, false, fmt.Errorf("%w: version %q of RDF", errRDFOffers, v)
+		}
+		return q, false, p.end()
+	}
+	node := func(t *RDFTerm) (err error) {
+		if p.has("_:") {
+			t.Kind = rdfBlank
+			t.Value, err = p.blank()
+			return err
+		}
+		t.Kind = rdfIRI
+		t.Value, err = p.iri()
+		return err
+	}
+	if err = node(&q.S); err != nil {
+		return q, false, err
+	}
+	if p.space(); !p.has("<") {
+		return q, false, p.fail("expected the IRI of a predicate")
+	}
+	q.P.Kind = rdfIRI
+	if q.P.Value, err = p.iri(); err != nil {
+		return q, false, err
+	}
+	switch p.space(); {
+	case p.has("<<("):
+		return q, false, fmt.Errorf("%w: column %d: a triple as a term", errRDFOffers, p.i+1)
+	case p.has(`"`):
+		q.O, err = p.literal()
+	default:
+		err = node(&q.O)
+	}
+	if err != nil {
+		return q, false, err
+	}
+	if p.space(); !p.has(".") && !p.nt {
+		if err = node(&q.G); err != nil {
+			return q, false, err
+		}
+		p.space()
+	}
+	if !p.has(".") {
+		return q, false, p.fail("expected the . that ends a statement")
+	}
+	p.i++
+	return q, true, p.end()
+}
+
+func (p *rdfText) end() error {
+	if p.space(); p.i < len(p.s) && p.s[p.i] != '#' {
+		return p.fail("%q after the end of a statement", p.s[p.i:min(len(p.s), p.i+16)])
+	}
+	return nil
+}
+
+// RDFReader reads N-Quads 1.2, or N-Triples. Triples as terms are refused, and with them nothing else that it has.
+type RDFReader struct {
+	r    *bufio.Reader
+	nt   bool
+	n    int64 // lines
+	cr   bool  // the last one ended with CR: an LF after it belongs to it
+	long []byte
+	skip func(error) // what a line is not is told here, and the next one read; nil: it is an error
+}
+
+// NewRDFReader reads format nquads or ntriples.
+func NewRDFReader(r io.Reader, format string) (*RDFReader, error) {
+	if format != "nquads" && format != "ntriples" {
+		return nil, rdfErr("a format is nquads or ntriples, and not %q", format)
+	}
+	return &RDFReader{r: bufio.NewReaderSize(r, 1<<18), nt: format == "ntriples"}, nil
+}
+
+// line is the next one without its end; what ends a line is any number of LF and CR, so there are empty ones between. nil: there is none.
+func (x *RDFReader) line() ([]byte, error) {
+	x.long = x.long[:0]
+	for {
+		b, err := x.r.Peek(1)
+		if err != nil {
+			if err != io.EOF {
+				return nil, err
+			}
+			if len(x.long) == 0 {
+				return nil, nil
+			}
+			return x.long, nil
+		}
+		if x.cr && b[0] == '\n' {
+			x.cr = false
+			x.r.Discard(1)
+			continue
+		}
+		x.cr = false
+		b, _ = x.r.Peek(x.r.Buffered())
+		i := bytes.IndexAny(b, "\n\r")
+		if i >= 0 {
+			x.cr = b[i] == '\r'
+			if len(x.long) == 0 {
+				x.r.Discard(i + 1)
+				return b[:i:i], nil // valid until the buffer is filled again
+			}
+			x.long = append(x.long, b[:i]...)
+			x.r.Discard(i + 1)
+			return x.long, nil
+		}
+		if len(x.long)+len(b) > gphLineMax {
+			return nil, rdfErr("line %d is longer than %d bytes", x.n+1, gphLineMax)
+		}
+		x.long = append(x.long, b...)
+		x.r.Discard(len(b))
+	}
+}
+
+// Next is the next quad; ok is false at the end.
+func (x *RDFReader) Next() (q RDFQuad, ok bool, err error) {
+	for {
+		b, err := x.line()
+		if err != nil || b == nil {
+			return q, false, err
+		}
+		x.n++
+		if len(b) == 0 {
+			continue
+		}
+		err = fmt.Errorf("%w: it is not UTF-8", errRDFSyntax)
+		if utf8.Valid(b) {
+			p := rdfText{s: string(b), nt: x.nt}
+			q, ok, err = p.statement()
+		}
+		if err != nil {
+			if err = fmt.Errorf("line %d: %w", x.n, err); x.skip == nil {
+				return RDFQuad{}, false, err
+			}
+			x.skip(err)
+			continue
+		}
+		if ok {
+			return q, true, nil
+		}
+	}
+}
+
+// ---- a dataset as a graph ------------------------------------------------------------------------------
+
+// rdfFeature marks a store that has datasets: a build that knows graphs and not these would take a batch that breaks one.
+const rdfFeature = "recordsrdf"
+
+var (
+	rdfLabels = [...]string{"iri", "blank", "literal", "graph"}
+	rdfProps  = [...]string{"lexical", "datatype", "language", "direction"}
+)
+
+const (
+	rdfIsIRI, rdfIsBlank, rdfIsLiteral, rdfIsGraph = 1, 2, 3, 4 // numbers of the labels
+	rdfNamesGraph                                  = "graph"    // the property of edges
+)
+
+func rdfSchema() *GraphSchema {
+	x := &GraphSchema{Labels: []GraphLabel{}, Types: []GraphType{}, EdgeProperties: []typedFieldJSON{{Name: rdfNamesGraph, Type: TypedType{Kind: TypedUint64}}}}
+	for _, n := range rdfProps {
+		x.VertexProperties = append(x.VertexProperties, typedFieldJSON{Name: n, Type: TypedType{Kind: TypedText}})
+	}
+	for _, n := range rdfLabels {
+		x.Labels = append(x.Labels, GraphLabel{Name: n})
+	}
+	x.Labels[rdfIsLiteral-1].Requires = []string{rdfProps[0]}
+	return x
+}
+
+// rdfType is the type of edges that a predicate is.
+func rdfType(iri string) GraphType {
+	return GraphType{Name: iri, From: []string{"iri", "blank"}, To: []string{"iri", "blank", "literal"}}
+}
+
+// rdf says whether a graph with this schema is a dataset: it is if labels and properties are those of rdfSchema.
+func (d *gphDef) rdf() bool {
+	if len(d.Labels) != len(rdfLabels) || len(d.side[0].vals) != len(rdfProps) || len(d.side[1].vals) != 1 || len(d.Labels[rdfIsLiteral-1].Requires) != 1 {
+		return false
+	}
+	for i, n := range rdfLabels {
+		if d.Labels[i].Name != n {
+			return false
+		}
+	}
+	for i, n := range rdfProps {
+		if f := &d.side[0].Fields[d.side[0].vals[i]]; f.Name != n || f.Type != (TypedType{Kind: TypedText}) || f.Nullable {
+			return false
+		}
+	}
+	f := &d.side[1].Fields[d.side[1].vals[0]]
+	return f.Name == rdfNamesGraph && f.Type == TypedType{Kind: TypedUint64} && !f.Nullable
+}
+
+func rdfDigest(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return base64.RawURLEncoding.EncodeToString(sum[:])
+}
+
+// rdfKeyIRI is the key of an IRI's vertex; long: the IRI is in the property lexical.
+func rdfKeyIRI(iri string) (key string, long bool) {
+	if len(iri) > rdfMaxKey {
+		return "<" + rdfDigest(iri), true
+	}
+	return iri, false
+}
+
+func rdfKeyLiteral(t *RDFTerm) string { return `"` + rdfDigest(string(t.append(nil))) }
+
+// rdfKeyGraph is the key of the vertex that stands for the graph with the name t; a blank name goes by the ID of its vertex.
+func rdfKeyGraph(t *RDFTerm, blank uint64) (string, bool) {
+	if t.Kind == rdfBlank {
+		return "@_:" + strconv.FormatUint(blank, 10), false
+	}
+	k, long := rdfKeyIRI(t.Value)
+	return "@" + k, long
+}
+
+// RDFCreate makes an empty dataset.
+func (s *Store) RDFCreate(note string) (*RecordsRoot, error) { return s.rdfCreateAs(newUUIDv7(), note) }
+
+func (s *Store) rdfCreateAs(id, note string) (*RecordsRoot, error) {
+	return s.graphCreateAs(id, rdfSchema(), note)
+}
+
+// RDFDataset reads one generation. One goroutine uses it at a time.
+type RDFDataset struct {
+	g     *GraphReader
+	verts *gphSel
+	edges *gphSel
+	terms map[uint64]RDFTerm // read lately
+	size  int
+}
+
+// RDFOpen opens generation gen (0: the head) of a dataset.
+func (s *Store) RDFOpen(id string, gen uint64) (*RDFDataset, error) {
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	d, err := rdfOf(g)
+	if err != nil {
+		g.Close()
+	}
+	return d, err
+}
+
+func rdfOf(g *GraphReader) (d *RDFDataset, err error) {
+	if !g.def.rdf() {
+		return nil, fmt.Errorf("%w: %s", errNoRDF, g.rd.root.ID)
+	}
+	d = &RDFDataset{g: g, terms: map[uint64]RDFTerm{}}
+	if d.verts, err = g.pick(gphVertices, nil, false); err == nil {
+		d.edges, err = g.pick(gphEdges, nil, false)
+	}
+	return d, err
+}
+
+func (d *RDFDataset) Close() error        { return d.g.Close() }
+func (d *RDFDataset) Graph() *GraphReader { return d.g }
+
+// rdfTermOf is the term that a vertex is, or whose graph it is.
+func rdfTermOf(v *GraphVertex) (t RDFTerm, label uint32, err error) {
+	bad := func(why string) (RDFTerm, uint32, error) {
+		return RDFTerm{}, 0, gphBad("vertex %d is no term: %s", v.ID, why)
+	}
+	if len(v.Labels) != 1 || len(v.Values) != len(rdfProps) {
+		return bad("its labels")
+	}
+	label = v.Labels[0]
+	text := func(i int) string {
+		if v.Values[i].State != TypedPresent {
+			return ""
+		}
+		return string(v.Values[i].B)
+	}
+	iri := func(key string) string {
+		if strings.HasPrefix(key, "<") {
+			return text(0)
+		}
+		return strings.Clone(key)
+	}
+	switch label {
+	case rdfIsIRI:
+		return RDFTerm{Kind: rdfIRI, Value: iri(v.Key)}, label, nil
+	case rdfIsBlank:
+		return RDFTerm{Kind: rdfBlank, Value: "b" + strconv.FormatUint(v.ID, 10)}, label, nil
+	case rdfIsLiteral:
+		return RDFTerm{rdfLiteral, text(0), text(1), text(2), text(3)}, label, nil
+	}
+	name, ok := strings.CutPrefix(v.Key, "@")
+	if !ok {
+		return bad("its key")
+	}
+	if id, ok := strings.CutPrefix(name, "_:"); ok {
+		return RDFTerm{Kind: rdfBlank, Value: "b" + id}, label, nil
+	}
+	return RDFTerm{Kind: rdfIRI, Value: iri(name)}, label, nil
+}
+
+const rdfTermsMost = 64 << 20 // bytes of terms at hand
+
+// resolve reads the terms of vertices, in the order of the map.
+func (d *RDFDataset) resolve(ids []uint64) error {
+	if d.size > rdfTermsMost {
+		clear(d.terms)
+		d.size = 0
+	}
+	var want []uint64
+	for _, id := range ids {
+		if _, ok := d.terms[id]; !ok && id != gphNoID {
+			want = append(want, id)
+		}
+	}
+	slices.Sort(want)
+	at := d.g.rd.s.recSeeker(d.g.rd.root.tree)
+	var v GraphVertex
+	for _, id := range slices.Compact(want) {
+		k := gphVertexKey(id)
+		raw, err := at.row(k)
+		if err != nil {
+			return err
+		}
+		if raw == nil {
+			return gphBad("a quad names vertex %d, which is not there", id)
+		}
+		if err := d.verts.vertex(k, raw, &v); err != nil {
+			return err
+		}
+		t, _, err := rdfTermOf(&v)
+		if err != nil {
+			return err
+		}
+		d.terms[id] = t
+		d.size += len(t.Value) + len(t.Type) + 128
+	}
+	return nil
+}
+
+// rdfEdge is a quad by numbers.
+type rdfEdge struct {
+	gphLink
+	graph uint64 // gphNoID: the default graph
+}
+
+func rdfEdgeOf(e *GraphEdge) rdfEdge {
+	x := rdfEdge{gphLink{e.From, e.To, e.ID, e.Type}, gphNoID}
+	if len(e.Values) == 1 && e.Values[0].State == TypedPresent {
+		x.graph = e.Values[0].Num.lo
+	}
+	return x
+}
+
+// quad gives x in terms, which resolve has read.
+func (d *RDFDataset) quad(x rdfEdge) (q RDFQuad) {
+	q.S, q.P, q.O = d.terms[x.from], RDFTerm{Kind: rdfIRI, Value: d.g.def.Types[x.typ-1].Name}, d.terms[x.to]
+	if x.graph != gphNoID {
+		q.G = d.terms[x.graph]
+	}
+	return q
+}
+
+// RDFPattern says which quads are meant: those that have the terms given. In G a term of kind 0 is the default graph, and nil any graph.
+type RDFPattern struct{ S, P, O, G *RDFTerm }
+
+// find is the vertex of a term, or of the graph that it names. A blank node goes by the ID of its vertex, as quads that were read have it: b and the number.
+func (d *RDFDataset) find(t *RDFTerm, graph bool) (id uint64, ok bool, err error) {
+	var key string
+	switch t.Kind {
+	case rdfBlank:
+		if id, ok = rdfBlankID(t.Value); !ok {
+			return 0, false, rdfErr("_:%s: a blank node that is there is named b and the number of its vertex", t.Value)
+		}
+		if !graph {
+			v, ok, err := d.g.Vertex(id, []string{})
+			return id, ok && len(v.Labels) == 1 && v.Labels[0] == rdfIsBlank, err
+		}
+		key, _ = rdfKeyGraph(t, id)
+	case rdfIRI:
+		if key, _ = rdfKeyIRI(t.Value); graph {
+			key = "@" + key
+		}
+	default:
+		key = rdfKeyLiteral(t)
+	}
+	return d.g.byKey(gphVertices, key)
+}
+
+func rdfBlankID(label string) (uint64, bool) {
+	s, ok := strings.CutPrefix(label, "b")
+	n, err := strconv.ParseUint(s, 10, 64)
+	return n, ok && err == nil && n < gphNoID && strconv.FormatUint(n, 10) == s
+}
+
+// each calls fn for the quads that q means, by numbers, in the order of the map they are found in.
+func (d *RDFDataset) each(ctx context.Context, q *RDFPattern, fn func(x rdfEdge) error) error {
+	var ends [3]*uint64
+	for i, t := range []*RDFTerm{q.S, q.O, q.G} {
+		if t == nil || t.Kind == 0 {
+			continue
+		}
+		id, ok, err := d.find(t, i == 2)
+		if err != nil || !ok {
+			return err
+		}
+		ends[i] = &id
+	}
+	scan := GraphScan{}
+	var types []uint32
+	if q.P != nil {
+		n, ok := d.g.def.typ[q.P.Value]
+		if !ok {
+			return nil
+		}
+		types = []uint32{n}
+	}
+	n := 0
+	give := func(e *GraphEdge) error {
+		if n++; n&1023 == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		x := rdfEdgeOf(e)
+		if types != nil && x.typ != types[0] || ends[0] != nil && x.from != *ends[0] || ends[1] != nil && x.to != *ends[1] ||
+			ends[2] != nil && x.graph != *ends[2] || q.G != nil && q.G.Kind == 0 && x.graph != gphNoID {
+			return nil
+		}
+		return fn(x)
+	}
+	at := func(e *GraphEdge, _ string) error { return give(e) }
+	switch {
+	case ends[0] != nil:
+		return d.g.Adjacent(*ends[0], GraphAdjacency{Dir: GraphOut, Types: types, GraphScan: scan}, at)
+	case ends[1] != nil:
+		return d.g.Adjacent(*ends[1], GraphAdjacency{Dir: GraphIn, Types: types, GraphScan: scan}, at)
+	}
+	return d.g.Edges(scan, give)
+}
+
+const rdfAtOnce = 1 << 13 // quads whose terms are read together
+
+// Quads calls fn for the quads that q means. Blank nodes are named b and the number of their vertex, which is theirs in every generation and fork. What fn gets is lent.
+func (d *RDFDataset) Quads(ctx context.Context, q RDFPattern, fn func(*RDFQuad) error) error {
+	var l []rdfEdge
+	var ids []uint64
+	flush := func() error {
+		ids = ids[:0]
+		for _, x := range l {
+			ids = append(ids, x.from, x.to, x.graph)
+		}
+		if err := d.resolve(ids); err != nil {
+			return err
+		}
+		for _, x := range l {
+			y := d.quad(x)
+			if err := fn(&y); err != nil {
+				return err
+			}
+		}
+		l = l[:0]
+		return nil
+	}
+	err := d.each(ctx, &q, func(x rdfEdge) error {
+		if l = append(l, x); len(l) >= rdfAtOnce {
+			return flush()
+		}
+		return nil
+	})
+	if err == nil {
+		err = flush()
+	}
+	return gphStopped(err)
+}
+
+// Write writes the quads that q means as lines, each in the canonical form; ntriples: without their graphs, which then are one: q.G says which.
+func (d *RDFDataset) Write(ctx context.Context, w io.Writer, format string, q RDFPattern) (n int64, err error) {
+	if format != "nquads" && format != "ntriples" {
+		return 0, rdfErr("a format is nquads or ntriples, and not %q", format)
+	}
+	out := bufio.NewWriterSize(w, 1<<16)
+	var b []byte
+	err = d.Quads(ctx, q, func(x *RDFQuad) error {
+		if format == "ntriples" {
+			if q.G == nil && x.G.Kind != 0 {
+				return rdfErr("N-Triples has no graphs, and %s has triples in graph %s: say which graph, or write nquads", d.g.rd.root.ID, x.G)
+			}
+			x.G = RDFTerm{}
+		}
+		b, n = x.append(b[:0]), n+1
+		_, err := out.Write(b)
+		return err
+	})
+	return n, errors.Join(err, out.Flush())
+}
+
+// RDFShow says what a dataset has.
+type RDFShow struct {
+	Root       *RecordsRoot     `json:"root"`
+	Quads      uint64           `json:"quads"`
+	Terms      map[string]int64 `json:"terms"` // iri, blank, literal; and graph: names of graphs, of which one may have no quad
+	Predicates int              `json:"predicates"`
+	Note       string           `json:"note,omitempty"`
+}
+
+func (d *RDFDataset) Show() (*RDFShow, error) {
+	x := &RDFShow{Root: d.g.rd.root, Quads: d.g.st.n[1], Terms: map[string]int64{}, Predicates: len(d.g.def.Types), Note: d.g.st.user}
+	defer d.g.rd.s.beginRead()()
+	for i, name := range rdfLabels {
+		p := string(gphAppendID([]byte(gphPartLabel), uint64(i+1)))
+		end, _ := recPrefixEnd(p)
+		n := int64(0)
+		if err := d.g.each(p, end, func(string, []byte) error { n++; return nil }); err != nil {
+			return nil, err
+		}
+		x.Terms[name] = n
+	}
+	return x, nil
+}
+
+// Graphs are the names of the graphs.
+func (d *RDFDataset) Graphs() (out []RDFTerm, err error) {
+	err = d.g.Vertices(GraphScan{Label: rdfIsGraph}, func(v *GraphVertex) error {
+		t, _, err := rdfTermOf(v)
+		out = append(out, t)
+		return err
+	})
+	return out, err
+}
+
+// ---- loads ---------------------------------------------------------------------------------------------------
+
+// RDFLoadOptions of a load.
+type RDFLoadOptions struct {
+	Format string `json:"format,omitempty"` // nquads (the default) or ntriples
+	// Scope names the document that labels of blank nodes belong to. Without one they are this load's alone: the same file again brings other nodes. Files with one scope share
+	// their nodes, in one load or in several.
+	Scope  string   `json:"scope,omitempty"`
+	Skip   bool     `json:"skip,omitempty"` // pass over lines that are no quads, or have what is not offered, and say how many and which were the first; else one refuses the whole document
+	Graph  *RDFTerm `json:"-"`              // where triples without a graph go; nil: the default graph
+	Expect uint64   `json:"expect,omitempty"`
+	Note   string   `json:"note,omitempty"`
+	Memory int64    `json:"memory,omitempty"`
+}
+
+// RDFResult says what a load or a patch did.
+type RDFResult struct {
+	Root      *RecordsRoot `json:"root"`
+	Committed bool         `json:"committed"`
+	Quads     uint64       `json:"quads_total"`
+	Inserted  int64        `json:"inserted"`
+	Deleted   int64        `json:"deleted"`
+	Present   int64        `json:"present,omitempty"` // that should come and were there, or came twice: a dataset is a set
+	Absent    int64        `json:"absent,omitempty"`  // that should go and were not there
+	Terms     int64        `json:"terms_inserted"`
+	TermsGone int64        `json:"terms_deleted"`
+	Skipped   int64        `json:"skipped_lines,omitempty"`
+	First     []string     `json:"skipped_first,omitempty"` // of them, and why
+
+	NodeBytes  int64 `json:"node_bytes"`
+	ChunkBytes int64 `json:"chunk_bytes"`
+	Spilled    int64 `json:"spilled_bytes,omitempty"`
+}
+
+func rdfScopeOK(scope string) error {
+	if len(scope) > 255 || !utf8.ValidString(scope) || strings.ContainsFunc(scope, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) {
+		return rdfErr("a scope is a name of at most 255 bytes without space")
+	}
+	return nil
+}
+
+// rdfCells are the properties of a term's vertex.
+func rdfCells(d *gphDef, t *RDFTerm, long bool) (out []TypedCell) {
+	l := []string{t.Value, t.Type, t.Lang, t.Dir}
+	for i, s := range l {
+		if t.Kind == rdfLiteral && (i == 0 || s != "") || i == 0 && long {
+			v := TypedBytes(s)
+			if v.B == nil {
+				v.B = []byte{}
+			}
+			out = append(out, TypedCell{d.side[0].Fields[d.side[0].vals[i]].ID, v})
+		}
+	}
+	return out
+}
+
+// rdfFeed makes vertices and edges of quads, for a load that it is a part of.
+type rdfFeed struct {
+	x     *gphLoad
+	r     *RDFReader
+	o     *RDFLoadOptions
+	queue []*GraphItem
+	at    int
+	blank map[string]uint64
+	graph uint32 // the ID of the edges' property
+	quads int64
+}
+
+func (f *rdfFeed) vertex(key string, label uint32, cells []TypedCell) (uint64, error) {
+	v, err := f.x.vertex(key)
+	if err != nil || v.given {
+		return v.id, err
+	}
+	if slices.ContainsFunc(f.queue, func(it *GraphItem) bool { return it.Vertex.Key == key }) { // this quad has it twice
+		return v.id, nil
+	}
+	f.queue = append(f.queue, &GraphItem{Vertex: &GraphElement{Key: key, Labels: &[]string{rdfLabels[label-1]}, Set: cells}})
+	return v.id, nil
+}
+
+func (f *rdfFeed) term(t *RDFTerm) (id uint64, err error) {
+	switch t.Kind {
+	case rdfIRI:
+		key, long := rdfKeyIRI(t.Value)
+		var cells []TypedCell
+		if long {
+			cells = rdfCells(f.x.g.def, t, true)
+		}
+		return f.vertex(key, rdfIsIRI, cells)
+	case rdfLiteral:
+		return f.vertex(rdfKeyLiteral(t), rdfIsLiteral, rdfCells(f.x.g.def, t, false))
+	}
+	if f.o.Scope != "" {
+		key := "_:" + f.o.Scope + " " + t.Value
+		if len(key) > gphMaxKey {
+			return 0, rdfErr("the label of a blank node is longer than %d bytes with its scope", gphMaxKey)
+		}
+		return f.vertex(key, rdfIsBlank, nil)
+	}
+	if id, ok := f.blank[t.Value]; ok {
+		return id, nil
+	}
+	if id, err = f.x.id(gphVertices, &GraphElement{}, false); err != nil {
+		return 0, err
+	}
+	f.blank[strings.Clone(t.Value)] = id
+	f.queue = append(f.queue, &GraphItem{Vertex: &GraphElement{ID: &id, Labels: &[]string{rdfLabels[rdfIsBlank-1]}}})
+	return id, nil
+}
+
+// next is a GraphSource.
+func (f *rdfFeed) next() (*GraphItem, error) {
+	for f.at == len(f.queue) {
+		clear(f.queue)
+		f.queue, f.at = f.queue[:0], 0
+		q, ok, err := f.r.Next()
+		if err != nil || !ok {
+			return nil, err
+		}
+		if f.o.Graph != nil && q.G.Kind == 0 {
+			q.G = *f.o.Graph
+		}
+		e := &GraphElement{Type: q.P.Value}
+		from, err := f.term(&q.S)
+		if err != nil {
+			return nil, err
+		}
+		to, err := f.term(&q.O)
+		if err != nil {
+			return nil, err
+		}
+		if e.From, e.To = GraphID(from), GraphID(to); q.G.Kind != 0 {
+			name := uint64(0)
+			if q.G.Kind == rdfBlank {
+				if name, err = f.term(&q.G); err != nil {
+					return nil, err
+				}
+			}
+			key, long := rdfKeyGraph(&q.G, name)
+			id, err := f.vertex(key, rdfIsGraph, rdfCells(f.x.g.def, &RDFTerm{Kind: q.G.Kind, Value: q.G.Value}, long))
+			if err != nil {
+				return nil, err
+			}
+			e.Set = []TypedCell{{f.graph, TypedUint(id)}}
+		}
+		if _, ok := f.x.g.def.typ[e.Type]; !ok {
+			if err := f.x.g.def.add(nil, []GraphType{rdfType(strings.Clone(e.Type))}); err != nil {
+				return nil, rdfErr("predicate <%.300s>: %v", e.Type, err)
+			}
+		}
+		f.queue = append(f.queue, &GraphItem{Edge: e})
+		f.quads++
+	}
+	f.at++
+	return f.queue[f.at-1], nil
+}
+
+// RDFLoad adds the quads of a document to the head of a dataset, as one new generation or not at all.
+func (s *Store) RDFLoad(ctx context.Context, id string, r io.Reader, o RDFLoadOptions) (*RDFResult, error) {
+	in, err := NewRDFReader(r, cmp.Or(o.Format, "nquads"))
+	if err != nil {
+		return nil, err
+	}
+	if err := rdfScopeOK(o.Scope); err != nil {
+		return nil, err
+	}
+	if o.Graph != nil && (o.Graph.Kind != rdfIRI || !rdfAbsolute(o.Graph.Value)) {
+		return nil, rdfErr("the graph for triples is an absolute IRI")
+	}
+	out := &RDFResult{}
+	if o.Skip {
+		in.skip = func(err error) {
+			if out.Skipped++; len(out.First) < 10 {
+				out.First = append(out.First, err.Error())
+			}
+		}
+	}
+	f := &rdfFeed{r: in, o: &o, blank: map[string]uint64{}}
+	var was uint64
+	res, err := s.graphLoad(ctx, id, func(x *gphLoad) (GraphSource, error) {
+		d := x.g.def
+		if !d.rdf() {
+			return nil, fmt.Errorf("%w: %s", errNoRDF, id)
+		}
+		def := &gphDef{side: d.side} // this load's own, which new predicates are added to
+		def.Labels, def.Types = slices.Clone(d.Labels), slices.Clone(d.Types)
+		if err := def.seal(); err != nil {
+			return nil, err
+		}
+		x.g.def, f.x, was = def, x, x.g.st.n[1]
+		x.set = &rdfSet{gone: map[uint64]bool{}}
+		f.graph = def.side[1].Fields[def.side[1].vals[0]].ID
+		return f.next, nil
+	}, GraphLoadOptions{Expect: o.Expect, Note: o.Note, Memory: o.Memory})
+	if err != nil {
+		return nil, err
+	}
+	out.Root, out.Committed, out.Quads, out.Inserted, out.Terms = res.Root, res.Committed, res.Edges, int64(res.Edges-was), res.Vertex.Inserted
+	out.NodeBytes, out.ChunkBytes, out.Spilled = res.NodeBytes, res.ChunkBytes, res.Spilled
+	out.Present = f.quads - out.Inserted
+	return out, nil
+}
+
+// rdfSet is what a load of a set knows: edges that are there already, by their IDs. A quad that comes twice, or is in the head, leaves no trace but the gap in the IDs.
+type rdfSet struct {
+	at   string
+	vals [][]byte // of the edges between two vertices: a graph each
+	gone map[uint64]bool
+}
+
+// again says whether the edge l is the same quad as one before it, or as one of the head.
+func (x *gphSorted) again(l gphLink, val []byte) (bool, error) {
+	t := x.set
+	if p := string(l.ends()); p != t.at {
+		t.at, t.vals = p, t.vals[:0]
+		if st := &x.g.st; l.from < st.next[0] && l.to < st.next[0] && x.g.rd.root.tree.n > 0 {
+			p = gphPartEdge + p
+			end, _ := recPrefixEnd(p)
+			if err := x.g.each(p, end, func(_ string, raw []byte) error {
+				b, err := x.g.bytes(raw)
+				t.vals = append(t.vals, bytes.Clone(b))
+				return err
+			}); err != nil {
+				return false, err
+			}
+		}
+	}
+	if slices.ContainsFunc(t.vals, func(b []byte) bool { return bytes.Equal(b, val) }) {
+		t.gone[l.id] = true
+		return true, nil
+	}
+	t.vals = append(t.vals, val)
+	return false, nil
+}
+
+// ---- patches: what goes and what comes -----------------------------------------------------------------------
+
+// RDFChange is a row of a patch.
+type RDFChange struct {
+	Delete bool
+	RDFQuad
+}
+
+// RDFPatch changes a dataset. Rows take effect in order; what is there already, or is not there, stays as it is and is counted.
+//
+// Blank nodes of a patch are new ones, by their labels, unless IDs says that b and a number is the node with this number (which RDFDiff writes, and every read). A dataset that lacks the node, because it was
+// made in another fork or is gone, gets it under its number: it is the same node again.
+type RDFPatch struct {
+	Expect uint64
+	Note   string
+	IDs    bool
+	Of     string // the dataset whose numbers they are, if the patch says so
+	Rows   []RDFChange
+	Drop   []RDFTerm // graphs that go whole, with their names, before the rows
+}
+
+// ReadRDFPatch reads the text form RDF Patch: lines A and D with a quad, between TX and TC, and headers H. Prefixes are refused, and so is a transaction without its end.
+func ReadRDFPatch(r io.Reader) (*RDFPatch, error) {
+	in, _ := NewRDFReader(r, "nquads")
+	p := &RDFPatch{}
+	open, ended := false, false
+	for {
+		b, err := in.line()
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			break
+		}
+		in.n++
+		fail := func(err error) (*RDFPatch, error) { return nil, fmt.Errorf("line %d: %w", in.n, err) }
+		if !utf8.Valid(b) {
+			return fail(fmt.Errorf("%w: it is not UTF-8", errRDFSyntax))
+		}
+		line := rdfText{s: string(b)}
+		if line.space(); line.i == len(line.s) || line.s[line.i] == '#' {
+			continue
+		}
+		at := line.i
+		for line.i < len(line.s) && line.s[line.i] != ' ' && line.s[line.i] != '\t' {
+			line.i++
+		}
+		word := line.s[at:line.i]
+		if ended {
+			return fail(rdfErr("a patch is one transaction, and here is more after TC"))
+		}
+		switch word {
+		case "A", "D":
+			q, ok, err := line.statement()
+			if err == nil && !ok {
+				err = line.fail("expected a quad")
+			}
+			if err != nil {
+				return fail(err)
+			}
+			p.Rows = append(p.Rows, RDFChange{word == "D", q})
+		case "TX", "TC", "H":
+			if word == "H" {
+				if open || len(p.Rows) > 0 {
+					return fail(rdfErr("headers come first"))
+				}
+				line.space()
+				at := line.i
+				for line.i < len(line.s) && line.s[line.i] != ' ' && line.s[line.i] != '\t' {
+					line.i++
+				}
+				name := line.s[at:line.i]
+				line.space()
+				var v RDFTerm
+				if line.has(`"`) {
+					v, err = line.literal()
+				} else if line.has("<") {
+					v.Value, err = line.iri()
+				} else {
+					err = line.fail("a header is a name and an IRI or a literal")
+				}
+				if err != nil {
+					return fail(err)
+				}
+				if name == "blank" {
+					if p.IDs, p.Of = true, strings.TrimPrefix(v.Value, "urn:uuid:"); !validSnapshotUUID(p.Of) {
+						return fail(rdfErr("the header blank names the dataset whose numbers blank nodes have: <urn:uuid:..>"))
+					}
+				}
+			}
+			if line.space(); line.has(".") {
+				line.i++
+			}
+			if err := line.end(); err != nil {
+				return fail(err)
+			}
+			if word == "TX" {
+				if open || len(p.Rows) > 0 {
+					return fail(rdfErr("TX comes once, before the rows"))
+				}
+				open = true
+			} else if word == "TC" {
+				if !open {
+					return fail(rdfErr("TC without TX"))
+				}
+				ended = true
+			}
+		default:
+			return fail(fmt.Errorf("%w: %q in a patch: there are A, D, H, TX and TC", errRDFOffers, word))
+		}
+	}
+	if open && !ended {
+		return nil, rdfErr("the patch lacks its end, TC")
+	}
+	return p, nil
+}
+
+// rdfPlace is a term of a patch, or the name of a graph.
+type rdfPlace struct {
+	t     *RDFTerm
+	key   string
+	graph *rdfPlace // it names a graph: the place of the blank node that is the name, or of none
+	label uint32
+	id    uint64
+	ok    bool // there is such a vertex
+	named bool // id is its ID, or is to be
+	op    int  // that inserts it, or -1
+}
+
+type rdfChanging struct {
+	d      *RDFDataset
+	p      *RDFPatch
+	places map[string]*rdfPlace
+	b      *GraphBatch
+	res    *RDFResult
+	gone   map[uint64]bool // edges
+	kept   map[uint64]bool // vertices that new edges need
+	next   uint64          // the number of a new vertex
+	came   bool            // a vertex comes under a number that this dataset did not give
+}
+
+func (x *rdfChanging) place(t *RDFTerm, graph bool) (*rdfPlace, error) {
+	k := string(t.append(nil))
+	if graph {
+		k = "@" + k
+	}
+	if y := x.places[k]; y != nil {
+		return y, nil
+	}
+	y := &rdfPlace{t: t, op: -1}
+	g := x.d.g
+	var err error
+	switch {
+	case t.Kind == rdfBlank && graph:
+		if y.graph, err = x.place(t, false); err != nil {
+			return nil, err
+		}
+		y.label = rdfIsGraph
+		if y.graph.named {
+			y.key, _ = rdfKeyGraph(t, y.graph.id)
+			y.id, y.ok, err = g.byKey(gphVertices, y.key)
+		}
+	case t.Kind == rdfBlank:
+		y.label = rdfIsBlank
+		if id, is := rdfBlankID(t.Value); is && x.p.IDs {
+			v, ok, e := g.Vertex(id, []string{})
+			if err = e; ok && (len(v.Labels) != 1 || v.Labels[0] != rdfIsBlank) {
+				err = fmt.Errorf("%w: %s is a blank node in the patch, and another term here: the two datasets gave one number twice", errRecordsConflict, t)
+			}
+			y.id, y.named, y.ok = id, true, ok
+		}
+	default:
+		if y.label = rdfIsIRI; graph {
+			y.label = rdfIsGraph
+			y.key, _ = rdfKeyGraph(t, 0)
+		} else if t.Kind == rdfLiteral {
+			y.label, y.key = rdfIsLiteral, rdfKeyLiteral(t)
+		} else {
+			y.key, _ = rdfKeyIRI(t.Value)
+		}
+		y.id, y.ok, err = g.byKey(gphVertices, y.key)
+	}
+	x.places[k] = y
+	y.named = y.named || y.ok
+	return y, err
+}
+
+// insert makes the vertex of a term that is not there.
+func (x *rdfChanging) insert(y *rdfPlace) GraphRef {
+	if y.ok {
+		x.kept[y.id] = true
+		return GraphID(y.id)
+	}
+	if y.op < 0 {
+		e := &GraphElement{Key: y.key, Labels: &[]string{rdfLabels[y.label-1]}}
+		op := GraphOp{Op: "insert", Vertex: e}
+		if y.graph != nil {
+			x.insert(y.graph)
+			e.Key, _ = rdfKeyGraph(y.t, y.graph.id)
+		} else {
+			t := *y.t
+			long := t.Kind == rdfIRI && len(t.Value) > rdfMaxKey
+			e.Set = rdfCells(x.d.g.def, &t, long)
+		}
+		if !y.named {
+			y.id, y.named = x.next, true
+			x.next++
+		}
+		e.ID, op.Again = &y.id, y.id < x.d.g.st.next[0]
+		y.op = len(x.b.Ops)
+		x.b.Ops = append(x.b.Ops, op)
+		x.res.Terms++
+	}
+	return GraphMade(y.op)
+}
+
+// find is the edge of a quad: one or none.
+func (x *rdfChanging) find(s, o, g *rdfPlace, typ uint32) (out uint64, ok bool, err error) {
+	if typ == 0 || !s.ok || !o.ok || g != nil && !g.ok {
+		return 0, false, nil
+	}
+	name := uint64(gphNoID)
+	if g != nil {
+		name = g.id
+	}
+	p := gphPartEdge + string(gphLink{from: s.id, to: o.id, typ: typ}.ends())
+	end, _ := recPrefixEnd(p)
+	var e GraphEdge
+	err = x.d.g.each(p, end, func(k string, raw []byte) error {
+		if err := x.d.edges.edge(k, raw, &e); err != nil {
+			return err
+		}
+		if y := rdfEdgeOf(&e); y.graph == name {
+			out, ok = y.id, true
+			return errGraphStop
+		}
+		return nil
+	})
+	return out, ok, gphStopped(err)
+}
+
+// changing makes the batch of a patch.
+func (d *RDFDataset) changing(ctx context.Context, p *RDFPatch) (*rdfChanging, error) {
+	x := &rdfChanging{d: d, p: p, places: map[string]*rdfPlace{}, b: &GraphBatch{Expect: p.Expect, Note: p.Note, rdf: true}, res: &RDFResult{}, gone: map[uint64]bool{}, kept: map[uint64]bool{}}
+	if len(p.Rows) > gphBatchOps/2 {
+		return nil, rdfErr("a patch has at most %d rows: what only comes can be loaded", gphBatchOps/2)
+	}
+	if p.Of != "" && p.Of != d.g.rd.root.ID && p.Of != d.g.rd.root.OriginID {
+		return nil, fmt.Errorf("%w: the blank nodes of the patch have the numbers of %s, of which %s is no fork", errRecordsConflict, p.Of, d.g.rd.root.ID)
+	}
+	var near []uint64 // ends of edges that go
+	drop := func(l rdfEdge) error {
+		if !x.gone[l.id] {
+			if x.gone[l.id] = true; len(x.b.Ops) >= gphBatchOps/2 {
+				return rdfErr("more than %d quads would go at once", gphBatchOps/2)
+			}
+			x.b.Ops = append(x.b.Ops, GraphOp{Op: "delete", Edge: &GraphElement{ID: &l.id}})
+			near = append(near, l.from, l.to)
+			x.res.Deleted++
+		}
+		return nil
+	}
+	var names []uint64
+	for i := range p.Drop {
+		t := &p.Drop[i]
+		id, ok, err := d.find(t, true)
+		if err == nil && !ok {
+			err = fmt.Errorf("%w: graph %s", errNoSuchRecord, t)
+		}
+		if err == nil {
+			err = d.each(ctx, &RDFPattern{G: t}, drop)
+		}
+		if err != nil {
+			return nil, err
+		}
+		names = append(names, id)
+	}
+	type wanted struct {
+		s, o, g *rdfPlace
+		p       string
+	}
+	last, order := map[wanted]bool{}, []wanted{}
+	for i := range p.Rows {
+		r := &p.Rows[i]
+		var q wanted
+		var errs [3]error
+		q.s, errs[0] = x.place(&r.S, false)
+		q.o, errs[1] = x.place(&r.O, false)
+		if r.G.Kind != 0 {
+			q.g, errs[2] = x.place(&r.G, true)
+		}
+		err := cmp.Or(errs[:]...)
+		if err == nil && r.Delete && !p.IDs && slices.ContainsFunc([]*RDFTerm{&r.S, &r.O, &r.G}, func(t *RDFTerm) bool { return t.Kind == rdfBlank }) {
+			err = rdfErr("the blank nodes of this patch are new ones, so none of their quads can go: say that they are numbers of this dataset (-ids)")
+		}
+		if err != nil {
+			return nil, fmt.Errorf("row %d: %w", i+1, err)
+		}
+		q.p = r.P.Value
+		if _, ok := last[q]; !ok {
+			order = append(order, q)
+		}
+		last[q] = !r.Delete
+	}
+	x.next = d.g.st.next[0]
+	var come []wanted
+	for _, q := range order {
+		typ := d.g.def.typ[q.p]
+		id, ok, err := x.find(q.s, q.o, q.g, typ)
+		if err != nil {
+			return nil, err
+		}
+		ok = ok && !x.gone[id]
+		switch want := last[q]; {
+		case want && ok:
+			x.res.Present++
+		case want:
+			come = append(come, q)
+		case ok:
+			l := rdfEdge{gphLink: gphLink{from: q.s.id, to: q.o.id, id: id, typ: typ}}
+			if err := drop(l); err != nil {
+				return nil, err
+			}
+		default:
+			x.res.Absent++
+		}
+	}
+	for _, y := range x.places {
+		if y.named && !y.ok && y.id >= x.next {
+			x.next, x.came = y.id+1, true
+		}
+	}
+	prop := d.g.def.side[1].Fields[d.g.def.side[1].vals[0]].ID
+	added := map[string]bool{}
+	for _, q := range come {
+		if _, ok := d.g.def.typ[q.p]; !ok && !added[q.p] {
+			if added[q.p] = true; x.b.Evolve == nil {
+				x.b.Evolve = &GraphEvolve{}
+			}
+			x.b.Evolve.Types = append(x.b.Evolve.Types, rdfType(q.p))
+		}
+		e := &GraphElement{Type: q.p, From: x.insert(q.s), To: x.insert(q.o)}
+		if q.g != nil {
+			if q.g.ok {
+				x.kept[q.g.id] = true
+			} else {
+				x.insert(q.g)
+			}
+			e.Set = []TypedCell{{prop, TypedUint(q.g.id)}}
+		}
+		x.b.Ops = append(x.b.Ops, GraphOp{Op: "insert", Edge: e})
+		x.res.Inserted++
+	}
+	// Terms that no quad has any more go, and names of graphs that were dropped.
+	remove := func(id uint64) {
+		x.b.Ops = append(x.b.Ops, GraphOp{Op: "delete", Vertex: &GraphElement{ID: &id}})
+		x.res.TermsGone++
+	}
+	dropped := map[uint64]bool{}
+	for _, id := range names {
+		if !x.kept[id] && !dropped[id] {
+			dropped[id] = true
+			remove(id)
+			v, _, err := d.g.Vertex(id, []string{})
+			if err != nil {
+				return nil, err
+			}
+			if s, ok := strings.CutPrefix(v.Key, "@_:"); ok { // the blank node that was its name
+				n, _ := strconv.ParseUint(s, 10, 64)
+				near = append(near, n)
+			}
+		}
+	}
+	slices.Sort(near)
+	for _, id := range slices.Compact(near) {
+		if x.kept[id] {
+			continue
+		}
+		used := false
+		err := gphStopped(d.g.links(id, GraphBoth, nil, "", func(l gphLink, _ string, _ []byte) error {
+			if x.gone[l.id] {
+				return nil
+			}
+			used = true
+			return errGraphStop
+		}))
+		if err == nil && !used {
+			var name uint64
+			name, used, err = d.g.byKey(gphVertices, "@_:"+strconv.FormatUint(id, 10))
+			used = used && !dropped[name]
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !used {
+			remove(id)
+		}
+	}
+	return x, nil
+}
+
+// staged is the batch of records for a patch, and what it does.
+func (d *RDFDataset) staged(ctx context.Context, p *RDFPatch) (*RecordBatch, *rdfChanging, *GraphResult, error) {
+	x, err := d.changing(ctx, p)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	x.res.Root, x.res.Quads = d.g.rd.root, d.g.st.n[1]
+	if len(x.b.Ops) == 0 {
+		if p.Expect != 0 && p.Expect != d.g.rd.root.Gen {
+			return nil, nil, nil, fmt.Errorf("%w: the head is %d, the patch is for %d", errRecordsConflict, d.g.rd.root.Gen, p.Expect)
+		}
+		return nil, x, nil, nil
+	}
+	rb, did, err := d.g.staged(x.b)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	if x.came { // numbers of another fork's range came: it goes on there, and this one in a range of its own, as after a merge (section 16zz25)
+		st, err := gphParseNote(rb.Note)
+		if err != nil {
+			return nil, nil, nil, err
+		}
+		st.next[0] = gtRange(d.g.rd.root.ID, st.next[0])
+		rb.Note = st.note()
+	}
+	x.res.Quads = did.Edges
+	return rb, x, did, nil
+}
+
+// RDFApply applies a patch to the head of a dataset as one new generation.
+func (s *Store) RDFApply(ctx context.Context, id string, p *RDFPatch) (*RDFResult, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	d, err := s.RDFOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer d.Close()
+	rb, x, _, err := d.staged(ctx, p)
+	if err != nil {
+		return nil, err
+	}
+	if rb == nil {
+		return x.res, nil
+	}
+	did, err := s.recApply(d.g.rd, rb, nil)
+	if err != nil {
+		return nil, err
+	}
+	x.res.Root, x.res.Committed, x.res.NodeBytes, x.res.ChunkBytes = did.Root, did.Committed, did.NodeBytes, did.ChunkBytes
+	return x.res, nil
+}
+
+// RDFDiff writes the patch that makes b of a: what goes before what comes, for each pair of subject and object.
+func RDFDiff(ctx context.Context, a, b *RDFDataset, w io.Writer) (gone, came int64, err error) {
+	ra, rb := a.g.rd.root, b.g.rd.root
+	if ra.ID != rb.ID { // a number means one node in both only if both come from one
+		base, err := a.g.rd.s.recBase(ra, rb, nil)
+		if err != nil {
+			return 0, 0, err
+		}
+		base.Close()
+	}
+	out := bufio.NewWriterSize(w, 1<<16)
+	fmt.Fprintf(out, "H id <urn:uuid:%s#%d> .\nH prev <urn:uuid:%s#%d> .\nH blank <urn:uuid:%s> .\nTX .\n", rb.ID, rb.Gen, ra.ID, ra.Gen, ra.ID)
+	var l [2][]rdfEdge // at one place
+	var wait [2][]rdfEdge
+	var line []byte
+	flush := func() error {
+		var ids [2][]uint64
+		for i, d := range []*RDFDataset{a, b} {
+			for _, x := range wait[i] {
+				ids[i] = append(ids[i], x.from, x.to, x.graph)
+			}
+			if err := d.resolve(ids[i]); err != nil {
+				return err
+			}
+			for _, x := range wait[i] {
+				q := d.quad(x)
+				line = append(append(line[:0], "DA"[i]), ' ')
+				if _, err := out.Write(q.append(line)); err != nil {
+					return err
+				}
+			}
+			wait[i] = wait[i][:0]
+		}
+		return ctx.Err()
+	}
+	settle := func() error { // the same quad under another number is no change
+		l[0] = slices.DeleteFunc(l[0], func(x rdfEdge) bool {
+			i := slices.IndexFunc(l[1], func(y rdfEdge) bool { return y.graph == x.graph })
+			if i >= 0 {
+				l[1] = slices.Delete(l[1], i, i+1)
+			}
+			return i >= 0
+		})
+		gone, came = gone+int64(len(l[0])), came+int64(len(l[1]))
+		for i := range l {
+			wait[i] = append(wait[i], l[i]...)
+			l[i] = l[i][:0]
+		}
+		if len(wait[0])+len(wait[1]) >= rdfAtOnce {
+			return flush()
+		}
+		return nil
+	}
+	ends := ""
+	err = GraphDiff(a.g, b.g, GraphScan{}, func(c *GraphChange) error {
+		if c.FromV != nil || c.ToV != nil {
+			if c.FromV != nil && c.ToV != nil {
+				return fmt.Errorf("%w: vertex %d is one term in %s and another one in %s", errRecordsConflict, c.ToV.ID, volKey(ra.ID, ra.Gen), volKey(rb.ID, rb.Gen))
+			}
+			return nil
+		}
+		e := cmp.Or(c.FromE, c.ToE)
+		if p := string((gphLink{from: e.From, to: e.To, typ: e.Type}).ends()); p != ends {
+			if err := settle(); err != nil {
+				return err
+			}
+			ends = p
+		}
+		if c.FromE != nil {
+			l[0] = append(l[0], rdfEdgeOf(c.FromE))
+		}
+		if c.ToE != nil {
+			l[1] = append(l[1], rdfEdgeOf(c.ToE))
+		}
+		return nil
+	})
+	if err == nil {
+		err = cmp.Or(settle(), flush())
+	}
+	if err == nil {
+		_, err = out.WriteString("TC .\n")
+	}
+	return gone, came, errors.Join(err, out.Flush())
+}
+
+// ---- whether a graph is a dataset -----------------------------------------------------------------------------
+
+// rdfAdmit checks what a dataset promises beyond what a graph does (graphAdmit): every vertex is one term, under the key that it has, or the name of a graph; every type is a predicate; every quad is there once.
+func rdfAdmit(g *GraphReader) error {
+	d, err := rdfOf(g)
+	if err != nil {
+		return err
+	}
+	for i := range g.def.Types {
+		t := &g.def.Types[i]
+		p := rdfText{s: "<" + t.Name + ">"}
+		if s, err := p.iri(); err != nil || s != t.Name || p.i != len(p.s) || t.Undirected || t.Unique || t.NoLoops || len(t.Requires) > 0 || !slices.Equal(t.From, []uint32{rdfIsIRI, rdfIsBlank}) || !slices.Equal(t.To, []uint32{rdfIsIRI, rdfIsBlank, rdfIsLiteral}) {
+			return gphBad("type %q is no predicate", t.Name)
+		}
+	}
+	graphs := map[uint64]bool{}
+	blanks := map[uint64]bool{} // that name graphs
+	err = g.Vertices(GraphScan{}, func(v *GraphVertex) error {
+		t, label, err := rdfTermOf(v)
+		if err != nil {
+			return err
+		}
+		key, long := v.Key, false
+		switch {
+		case label == rdfIsBlank:
+			if key != "" && !strings.HasPrefix(key, "_:") {
+				key = ""
+			}
+		case label == rdfIsGraph && t.Kind == rdfBlank:
+			id, _ := rdfBlankID(t.Value)
+			key, _ = rdfKeyGraph(&t, id)
+			blanks[id] = true
+		case label == rdfIsGraph:
+			key, long = rdfKeyGraph(&t, 0)
+		case label == rdfIsLiteral:
+			key = rdfKeyLiteral(&t)
+		default:
+			key, long = rdfKeyIRI(t.Value)
+		}
+		ok := key == v.Key
+		if t.Kind != rdfBlank { // it reads as what it is
+			p := rdfText{s: t.String()}
+			var y RDFTerm
+			if t.Kind == rdfLiteral {
+				y, err = p.literal()
+			} else {
+				y.Kind = rdfIRI
+				y.Value, err = p.iri()
+			}
+			ok = ok && err == nil && y == t && p.i == len(p.s)
+		}
+		for i := range v.Values {
+			st := v.Values[i].State
+			ok = ok && (st == TypedMissing || label == rdfIsLiteral && (i == 0 || len(v.Values[i].B) > 0) || i == 0 && long)
+		}
+		if !ok {
+			return gphBad("vertex %d is not the term that its key says", v.ID)
+		}
+		if label == rdfIsGraph {
+			graphs[v.ID] = true
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for id := range blanks {
+		if v, ok, err := g.Vertex(id, []string{}); err != nil || !ok || v.Labels[0] != rdfIsBlank {
+			return cmp.Or(err, gphBad("a graph has the name of blank node %d, which is not there", id))
+		}
+	}
+	var was gphLink
+	var at []uint64
+	return d.each(context.Background(), &RDFPattern{}, func(x rdfEdge) error {
+		if x.graph != gphNoID && !graphs[x.graph] {
+			return gphBad("edge %d is in graph %d, which is none", x.id, x.graph)
+		}
+		l := x.gphLink
+		if l.id = 0; l != was {
+			was, at = l, at[:0]
+		}
+		if slices.Contains(at, x.graph) {
+			return gphBad("edge %d is a quad that is there already", x.id)
+		}
+		at = append(at, x.graph)
+		return nil
+	})
+}
+
+// ---- the canonical form of a dataset ------------------------------------------------------------------------------
+
+// RDFCanonical is what RDFC-1.0 (W3C, RDF Dataset Canonicalization, SHA-256) makes of a dataset: its quads as lines in the order of their bytes, with blank nodes named c14n and a number by what is said of them.
+// Two datasets have one canonical form exactly if they are the same but for the names of blank nodes, so its digest compares datasets of other stores and programs.
+type RDFCanonical struct {
+	Quads  int64  `json:"quads"`
+	Blank  int    `json:"blank_nodes"`
+	Alike  int    `json:"blank_nodes_alike,omitempty"` // that what is said of them directly does not tell apart
+	Steps  int64  `json:"steps,omitempty"`             // to tell those apart
+	SHA256 string `json:"sha256"`                      // of the lines
+}
+
+// Variables for tests.
+var (
+	rdfCanonSteps  = int64(1 << 20)   // and 64 for each blank node that is like another one
+	rdfCanonMemory = int64(512 << 20) // of quads with blank nodes, which are held; other quads are sorted in the budget of a load
+)
+
+const rdfCanonNone = math.MinInt32 // no graph
+
+// canonQuad has places in the list of terms, and blank nodes as -1 - their number.
+type canonQuad [4]int32
+
+type rdfCanon struct {
+	ctx    context.Context
+	terms  []string // as text
+	of     map[string]int32
+	blanks map[string]int32
+	quads  []canonQuad
+	near   [][]int32 // of a blank node, its quads
+	first  [][32]byte
+	names  []int32 // given; -1: none yet
+	count  int32
+	steps  int64
+	most   int64
+	size   int64
+}
+
+func (c *rdfCanon) term(t *RDFTerm) int32 {
+	if t.Kind == 0 {
+		return rdfCanonNone
+	}
+	if t.Kind == rdfBlank {
+		n, ok := c.blanks[t.Value]
+		if !ok {
+			n = int32(len(c.blanks))
+			c.blanks[strings.Clone(t.Value)] = n
+			c.size += int64(len(t.Value)) + 128
+		}
+		return -1 - n
+	}
+	s := t.append(nil)
+	n, ok := c.of[string(s)]
+	if !ok {
+		n = int32(len(c.terms))
+		c.terms = append(c.terms, string(s))
+		c.of[c.terms[n]] = n
+		c.size += int64(len(s)) + 96
+	}
+	return n
+}
+
+// line writes a quad; name gives blank nodes.
+func (c *rdfCanon) line(b []byte, q *canonQuad, name func(b []byte, n int32) []byte) []byte {
+	for _, t := range q {
+		if t == rdfCanonNone {
+			continue
+		}
+		if t < 0 {
+			b = name(b, -1-t)
+		} else {
+			b = append(b, c.terms[t]...)
+		}
+		b = append(b, ' ')
+	}
+	return append(b, '.', '\n')
+}
+
+func canonName(b []byte, n int32) []byte {
+	return strconv.AppendInt(append(b, "_:c14n"...), int64(n), 10)
+}
+
+// degree is the hash of what the quads of a node say of it, where other nodes are all the same.
+func (c *rdfCanon) degree(n int32) [32]byte {
+	lines := make([][]byte, 0, len(c.near[n]))
+	for _, i := range c.near[n] {
+		lines = append(lines, c.line(nil, &c.quads[i], func(b []byte, m int32) []byte {
+			if m == n {
+				return append(b, "_:a"...)
+			}
+			return append(b, "_:z"...)
+		}))
+	}
+	slices.SortFunc(lines, bytes.Compare)
+	return sha256.Sum256(bytes.Join(lines, nil))
+}
+
+// canonIssuer names nodes for a while.
+type canonIssuer struct {
+	names map[int32]int32
+	order []int32
+}
+
+func (x *canonIssuer) clone() *canonIssuer {
+	return &canonIssuer{maps.Clone(x.names), slices.Clone(x.order)}
+}
+
+func (x *canonIssuer) name(b []byte, n int32) []byte {
+	k, ok := x.names[n]
+	if !ok {
+		k = int32(len(x.order))
+		x.names[n], x.order = k, append(x.order, n)
+	}
+	return strconv.AppendInt(append(b, "_:b"...), int64(k), 10)
+}
+
+// related is the hash of a node that quad q has beside another one.
+func (c *rdfCanon) related(n int32, q *canonQuad, x *canonIssuer, place int) string {
+	b := []byte{"spog"[place]}
+	if place != 3 {
+		b = append(b, c.terms[q[1]]...)
+	}
+	if k := c.names[n]; k >= 0 {
+		b = canonName(b, k)
+	} else if _, ok := x.names[n]; ok {
+		b = x.name(b, n)
+	} else {
+		b = hex.AppendEncode(b, c.first[n][:])
+	}
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+func (c *rdfCanon) step(n int) error {
+	if c.steps += int64(n); c.steps > c.most {
+		return fmt.Errorf("%w (%d steps)", errRDFHard, c.most)
+	}
+	if c.steps&1023 == 0 {
+		return c.ctx.Err()
+	}
+	return nil
+}
+
+// far is the hash of a node by all it is connected with, and the names that were given on the way.
+func (c *rdfCanon) far(n int32, x *canonIssuer) ([32]byte, *canonIssuer, error) {
+	with := map[string][]int32{}
+	for _, i := range c.near[n] {
+		q := &c.quads[i]
+		for place, t := range q {
+			if t < 0 && t != rdfCanonNone && -1-t != n {
+				h := c.related(-1-t, q, x, place)
+				with[h] = append(with[h], -1-t)
+			}
+		}
+	}
+	var data []byte
+	for _, h := range slices.Sorted(maps.Keys(with)) {
+		data = append(data, h...)
+		var best []byte
+		var bestBy *canonIssuer
+		l := with[h]
+		slices.Sort(l)
+		for more := true; more; more = canonNext(l) { // every order of them
+			if err := c.step(1 + len(l) + len(x.order)/16); err != nil {
+				return [32]byte{}, nil, err
+			}
+			by := x.clone()
+			var path []byte
+			worse := func() bool { return best != nil && len(path) >= len(best) && bytes.Compare(path, best) > 0 }
+			var later []int32
+			skip := false
+			for _, m := range l {
+				if k := c.names[m]; k >= 0 {
+					path = canonName(path, k)
+				} else {
+					if _, ok := by.names[m]; !ok {
+						later = append(later, m)
+					}
+					path = by.name(path, m)
+				}
+				if skip = worse(); skip {
+					break
+				}
+			}
+			for _, m := range later {
+				if skip {
+					break
+				}
+				sum, next, err := c.far(m, by)
+				if err != nil {
+					return sum, nil, err
+				}
+				path = append(hex.AppendEncode(append(by.name(path, m), '<'), sum[:]), '>')
+				by = next
+				skip = worse()
+			}
+			if !skip && (best == nil || bytes.Compare(path, best) < 0) {
+				best, bestBy = path, by
+			}
+		}
+		data, x = append(data, best...), bestBy
+	}
+	return sha256.Sum256(data), x, nil
+}
+
+// canonNext makes the next order of l; false: it was the last one.
+func canonNext(l []int32) bool {
+	i := len(l) - 2
+	for i >= 0 && l[i] >= l[i+1] {
+		i--
+	}
+	if i < 0 {
+		return false
+	}
+	j := len(l) - 1
+	for l[j] <= l[i] {
+		j--
+	}
+	l[i], l[j] = l[j], l[i]
+	slices.Reverse(l[i+1:])
+	return true
+}
+
+// name gives every blank node its name.
+func (c *rdfCanon) name(st *RDFCanonical) error {
+	slices.SortFunc(c.quads, func(a, b canonQuad) int { return slices.Compare(a[:], b[:]) })
+	c.quads = slices.Compact(c.quads)
+	n := len(c.blanks)
+	c.near, c.first, c.names = make([][]int32, n), make([][32]byte, n), make([]int32, n)
+	for i := range c.quads {
+		for k, t := range c.quads[i] {
+			if t < 0 && t != rdfCanonNone && !slices.Contains(c.quads[i][:k], t) {
+				c.near[-1-t] = append(c.near[-1-t], int32(i))
+			}
+		}
+	}
+	order := make([]int32, n)
+	for i := range order {
+		if order[i], c.names[i] = int32(i), -1; i&1023 == 0 && c.ctx.Err() != nil {
+			return c.ctx.Err()
+		}
+		c.first[i] = c.degree(int32(i))
+	}
+	slices.SortFunc(order, func(a, b int32) int { return bytes.Compare(c.first[a][:], c.first[b][:]) })
+	give := func(n int32) {
+		if c.names[n] < 0 {
+			c.names[n] = c.count
+			c.count++
+		}
+	}
+	var alike [][]int32
+	for i := 0; i < n; {
+		j := i + 1
+		for j < n && c.first[order[j]] == c.first[order[i]] {
+			j++
+		}
+		if j == i+1 {
+			give(order[i])
+		} else {
+			alike = append(alike, order[i:j])
+			st.Alike += j - i
+		}
+		i = j
+	}
+	c.most = rdfCanonSteps + 64*int64(st.Alike)
+	for _, l := range alike {
+		type found struct {
+			sum [32]byte
+			by  *canonIssuer
+		}
+		var all []found
+		for _, n := range l {
+			if c.names[n] >= 0 {
+				continue
+			}
+			x := &canonIssuer{names: map[int32]int32{}}
+			x.name(nil, n)
+			sum, by, err := c.far(n, x)
+			if err != nil {
+				return err
+			}
+			all = append(all, found{sum, by})
+		}
+		slices.SortStableFunc(all, func(a, b found) int { return bytes.Compare(a.sum[:], b.sum[:]) })
+		for _, f := range all {
+			for _, n := range f.by.order {
+				give(n)
+			}
+		}
+	}
+	st.Steps, st.Blank = c.steps, n
+	return nil
+}
+
+// rdfCanonize writes the canonical form of the quads that src gives, which may give one twice.
+func rdfCanonize(ctx context.Context, tmp string, memory int64, src func(fn func(*RDFQuad) error) error, w io.Writer) (*RDFCanonical, error) {
+	limit, err := bagGrant(cmp.Or(memory, gphLoadDefault))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	m, err := bagMemory(ctx, limit, tmp, math.MaxInt64/2)
+	if err != nil {
+		return nil, err
+	}
+	defer m.close()
+	st := &RDFCanonical{}
+	c := &rdfCanon{ctx: ctx, of: map[string]int32{}, blanks: map[string]int32{}}
+	feed := &gtPull{fs: gtFields(TypedType{Kind: TypedBinary}), st: BagStats{Op: "quads"}}
+	feed.run = func(yield func(*bagBatch) bool) error {
+		b := bagBatch{cols: make([]tqCol, 1)}
+		var room []byte
+		var ends []int
+		flush := func() error {
+			col := &b.cols[0]
+			col.state, col.b = col.state[:0], col.b[:0]
+			at := 0
+			for _, end := range ends {
+				col.state, col.b, at = append(col.state, TypedPresent), append(col.b, room[at:end:end]), end
+			}
+			b.n = len(ends)
+			if b.n > 0 && !yield(&b) {
+				return errGiveEnd
+			}
+			room, ends = room[:0], ends[:0]
+			return ctx.Err()
+		}
+		add := func() error {
+			if ends = append(ends, len(room)); len(ends) >= bagBatchRows || len(room) > 1<<20 {
+				return flush()
+			}
+			return nil
+		}
+		err := src(func(q *RDFQuad) error {
+			if q.S.Kind != rdfBlank && q.O.Kind != rdfBlank && q.G.Kind != rdfBlank {
+				room = q.append(room)
+				return add()
+			}
+			c.quads = append(c.quads, canonQuad{c.term(&q.S), c.term(&q.P), c.term(&q.O), c.term(&q.G)})
+			if c.size += 32; c.size > rdfCanonMemory || len(c.quads) == math.MaxInt32 {
+				return fmt.Errorf("%w: the quads with blank nodes take more than %d bytes", errRDFHard, rdfCanonMemory)
+			}
+			return nil
+		})
+		if err == nil {
+			err = c.name(st)
+		}
+		for i := 0; i < len(c.quads) && err == nil; i++ {
+			room = c.line(room, &c.quads[i], func(b []byte, n int32) []byte { return canonName(b, c.names[n]) })
+			err = add()
+		}
+		if err == nil {
+			err = flush()
+		}
+		return err
+	}
+	sorted, err := bagSortBy(m, feed, []bagOrder{{field: 0}}, -1, 0)
+	if err != nil {
+		feed.close()
+		return nil, err
+	}
+	defer sorted.close()
+	h := sha256.New()
+	out := bufio.NewWriterSize(io.MultiWriter(h, w), 1<<16)
+	var last []byte
+	for {
+		b, err := sorted.next()
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			break
+		}
+		for i := range b.rows() {
+			if l := b.cols[0].b[b.at(i)]; !bytes.Equal(l, last) {
+				last = append(last[:0], l...)
+				st.Quads++
+				if _, err := out.Write(l); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	err = out.Flush()
+	st.SHA256 = hex.EncodeToString(h.Sum(nil))
+	return st, err
+}
+
+// Canonical writes the canonical form (w may be io.Discard) and says what its digest is.
+func (d *RDFDataset) Canonical(ctx context.Context, w io.Writer, memory int64) (*RDFCanonical, error) {
+	return rdfCanonize(ctx, filepath.Join(d.g.rd.s.root, "tmp"), memory, func(fn func(*RDFQuad) error) error { return d.Quads(ctx, RDFPattern{}, fn) }, w)
+}
+
+// ---- sheets: what a graph says of some of its vertices, as rows --------------------------------------------------------
+
+// A sheet is a typed collection with a row for each vertex of a label, or for each instance of a class of a dataset: its ID (_id, the key), its key (_key; of a dataset the IRI), columns that are read from the graph, and vectors, which others
+// make of some of these columns. Its note binds it to the graph, a generation of it and the definition. So a row is a vertex, the same one in every generation, and a query can ask that sheet and graph belong together (NEAREST .. BOUND TO).
+//
+// A refresh brings a sheet to another generation: it asks what the two generations of the graph differ in, goes back along the paths of the columns to the rows that this touches, and reads these again. A vector stays as long as the
+// columns it was made of are as they were; if they change it becomes null, and is never one of a text that is no longer there.
+
+const sheetNote = "zeros3.sheet/1 "
+
+var (
+	errSheet      = errors.New("graph: sheet")
+	errSheetValue = errors.New("graph: a value does not fit its column")
+)
+
+func sheetErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errGraph}, a...)...)
+}
+
+// GraphColumn is a column of a sheet.
+type GraphColumn struct {
+	Name string    `json:"name"`
+	Path []string  `json:"path,omitempty"` // types of edges (of a dataset predicates) that lead to where the value is; none: the vertex itself
+	Of   string    `json:"property,omitempty"`
+	Type TypedType `json:"type"`
+	// Of a dataset a value is a term: of text columns the lexical form, or the IRI; of others a literal of a datatype of XML Schema that the type can hold.
+	Lang string `json:"language,omitempty"` // only literals with this tag; "-": without one
+	Many string `json:"many,omitempty"`     // several values: refuse (the default), or least
+	Bad  string `json:"bad,omitempty"`      // a value that the column cannot hold: refuse (the default), or null
+	UTC  bool   `json:"utc,omitempty"`      // times without a zone are in UTC; else they are values that the column cannot hold
+}
+
+// GraphVectors is a column of vectors.
+type GraphVectors struct {
+	Name string    `json:"name"`
+	Type TypedType `json:"type"`
+	Of   []string  `json:"of"` // the columns they are made of
+}
+
+// GraphSheet says what a sheet is.
+type GraphSheet struct {
+	Label   string         `json:"label,omitempty"` // the vertices; of a dataset:
+	Class   string         `json:"class,omitempty"` // those of which it says that they are of this class. Nothing is inferred
+	Graph   *string        `json:"graph,omitempty"` // of a dataset: only what this graph says; "": the default graph; none: any
+	Columns []GraphColumn  `json:"columns"`
+	Vectors []GraphVectors `json:"vectors,omitempty"`
+}
+
+// sheetBound is the note of a sheet.
+type sheetBound struct {
+	Graph      string `json:"graph"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Sheet      string `json:"sheet"` // the definition, deflated
+}
+
+func (d *GraphSheet) check() error {
+	if (d.Label == "") == (d.Class == "") {
+		return sheetErr("a sheet has the vertices of a label, or of a class")
+	}
+	names := map[string]bool{}
+	for i := range d.Columns {
+		c := &d.Columns[i]
+		if c.Type.vector() || c.Type.Kind == 0 || c.Type.Kind == TypedBinary && c.Of == "" {
+			return sheetErr("column %q: %s is no type of a column", c.Name, c.Type)
+		}
+		if names[c.Name] || gphReserved(c.Name) {
+			return sheetErr("column %q is there twice, or called as a part of a vertex is", c.Name)
+		}
+		if c.Many = cmp.Or(c.Many, "refuse"); c.Many != "refuse" && c.Many != "least" {
+			return sheetErr("column %q: many is refuse or least", c.Name)
+		}
+		if c.Bad = cmp.Or(c.Bad, "refuse"); c.Bad != "refuse" && c.Bad != "null" {
+			return sheetErr("column %q: bad is refuse or null", c.Name)
+		}
+		if len(c.Path) > 8 {
+			return sheetErr("column %q: a path has at most 8 steps", c.Name)
+		}
+		names[c.Name] = true
+	}
+	for _, v := range d.Vectors {
+		if !v.Type.vector() || names[v.Name] || gphReserved(v.Name) || len(v.Of) == 0 || slices.ContainsFunc(v.Of, func(n string) bool { return !names[n] }) {
+			return sheetErr("vectors %q: a column of its own, of a type of vectors, made of columns of the sheet (of)", v.Name)
+		}
+	}
+	for i, v := range d.Vectors {
+		if slices.ContainsFunc(d.Vectors[:i], func(o GraphVectors) bool { return o.Name == v.Name }) {
+			return sheetErr("vectors %q are there twice", v.Name)
+		}
+	}
+	return nil
+}
+
+func (d *GraphSheet) schema() (*TypedSchema, error) {
+	l := []typedFieldJSON{{Name: gphFieldID, Type: TypedType{Kind: TypedUint64}}, {Name: "_key", Type: TypedType{Kind: TypedText}, Nullable: true}}
+	for _, c := range d.Columns {
+		l = append(l, typedFieldJSON{Name: c.Name, Type: c.Type, Nullable: true})
+	}
+	for _, v := range d.Vectors {
+		l = append(l, typedFieldJSON{Name: v.Name, Type: v.Type, Nullable: true})
+	}
+	raw, err := json.Marshal(typedSchemaJSON{Fields: l, Key: []string{gphFieldID}})
+	if err != nil {
+		return nil, err
+	}
+	x := &TypedSchema{}
+	return x, x.UnmarshalJSON(raw)
+}
+
+func (d *GraphSheet) note(r *RecordsRoot) (string, error) {
+	raw, err := json.Marshal(d)
+	if err != nil {
+		return "", err
+	}
+	var z bytes.Buffer
+	w, _ := flate.NewWriter(&z, flate.BestCompression)
+	w.Write(raw)
+	w.Close()
+	b, err := json.Marshal(sheetBound{r.ID, r.Gen, hex.EncodeToString(r.commit[:]), base64.RawURLEncoding.EncodeToString(z.Bytes())})
+	if err == nil && len(sheetNote)+len(b) > recMaxNote {
+		err = sheetErr("the definition is too long by %d bytes, compressed: it is kept in the note of the sheet", len(sheetNote)+len(b)-recMaxNote)
+	}
+	return sheetNote + string(b), err
+}
+
+// sheetOf reads the note of a sheet; ok is false if it is none.
+func sheetOf(note string) (b sheetBound, d *GraphSheet, ok bool) {
+	raw, ok := strings.CutPrefix(note, sheetNote)
+	if !ok || json.Unmarshal([]byte(raw), &b) != nil {
+		return b, nil, false
+	}
+	z, err := base64.RawURLEncoding.DecodeString(b.Sheet)
+	if err != nil {
+		return b, nil, false
+	}
+	def, err := io.ReadAll(io.LimitReader(flate.NewReader(bytes.NewReader(z)), 1<<20))
+	d = &GraphSheet{}
+	return b, d, err == nil && exactJSON(def, d) == nil && d.check() == nil
+}
+
+// sheetReader reads rows of a sheet from one generation of a graph. One goroutine uses it at a time.
+type sheetReader struct {
+	d     *GraphSheet
+	g     *GraphReader
+	rdf   bool
+	label uint32     // or
+	class uint64     // the vertex
+	is    uint32     // and the type of edges that says so
+	graph uint64     // gphNoID: the default graph
+	any   bool       // graph
+	none  bool       // no vertex can be in the sheet
+	steps [][]uint32 // the types of a path; 0: there is none of this name yet
+	prop  []int      // places among the values that whole reads
+	whole *gphSel
+	edges *gphSel
+	terms map[uint64]RDFTerm
+}
+
+func (d *GraphSheet) reader(g *GraphReader) (x *sheetReader, err error) {
+	x = &sheetReader{d: d, g: g, rdf: g.def.rdf(), any: d.Graph == nil, graph: gphNoID, terms: map[uint64]RDFTerm{}}
+	if x.rdf != (d.Class != "") || !x.rdf && d.Graph != nil {
+		return nil, sheetErr("class and graph are of a dataset (zeros3 rdf), and a label of any other graph")
+	}
+	if x.edges, err = g.pick(gphEdges, map[bool][]string{true: {rdfNamesGraph}, false: {}}[x.rdf], false); err != nil {
+		return nil, err
+	}
+	if x.whole, err = g.pick(gphVertices, nil, false); err != nil {
+		return nil, err
+	}
+	vertex := func(t *RDFTerm, graph bool) (uint64, bool, error) { return (&RDFDataset{g: g}).find(t, graph) }
+	if x.rdf {
+		for _, iri := range append([]string{d.Class}, slices.Concat(slices.Collect(func(yield func([]string) bool) {
+			for _, c := range d.Columns {
+				if !yield(c.Path) {
+					return
+				}
+			}
+		})...)...) {
+			if !rdfAbsolute(iri) {
+				return nil, sheetErr("<%s> is no absolute IRI", iri)
+			}
+		}
+		var ok, has bool
+		x.class, ok, err = vertex(&RDFTerm{Kind: rdfIRI, Value: d.Class}, false)
+		if x.is, has = g.def.typ[rdfSyntax+"type"]; err != nil {
+			return nil, err
+		}
+		x.none = !ok || !has
+		if d.Graph != nil && *d.Graph != "" {
+			if x.graph, ok, err = vertex(&RDFTerm{Kind: rdfIRI, Value: *d.Graph}, true); err != nil {
+				return nil, err
+			}
+			x.none = x.none || !ok
+		}
+	} else if n, ok := g.def.labelOf(d.Label); ok {
+		x.label = n
+	} else {
+		return nil, sheetErr("there is no label %q", d.Label)
+	}
+	for _, c := range d.Columns {
+		var l []uint32
+		for _, name := range c.Path {
+			n, ok := g.def.typ[name]
+			if !ok && !x.rdf {
+				return nil, sheetErr("column %q: there is no type %q", c.Name, name)
+			}
+			l = append(l, n)
+		}
+		at := -1
+		switch {
+		case x.rdf && (c.Of != "" || len(c.Path) == 0):
+			return nil, sheetErr("column %q: of a dataset a column is what a path of predicates leads to", c.Name)
+		case !x.rdf:
+			id, ok := g.def.property(gphVertices)(c.Of)
+			if !ok {
+				return nil, sheetErr("column %q: there is no property %q", c.Name, c.Of)
+			}
+			at = g.def.place[gphVertices][id]
+			if t := g.def.side[gphVertices].Fields[g.def.side[gphVertices].vals[at]].Type; t != c.Type {
+				return nil, sheetErr("column %q: property %q is %s", c.Name, c.Of, t)
+			}
+			if c.Lang != "" || c.UTC || c.Bad != "refuse" {
+				return nil, sheetErr("column %q: language, utc and bad are of datasets", c.Name)
+			}
+		}
+		x.steps, x.prop = append(x.steps, l), append(x.prop, at)
+	}
+	return x, nil
+}
+
+// near are the other ends of the edges of one type at a vertex.
+func (x *sheetReader) near(v uint64, typ uint32, dir GraphDirection, out []uint64) ([]uint64, error) {
+	if typ == 0 {
+		return out, nil
+	}
+	err := x.g.links(v, dir, []uint32{typ}, "", func(l gphLink, _ string, raw []byte) error {
+		if x.rdf && !x.any {
+			var e GraphEdge
+			if dir == GraphIn { // the way in has no properties
+				y, ok, err := x.g.Edge(l.id, nil)
+				if err != nil || !ok {
+					return cmp.Or(err, gphBad("edge %d is not there", l.id))
+				}
+				e = y
+			} else if err := x.edges.edge(l.key(), raw, &e); err != nil {
+				return err
+			}
+			if rdfEdgeOf(&e).graph != x.graph {
+				return nil
+			}
+		}
+		if l.from == v && l.to != v || dir == GraphOut && !x.g.def.undirected {
+			out = append(out, l.to)
+		} else {
+			out = append(out, l.from)
+		}
+		return nil
+	})
+	return out, err
+}
+
+func (x *sheetReader) vertex(id uint64) (v GraphVertex, ok bool, err error) {
+	k := gphVertexKey(id)
+	raw, ok, err := x.g.rd.view.get(k)
+	if err != nil || !ok {
+		return v, false, err
+	}
+	return v, true, x.whole.vertex(k, raw, &v)
+}
+
+// row is what the graph says of a vertex now; ok is false if it has no row.
+func (x *sheetReader) row(id uint64) (out []TypedValue, ok bool, err error) {
+	if x.none {
+		return nil, false, nil
+	}
+	v, ok, err := x.vertex(id)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	if x.rdf {
+		l, err := x.near(id, x.is, GraphOut, nil)
+		if err != nil || !slices.Contains(l, x.class) {
+			return nil, false, err
+		}
+	} else if !slices.Contains(v.Labels, x.label) {
+		return nil, false, nil
+	}
+	text := func(s string) TypedValue {
+		if s == "" {
+			return TypedValue{State: TypedNull}
+		}
+		return TypedBytes(s)
+	}
+	out = append(out, text(v.Key))
+	if x.rdf {
+		if t, _, err := rdfTermOf(&v); err != nil {
+			return nil, false, err
+		} else if out[0] = text(t.Value); t.Kind == rdfBlank {
+			out[0] = text("_:" + t.Value)
+		}
+	}
+	for i := range x.d.Columns {
+		y, err := x.value(&v, i)
+		if err != nil {
+			return nil, false, err
+		}
+		out = append(out, y)
+	}
+	return out, true, nil
+}
+
+// value is that of column i.
+func (x *sheetReader) value(v *GraphVertex, i int) (out TypedValue, err error) {
+	c := &x.d.Columns[i]
+	at := []uint64{v.ID}
+	for _, typ := range x.steps[i] {
+		var next []uint64
+		for _, id := range at {
+			if next, err = x.near(id, typ, GraphOut, next); err != nil {
+				return out, err
+			}
+		}
+		slices.Sort(next)
+		at = slices.Compact(next)
+	}
+	out.State = TypedNull
+	n := 0
+	for _, id := range at {
+		var y TypedValue
+		if x.rdf {
+			t, ok := x.terms[id]
+			if !ok {
+				w, ok, err := x.vertex(id)
+				if err != nil || !ok {
+					return out, cmp.Or(err, gphBad("vertex %d is not there", id))
+				}
+				if t, _, err = rdfTermOf(&w); err != nil {
+					return out, err
+				}
+				if len(x.terms) >= 1<<12 {
+					clear(x.terms)
+				}
+				if len(t.Value) < 256 {
+					x.terms[id] = t
+				}
+			}
+			if c.Lang != "" && (t.Kind != rdfLiteral || t.Lang != strings.Trim(strings.ToLower(c.Lang), "-")) {
+				continue
+			}
+			if y, err = rdfValue(&t, c.Type, c.UTC); err != nil {
+				if c.Bad == "null" {
+					continue
+				}
+				return out, fmt.Errorf("%w: vertex %d, column %q: %v", errSheetValue, v.ID, c.Name, err)
+			}
+		} else if id == v.ID && len(x.steps[i]) == 0 {
+			y = v.Values[x.prop[i]]
+		} else {
+			w, ok, err := x.vertex(id)
+			if err != nil || !ok {
+				return out, cmp.Or(err, gphBad("vertex %d is not there", id))
+			}
+			y = w.Values[x.prop[i]]
+		}
+		if y.State != TypedPresent {
+			continue
+		}
+		y.B, y.SHA256 = slices.Clone(y.B), nil
+		if n > 0 && !c.Type.equal(&y, &out) {
+			if c.Many != "least" {
+				return out, fmt.Errorf("%w: vertex %d has more than one value for column %q", errSheetValue, v.ID, c.Name)
+			}
+			if string(TypedAppendOrder(nil, c.Type, &y)) >= string(TypedAppendOrder(nil, c.Type, &out)) {
+				continue
+			}
+		}
+		out = y
+		n++
+	}
+	if out.State == TypedPresent && out.B == nil && c.Type.bytes() {
+		out.B = []byte{}
+	}
+	return out, nil
+}
+
+// rdfValue is the value of a term in a column. What the datatype says decides whether there is one: "1" without one is a text.
+func rdfValue(t *RDFTerm, want TypedType, utc bool) (TypedValue, error) {
+	if want.Kind == TypedText {
+		if t.Kind == rdfBlank {
+			return TypedBytes("_:" + t.Value), nil
+		}
+		return TypedBytes(t.Value), nil
+	}
+	no := func(why string) (TypedValue, error) {
+		return TypedValue{}, fmt.Errorf("%.200s is no %s%s", t.String(), want, why)
+	}
+	kind, ok := strings.CutPrefix(t.Type, rdfXSD)
+	if t.Kind != rdfLiteral || !ok {
+		return no("")
+	}
+	s := strings.Trim(t.Value, " \t\r\n") // whiteSpace: collapse
+	number, whole := false, false
+	switch kind {
+	case "integer", "int", "long", "short", "byte", "nonNegativeInteger", "positiveInteger", "nonPositiveInteger", "negativeInteger", "unsignedInt", "unsignedLong", "unsignedShort", "unsignedByte":
+		number, whole = true, true
+	case "decimal":
+		number = true
+	}
+	digits := strings.TrimLeft(s, "+-")
+	if number {
+		a, b, dot := strings.Cut(digits, ".")
+		if len(s)-len(digits) > 1 || len(a)+len(b) == 0 || strings.Trim(a+b, "0123456789") != "" || whole && dot {
+			return no(": its lexical form is none of its datatype")
+		}
+		s = strings.TrimPrefix(s, "+")
+		if neg := strings.HasPrefix(s, "-"); a == "" || dot && b == "" {
+			s = map[bool]string{true: "-", false: ""}[neg] + cmp.Or(a, "0") + "." + cmp.Or(b, "0")
+		}
+	}
+	switch want.Kind {
+	case TypedInt32, TypedInt64, TypedUint32, TypedUint64:
+		if !whole {
+			return no("")
+		}
+		neg := strings.HasPrefix(s, "-")
+		s = cmp.Or(strings.TrimLeft(strings.TrimPrefix(s, "-"), "0"), "0")
+		if neg && s != "0" {
+			s = "-" + s
+		}
+	case TypedDecimal:
+		if !number {
+			return no("")
+		}
+		if strings.Contains(s, ".") {
+			s = strings.TrimSuffix(strings.TrimRight(s, "0"), ".")
+		}
+	case TypedFloat32, TypedFloat64:
+		if kind != "double" && kind != "float" {
+			return no("")
+		}
+		switch s {
+		case "INF", "+INF":
+			return TypedValue{State: TypedPresent, F: math.Inf(1)}, nil
+		case "-INF":
+			return TypedValue{State: TypedPresent, F: math.Inf(-1)}, nil
+		case "NaN":
+			return TypedValue{State: TypedPresent, F: math.NaN()}, nil
+		}
+		if strings.Trim(s, "+-.0123456789eE") != "" {
+			return no("")
+		}
+		f, err := strconv.ParseFloat(s, map[bool]int{true: 32, false: 64}[want.Kind == TypedFloat32])
+		if err != nil {
+			return no(": it is out of range")
+		}
+		return TypedValue{State: TypedPresent, F: f}, nil
+	case TypedBool:
+		if kind != "boolean" || s != "true" && s != "false" && s != "0" && s != "1" {
+			return no("")
+		}
+		return TypedBoolean(s == "true" || s == "1"), nil
+	case TypedTimestamp:
+		form := "2006-01-02T15:04:05.999999999"
+		if kind == "date" {
+			form = "2006-01-02"
+		} else if kind != "dateTime" && kind != "dateTimeStamp" {
+			return no("")
+		}
+		at, err := time.Parse(form+"Z07:00", s)
+		if err != nil {
+			if at, err = time.Parse(form, s); err == nil && !utc {
+				return no(": it has no time zone, and the column does not say that it is UTC")
+			}
+		}
+		if err != nil || at.Nanosecond()%1000 != 0 {
+			return no(": it is no time in years 1 to 9999, or finer than microseconds")
+		}
+		return TypedInt(at.UnixMicro()), nil
+	default:
+		return no("")
+	}
+	v, err := want.text(s)
+	if err != nil {
+		return no(": it is out of range")
+	}
+	return v, nil
+}
+
+// members are all vertices that can have a row, ascending.
+func (x *sheetReader) members() (out []uint64, err error) {
+	if x.none {
+		return nil, nil
+	}
+	if x.rdf {
+		if out, err = x.near(x.class, x.is, GraphIn, nil); err != nil {
+			return nil, err
+		}
+	} else {
+		err = x.g.Vertices(GraphScan{Label: x.label, Fields: []string{}}, func(v *GraphVertex) error { out = append(out, v.ID); return nil })
+	}
+	slices.Sort(out)
+	return slices.Compact(out), err
+}
+
+// back adds to rows the vertices from which the first n steps of column i lead to v.
+func (x *sheetReader) back(v uint64, i, n int, rows map[uint64]bool) error {
+	at := []uint64{v}
+	for n--; n >= 0; n-- {
+		var next []uint64
+		for _, id := range at {
+			var err error
+			if next, err = x.near(id, x.steps[i][n], GraphIn, next); err != nil {
+				return err
+			}
+		}
+		slices.Sort(next)
+		at = slices.Compact(next)
+	}
+	for _, id := range at {
+		rows[id] = true
+	}
+	return nil
+}
+
+// touched are the vertices whose rows a and b may have otherwise. All their rows together are less than all of them, unless what changed is something that many share.
+func sheetTouched(a, b *sheetReader) (map[uint64]bool, error) {
+	rows := map[uint64]bool{}
+	err := GraphDiff(a.g, b.g, GraphScan{}, func(c *GraphChange) error {
+		for _, y := range []struct {
+			x *sheetReader
+			v *GraphVertex
+			e *GraphEdge
+		}{{a, c.FromV, c.FromE}, {b, c.ToV, c.ToE}} {
+			switch {
+			case y.v != nil && !y.x.rdf: // a term never changes
+				rows[y.v.ID] = true
+				for i := range y.x.steps {
+					if n := len(y.x.steps[i]); n > 0 {
+						if err := y.x.back(y.v.ID, i, n, rows); err != nil {
+							return err
+						}
+					}
+				}
+			case y.e != nil:
+				if y.x.rdf && y.e.Type == y.x.is && y.e.To == y.x.class {
+					rows[y.e.From] = true
+				}
+				for i, l := range y.x.steps {
+					for n, typ := range l {
+						if typ != y.e.Type {
+							continue
+						}
+						if err := y.x.back(y.e.From, i, n, rows); err != nil {
+							return err
+						}
+						if y.x.g.Undirected(typ) {
+							if err := y.x.back(y.e.To, i, n, rows); err != nil {
+								return err
+							}
+						}
+					}
+				}
+			}
+		}
+		return nil
+	})
+	return rows, err
+}
+
+// sheetEach reads the rows of vertices on several cores and gives them in order.
+func (d *GraphSheet) each(ctx context.Context, g *GraphReader, ids []uint64, fn func(id uint64, row []TypedValue, ok bool) error) error {
+	const some = 256
+	type part struct {
+		rows [][]TypedValue
+		ok   []bool
+	}
+	workers := runtime.GOMAXPROCS(0)
+	readers := make([]*sheetReader, workers)
+	return archiveLent((len(ids)+some-1)/some, workers, 2*workers, g.rd.s.lender.lend(0), func(w, i int) (p part, err error) {
+		if readers[w] == nil {
+			if readers[w], err = d.reader(g); err != nil {
+				return p, err
+			}
+		}
+		for _, id := range ids[i*some : min(len(ids), (i+1)*some)] {
+			row, ok, err := readers[w].row(id)
+			if err = cmp.Or(err, ctx.Err()); err != nil {
+				return p, err
+			}
+			p.rows, p.ok = append(p.rows, row), append(p.ok, ok)
+		}
+		return p, nil
+	}, func(i int, p part) error {
+		for k := range p.rows {
+			if err := fn(ids[i*some+k], p.rows[k], p.ok[k]); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// GraphSheetDid says what making or refreshing a sheet did.
+type GraphSheetDid struct {
+	Records    string `json:"records"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Committed  bool   `json:"committed"`
+	Graph      string `json:"graph"`
+	Of         uint64 `json:"graph_generation"`
+	Read       int64  `json:"rows_read"` // from the graph
+	Inserted   int64  `json:"inserted"`
+	Updated    int64  `json:"updated"`
+	Deleted    int64  `json:"deleted"`
+	Cleared    int64  `json:"vectors_cleared"` // whose columns changed
+	Whole      bool   `json:"whole,omitempty"` // every vertex was read: the generation that the sheet was of is gone
+}
+
+const sheetOps = 1 << 14 // rows of a generation of a stage
+
+// sheetMake publishes a new collection, or the next generation of one, out of a stage, which fill writes.
+func (s *Store) sheetStaged(ctx context.Context, o *owner, to string, head *RecordsRoot, schema *TypedSchema, note string, fill func(stage string) error) (*TransactionRooted, error) {
+	stage := newUUIDv7()
+	if o != nil {
+		if err := s.ownClaims([]ownClaim{{o, ownKey{"records", stage}}}); err != nil {
+			return nil, err
+		}
+	}
+	var err error
+	if head == nil {
+		_, err = s.typedCreateAs(stage, schema, "")
+	} else {
+		_, err = s.recordsForkAs(stage, to, head.Gen, "")
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer s.RecordsDelete(stage)
+	if err := fill(stage); err != nil {
+		return nil, err
+	}
+	from, err := s.RecordsRootAt(stage, 0)
+	if err != nil {
+		return nil, err
+	}
+	r := TransactionRoot{Records: to, Create: head == nil, line: head != nil, From: &TransactionFrom{ID: stage, Generation: from.Gen, Commitment: hex.EncodeToString(from.commit[:])}}
+	if head != nil {
+		r.Expect = head.Gen
+	}
+	r.Note, _ = json.Marshal(note)
+	res, err := s.Transact(ctx, TransactionRequest{Version: transactionVersionAPI, Roots: []TransactionRoot{r}})
+	if err != nil {
+		return nil, err
+	}
+	return &res.Roots[0], nil
+}
+
+// GraphSheetCreate makes a sheet of a generation (0: the head) of a graph.
+func (s *Store) GraphSheetCreate(ctx context.Context, graph string, gen uint64, d *GraphSheet) (*GraphSheetDid, error) {
+	return s.graphSheetAs(ctx, nil, newUUIDv7(), graph, gen, d)
+}
+
+func (s *Store) graphSheetAs(ctx context.Context, o *owner, to, graph string, gen uint64, d *GraphSheet) (*GraphSheetDid, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	if err := d.check(); err != nil {
+		return nil, err
+	}
+	schema, err := d.schema()
+	if err != nil {
+		return nil, err
+	}
+	g, err := s.GraphOpen(graph, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	x, err := d.reader(g)
+	if err != nil {
+		return nil, err
+	}
+	note, err := d.note(g.rd.root)
+	if err != nil {
+		return nil, err
+	}
+	ids, err := x.members()
+	if err != nil {
+		return nil, err
+	}
+	out := &GraphSheetDid{Records: to, Committed: true, Graph: graph, Of: g.rd.root.Gen, Read: int64(len(ids))}
+	made, err := s.sheetStaged(ctx, o, to, nil, schema, note, func(stage string) error {
+		b := &TypedBatch{}
+		flush := func() error {
+			if len(b.Ops) == 0 {
+				return nil
+			}
+			_, err := s.TypedCommit(stage, b)
+			b = &TypedBatch{}
+			return err
+		}
+		err := d.each(ctx, g, ids, func(id uint64, row []TypedValue, ok bool) error {
+			if !ok {
+				return gphBad("vertex %d is listed, and is none of the sheet", id)
+			}
+			out.Inserted++
+			b.Ops = append(b.Ops, TypedOp{Op: "insert", Key: []TypedValue{TypedUint(id)}, Set: d.cells(schema, row)})
+			if len(b.Ops) == sheetOps {
+				return flush()
+			}
+			return nil
+		})
+		return cmp.Or(err, flush())
+	})
+	if err != nil {
+		return nil, err
+	}
+	out.Generation, out.Commitment = made.Generation, made.Commitment
+	return out, nil
+}
+
+// cells are those of a whole row: what the graph says, and no vectors.
+func (d *GraphSheet) cells(x *TypedSchema, row []TypedValue) (out []TypedCell) {
+	for i, v := range row {
+		out = append(out, TypedCell{x.Fields[x.vals[i]].ID, v})
+	}
+	for i := range d.Vectors {
+		out = append(out, TypedCell{x.Fields[x.vals[len(row)+i]].ID, TypedValue{State: TypedNull}})
+	}
+	return out
+}
+
+// sheetChange is a refresh that is under way: a sheet, and the graph's generation that it goes to.
+type sheetChange struct {
+	d    *GraphSheet
+	t    *TypedReader
+	g    *GraphReader
+	sel  *typedSel
+	ids  []uint64
+	note string
+	did  *GraphSheetDid
+}
+
+func (s *Store) sheetChanges(t *TypedReader, g *GraphReader) (*sheetChange, error) {
+	was, d, ok := sheetOf(t.rd.root.Note)
+	if !ok {
+		return nil, sheetErr("%s is no sheet, or what wrote it last did not keep that it is one (its note)", t.rd.root.ID)
+	}
+	schema, err := d.schema()
+	if err != nil {
+		return nil, err
+	}
+	names := func(x *TypedSchema) (out []string) {
+		for _, i := range x.vals {
+			out = append(out, x.Fields[i].Name+" "+x.Fields[i].Type.String())
+		}
+		return out
+	}
+	if l := names(t.schema); len(l) < len(schema.vals) || !slices.Equal(l[:len(schema.vals)], names(schema)) {
+		return nil, sheetErr("the columns of %s are not those of its definition", t.rd.root.ID)
+	}
+	root := g.rd.root
+	x := &sheetChange{d: d, t: t, g: g, did: &GraphSheetDid{Records: t.rd.root.ID, Generation: t.rd.root.Gen, Commitment: hex.EncodeToString(t.rd.root.commit[:]), Graph: root.ID, Of: root.Gen}}
+	if root.ID != was.Graph {
+		return nil, sheetErr("sheet %s is of graph %s, not of %s", t.rd.root.ID, was.Graph, root.ID)
+	}
+	if was.Generation == root.Gen && was.Commitment == hex.EncodeToString(root.commit[:]) {
+		return x, nil
+	}
+	if x.note, err = d.note(root); err != nil {
+		return nil, err
+	}
+	now, err := d.reader(g)
+	if err != nil {
+		return nil, err
+	}
+	old, err := s.GraphOpen(was.Graph, was.Generation)
+	if err == nil && hex.EncodeToString(old.rd.root.commit[:]) != was.Commitment {
+		err = errors.Join(errNoSuchRecords, old.Close())
+	}
+	touched := map[uint64]bool{}
+	switch {
+	case err == nil:
+		defer old.Close()
+		before, err := d.reader(old)
+		if err != nil {
+			return nil, err
+		}
+		if touched, err = sheetTouched(before, now); err != nil {
+			return nil, err
+		}
+	case errors.Is(err, errNoSuchRecords): // every row that is there, and every one that should be
+		x.did.Whole = true
+		l, err := now.members()
+		if err != nil {
+			return nil, err
+		}
+		for _, id := range l {
+			touched[id] = true
+		}
+		for q := (TypedScan{Fields: []string{gphFieldID}}); ; {
+			st, err := t.Scan(q, func(r *TypedRow) error { touched[r.Values[0].Num.lo] = true; return nil })
+			if err != nil {
+				return nil, err
+			}
+			if q.After = st.Next; st.Next == "" {
+				break
+			}
+		}
+	default:
+		return nil, err
+	}
+	x.ids, x.did.Read = slices.Sorted(maps.Keys(touched)), int64(len(touched))
+	return x, nil
+}
+
+// batches gives what changes, in batches of at most most rows; each is valid during the call.
+func (x *sheetChange) batches(ctx context.Context, most int, fn func(*TypedBatch) error) error {
+	schema, d := x.t.schema, x.d
+	b := &TypedBatch{}
+	own := len(d.Columns) + 1
+	err := d.each(ctx, x.g, x.ids, func(id uint64, row []TypedValue, ok bool) error {
+		key := []TypedValue{TypedUint(id)}
+		old, had, err := x.t.Get(key, nil, false)
+		if err != nil || !ok && !had {
+			return err
+		}
+		o := TypedOp{Key: key}
+		switch {
+		case !ok:
+			o.Op = "delete"
+			x.did.Deleted++
+		case !had:
+			o.Op, o.Set = "insert", d.cells(schema, row)
+			x.did.Inserted++
+		default:
+			o.Op = "update"
+			vals := old.Values[1:] // after the key
+			changed := map[string]bool{}
+			for i := range row {
+				f := &schema.Fields[schema.vals[i]]
+				if !f.Type.equal(&row[i], &vals[i]) {
+					o.Set = append(o.Set, TypedCell{f.ID, row[i]})
+					changed[f.Name] = true
+				}
+			}
+			for i, v := range d.Vectors {
+				if y := &vals[own+i]; y.State != TypedNull && slices.ContainsFunc(v.Of, func(n string) bool { return changed[n] }) {
+					o.Set = append(o.Set, TypedCell{schema.Fields[schema.vals[own+i]].ID, TypedValue{State: TypedNull}})
+					x.did.Cleared++
+				}
+			}
+			if len(o.Set) == 0 {
+				return nil
+			}
+			x.did.Updated++
+		}
+		if b.Ops = append(b.Ops, o); len(b.Ops) == most {
+			err = fn(b)
+			b = &TypedBatch{}
+		}
+		return err
+	})
+	if err == nil && len(b.Ops) > 0 {
+		err = fn(b)
+	}
+	return err
+}
+
+// next makes the refresh one root of a transaction: graph gives the graph as the transaction leaves it.
+func (s *Store) sheetNext(ctx context.Context, graph func(made []TransactionRooted) (*GraphReader, error), did *GraphSheetDid) rootNext {
+	return func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		t, err := typedReaderOf(head)
+		if err != nil {
+			return nil, err
+		}
+		g, err := graph(made)
+		if err != nil {
+			return nil, err
+		}
+		x, err := s.sheetChanges(t, g)
+		if err != nil {
+			return nil, err
+		}
+		*did = *x.did
+		if x.note == "" {
+			return head.root, nil
+		}
+		var all *TypedBatch
+		if err := x.batches(ctx, typedBatchOps, func(b *TypedBatch) error {
+			if all != nil {
+				return sheetErr("more than %d rows of sheet %s change: refresh it by itself", typedBatchOps, head.root.ID)
+			}
+			all = b
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+		*did = *x.did
+		if all == nil { // the same rows, of another generation
+			r := head.root.succeed(x.note)
+			return r, nil
+		}
+		all.Note = x.note
+		b, mark, _, err := t.stage(all)
+		if err != nil {
+			return nil, err
+		}
+		r, err := s.recPut(head.root, head.root, b, sink)
+		if err != nil {
+			return nil, err
+		}
+		r.Schema, r.SchemaHash, r.Rows, r.Vectors = mark.schema, mark.hash, mark.rows, mark.vectors
+		return r, nil
+	}
+}
+
+// GraphSheetRefresh brings a sheet to generation gen (0: the head) of its graph, in one generation of its own.
+func (s *Store) GraphSheetRefresh(ctx context.Context, id string, gen uint64) (*GraphSheetDid, error) {
+	return s.graphSheetRefresh(ctx, nil, id, gen)
+}
+
+func (s *Store) graphSheetRefresh(ctx context.Context, o *owner, id string, gen uint64) (*GraphSheetDid, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	t, err := s.TypedOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer t.Close()
+	was, _, ok := sheetOf(t.rd.root.Note)
+	if !ok {
+		return nil, sheetErr("%s is no sheet", id)
+	}
+	if err := s.ownHas(o, "records", was.Graph, errNoSuchRecords); err != nil {
+		return nil, err
+	}
+	g, err := s.GraphOpen(was.Graph, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	x, err := s.sheetChanges(t, g)
+	if err != nil || x.note == "" {
+		return cmp.Or(x, &sheetChange{}).did, err
+	}
+	made, err := s.sheetStaged(ctx, o, id, t.rd.root, nil, x.note, func(stage string) error {
+		return x.batches(ctx, sheetOps, func(b *TypedBatch) error { _, err := s.TypedCommit(stage, b); return err })
+	})
+	if err != nil {
+		return nil, err
+	}
+	x.did.Generation, x.did.Commitment, x.did.Committed = made.Generation, made.Commitment, true
+	return x.did, nil
+}
+
+// SheetVectors brings vectors into a sheet.
+type SheetVectors struct {
+	Field string
+	Gen   uint64 // the generation of the sheet that they were made of
+}
+
+// GraphSheetVectors stores vectors, little-endian floats one after the other, for the rows that had none in a generation of the sheet, in the order of their IDs: what GraphSheetPending gives is what they are made of.
+// A row whose columns changed since, or that has a vector by now, is passed over and counted.
+func (s *Store) GraphSheetVectors(ctx context.Context, id string, q SheetVectors, r io.Reader) (set, passed int64, root *RecordsRoot, err error) {
+	return s.graphSheetVectors(ctx, nil, id, q, r)
+}
+
+func (s *Store) graphSheetVectors(ctx context.Context, o *owner, id string, q SheetVectors, r io.Reader) (set, passed int64, root *RecordsRoot, err error) {
+	if s.sharedOpen {
+		return 0, 0, nil, errors.New("records: the store is open read-only")
+	}
+	old, err := s.TypedOpen(id, q.Gen)
+	if err != nil {
+		return 0, 0, nil, err
+	}
+	defer old.Close()
+	t, err := s.TypedOpen(id, 0)
+	if err != nil {
+		return 0, 0, nil, err
+	}
+	defer t.Close()
+	_, d, ok := sheetOf(old.rd.root.Note)
+	_, now, ok2 := sheetOf(t.rd.root.Note)
+	if !ok || !ok2 {
+		return 0, 0, nil, sheetErr("%s is no sheet", id)
+	}
+	i := slices.IndexFunc(d.Vectors, func(v GraphVectors) bool { return v.Name == q.Field })
+	k := slices.IndexFunc(now.Vectors, func(v GraphVectors) bool { return v.Name == q.Field })
+	if i < 0 || k < 0 || !slices.Equal(d.Vectors[i].Of, now.Vectors[k].Of) || d.Vectors[i].Type != now.Vectors[k].Type {
+		return 0, 0, nil, sheetErr("there are no vectors %q", q.Field)
+	}
+	v := d.Vectors[i]
+	if v.Type.Kind != TypedVector || v.Type.Elem != TypedFloat32 {
+		return 0, 0, nil, sheetErr("vectors %q are %s: a file has float32", q.Field, v.Type)
+	}
+	f, _ := t.schema.Field(q.Field)
+	in := bufio.NewReaderSize(r, 1<<20)
+	size := 4 * int(v.Type.Dim)
+	note := t.rd.root.Note
+	made, err := s.sheetStaged(ctx, o, id, t.rd.root, nil, note, func(stage string) error {
+		b := &TypedBatch{}
+		flush := func() error {
+			if len(b.Ops) == 0 {
+				return nil
+			}
+			_, err := s.TypedCommit(stage, b)
+			b = &TypedBatch{}
+			return err
+		}
+		err := old.sheetPending(ctx, &v, func(r *TypedRow) error {
+			raw := make([]byte, size)
+			if _, err := io.ReadFull(in, raw); err != nil {
+				return sheetErr("the vectors are fewer than the rows that lack one in generation %d", old.rd.root.Gen)
+			}
+			key := []TypedValue{{State: TypedPresent, Num: r.Values[0].Num}}
+			same, ok, err := t.Get(key, append([]string{q.Field}, v.Of...), false)
+			if err != nil {
+				return err
+			}
+			if ok = ok && same.Values[0].State == TypedNull; ok {
+				for j, n := range v.Of {
+					c, _ := t.schema.Field(n)
+					ok = ok && c.Type.equal(&same.Values[j+1], &r.Values[j+1])
+				}
+			}
+			if !ok {
+				passed++
+				return nil
+			}
+			set++
+			if b.Ops = append(b.Ops, TypedOp{Op: "update", Key: key, Set: []TypedCell{{f.ID, TypedValue{State: TypedPresent, B: raw, Size: int64(size)}}}}); len(b.Ops)*size > 32<<20 || len(b.Ops) == sheetOps {
+				return flush()
+			}
+			return nil
+		})
+		if err == nil {
+			if _, e := in.ReadByte(); e != io.EOF {
+				err = sheetErr("there are more vectors than rows that lack one in generation %d", old.rd.root.Gen)
+			}
+		}
+		return cmp.Or(err, flush())
+	})
+	if err != nil {
+		return 0, 0, nil, err
+	}
+	root, err = s.RecordsRootAt(id, made.Generation)
+	return set, passed, root, err
+}
+
+// sheetPending gives the rows without a vector: _id and the columns it is to be made of. Rows that have none of these are left out: there is nothing to make one of.
+func (t *TypedReader) sheetPending(ctx context.Context, v *GraphVectors, fn func(*TypedRow) error) error {
+	q := TypedScan{Fields: append(append([]string{gphFieldID}, v.Of...), v.Name), Sizes: false}
+	for {
+		st, err := t.Scan(q, func(r *TypedRow) error {
+			n := len(r.Values) - 1
+			if r.Values[n].State == TypedPresent || !slices.ContainsFunc(r.Values[1:n], func(y TypedValue) bool { return y.State == TypedPresent }) {
+				return ctx.Err()
+			}
+			r.Values = r.Values[:n]
+			err := fn(r)
+			r.Values = r.Values[:n+1]
+			return err
+		})
+		if err != nil {
+			return err
+		}
+		if q.After = st.Next; st.Next == "" {
+			return nil
+		}
+	}
+}
+
+// GraphSheetPending writes the rows that lack a vector as lines of JSON: {"_id":N,"COLUMN":..}, in the order in which GraphSheetVectors takes the vectors.
+func (t *TypedReader) GraphSheetPending(ctx context.Context, field string, w io.Writer) (n int64, err error) {
+	_, d, ok := sheetOf(t.rd.root.Note)
+	if !ok {
+		return 0, sheetErr("%s is no sheet", t.rd.root.ID)
+	}
+	i := slices.IndexFunc(d.Vectors, func(v GraphVectors) bool { return v.Name == field })
+	if i < 0 {
+		return 0, sheetErr("there are no vectors %q", field)
+	}
+	out := bufio.NewWriterSize(w, 1<<16)
+	v := &d.Vectors[i]
+	err = t.sheetPending(ctx, v, func(r *TypedRow) error {
+		b := strconv.AppendUint([]byte(`{"_id":`), r.Values[0].Num.lo, 10)
+		for j, name := range v.Of {
+			f, _ := t.schema.Field(name)
+			text, _ := json.Marshal(name)
+			b = append(append(append(b, ','), text...), ':')
+			if y := &r.Values[j+1]; y.State == TypedPresent {
+				b = f.Type.appendJSON(b, y)
+			} else {
+				b = append(b, "null"...)
+			}
+		}
+		n++
+		_, err := out.Write(append(b, '}', '\n'))
+		return err
+	})
+	return n, errors.Join(err, out.Flush())
+}
+
+// ---- the nearest rows among those that a query names ------------------------------------------------------------------
+
+// NEAREST is a source of a query of section 16zz21, beside collections, tables and patterns, within the one cut of them all:
+//
+//	FROM NEAREST (v [FOR SYSTEM_VERSION AS OF n] BY field TO ('[..]' | $1 | ROW key) [METRIC L2SQ | IP | COSINE] LIMIT k [APPROXIMATE [EFFORT n]] [BOUND TO g] [AMONG (SELECT ..)]) [AS t]
+//
+// Its rows are the k nearest rows of collection v by section 16zz12: the fields of v's key, distance, and rank from 1. AMONG is a query of one column: only rows whose key is one of its values count, and it comes first in the meaning, so
+// what it says is exact whatever APPROXIMATE allows; that one says only that a nearer row among them may be missed. TO ROW asks for what is near a row's own vector; the row itself is one of the answers if it is among them. What a pattern says of each answer
+// (its edges, its paths) is joined to it by its key. BOUND TO g refuses the query if v is no sheet of graph g at the generation that the query reads.
+type sqlNear struct {
+	field  sqlTok
+	to     string // JSON
+	row    *sqlNode
+	metric string
+	k      int
+	approx bool
+	effort int
+	bound  *sqlFrom
+	among  *sqlQuery
+	at     int // of among
+}
+
+func (p *sqlParser) nearest(f *sqlFrom) (err error) {
+	f.op, f.near = "nearest", &sqlNear{metric: "l2sq"}
+	n := f.near
+	if f.name, err = p.ident("the name of a collection"); err != nil {
+		return err
+	}
+	number := func(what string, most int) (int, error) {
+		t := p.tok()
+		x, err := strconv.Atoi(t.text)
+		if t.kind != 'n' || err != nil || x < 1 || x > most {
+			return 0, p.fail(t.at, "%s is a number from 1 to %d, found %s", what, most, p.found())
+		}
+		p.i++
+		return x, nil
+	}
+	if p.took("for") {
+		if !p.took("system_version", "as", "of") && !p.took("version", "as", "of") {
+			return p.fail(p.tok().at, "expected SYSTEM_VERSION AS OF, found %s", p.found())
+		}
+		x, err := number("a version", math.MaxInt)
+		if err != nil {
+			return err
+		}
+		f.version = strconv.Itoa(x)
+	}
+	if err := p.want("by"); err != nil {
+		return err
+	}
+	if n.field, err = p.ident("a field of vectors"); err != nil {
+		return err
+	}
+	if err := p.want("to"); err != nil {
+		return err
+	}
+	if p.took("row") {
+		if n.row, err = p.primary(); err != nil {
+			return err
+		}
+	} else {
+		x, err := p.primary()
+		if err != nil {
+			return err
+		}
+		if x.op != "string" {
+			return p.fail(x.at, "a vector is a text: a JSON array, or what its type has")
+		}
+		n.to = x.text
+	}
+	if p.took("metric") {
+		t, err := p.ident("a metric")
+		if err != nil {
+			return err
+		}
+		n.metric = strings.ToLower(t.text)
+	}
+	if err := p.want("limit"); err != nil {
+		return err
+	}
+	if n.k, err = number("a limit", nearMaxK); err != nil {
+		return err
+	}
+	if n.approx = p.took("approximate"); n.approx && p.took("effort") {
+		if n.effort, err = number("an effort", nearMaxSet); err != nil {
+			return err
+		}
+	}
+	if p.took("bound", "to") {
+		n.bound = &sqlFrom{op: "graph", at: p.tok().at}
+		if n.bound.name, err = p.ident("the name of a graph"); err != nil {
+			return err
+		}
+		if p.took("for") { // the generation of a graph that the query reads at another one than its head
+			if !p.took("system_version", "as", "of") && !p.took("version", "as", "of") {
+				return p.fail(p.tok().at, "expected SYSTEM_VERSION AS OF, found %s", p.found())
+			}
+			x, err := number("a version", math.MaxInt)
+			if err != nil {
+				return err
+			}
+			n.bound.version = strconv.Itoa(x)
+		}
+		p.names = append(p.names, n.bound)
+	}
+	if p.took("among") {
+		n.at = p.tok().at
+		if err := p.want("("); err != nil {
+			return err
+		}
+		if err := p.deeper(n.at); err != nil {
+			return err
+		}
+		n.among, err = p.query()
+		p.depth--
+		if err == nil {
+			err = p.want(")")
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return p.want(")")
+}
+
+// sqlNearest is a NEAREST that is bound. Its query, if it has one, is the one input; its columns are the key, distance and rank.
+type sqlNearest struct {
+	t   *Relation
+	q   RecordsNearest
+	key *TypedField // that among gives
+}
+
+func (b *sqlBinder) bindNearest(f *sqlFrom, env *sqlEnv) (*sqlRel, []string, error) {
+	n := f.near
+	src := b.srcs[f]
+	if src == nil {
+		return nil, nil, b.fail(f.at, "there is no collection %q", f.name.text)
+	}
+	t, _ := src.handle.(*Relation)
+	if t == nil || t.typed == nil {
+		return nil, nil, b.fail(f.at, "%q is no typed collection, and has no vectors", f.name.text)
+	}
+	schema, root := t.typed.schema, t.rd.root
+	var field *TypedField
+	for i := range schema.Fields {
+		if sqlNamed(&n.field, schema.Fields[i].Name) {
+			if field != nil {
+				return nil, nil, b.fail(n.field.at, "%q is ambiguous: quote it to tell its case", n.field.text)
+			}
+			field = &schema.Fields[i]
+		}
+	}
+	if field == nil || !field.Type.vector() {
+		return nil, nil, b.fail(n.field.at, "%q has no field of vectors %q", f.name.text, n.field.text)
+	}
+	if n.metric != "l2sq" && n.metric != "ip" && n.metric != "cosine" {
+		return nil, nil, b.fail(f.at, "a metric is L2SQ, IP or COSINE")
+	}
+	if n.bound != nil {
+		g := b.graphs[n.bound]
+		if g == nil || g.native == nil {
+			return nil, nil, b.fail(n.bound.at, "a sheet is bound to a graph of the store, and %q is none", n.bound.name.text)
+		}
+		at := g.native.r.rd.root
+		was, _, ok := sheetOf(root.Note)
+		if !ok {
+			return nil, nil, fmt.Errorf("%w: %q is bound to no graph: it is no sheet (graph sheet)", errSQLCut, f.name.text)
+		}
+		if was.Graph != at.ID || was.Generation != at.Gen || was.Commitment != hex.EncodeToString(at.commit[:]) {
+			return nil, nil, fmt.Errorf("%w: %q is of %s, and the query reads %s: refresh it, or name the generations that belong together", errSQLCut, f.name.text, volKey(was.Graph, was.Generation), volKey(at.ID, at.Gen))
+		}
+	}
+	x := &sqlNearest{t: t, q: RecordsNearest{Version: nearVersion, From: RecordsAt{ID: root.ID, Generation: root.Gen, Commitment: hex.EncodeToString(root.commit[:])}, Near: field.Name, Metric: n.metric, K: n.k, Approximate: n.approx, Effort: n.effort}}
+	if n.row != nil {
+		if len(schema.key) != 1 {
+			return nil, nil, b.refuse(n.row.at, "TO ROW of a collection whose key has several fields")
+		}
+		key := &schema.Fields[schema.key[0]]
+		e, err := b.expr(&sqlCtx{sc: &sqlScope{}, env: env, within: " in TO ROW"}, n.row)
+		if err == nil {
+			e, err = b.cast(n.row.at, e, key.Type)
+		}
+		if err != nil {
+			return nil, nil, err
+		}
+		if len(e.kids) > 0 {
+			e = sqlFold(e)
+		}
+		if e.op != "lit" || e.val.State != TypedPresent {
+			return nil, nil, b.fail(n.row.at, "a row is named by its key")
+		}
+		r, ok, err := t.typed.Get([]TypedValue{e.val}, []string{field.Name}, false)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !ok || r.Values[0].State != TypedPresent {
+			return nil, nil, fmt.Errorf("%w: %q has no such row, or it has no vector", errSQLValue, f.name.text)
+		}
+		x.q.Vector = field.Type.appendJSON(nil, &r.Values[0])
+	} else if x.q.Vector = json.RawMessage(n.to); !json.Valid(x.q.Vector) {
+		x.q.Vector, _ = json.Marshal(n.to)
+	}
+	r := &sqlRel{op: "nearest", near: x}
+	var names []string
+	for _, i := range schema.key {
+		k := &schema.Fields[i]
+		names, r.out = append(names, k.Name), append(r.out, b.column(k.Name, k.Type, false))
+	}
+	names, r.out = append(names, "distance", "rank"), append(r.out, b.column("distance", sqlFloat, false), b.column("rank", sqlInt, false))
+	if n.among != nil {
+		if len(schema.key) != 1 {
+			return nil, nil, b.refuse(n.at, "AMONG the rows of a collection whose key has several fields")
+		}
+		x.key = &schema.Fields[schema.key[0]]
+		sub, _, err := b.query(n.among, env, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		if len(sub.out) != 1 {
+			return nil, nil, b.fail(n.at, "the query of AMONG has %d columns, and a key of %q has one", len(sub.out), f.name.text)
+		}
+		e, err := b.cast(n.at, b.ref(sub.out[0]), x.key.Type)
+		if err != nil {
+			return nil, nil, err
+		}
+		r.in = []*sqlRel{{op: "project", in: []*sqlRel{sub}, exprs: []*sqlExpr{e}, out: []int{b.column("key", x.key.Type, true)}}}
+	}
+	return r, names, nil
+}
+
+func (r *sqlRel) explainNearest(out *strings.Builder) {
+	q := &r.near.q
+	fmt.Fprintf(out, " %d rows of %s@%d by %s (%s)%s", q.K, q.From.ID, q.From.Generation, q.Near, q.Metric, map[bool]string{true: ", approximate"}[q.Approximate])
+	if len(r.in) > 0 {
+		out.WriteString(", among the keys of:")
+	}
+}
+
+func (x *sqlExec) nearestFlow(r *sqlRel) (*sqlFlow, error) {
+	n := r.near
+	var types []TypedType
+	at := map[int]int{}
+	for i, id := range r.out {
+		at[id] = i
+		types = append(types, x.b.cols[id].typ)
+	}
+	op := &gtPull{fs: gtFields(types...), st: BagStats{Op: "nearest"}}
+	op.run = func(yield func(*bagBatch) bool) error {
+		var keys []string
+		schema := n.t.typed.schema
+		if len(r.in) > 0 {
+			keys = []string{}
+			held := int64(0)
+			defer func() { x.m.charge(-held) }()
+			st, err := x.rows(r.in[0], func(l []TypedValue) error {
+				if l[0].State != TypedPresent {
+					return nil
+				}
+				tuple, err := schema.wholeKey(l)
+				if err != nil {
+					return fmt.Errorf("%w: a key of AMONG: %w", errSQLValue, err)
+				}
+				k := typedPartRow + tuple
+				if size := int64(len(k)) + 16; held+size > x.m.limit/2 {
+					return fmt.Errorf("%w: the keys of AMONG take more than half of it", errBagMemory)
+				} else {
+					x.m.charge(size)
+					held += size
+				}
+				keys = append(keys, k)
+				return nil
+			})
+			if err != nil {
+				return err
+			}
+			op.st.Inputs = []*BagStats{st}
+			slices.Sort(keys)
+			keys = slices.Compact(keys)
+			op.st.Read = int64(len(keys))
+		}
+		found, st, complete, err := x.s.nearestAmong(x.ctx, &n.q, keys)
+		if err != nil {
+			return err
+		}
+		op.st.How = fmt.Sprintf("%s (%s), %d of %d measured", map[bool]string{true: "complete", false: "approximate"}[complete], st.Path, st.Measured+st.Walked, st.Matches)
+		b := bagBatch{n: len(found), cols: make([]tqCol, len(types))}
+		for i, y := range found {
+			vals, err := schema.readTuple([]byte(y.key[len(typedPartRow):]), nil)
+			if err != nil {
+				return err
+			}
+			vals = append(vals, TypedValue{State: TypedPresent, F: y.d}, TypedInt(int64(i+1)))
+			for k := range vals {
+				c := &b.cols[k]
+				c.state, c.n, c.f, c.b = append(c.state, TypedPresent), append(c.n, vals[k].Num), append(c.f, vals[k].F), append(c.b, vals[k].B)
+			}
+		}
+		if op.st.Rows, op.st.Batches = int64(b.n), 1; b.n > 0 && !yield(&b) {
+			return errGiveEnd
+		}
+		return nil
+	}
+	return &sqlFlow{bag: op, at: at, st: &op.st}, nil
+}
+
+// nearestAmong is RecordsNearest over the rows with these stored keys, ascending, and no others (nil: over all rows); a key without a row is passed over.
+func (s *Store) nearestAmong(ctx context.Context, q *RecordsNearest, keys []string) (found []nearFound, st *NearestStats, complete bool, err error) {
+	r, done, err := s.nearOpen(q)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	defer done()
+	st = &r.res.Stats
+	if r.keys = keys; keys != nil {
+		if st.Matches = int64(len(keys)); len(keys) == 0 {
+			st.Path = "none"
+			return nil, st, true, nil
+		}
+	}
+	var g nearGraph
+	if q.Approximate {
+		if g, _, err = nearGraphOf(r, &r.p.fields[r.field]); err != nil {
+			return nil, nil, false, err
+		}
+		if g != nil {
+			defer g.Close()
+		}
+	}
+	defer s.beginRead()()
+	if g != nil {
+		found, err = r.walk(ctx, g)
+	}
+	if err == nil && found == nil {
+		found, err = r.exact(ctx)
+		complete = true
+	}
+	if err != nil {
+		return nil, nil, false, err
+	}
+	if !complete { // distances by the rows' own vectors
+		l := make([]string, len(found))
+		for i := range found {
+			l[i] = found[i].key
+		}
+		slices.Sort(l)
+		found, _, _, err = r.by.best(ctx, l, q.K)
+	}
+	slices.SortFunc(found, nearFound.cmp)
+	return found, st, complete, err
+}
+
+// ---- with what follows a graph --------------------------------------------------------------------------------------
+
+// RDFApplyWith applies a patch, and brings what follows the dataset (sheets, and indexes of sections 16zz7 and 16zz23) along in the same decision: no reader sees one without the others.
+func (s *Store) RDFApplyWith(ctx context.Context, id string, p *RDFPatch, with []string) (*RDFResult, error) {
+	if len(with) == 0 {
+		return s.RDFApply(ctx, id, p)
+	}
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	head, err := s.RecordsRootAt(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	if p.Expect != 0 && p.Expect != head.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the patch is for %d", errRecordsConflict, head.Gen, p.Expect)
+	}
+	var out *RDFResult
+	roots := []TransactionRoot{{Records: id, Expect: head.Gen, next: func(head *RecordsReader, _ []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		g, err := gphReaderOf(head)
+		if err != nil {
+			return nil, err
+		}
+		d, err := rdfOf(g)
+		if err != nil {
+			return nil, err
+		}
+		rb, x, _, err := d.staged(ctx, p)
+		if err != nil {
+			return nil, err
+		}
+		if out = x.res; rb == nil {
+			return head.root, nil
+		}
+		return s.recPut(head.root, head.root, rb, sink)
+	}}}
+	for i, f := range with {
+		if !validSnapshotUUID(f) || f == id || slices.Contains(with[:i], f) {
+			return nil, rdfErr("what follows is a sheet or an index, by its ID, and each once")
+		}
+		roots = append(roots, TransactionRoot{Records: f, next: indexNext(s, 0, id)})
+	}
+	res, err := s.Transact(ctx, TransactionRequest{Version: transactionVersionAPI, Roots: roots})
+	if err != nil {
+		return nil, err
+	}
+	out.Root, err = s.RecordsRootAt(id, res.Roots[0].Generation)
+	out.Committed = err == nil && out.Root.Gen > head.Gen
+	return out, err
+}
+
+// sheetFollows is the generation of a sheet that goes with what a transaction makes of its graph.
+func (s *Store) sheetFollows(head *RecordsReader, made *TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+	r, err := s.sheetNext(context.Background(), func([]TransactionRooted) (*GraphReader, error) { return gphReaderOf(made.reader(s)) }, &GraphSheetDid{})(head, nil, sink)
+	if err != nil {
+		return nil, fmt.Errorf("sheet %s: %w", head.root.ID, err)
+	}
+	return r, nil
+}
+
+// sheetsArchived adds to an archive of a graph the sheets that are of its generations, and the vector indexes that answer for these.
+func (s *Store) sheetsArchived(ids []string, roots []*RecordsRoot, out *GraphArchived) error {
+	at := func(r *RecordsRoot) RecordsAt { return RecordsAt{r.ID, r.Gen, fmt.Sprintf("%x", r.commit)} }
+	each := func(id string, fn func(*RecordsRoot) bool) error { // generations, the newest first
+		gens, err := s.RecordsGenerations(id)
+		if err != nil && !errors.Is(err, errNoSuchRecords) {
+			return err
+		}
+		for _, n := range slices.Backward(gens) {
+			r, err := s.RecordsRootAt(id, n)
+			if errors.Is(err, errNoSuchRecords) {
+				continue
+			}
+			if err != nil || !fn(r) {
+				return err
+			}
+		}
+		return nil
+	}
+	var found []*RecordsRoot
+	for _, id := range ids {
+		if head, err := s.RecordsRootAt(id, 0); err != nil || head.Schema == 0 {
+			if err == nil || errors.Is(err, errNoSuchRecords) {
+				continue
+			}
+			return err
+		} else if b, _, ok := sheetOf(head.Note); !ok || b.Graph != out.Graph {
+			continue
+		}
+		done := map[uint64]bool{}
+		if err := each(id, func(r *RecordsRoot) bool {
+			b, _, ok := sheetOf(r.Note)
+			if ok && !done[b.Generation] && slices.ContainsFunc(roots, func(g *RecordsRoot) bool {
+				return g.Gen == b.Generation && hex.EncodeToString(g.commit[:]) == b.Commitment
+			}) {
+				done[b.Generation] = true
+				found = append(found, r)
+				out.Indexes = append(out.Indexes, GraphArchivedBy{RecordsAt: at(r), Kind: "sheet", For: b.Generation})
+			}
+			return len(done) < len(roots)
+		}); err != nil {
+			return err
+		}
+		if len(done) == 0 {
+			head, err := s.RecordsRootAt(id, 0)
+			if err != nil {
+				return err
+			}
+			b, _, _ := sheetOf(head.Note)
+			out.LeftOut = append(out.LeftOut, GraphArchivedBy{RecordsAt: at(head), Kind: "sheet", For: b.Generation, Why: "no generation of it is of what is archived"})
+		}
+	}
+	for _, id := range ids {
+		head, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		b, _, ok := vectorNoteParse(head.Note)
+		if !ok {
+			continue
+		}
+		for _, src := range found {
+			if src.ID != b.Source {
+				continue
+			}
+			if err := each(id, func(r *RecordsRoot) bool {
+				b, ready, ok := vectorNoteParse(r.Note)
+				if ok && ready && b.Contents == hex.EncodeToString(src.tree.sum[:]) {
+					out.Indexes = append(out.Indexes, GraphArchivedBy{RecordsAt: at(r), Kind: "vectors", For: src.Gen})
+					return false
+				}
+				return true
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// ---- over HTTP, and the command -------------------------------------------------------------------------------------
+
+// rdfTermText reads a term as a command or a request gives it: in the syntax of N-Quads, or an IRI as it is.
+func rdfTermText(s string) (*RDFTerm, error) {
+	p := rdfText{s: s}
+	t := RDFTerm{Kind: rdfIRI, Value: s}
+	var err error
+	switch {
+	case p.has("_:"):
+		t.Kind = rdfBlank
+		t.Value, err = p.blank()
+	case p.has(`"`):
+		t, err = p.literal()
+	case p.has("<"):
+		t.Value, err = p.iri()
+	default:
+		p.s = "<" + s + ">"
+		t.Value, err = p.iri()
+	}
+	if err == nil && p.i < len(p.s) {
+		err = p.fail("more than one term")
+	}
+	return &t, err
+}
+
+// rdfPatternOf reads s, p, o and g of a request; g=default is the default graph.
+func rdfPatternOf(get func(string) string) (q RDFPattern, err error) {
+	for _, x := range []struct {
+		name string
+		to   **RDFTerm
+	}{{"s", &q.S}, {"p", &q.P}, {"o", &q.O}, {"g", &q.G}} {
+		v := get(x.name)
+		if v == "" {
+			continue
+		}
+		if x.name == "g" && v == "default" {
+			*x.to = &RDFTerm{}
+			continue
+		}
+		if *x.to, err = rdfTermText(v); err != nil {
+			return q, fmt.Errorf("%s: %w", x.name, err)
+		}
+		if k := (*x.to).Kind; x.name == "p" && k != rdfIRI || (x.name == "s" || x.name == "g") && k == rdfLiteral {
+			return q, rdfErr("%s is no such term", x.name)
+		}
+	}
+	return q, nil
+}
+
+// rdfOp carries out the operations of this section that answer in JSON; ok is false if op is none.
+func (s *Store) rdfOp(ctx context.Context, op, rawQuery string, body []byte) (out any, ok bool, err error) {
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	claim := func() (string, error) {
+		id := newUUIDv7()
+		if o == nil {
+			return id, nil
+		}
+		return id, s.ownClaims([]ownClaim{{o, ownKey{"records", id}}})
+	}
+	switch op {
+	case "POST rdf/create":
+		q := parseVolQuery(rawQuery, "note")
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		id, err := claim()
+		if err != nil {
+			return nil, true, err
+		}
+		out, err = s.rdfCreateAs(id, q.q.Get("note"))
+		return out, true, err
+	case "POST rdf/load":
+		q := parseVolQuery(rawQuery, "id", "format", "scope", "graph", "expect", "note", "skip")
+		l := RDFLoadOptions{Format: q.q.Get("format"), Scope: q.q.Get("scope"), Expect: uint64(q.num("expect", false)), Note: q.q.Get("note"), Skip: q.flag("skip")}
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		if g := q.q.Get("graph"); g != "" {
+			if l.Graph, err = rdfTermText(g); err != nil {
+				return nil, true, err
+			}
+		}
+		out, err = s.RDFLoad(ctx, q.q.Get("id"), bytes.NewReader(body), l)
+		return out, true, err
+	case "POST rdf/apply", "POST rdf/drop":
+		q := parseVolQuery(rawQuery, "id", "ids", "with", "expect", "note", "g")
+		p := &RDFPatch{}
+		ids := q.flag("ids")
+		expect := uint64(q.num("expect", false))
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		if op == "POST rdf/drop" {
+			t, err := rdfTermText(q.q.Get("g"))
+			if err == nil && t.Kind == rdfLiteral {
+				err = rdfErr("a literal names no graph")
+			}
+			if err != nil {
+				return nil, true, err
+			}
+			p.Drop = []RDFTerm{*t}
+		} else if p, err = ReadRDFPatch(bytes.NewReader(body)); err != nil {
+			return nil, true, err
+		}
+		if ids {
+			p.IDs, p.Of = true, ""
+		}
+		p.Expect, p.Note = expect, q.q.Get("note")
+		var with []string
+		if w := q.q.Get("with"); w != "" {
+			with = strings.Split(w, ",")
+		}
+		for _, id := range with {
+			if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+				return nil, true, err
+			}
+		}
+		out, err = s.RDFApplyWith(ctx, q.q.Get("id"), p, with)
+		return out, true, err
+	case "GET rdf/show", "GET rdf/graphs", "GET rdf/digest":
+		q, id, gen := recordsQuery(rawQuery)
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		d, err := s.RDFOpen(id, gen)
+		if err != nil {
+			return nil, true, err
+		}
+		defer d.Close()
+		switch op {
+		case "GET rdf/show":
+			out, err = d.Show()
+		case "GET rdf/digest":
+			out, err = d.Canonical(ctx, io.Discard, 0)
+		default:
+			l, e := d.Graphs()
+			names := []string{}
+			for i := range l {
+				names = append(names, l[i].String())
+			}
+			out, err = names, e
+		}
+		return out, true, err
+	case "POST graph/sheet":
+		q, id, gen := recordsQuery(rawQuery)
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		d := &GraphSheet{}
+		if err := exactJSON(body, d); err != nil {
+			return nil, true, fmt.Errorf("%w: %w", errGraph, err)
+		}
+		to, err := claim()
+		if err != nil {
+			return nil, true, err
+		}
+		out, err = s.graphSheetAs(ctx, o, to, id, gen, d)
+		return out, true, err
+	case "POST graph/refresh":
+		q, id, gen := recordsQuery(rawQuery)
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		out, err = s.graphSheetRefresh(ctx, o, id, gen)
+		return out, true, err
+	case "POST graph/vectors":
+		q, id, gen := recordsQuery(rawQuery, "field")
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		set, passed, root, err := s.graphSheetVectors(ctx, o, id, SheetVectors{q.q.Get("field"), gen}, bytes.NewReader(body))
+		return map[string]any{"root": root, "set": set, "passed_over": passed}, true, err
+	}
+	return nil, false, nil
+}
+
+// rdfStreams are the operations whose answer is a text; one that was cut off is not whole, and ends without the end of HTTP.
+var rdfStreams = map[string]string{"GET rdf/export": "application/n-quads", "GET rdf/canonical": "application/n-quads", "GET rdf/diff": "text/plain; charset=utf-8", "GET graph/pending": "application/x-ndjson"}
+
+// rdfStream writes the answer of one of them. begin is called before the first byte.
+func (s *Store) rdfStream(ctx context.Context, op, rawQuery string, w io.Writer, begin func(typ string)) (stat any, err error) {
+	more := map[string][]string{"GET rdf/export": {"format", "s", "p", "o", "g"}, "GET rdf/diff": {"to", "to_id"}, "GET graph/pending": {"field"}}[op]
+	q, id, gen := recordsQuery(rawQuery, more...)
+	to := uint64(0)
+	if op == "GET rdf/diff" {
+		to = uint64(q.num("to", false))
+	}
+	if q.err != nil {
+		return nil, q.err
+	}
+	if op == "GET graph/pending" {
+		t, err := s.TypedOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer t.Close()
+		if _, _, ok := sheetOf(t.rd.root.Note); !ok {
+			return nil, sheetErr("%s is no sheet", id)
+		}
+		begin(rdfStreams[op])
+		n, err := t.GraphSheetPending(ctx, q.q.Get("field"), w)
+		return map[string]any{"rows": n, "generation": t.rd.root.Gen}, err
+	}
+	d, err := s.RDFOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer d.Close()
+	switch op {
+	case "GET rdf/diff":
+		b, err := s.RDFOpen(cmp.Or(q.q.Get("to_id"), id), to)
+		if err != nil {
+			return nil, err
+		}
+		defer b.Close()
+		begin(rdfStreams[op])
+		gone, came, err := RDFDiff(ctx, d, b, w)
+		return map[string]int64{"deleted": gone, "inserted": came}, err
+	case "GET rdf/canonical":
+		begin(rdfStreams[op])
+		return d.Canonical(ctx, w, 0)
+	}
+	p, err := rdfPatternOf(q.q.Get)
+	if err != nil {
+		return nil, err
+	}
+	format := cmp.Or(q.q.Get("format"), "nquads")
+	typ := rdfStreams[op]
+	if format == "ntriples" {
+		typ = "application/n-triples"
+		if p.G == nil { // what would be refused on the way is refused at once
+			if l, err := d.Graphs(); err != nil || len(l) > 0 {
+				return nil, cmp.Or(err, rdfErr("N-Triples has no graphs, and %s has some: say which (g), or write nquads", id))
+			}
+		}
+	} else if format != "nquads" {
+		return nil, rdfErr("a format is nquads or ntriples, and not %q", format)
+	}
+	begin(typ)
+	n, err := d.Write(ctx, w, format, p)
+	return map[string]int64{"quads": n}, err
+}
+
+// serveRDF answers the operations of rdfStreams.
+func (s *Store) serveRDF(w http.ResponseWriter, r *http.Request, op, rawQuery string) {
+	began := false
+	_, err := s.rdfStream(r.Context(), op, rawQuery, w, func(typ string) {
+		began = true
+		w.Header().Set("Content-Type", typ)
+	})
+	if err != nil && !began {
+		writeRecordsError(w, err)
+	} else if err != nil {
+		panic(http.ErrAbortHandler)
+	}
+}
+
+const rdfUsage = `usage: zeros3 rdf COMMAND [-store DIR | -endpoint URL] ...
+  create [-note TEXT]               an empty dataset of RDF 1.2: a graph (zeros3 graph) whose vertices are terms and whose edges are quads
+  load ID FILE [-format nquads|ntriples] [-scope NAME] [-graph IRI] [-skip] [-expect N] [-note TEXT]
+                                    add the quads of a document as one generation. Labels of blank nodes are the document's own; documents with one -scope share them.
+                                    -graph: where triples without a graph go. Triples as terms are refused. A line that is no quad refuses the document, or with -skip is passed over and counted
+  apply ID PATCH [-with ID,ID] [-ids] [-expect N]   RDF Patch: lines "A quad ." and "D quad .", between "TX ." and "TC .". -with: sheets and indexes that go along in one decision.
+                                    -ids: blank nodes named b and a number are those of this dataset, as reads and "diff" name them
+  drop ID GRAPH [-with ID,ID]       take away a named graph
+  show ID | graphs ID               counts; names of the graphs
+  find ID [-s TERM] [-p IRI] [-o TERM] [-g IRI|default]   the quads that have these terms; a term as N-Quads has it, or an IRI as it is
+  export ID [-g IRI|default] [-format nquads|ntriples] [-out FILE]
+  diff ID -gen N [-to N] [-to-id ID2]   the patch that makes the second of the first
+  digest ID                         SHA-256 of the canonical form (RDFC-1.0): equal for equal datasets, whatever their blank nodes are called
+  canonical ID [-out FILE]          that form
+Flags: -gen N (0: the head). fork, check, archive and sheets are those of "zeros3 graph"; patterns over a dataset are queries of "zeros3 sql": types are predicates, labels iri, blank, literal.`
+
+const sheetUsage = `  sheet ID FILE [-gen N]            a typed collection with a row for each vertex of a label, or instance of a class of a dataset: FILE is {"class":IRI or "label":L,
+                                    "columns":[{"name":"n","path":[PREDICATE, ..],"property":P,"type":"text","language":"en","many":"least"}],"vectors":[{"name":"v",
+                                    "type":"vector(float32,384)","of":["n"]}]}
+  refresh SHEET [-gen N]            bring it to another generation of its graph; vectors whose columns changed are cleared
+  pending SHEET -field V [-gen N] [-out FILE]   the rows without a vector, as JSON lines
+  vectors SHEET FILE -field V -gen N   store their vectors (float32, little-endian), made of generation N; what changed since is passed over`
+
+func rdfCommand(family, cmd string, args []string, stdout, stderr io.Writer) (ok bool, err error) {
+	usage := map[string]string{"rdf": rdfUsage, "graph": sheetUsage}[family]
+	n, known := map[string]int{"rdf create": 0, "rdf load": 2, "rdf apply": 2, "rdf drop": 2, "rdf show": 1, "rdf graphs": 1, "rdf find": 1, "rdf export": 1, "rdf diff": 1, "rdf digest": 1, "rdf canonical": 1,
+		"graph sheet": 2, "graph refresh": 1, "graph pending": 1, "graph vectors": 2}[family+" "+cmd]
+	if !known {
+		return false, nil
+	}
+	f := flag.NewFlagSet(family+" "+cmd, flag.ContinueOnError)
+	f.SetOutput(stderr)
+	f.Usage = func() { fmt.Fprintln(stderr, usage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	flags := map[string]*string{}
+	for _, x := range []string{"note", "format", "scope", "graph", "with", "s", "p", "o", "g", "to-id", "field"} {
+		flags[x] = f.String(x, "", "")
+	}
+	gen, to, expect, memory := f.Uint64("gen", 0, ""), f.Uint64("to", 0, ""), f.Uint64("expect", 0, ""), f.Int64("memory", 0, "")
+	ids, skip, file := f.Bool("ids", false, ""), f.Bool("skip", false, ""), f.String("out", "", "")
+	var arg []string
+	for rest := args; ; {
+		if f.Parse(rest) != nil {
+			return true, flag.ErrHelp
+		}
+		if rest = f.Args(); len(rest) == 0 {
+			break
+		}
+		arg, rest = append(arg, rest[0]), rest[1:]
+	}
+	if len(arg) != n {
+		f.Usage()
+		return true, flag.ErrHelp
+	}
+	q := url.Values{}
+	if n > 0 {
+		q.Set("id", arg[0])
+	}
+	for name, v := range flags {
+		if *v != "" {
+			q.Set(strings.ReplaceAll(name, "-", "_"), *v)
+		}
+	}
+	for name, v := range map[string]uint64{"gen": *gen, "to": *to, "expect": *expect} {
+		if v != 0 {
+			q.Set(name, strconv.FormatUint(v, 10))
+		}
+	}
+	if *ids {
+		q.Set("ids", "1")
+	}
+	if *skip {
+		q.Set("skip", "1")
+	}
+	if cmd == "drop" {
+		q.Set("g", arg[1])
+	}
+	op := map[string]string{"find": "GET rdf/export", "refresh": "POST graph/refresh"}[cmd]
+	if op == "" {
+		method := "GET"
+		if slices.Contains([]string{"create", "load", "apply", "drop", "sheet", "vectors"}, cmd) {
+			method = "POST"
+		}
+		op = method + " " + family + "/" + cmd
+	}
+	cfg, served := online()
+	input := func() (io.ReadCloser, error) {
+		if arg[1] == "-" {
+			return io.NopCloser(os.Stdin), nil
+		}
+		return os.Open(arg[1])
+	}
+	show := func(v any) error {
+		e := json.NewEncoder(stdout)
+		e.SetIndent("", "  ")
+		e.SetEscapeHTML(false)
+		return e.Encode(v)
+	}
+	if _, stream := rdfStreams[op]; stream {
+		w, done := stdout, func(err error) error { return err }
+		if *file != "" {
+			out, err := os.Create(*file)
+			if err != nil {
+				return true, err
+			}
+			w, done = out, func(err error) error { return errors.Join(err, out.Sync(), out.Close()) }
+		}
+		if served {
+			method, path, _ := strings.Cut(op, " ")
+			resp, err := cfg.signAndDoStream(context.Background(), method, zeros3RecordsPrefix+path+"?"+q.Encode(), nil, nil)
+			if err != nil {
+				return true, done(err)
+			}
+			defer resp.Body.Close()
+			if resp.StatusCode != http.StatusOK {
+				b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+				return true, done(volReplyError(family+" "+cmd, resp, b))
+			}
+			_, err = io.Copy(w, resp.Body)
+			return true, done(err)
+		}
+		lock, err := acquireStoreLock(*dir, false)
+		if err != nil {
+			return true, done(err)
+		}
+		defer lock.release()
+		s, err := OpenStoreShared(*dir)
+		if err != nil {
+			return true, done(err)
+		}
+		defer s.Close()
+		stat, err := s.rdfStream(context.Background(), op, q.Encode(), w, func(string) {})
+		if err = done(err); err == nil && (*file != "" || cmd == "pending") {
+			b, _ := json.Marshal(stat)
+			fmt.Fprintln(stderr, string(b))
+		}
+		return true, err
+	}
+	if !served && (cmd == "load" || cmd == "vectors") { // without holding the file in memory
+		lock, err := acquireStoreLock(*dir, true)
+		if err != nil {
+			return true, err
+		}
+		defer lock.release()
+		s, err := OpenStore(*dir)
+		if err != nil {
+			return true, err
+		}
+		defer func() { err = errors.Join(err, s.Close()) }()
+		r, err := input()
+		if err != nil {
+			return true, err
+		}
+		defer r.Close()
+		if cmd == "vectors" {
+			set, passed, root, err := s.GraphSheetVectors(context.Background(), arg[0], SheetVectors{*flags["field"], *gen}, r)
+			if err != nil {
+				return true, err
+			}
+			return true, show(map[string]any{"root": root, "set": set, "passed_over": passed})
+		}
+		l := RDFLoadOptions{Format: *flags["format"], Scope: *flags["scope"], Expect: *expect, Note: *flags["note"], Memory: *memory, Skip: *skip}
+		if g := *flags["graph"]; g != "" {
+			if l.Graph, err = rdfTermText(g); err != nil {
+				return true, err
+			}
+		}
+		res, err := s.RDFLoad(context.Background(), arg[0], r, l)
+		if err != nil {
+			return true, err
+		}
+		return true, show(res)
+	}
+	var body []byte
+	if n == 2 && cmd != "drop" {
+		r, err := input()
+		if err != nil {
+			return true, err
+		}
+		body, err = io.ReadAll(r)
+		if err = errors.Join(err, r.Close()); err != nil {
+			return true, err
+		}
+	}
+	type failed struct{ error }
+	defer func() {
+		if x := recover(); x != nil {
+			y, is := x.(failed)
+			if !is {
+				panic(x)
+			}
+			err = y.error
+		}
+	}()
+	call, shut := recordsTarget(family, *dir, online, strings.HasPrefix(op, "POST"), cmd == "create", func(err error) {
+		if err != nil {
+			panic(failed{err})
+		}
+	})
+	raw, err := call(op, q, body)
+	if err = errors.Join(err, shut()); err != nil {
+		return true, err
+	}
+	return true, show(json.RawMessage(raw))
+}
+
+func runRDF(args []string) {
+	err := flag.ErrHelp
+	ok := false
+	if len(args) > 0 {
+		ok, err = rdfCommand("rdf", args[0], args[1:], os.Stdout, os.Stderr)
+	}
+	if !ok {
+		fmt.Fprintln(os.Stderr, rdfUsage)
+		os.Exit(2)
+	}
+	if errors.Is(err, flag.ErrHelp) {
+		os.Exit(2)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: rdf: %s\n", strings.TrimPrefix(strings.TrimPrefix(err.Error(), "records: "), "rdf: "))
+		os.Exit(1)
+	}
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -403342,6 +407672,8 @@ func main() {
 		runTyped(args)
 	case "graph":
 		runGraph(args)
+	case "rdf":
+		runRDF(args)
 	case "vectors":
 		runVectors(args)
 	case "sql":
