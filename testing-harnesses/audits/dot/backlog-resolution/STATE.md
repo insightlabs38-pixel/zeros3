@@ -8223,3 +8223,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:54 verifiede16da87e4450c6e8a05b4c6e050ea6c2289fa528 tree1c401b72c2d6335f78a6140bb115ed7aefe6312f raw30/30+live,30 changed, exact identity/parent. Accepted1110. Native5596 and5595 queued sequentially,5594 external ongoing.
 
 - 09:58 UTC:5596 actual native0 all six source proofs,40 complete/34 in-progress fold/7 partial/80 direction panels and packed op controls exact;5595 native running. 5594/5597/5598/5599 actual external all0, no native accepted count. Catalog0958 removes5596 and5594 external; active5595 only. Last verifiede16da87e raw30/30+live accepted1110. No cumulative.
+
+- Actual09:59 verified6002295af8b819f1b2ecc60e16d9f8257d1ab81a treec303860821514d4ad26f51ee2fa95c8114e3cca3 raw34/34+live,30 changed, exact identity/parent. Accepted1110. 5595 native actual0 now, independent candidate preparation.
+
+- 10:00 UTC:5595 actual valid native group reference3.379s0, all four allocation profiles exact, substantial reductions when growth repeated. 5600 independent stock-only one-line native scratch candidate source/patch/qualification prepared, catalog1000 removes terminal5595 and queues5600. Latest verified6002295 raw34/34+live accepted1110. No cumulative.

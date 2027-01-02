@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -30669,7 +30669,9 @@
+ 			break
+ 		}
+ 		if cap(group) < size {
+-			group = make([]byte, 0, size)
++			// A recovery scan owns this scratch until it ends. Grow modestly
++			// on repeated small increases, but never beyond the native group bound.
++			group = make([]byte, 0, min(maxJournalGroup, max(size, cap(group)+cap(group)/2)))
+ 		}
+ 		group = group[:size]
+ 		if _, err := io.ReadFull(r, group); err != nil {
