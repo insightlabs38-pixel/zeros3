@@ -1,0 +1,54 @@
+== epinions (judge.py: SciPy 1.18.1)
+weak             equal 2 components; SciPy 20 ms
+strong           equal 42176 components; SciPy 8 ms
+levels           equal 47676 reached
+distances        equal SciPy 27 ms
+rank             equal 2.55e-07 apart; sum 1+0; SciPy 1 ms a step, one thread
+rank-w           equal 2.23e-07 apart; sum 1-1e-16; SciPy 1 ms a step, one thread
+== google (judge.py: SciPy 1.18.1)
+weak             equal 2746 components; SciPy 283 ms
+strong           equal 371764 components; SciPy 139 ms
+levels           equal 600493 reached
+distances        equal SciPy 431 ms
+rank             equal 3.2e-07 apart; sum 1+0; SciPy 31 ms a step, one thread
+rank-w           equal 2.72e-07 apart; sum 1+0; SciPy 30 ms a step, one thread
+== roads (judge.py: SciPy 1.18.1)
+weak             equal 206 components; SciPy 80 ms
+strong           equal 206 components; SciPy 58 ms
+levels           equal 1087562 reached
+distances        equal SciPy 290 ms
+rank             equal 9.26e-08 apart; sum 1+0; SciPy 11 ms a step, one thread
+rank-w           equal 7.78e-08 apart; sum 1+0; SciPy 11 ms a step, one thread
+== as-caida, every fourth of 122 revisions (judge_rev.py: NetworkX 3.7)
+31 revisions, 31140 vertices at the end, 0 of 93 answers differ
+== refreshes of these
+as-caida20040503.txt 23436 changed, index 42.914ms; weak 24.388ms 127724 bytes adjacency; strong 7.462ms 0 bytes adjacency; pagerank 25.77ms 270222 bytes adjacency
+as-caida20040906.txt 23294 changed, index 49.205ms; weak 9.11ms 137484 bytes adjacency; strong 19.064ms 0 bytes adjacency; pagerank 26.824ms 288877 bytes adjacency
+as-caida20050103.txt 22486 changed, index 53.611ms; weak 15.279ms 145845 bytes adjacency; strong 7.683ms 0 bytes adjacency; pagerank 41.077ms 305887 bytes adjacency
+as-caida20050502.txt 21660 changed, index 56.085ms; weak 9.576ms 154859 bytes adjacency; strong 16.867ms 0 bytes adjacency; pagerank 34.53ms 323613 bytes adjacency
+as-caida20050905.txt 22120 changed, index 48.594ms; weak 10.845ms 164647 bytes adjacency; strong 14.794ms 0 bytes adjacency; pagerank 35.227ms 343008 bytes adjacency
+as-caida20060102.txt 20960 changed, index 85.388ms; weak 10.359ms 173445 bytes adjacency; strong 25.418ms 0 bytes adjacency; pagerank 47.996ms 360877 bytes adjacency
+as-caida20060130.txt 9184 changed, index 24.191ms; weak 25.956ms 173153 bytes adjacency; strong 25.572ms 0 bytes adjacency; pagerank 47.493ms 364732 bytes adjacency
+as-caida20060227.txt 10002 changed, index 44.207ms; weak 15.256ms 176878 bytes adjacency; strong 20.655ms 0 bytes adjacency; pagerank 47.887ms 369651 bytes adjacency
+as-caida20060327.txt 10090 changed, index 29.054ms; weak 12.845ms 179305 bytes adjacency; strong 11.383ms 0 bytes adjacency; pagerank 43.592ms 374207 bytes adjacency
+as-caida20060424.txt 10346 changed, index 40.043ms; weak 11.108ms 182561 bytes adjacency; strong 16.515ms 0 bytes adjacency; pagerank 33.726ms 378474 bytes adjacency
+as-caida20060522.txt 10640 changed, index 21.663ms; weak 12.565ms 184954 bytes adjacency; strong 11.318ms 0 bytes adjacency; pagerank 48.909ms 383053 bytes adjacency
+as-caida20060619.txt 10876 changed, index 44.362ms; weak 17.754ms 187375 bytes adjacency; strong 11.541ms 0 bytes adjacency; pagerank 34.656ms 388103 bytes adjacency
+as-caida20060717.txt 12228 changed, index 24.929ms; weak 25.691ms 189682 bytes adjacency; strong 12.796ms 0 bytes adjacency; pagerank 36.278ms 391956 bytes adjacency
+as-caida20060814.txt 12238 changed, index 51.136ms; weak 12.588ms 191966 bytes adjacency; strong 11.992ms 0 bytes adjacency; pagerank 37.138ms 397054 bytes adjacency
+as-caida20060911.txt 10692 changed, index 30.354ms; weak 35.64ms 194216 bytes adjacency; strong 17.379ms 0 bytes adjacency; pagerank 43.365ms 401466 bytes adjacency
+as-caida20061009.txt 10850 changed, index 75.245ms; weak 19.172ms 196485 bytes adjacency; strong 24.316ms 0 bytes adjacency; pagerank 53.139ms 406265 bytes adjacency
+as-caida20061106.txt 13918 changed, index 55.012ms; weak 19.584ms 197564 bytes adjacency; strong 12.571ms 0 bytes adjacency; pagerank 54.263ms 410726 bytes adjacency
+as-caida20061204.txt 15380 changed, index 54.658ms; weak 15.432ms 201745 bytes adjacency; strong 23.828ms 0 bytes adjacency; pagerank 46.757ms 416469 bytes adjacency
+as-caida20070101.txt 11530 changed, index 47.512ms; weak 18.789ms 202215 bytes adjacency; strong 11.685ms 0 bytes adjacency; pagerank 42.58ms 420861 bytes adjacency
+as-caida20070129.txt 21588 changed, index 82.558ms; weak 18.822ms 210836 bytes adjacency; strong 25.558ms 0 bytes adjacency; pagerank 57.435ms 424167 bytes adjacency
+as-caida20070226.txt 23162 changed, index 80.284ms; weak 20.96ms 208485 bytes adjacency; strong 12.83ms 0 bytes adjacency; pagerank 51.183ms 429942 bytes adjacency
+as-caida20070326.txt 12322 changed, index 44.012ms; weak 23.97ms 208712 bytes adjacency; strong 16.515ms 0 bytes adjacency; pagerank 76.743ms 434437 bytes adjacency
+as-caida20070423.txt 12936 changed, index 66.569ms; weak 14.085ms 213254 bytes adjacency; strong 17.685ms 0 bytes adjacency; pagerank 64.519ms 439668 bytes adjacency
+as-caida20070521.txt 13764 changed, index 56.226ms; weak 15.334ms 215923 bytes adjacency; strong 13.843ms 0 bytes adjacency; pagerank 49.705ms 444907 bytes adjacency
+as-caida20070618.txt 12380 changed, index 77.998ms; weak 20.351ms 216855 bytes adjacency; strong 14.926ms 0 bytes adjacency; pagerank 64.727ms 449781 bytes adjacency
+as-caida20070716.txt 12610 changed, index 42.813ms; weak 20.604ms 219481 bytes adjacency; strong 21.008ms 0 bytes adjacency; pagerank 56.041ms 454266 bytes adjacency
+as-caida20070813.txt 13008 changed, index 74.013ms; weak 20.681ms 223058 bytes adjacency; strong 17.799ms 0 bytes adjacency; pagerank 66.379ms 459354 bytes adjacency
+as-caida20070910.txt 12600 changed, index 49.743ms; weak 17.672ms 225242 bytes adjacency; strong 21.323ms 0 bytes adjacency; pagerank 53.121ms 463491 bytes adjacency
+as-caida20071008.txt 12942 changed, index 77.132ms; weak 18.425ms 227515 bytes adjacency; strong 35.02ms 0 bytes adjacency; pagerank 53.987ms 468254 bytes adjacency
+as-caida20071105.txt 13506 changed, index 103.423ms; weak 26.376ms 229970 bytes adjacency; strong 18.127ms 0 bytes adjacency; pagerank 59.215ms 473248 bytes adjacency

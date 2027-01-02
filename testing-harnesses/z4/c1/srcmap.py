@@ -175,6 +175,7 @@ ents = [
  ("Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)", "// 16zz23. "),
  ("Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)", "// 16zz24. "),
  ("Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)", "// 16zz25. "),
+ ("Graph analytics: components, ranks, levels, distances and products over one generation of a graph, kept as results bound to it (`zeros3 graph analytics`, DF264)", "// 16zz26. "),
  ("CLI dispatch, HTTP server/startup, and main", "// 17. Lifecycle / main"),
  ("Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)", "// 18. Declared sources"),
 ]

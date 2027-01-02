@@ -1,0 +1,46 @@
+defects.py on the draft that was merged; 5, 15, 21, 22 passed at first, 33 was planted wrongly once; these are the runs after the tests were extended
+ 1 caught by TestDF264Model  weak: the greater root wins
+ 2 caught by TestDF264Model  loops of two-way edges twice
+ 3 caught by TestDF264Model  undirected types lead one way
+ 4 caught by TestDF264Model  labels: an end outside is taken as the one before
+ 5 caught by TestDF264Model  edits of an index are not merged
+ 6 caught by TestDF264Model  types are not asked of pages
+ 7 caught by TestDF264Model  coded: the sign of the first
+ 8 caught by panic or timeout  coded: numbers of two bytes
+ 9 caught by TestDF264Model  trimming forgets who was entered
+10 caught by TestDF264Model  spread: a change elsewhere is not followed
+11 caught by TestDF264Model  tarjan: low of a finished component
+12 caught by TestDF264Model  tarjan: named by the root
+13 caught by TestDF264Model  levels: one too deep
+14 caught by TestDF264Model  levels: pull sees what came in the same round
+15 caught by TestDF264Model  distances: those who wait are lost
+16 caught by TestDF264Model  distances: later ones are not given on
+17 caught by TestDF264Model  ranks: what is lost is not given out
+18 caught by TestDF264Model  ranks: the error without what remains
+19 caught by TestDF264Model  ranks: degrees by the wrong end
+20 caught by TestDF264Model  ranks: shares of weights by floats alone
+21 caught by TestDF264Numbers  count: overflow is passed over
+22 caught by TestDF264Numbers  multiply: pull adds in another order
+23 caught by TestDF264Model  push: what was there is not joined
+24 caught by TestDF264Model  sources: the label's are left out
+25 caught by TestDF264Budget  memory: more than there is
+26 caught by TestDF264Model  memory: kept after an error
+27 caught by TestDF264Life  same: a weight that changed
+28 caught by TestDF264Life  same: vertices that came
+29 caught by TestDF264Life  same: the label of sources
+30 caught by TestDF264Life  same: every type
+31 caught by TestDF264Life  for: the last generation alone
+32 caught by TestDF264Life  refresh: computes nothing if contents differ
+33 caught by TestDF264Life  admission: any note
+34 caught by TestDF264Life  admission: any number of rows
+35 caught by TestDF264Life  batches on a result
+36 caught by TestDF264Life  a fork is no result
+37 caught by TestDF264Model  proof: weak does not look at edges
+38 caught by TestDF264Model  proof: strong joins too much
+39 caught by TestDF264Model  proof: a level from nowhere
+40 caught by TestDF264Model  proof: a distance from nowhere
+41 caught by TestDF264Model  proof: ranks by their word
+42 caught by TestDF264Model  proof: values of a product
+43 caught by TestDF264Life  same: an undirected type was not one
+44 caught by TestDF264Large  an index lets go of many pages
+45 caught by TestDF264Model  vertices: parts of IDs overlap
