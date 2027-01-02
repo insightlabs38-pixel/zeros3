@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -390821,6 +390821,28 @@
+ 	return adjPlace(&adjEnt{a: c.a, label: c.label, b: c.b}, 3) + k, err
+ }
+ 
++// adjEditDegree returns the net addition count of the validated edit lanes
++// [first,last). The cursor may begin inside a list after a partial fold.
++func adjEditDegree(ops []byte, first, last uint32) (n int64) {
++	for first < last && first&3 != 0 {
++		op := ops[first/4] >> (2 * (first & 3)) & 3
++		n += int64(b2i(op == adjAdded) - b2i(op == adjGone))
++		first++
++	}
++	const low uint64 = 0x5555555555555555
++	for last-first >= 32 {
++		w := binary.LittleEndian.Uint64(ops[first/4:])
++		n += int64(bits.OnesCount64(w&low) - bits.OnesCount64(^(w|w>>1)&low))
++		first += 32
++	}
++	for first < last {
++		op := ops[first/4] >> (2 * (first & 3)) & 3
++		n += int64(b2i(op == adjAdded) - b2i(op == adjGone))
++		first++
++	}
++	return n
++}
++
+ // Degree is how many edges of a direction a vertex has, with the labels wanted (nil: all). Neighbours are not decoded for it.
+ func (x *AdjReader) Degree(in bool, vertex uint64, labels []uint32) (n int64, err error) {
+ 	defer x.s.beginRead()()
+@@ -390840,13 +390862,8 @@
+ 					c.list(c.li + 1)
+ 					continue
+ 				}
+-				switch c.op() {
+-				case adjAdded:
+-					n++
+-				case adjGone:
+-					n--
+-				}
+-				c.next()
++				n += adjEditDegree(c.p.ops, c.row, c.row+c.left+1)
++				c.list(c.li + 1)
+ 			}
+ 			if c.err != nil {
+ 				return 0, c.err
