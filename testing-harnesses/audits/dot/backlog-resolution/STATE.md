@@ -8189,3 +8189,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:03 verified4b420b05362dcd0204bb04b88b958c6fc332d71c tree143c89038074f145e1c50520bb03c53142dba4c4 raw23/23+live,23 changed, exact identity/parent. Count1107. 5573 actual native source/data queries underway. 5574 full native PA candidate then5575 graph frontier queued.
 
 - 09:06 UTC:5573 root-bound directed weighted native reference actual0, 5574 full native graph census actual load running;5575 queued. 5576 graph pattern memory accounting candidate prepared exact stock, catalog0906 removes terminal5573 and adds5576 after5575. 0901 verified23/23+live accepted1107. No cumulative.
+
+- Actual09:08 verified1b82aedbc7e152c860786d15b3f5f510f60a6dc8 tree7ded0604618626f78d3bc63c2431367299be710d raw13/13+live,13 changed, exact identity/parent. Count1107. Full PA5574 native source/proof terminal0, pending #1108 publication;5575 active,5576 queued.
+
+- 09:09 UTC:5574 actual full real PA native census0 and exact graph proof; initial5568 normal/race/replay0. Independently qualified #1108 pending publication. Catalog0909 removes5574, native5575 frontier and5576 ledger remain active. 0906 verified13/13+live1107; no cumulative.
