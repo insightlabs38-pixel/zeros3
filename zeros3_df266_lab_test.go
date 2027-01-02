@@ -116,6 +116,10 @@ func TestDF266Lab(t *testing.T) {
 		refresh("index", ix, TemporalRefreshOptions{})
 		m := refresh("result", res, TemporalRefreshOptions{At: at, Index: ix.Root.ID})
 		changed += m.Changed
+		for k, x := range []string{id, ix.Root.ID, res.Root.ID} { // what a copy of each version would write
+			head := must2(s.RecordsRootAt(x, 0))
+			bytesOf[[]string{"graph whole", "index whole", "result whole"}[k]] += head.KeyBytes + head.ValueBytes
+		}
 		rows += m.Rows
 		ats = append(ats, at)
 		if n%every != 0 && n != count {
@@ -154,6 +158,7 @@ func TestDF266Lab(t *testing.T) {
 	for _, k := range []string{"apply", "index", "index anew", "result", "result anew"} {
 		t.Logf("%-12s %s", k, took[k])
 	}
+	t.Logf("a copy of each version instead: graph %d index %d result %d bytes of rows", bytesOf["graph whole"], bytesOf["index whole"], bytesOf["result whole"])
 	t.Logf("node bytes new by kind, all batches: graph %d index %d result %d; rows: index %d bytes, result %d bytes; store %d bytes", bytesOf["graph"], bytesOf["index"], bytesOf["result"],
 		xr.rd.root.KeyBytes+xr.rd.root.ValueBytes, rr.rd.root.KeyBytes+rr.rd.root.ValueBytes, df266Disk(s.root))
 	// Questions, the ways in turn.
@@ -219,7 +224,7 @@ func TestDF266Lab(t *testing.T) {
 		from, _, _ := g.Vertex(e.From, []string{})
 		to, _, _ := g.Vertex(e.To, []string{})
 		rev, day := e.Values[0].Int()+1000+int64(i), time.UnixMicro(e.Values[1].Int()).UTC().Add(-time.Hour).Format(time.RFC3339)
-		ev := TemporalEvent{Edge: &GraphElement{Key: e.Key, Type: g.TypeName(e.Type), From: GraphKey(from.Key), To: GraphKey(to.Key)}, Rev: &rev, Valid: &[2]json.RawMessage{json.RawMessage(strconv.Quote(day)), json.RawMessage("null")}}
+		ev := TemporalEvent{Edge: &GraphElement{Key: e.Key, Type: g.TypeName(e.Type), From: GraphKey(from.Key), To: GraphKey(to.Key)}, Rev: &rev, Valid: []json.RawMessage{json.RawMessage(strconv.Quote(day)), json.RawMessage("null")}}
 		clock("one: apply", func() {
 			did, err := s.TemporalApply(ctx, id, rules, []TemporalEvent{ev}, 0, "")
 			mustOK(t, err)

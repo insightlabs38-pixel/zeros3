@@ -406123,11 +406123,11 @@ type TemporalRules struct {
 
 // TemporalEvent states all there is to an element, by a revision. Elements are named by keys.
 type TemporalEvent struct {
-	Vertex  *GraphElement       `json:"vertex,omitempty"` // key, labels, properties
-	Edge    *GraphElement       `json:"edge,omitempty"`   // key, type, from, to, properties
-	Rev     *int64              `json:"rev"`
-	Valid   *[2]json.RawMessage `json:"valid,omitempty"`   // [from, to]: text or a number, null: no bound
-	Retract bool                `json:"retract,omitempty"` // it was never so: no validity, and no properties
+	Vertex  *GraphElement     `json:"vertex,omitempty"` // key, labels, properties
+	Edge    *GraphElement     `json:"edge,omitempty"`   // key, type, from, to, properties
+	Rev     *int64            `json:"rev"`
+	Valid   []json.RawMessage `json:"valid,omitempty"`   // [from, to]: text or a number, null: no bound
+	Retract bool              `json:"retract,omitempty"` // it was never so: no validity, and no properties
 }
 
 // TemporalApplied says what events came to.
@@ -406371,7 +406371,7 @@ func (g *GraphReader) event(d *tgrDef, bounds [2][2]uint32, rev [2]uint32, n int
 	if ev.Retract && (ev.Valid != nil || e.Properties != nil || e.Set != nil) {
 		return nil, gphErr("a retraction has no validity and no properties")
 	}
-	if !ev.Retract && ev.Valid == nil {
+	if !ev.Retract && len(ev.Valid) != 2 {
 		return nil, gphErr("an event says when its element is valid: [from, to), null for no bound")
 	}
 	var err error

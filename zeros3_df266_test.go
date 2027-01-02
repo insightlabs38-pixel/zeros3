@@ -18,6 +18,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -504,6 +505,110 @@ func TestDF266Nodes(t *testing.T) {
 	}
 }
 
+// Shapes that chance rarely makes: a hub beside small vertices, a long ring that is cut once and then again, and a vertex that comes back, whose edges then are valid in pieces.
+func TestDF266Shapes(t *testing.T) {
+	s := newTestStore(t)
+	root, err := s.GraphCreate(df260Schema(t, df266SchemaText), "")
+	mustOK(t, err)
+	m := &df266Model{map[uint64]df266Iv{}, map[uint64]df266E{}}
+	always := df266Iv{math.MinInt64, math.MaxInt64}
+	b := &GraphBatch{}
+	flush := func() {
+		t.Helper()
+		_, err := s.GraphCommit(root.ID, b)
+		mustOK(t, err)
+		b = &GraphBatch{}
+	}
+	next := uint64(0)
+	edge := func(typ string, from, to uint64, iv df266Iv) (id uint64) {
+		id = next
+		next++
+		m.e[id] = df266E{typ, from, to, iv}
+		b.Ops = append(b.Ops, GraphOp{Op: "insert", Edge: &GraphElement{Type: typ, From: GraphID(from), To: GraphID(to), Properties: df266Props(iv, false)}})
+		return id
+	}
+	const ring, hub = 120, 400
+	for v := range uint64(hub + 1) {
+		m.v[v] = always
+		b.Ops = append(b.Ops, GraphOp{Op: "insert", Vertex: &GraphElement{}})
+	}
+	var cut []uint64
+	for v := range uint64(ring) {
+		cut = append(cut, edge("d", v, (v+1)%ring, df266Iv{0, 100}))
+	}
+	for v := uint64(ring); v < hub; v++ {
+		edge("u", hub, v, df266Iv{0, 100})
+		if v%2 == 1 {
+			edge("d", v, v-1, df266Iv{0, 100})
+		}
+	}
+	flush()
+	rule := df266Rule{clip: true, periods: true}
+	ix, err := s.TemporalCreate(t.Context(), root.ID, 0, TemporalDef{Kind: "index", TemporalRule: rule.json(), Vertices: true}, "")
+	mustOK(t, err)
+	res, err := s.TemporalCreate(t.Context(), root.ID, 0, TemporalDef{Kind: "result", TemporalRule: rule.json()}, "10")
+	mustOK(t, err)
+	check := func() {
+		t.Helper()
+		flush()
+		for _, x := range []*TemporalMade{ix, res} {
+			did, err := s.TemporalRefresh(t.Context(), x.Root.ID, TemporalRefreshOptions{})
+			mustOK(t, err)
+			if did.How != "differences" {
+				t.Errorf("%+v", did)
+			}
+			_, err = s.TemporalVerify(t.Context(), x.Root.ID, 0)
+			mustOK(t, err)
+		}
+		df266Result(t, s, res.Root.ID, 0, m, rule, 10)
+	}
+	drop := func(id uint64) {
+		delete(m.e, id)
+		b.Ops = append(b.Ops, GraphOp{Op: "delete", Edge: &GraphElement{ID: &id}})
+	}
+	drop(cut[70])
+	check() // still one
+	drop(cut[20])
+	check() // two; the part without the least vertex has another name
+	for v := uint64(ring); v < ring+6; v++ {
+		edge("d", ring+6, v, df266Iv{5, 20}) // small ones with several neighbours in common with the hub
+	}
+	check()
+	for v := uint64(ring + 20); v < ring+25; v++ {
+		edge("d", 50, v, df266Iv{5, 20})
+	}
+	check()
+	edge("u", 50, hub, df266Iv{5, 20}) // five triangles at once, looked for from the small one
+	check()
+	edge("d", 30, 100, df266Iv{5, 20})
+	edge("d", hub, 3, df266Iv{5, 20})
+	check()
+	// Vertex 300 is there from 0 to 30, in two periods that meet, and again from 40 on.
+	for _, iv := range []df266Iv{{0, 9}, {9, 30}, {40, math.MaxInt64}} {
+		edge("is", 300, 300, iv)
+	}
+	check()
+	g := must2(s.GraphOpen(root.ID, 0))
+	defer g.Close()
+	for _, q := range []TemporalQuery{{Since: "5", Until: "60"}, {Since: "5", Until: "60", Vertex: GraphID(hub), Dir: "both"}} {
+		n := 0
+		way, err := s.TemporalEdges(t.Context(), g, &q, ix.Root.ID, func(e *TemporalEdge, _ string) error {
+			if e.From == hub && e.To == 300 || e.To == hub && e.From == 300 {
+				if n++; !slices.Equal(e.Valid, []tgrSpan{{0, 30}, {40, 100}}) {
+					t.Errorf("%v", e.Valid)
+				}
+			}
+			return nil
+		})
+		if err != nil || n != 1 || way != "index" {
+			t.Errorf("%s: %d times, %v", way, n, err)
+		}
+	}
+	if _, err := s.TemporalFor(res.Root.ID, g.Root(), "11"); !errors.Is(err, errTemporalStale) {
+		t.Error(err)
+	}
+}
+
 // ---- events ------------------------------------------------------------------------------
 
 func df266Events(t *testing.T, lines ...string) (out []TemporalEvent) {
@@ -661,7 +766,7 @@ func TestDF266Rules(t *testing.T) {
 	no(all, "its type and ends", `{"edge":{"key":"e"},"rev":1,"retract":true}`)
 	for _, l := range []string{`{"edge":{"key":"e","type":"d","from":"a","to":"b"},"rev":1}`, `{"edge":{"key":"e","type":"d","from":"a","to":"b"},"valid":[1,2]}`, `{"vertex":{"key":"a"},"rev":9,"valid":[2,2]}`, `{"vertex":{"key":"a"},"rev":9,"valid":[3,2]}`,
 		`{"vertex":{"key":"a"},"rev":9,"valid":[1,2],"retract":true}`, `{"vertex":{"key":"a","properties":{"rev":1}},"rev":9,"valid":[1,2]}`, `{"vertex":{"key":"a","properties":{"valid_to":1}},"rev":9,"valid":[1,2]}`,
-		`{"vertex":{"id":0},"rev":9,"valid":[1,2]}`, `{"rev":9,"valid":[1,2]}`, `{"vertex":{"key":"a"},"edge":{"key":"e"},"rev":9,"valid":[1,2]}`, `{"vertex":{"key":"a"},"rev":9,"valid":["1",2]}`, `{"vertex":{"key":"a"},"rev":9,"valid":[1,9223372036854775807]}`} {
+		`{"vertex":{"id":0},"rev":9,"valid":[1,2]}`, `{"rev":9,"valid":[1,2]}`, `{"vertex":{"key":"a"},"edge":{"key":"e"},"rev":9,"valid":[1,2]}`, `{"vertex":{"key":"a"},"rev":9,"valid":["1",2]}`, `{"vertex":{"key":"a"},"rev":9,"valid":[1]}`, `{"vertex":{"key":"a"},"rev":9,"valid":[1,2,3]}`, `{"vertex":{"key":"a"},"rev":9,"valid":null}`, `{"vertex":{"key":"a"},"rev":9,"valid":[1,9223372036854775807]}`} {
 		no(all, "graph: ", l)
 	}
 	no(all, "by the same revision", `{"vertex":{"key":"a"},"rev":1,"valid":[0,101]}`)
@@ -808,6 +913,50 @@ func TestDF266Interrupted(t *testing.T) {
 			t.Error(err)
 		}
 	}
+}
+
+// Readers of old generations see what they were, while events come and results follow.
+func TestDF266Concurrent(t *testing.T) {
+	s := newTestStore(t)
+	id := df266Graph(t, s, 40, 200, 4)
+	ix, err := s.TemporalCreate(t.Context(), id, 0, TemporalDef{Kind: "index", Vertices: true}, "")
+	mustOK(t, err)
+	res, err := s.TemporalCreate(t.Context(), id, 0, TemporalDef{Kind: "result"}, "5")
+	mustOK(t, err)
+	var wg sync.WaitGroup
+	done := make(chan struct{})
+	for i := range 3 {
+		wg.Go(func() {
+			for n := 0; ; n++ {
+				select {
+				case <-done:
+					if n > 0 {
+						return
+					}
+				default:
+				}
+				x := []*TemporalMade{ix, res}[(n+i)%2]
+				head, err := s.RecordsRootAt(x.Root.ID, 0)
+				if err == nil {
+					_, err = s.TemporalVerify(t.Context(), x.Root.ID, 1+uint64(n)%head.Gen)
+				}
+				if err != nil {
+					t.Error(err)
+					return
+				}
+			}
+		})
+	}
+	for i := range 25 {
+		_, err := s.TemporalApply(t.Context(), id, &TemporalRules{}, df266Events(t, fmt.Sprintf(`{"edge":{"key":"n%d","type":"d","from":"v%d","to":"v%d"},"rev":%d,"valid":[%d,null]}`, i%9, i%7, i%11, i, i%8)), 0, "")
+		mustOK(t, err)
+		_, err = s.TemporalRefresh(t.Context(), ix.Root.ID, TemporalRefreshOptions{})
+		mustOK(t, err)
+		_, err = s.TemporalRefresh(t.Context(), res.Root.ID, TemporalRefreshOptions{At: fmt.Sprint(i % 10), Index: ix.Root.ID})
+		mustOK(t, err)
+	}
+	close(done)
+	wg.Wait()
 }
 
 // When going on is not possible or not worth it, all is made anew, and the answer says why; names may change; derived collections go with the rest of the store.
@@ -990,6 +1139,8 @@ func TestDF266Series(t *testing.T) {
 		time.Sleep(2 * time.Millisecond)
 		_, err = s.GraphCommit(id, &GraphBatch{Ops: []GraphOp{{Op: "update", Edge: &GraphElement{Key: "e1", Properties: df266Props(df266Iv{45, to}, false)}}}})
 		mustOK(t, err)
+		_, err = s.GraphCommit(id, &GraphBatch{Ops: []GraphOp{{Op: "insert", Vertex: &GraphElement{}}}}) // nothing of it
+		mustOK(t, err)
 	}
 	h, err := s.TemporalHistory(t.Context(), id, gphEdges, e, &TemporalRule{})
 	mustOK(t, err)
@@ -1161,7 +1312,7 @@ func TestDF266CLI(t *testing.T) {
 	if got := run(true, "temporal", "series", res.Root.ID, "-since", "0", "-until", "11", "-step", "5"); strings.Count(got, "\n") != 3 {
 		t.Error(got)
 	}
-	for _, c := range [][]string{{"verify", res.Root.ID}, {"list", id}, {"check", id, "-rules", `{"disjoint":true}`}, {"history", id, "-edge", "x", "-key"}, {"show", res.Root.ID, "-all"}, {"show", res.Root.ID}} {
+	for _, c := range [][]string{{"verify", res.Root.ID}, {"list", id}, {"list"}, {"check", id, "-rules", `{"disjoint":true}`}, {"history", id, "-edge", "x", "-key"}, {"show", res.Root.ID, "-all"}, {"show", res.Root.ID}} {
 		if run(true, append([]string{"temporal"}, c...)...) == "" {
 			t.Error(c)
 		}
