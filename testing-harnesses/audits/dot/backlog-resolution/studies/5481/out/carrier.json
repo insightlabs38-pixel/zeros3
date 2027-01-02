@@ -1,0 +1,375 @@
+{
+  "results": {
+    "id": {
+      "serialized_bytes": 440124,
+      "metadata_bytes": 19216,
+      "payload_bytes": 420908,
+      "sha256": "9d3b1f6e9bd9039a1ae551b501053a21fd7b38d459a20648b5a288961ba6bd7a",
+      "validation": {
+        "compressed_bytes": 147272528,
+        "page_misses": 22387,
+        "first_open_metadata_bytes": 19216
+      },
+      "held": {
+        "compressed_bytes": 108422329,
+        "page_misses": 16482,
+        "first_open_metadata_bytes": 19216
+      },
+      "official": {
+        "compressed_bytes": 222345371,
+        "page_misses": 33804,
+        "first_open_metadata_bytes": 19216
+      }
+    },
+    "spatial": {
+      "serialized_bytes": 442129,
+      "metadata_bytes": 19216,
+      "payload_bytes": 422913,
+      "sha256": "cc67a537aa0304bfe4e721e1e60dc3a840d23c3dd0e0074a21ffb52cc352812a",
+      "validation": {
+        "compressed_bytes": 11567958,
+        "page_misses": 1753,
+        "first_open_metadata_bytes": 19216
+      },
+      "held": {
+        "compressed_bytes": 6671796,
+        "page_misses": 1011,
+        "first_open_metadata_bytes": 19216
+      },
+      "official": {
+        "compressed_bytes": 11677626,
+        "page_misses": 1769,
+        "first_open_metadata_bytes": 19216
+      },
+      "migration_from_id": {
+        "new_members": 64,
+        "new_payload_bytes": 422913,
+        "metadata_bytes": 19216
+      }
+    },
+    "refined": {
+      "serialized_bytes": 442242,
+      "metadata_bytes": 19216,
+      "payload_bytes": 423026,
+      "sha256": "ac538645cfac01234d7d7c8413e621c88eb7313f5b1909a27a465c107b71cf67",
+      "validation": {
+        "compressed_bytes": 9760284,
+        "page_misses": 1479,
+        "first_open_metadata_bytes": 19216
+      },
+      "held": {
+        "compressed_bytes": 5931980,
+        "page_misses": 898,
+        "first_open_metadata_bytes": 19216
+      },
+      "official": {
+        "compressed_bytes": 10218486,
+        "page_misses": 1547,
+        "first_open_metadata_bytes": 19216
+      },
+      "migration_from_spatial": {
+        "new_members": 60,
+        "new_payload_bytes": 396475,
+        "metadata_bytes": 19216
+      }
+    }
+  },
+  "updates": [
+    {
+      "layout": "id",
+      "pattern": "logical",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6530,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "logical",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6412,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "logical",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6424,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "spatial",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6199,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "spatial",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6562,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "spatial",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6546,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "scattered",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6579,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "scattered",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6545,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "scattered",
+      "changed": 1,
+      "new_members": 1,
+      "new_payload_bytes": 6531,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "logical",
+      "changed": 16,
+      "new_members": 1,
+      "new_payload_bytes": 6536,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "logical",
+      "changed": 16,
+      "new_members": 15,
+      "new_payload_bytes": 98599,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "logical",
+      "changed": 16,
+      "new_members": 16,
+      "new_payload_bytes": 105382,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "spatial",
+      "changed": 16,
+      "new_members": 10,
+      "new_payload_bytes": 65119,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "spatial",
+      "changed": 16,
+      "new_members": 1,
+      "new_payload_bytes": 6594,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "spatial",
+      "changed": 16,
+      "new_members": 4,
+      "new_payload_bytes": 26231,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "scattered",
+      "changed": 16,
+      "new_members": 15,
+      "new_payload_bytes": 98519,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "scattered",
+      "changed": 16,
+      "new_members": 14,
+      "new_payload_bytes": 92657,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "scattered",
+      "changed": 16,
+      "new_members": 15,
+      "new_payload_bytes": 98960,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "logical",
+      "changed": 64,
+      "new_members": 1,
+      "new_payload_bytes": 6577,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "logical",
+      "changed": 64,
+      "new_members": 43,
+      "new_payload_bytes": 283906,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "logical",
+      "changed": 64,
+      "new_members": 47,
+      "new_payload_bytes": 310550,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "spatial",
+      "changed": 64,
+      "new_members": 38,
+      "new_payload_bytes": 249664,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "spatial",
+      "changed": 64,
+      "new_members": 1,
+      "new_payload_bytes": 6647,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "spatial",
+      "changed": 64,
+      "new_members": 8,
+      "new_payload_bytes": 52770,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "scattered",
+      "changed": 64,
+      "new_members": 39,
+      "new_payload_bytes": 257070,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "scattered",
+      "changed": 64,
+      "new_members": 42,
+      "new_payload_bytes": 277923,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "scattered",
+      "changed": 64,
+      "new_members": 41,
+      "new_payload_bytes": 270761,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "logical",
+      "changed": 256,
+      "new_members": 4,
+      "new_payload_bytes": 26086,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "logical",
+      "changed": 256,
+      "new_members": 64,
+      "new_payload_bytes": 422836,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "logical",
+      "changed": 256,
+      "new_members": 64,
+      "new_payload_bytes": 422972,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "spatial",
+      "changed": 256,
+      "new_members": 62,
+      "new_payload_bytes": 407923,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "spatial",
+      "changed": 256,
+      "new_members": 4,
+      "new_payload_bytes": 26204,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "spatial",
+      "changed": 256,
+      "new_members": 14,
+      "new_payload_bytes": 92516,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "id",
+      "pattern": "scattered",
+      "changed": 256,
+      "new_members": 63,
+      "new_payload_bytes": 414239,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "spatial",
+      "pattern": "scattered",
+      "changed": 256,
+      "new_members": 61,
+      "new_payload_bytes": 403040,
+      "metadata_bytes": 19216
+    },
+    {
+      "layout": "refined",
+      "pattern": "scattered",
+      "changed": 256,
+      "new_members": 61,
+      "new_payload_bytes": 403114,
+      "metadata_bytes": 19216
+    }
+  ],
+  "trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6",
+  "recall": 1.0,
+  "stats": {
+    "training_before": 4151,
+    "training_after": 3761,
+    "swaps": 206,
+    "moved": 343
+  }
+}

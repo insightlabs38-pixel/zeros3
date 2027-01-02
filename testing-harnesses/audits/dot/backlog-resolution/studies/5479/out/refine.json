@@ -1,0 +1,5250 @@
+{
+  "rows": [
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          19483,
+          2299
+        ],
+        "unique_per_query": [
+          1966,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          13907,
+          1600
+        ],
+        "unique_per_query": [
+          1392,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          28453,
+          3300
+        ],
+        "unique_per_query": [
+          2884,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          20049,
+          2299
+        ],
+        "unique_per_query": [
+          1867,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          14348,
+          1600
+        ],
+        "unique_per_query": [
+          1335,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          29411,
+          3300
+        ],
+        "unique_per_query": [
+          2735,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          19483,
+          2473
+        ],
+        "unique_per_query": [
+          1966,
+          1027
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          13907,
+          1747
+        ],
+        "unique_per_query": [
+          1392,
+          728
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          28453,
+          3473
+        ],
+        "unique_per_query": [
+          2884,
+          1470
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          20049,
+          2473
+        ],
+        "unique_per_query": [
+          1867,
+          1027
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          14348,
+          1747
+        ],
+        "unique_per_query": [
+          1335,
+          728
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          29411,
+          3473
+        ],
+        "unique_per_query": [
+          2735,
+          1470
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3874,
+          "training_after": 3416,
+          "swaps": 314,
+          "moved": 540
+        },
+        {
+          "training_before": 1872,
+          "training_after": 1355,
+          "swaps": 417,
+          "moved": 754
+        }
+      ],
+      "validation": {
+        "miss": [
+          20313,
+          2478
+        ],
+        "unique_per_query": [
+          1962,
+          958
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          14579,
+          1763
+        ],
+        "unique_per_query": [
+          1387,
+          648
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          29698,
+          3504
+        ],
+        "unique_per_query": [
+          2877,
+          1360
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3874,
+          "training_after": 3416,
+          "swaps": 314,
+          "moved": 540
+        },
+        {
+          "training_before": 1872,
+          "training_after": 1355,
+          "swaps": 417,
+          "moved": 754
+        }
+      ],
+      "validation": {
+        "miss": [
+          20885,
+          2478
+        ],
+        "unique_per_query": [
+          1863,
+          958
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          15008,
+          1763
+        ],
+        "unique_per_query": [
+          1330,
+          648
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          30629,
+          3504
+        ],
+        "unique_per_query": [
+          2740,
+          1360
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3874,
+          "training_after": 3416,
+          "swaps": 314,
+          "moved": 540
+        },
+        {
+          "training_before": 1872,
+          "training_after": 1355,
+          "swaps": 417,
+          "moved": 754
+        }
+      ],
+      "validation": {
+        "miss": [
+          20313,
+          2601
+        ],
+        "unique_per_query": [
+          1962,
+          1011
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          14579,
+          1863
+        ],
+        "unique_per_query": [
+          1387,
+          718
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          29698,
+          3727
+        ],
+        "unique_per_query": [
+          2877,
+          1452
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3874,
+          "training_after": 3416,
+          "swaps": 314,
+          "moved": 540
+        },
+        {
+          "training_before": 1872,
+          "training_after": 1355,
+          "swaps": 417,
+          "moved": 754
+        }
+      ],
+      "validation": {
+        "miss": [
+          20885,
+          2601
+        ],
+        "unique_per_query": [
+          1863,
+          1011
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          15008,
+          1863
+        ],
+        "unique_per_query": [
+          1330,
+          718
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          30629,
+          3727
+        ],
+        "unique_per_query": [
+          2740,
+          1452
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3861,
+          "training_after": 3401,
+          "swaps": 318,
+          "moved": 546
+        },
+        {
+          "training_before": 1831,
+          "training_after": 1304,
+          "swaps": 421,
+          "moved": 767
+        }
+      ],
+      "validation": {
+        "miss": [
+          21556,
+          2689
+        ],
+        "unique_per_query": [
+          1958,
+          943
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          15571,
+          1947
+        ],
+        "unique_per_query": [
+          1386,
+          637
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          31454,
+          3916
+        ],
+        "unique_per_query": [
+          2874,
+          1335
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3861,
+          "training_after": 3401,
+          "swaps": 318,
+          "moved": 546
+        },
+        {
+          "training_before": 1831,
+          "training_after": 1304,
+          "swaps": 421,
+          "moved": 767
+        }
+      ],
+      "validation": {
+        "miss": [
+          22084,
+          2689
+        ],
+        "unique_per_query": [
+          1862,
+          943
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          15918,
+          1947
+        ],
+        "unique_per_query": [
+          1325,
+          637
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          32233,
+          3916
+        ],
+        "unique_per_query": [
+          2737,
+          1335
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3861,
+          "training_after": 3401,
+          "swaps": 318,
+          "moved": 546
+        },
+        {
+          "training_before": 1831,
+          "training_after": 1304,
+          "swaps": 421,
+          "moved": 767
+        }
+      ],
+      "validation": {
+        "miss": [
+          21556,
+          2767
+        ],
+        "unique_per_query": [
+          1958,
+          1007
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          15571,
+          2045
+        ],
+        "unique_per_query": [
+          1386,
+          698
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          31454,
+          4126
+        ],
+        "unique_per_query": [
+          2874,
+          1424
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3861,
+          "training_after": 3401,
+          "swaps": 318,
+          "moved": 546
+        },
+        {
+          "training_before": 1831,
+          "training_after": 1304,
+          "swaps": 421,
+          "moved": 767
+        }
+      ],
+      "validation": {
+        "miss": [
+          22084,
+          2767
+        ],
+        "unique_per_query": [
+          1862,
+          1007
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          15918,
+          2045
+        ],
+        "unique_per_query": [
+          1325,
+          698
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          32233,
+          4126
+        ],
+        "unique_per_query": [
+          2737,
+          1424
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          7262,
+          853
+        ],
+        "unique_per_query": [
+          1966,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          4918,
+          564
+        ],
+        "unique_per_query": [
+          1392,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          9823,
+          1099
+        ],
+        "unique_per_query": [
+          2884,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          7331,
+          853
+        ],
+        "unique_per_query": [
+          1867,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          5091,
+          564
+        ],
+        "unique_per_query": [
+          1335,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          9938,
+          1099
+        ],
+        "unique_per_query": [
+          2735,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          7262,
+          926
+        ],
+        "unique_per_query": [
+          1966,
+          1027
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          4918,
+          615
+        ],
+        "unique_per_query": [
+          1392,
+          728
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          9823,
+          1186
+        ],
+        "unique_per_query": [
+          2884,
+          1470
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          7331,
+          926
+        ],
+        "unique_per_query": [
+          1867,
+          1027
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          5091,
+          615
+        ],
+        "unique_per_query": [
+          1335,
+          728
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          9938,
+          1186
+        ],
+        "unique_per_query": [
+          2735,
+          1470
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3845,
+          "training_after": 3401,
+          "swaps": 316,
+          "moved": 556
+        },
+        {
+          "training_before": 1733,
+          "training_after": 1212,
+          "swaps": 423,
+          "moved": 757
+        }
+      ],
+      "validation": {
+        "miss": [
+          9179,
+          923
+        ],
+        "unique_per_query": [
+          1952,
+          902
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          6246,
+          609
+        ],
+        "unique_per_query": [
+          1381,
+          616
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          12361,
+          1199
+        ],
+        "unique_per_query": [
+          2861,
+          1278
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3845,
+          "training_after": 3401,
+          "swaps": 316,
+          "moved": 556
+        },
+        {
+          "training_before": 1733,
+          "training_after": 1212,
+          "swaps": 423,
+          "moved": 757
+        }
+      ],
+      "validation": {
+        "miss": [
+          9465,
+          923
+        ],
+        "unique_per_query": [
+          1871,
+          902
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          6459,
+          609
+        ],
+        "unique_per_query": [
+          1339,
+          616
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          12662,
+          1199
+        ],
+        "unique_per_query": [
+          2752,
+          1278
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3845,
+          "training_after": 3401,
+          "swaps": 316,
+          "moved": 556
+        },
+        {
+          "training_before": 1733,
+          "training_after": 1212,
+          "swaps": 423,
+          "moved": 757
+        }
+      ],
+      "validation": {
+        "miss": [
+          9179,
+          1011
+        ],
+        "unique_per_query": [
+          1952,
+          966
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          6246,
+          689
+        ],
+        "unique_per_query": [
+          1381,
+          682
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          12361,
+          1323
+        ],
+        "unique_per_query": [
+          2861,
+          1373
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3845,
+          "training_after": 3401,
+          "swaps": 316,
+          "moved": 556
+        },
+        {
+          "training_before": 1733,
+          "training_after": 1212,
+          "swaps": 423,
+          "moved": 757
+        }
+      ],
+      "validation": {
+        "miss": [
+          9465,
+          1011
+        ],
+        "unique_per_query": [
+          1871,
+          966
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          6459,
+          689
+        ],
+        "unique_per_query": [
+          1339,
+          682
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          12662,
+          1323
+        ],
+        "unique_per_query": [
+          2752,
+          1373
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          11038,
+          1102
+        ],
+        "unique_per_query": [
+          1934,
+          845
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          7572,
+          704
+        ],
+        "unique_per_query": [
+          1366,
+          575
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          15050,
+          1459
+        ],
+        "unique_per_query": [
+          2831,
+          1211
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          11443,
+          1102
+        ],
+        "unique_per_query": [
+          1848,
+          845
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          7921,
+          704
+        ],
+        "unique_per_query": [
+          1311,
+          575
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          15773,
+          1459
+        ],
+        "unique_per_query": [
+          2702,
+          1211
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          11038,
+          1241
+        ],
+        "unique_per_query": [
+          1934,
+          928
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          7572,
+          869
+        ],
+        "unique_per_query": [
+          1366,
+          649
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          15050,
+          1666
+        ],
+        "unique_per_query": [
+          2831,
+          1347
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          11443,
+          1241
+        ],
+        "unique_per_query": [
+          1848,
+          928
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          7921,
+          869
+        ],
+        "unique_per_query": [
+          1311,
+          649
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          15773,
+          1666
+        ],
+        "unique_per_query": [
+          2702,
+          1347
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          1378,
+          590
+        ],
+        "unique_per_query": [
+          1966,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          809,
+          392
+        ],
+        "unique_per_query": [
+          1392,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1386,
+          609
+        ],
+        "unique_per_query": [
+          2884,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          1232,
+          590
+        ],
+        "unique_per_query": [
+          1867,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          766,
+          392
+        ],
+        "unique_per_query": [
+          1335,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1297,
+          609
+        ],
+        "unique_per_query": [
+          2735,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          1378,
+          648
+        ],
+        "unique_per_query": [
+          1966,
+          1027
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          809,
+          421
+        ],
+        "unique_per_query": [
+          1392,
+          728
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1386,
+          653
+        ],
+        "unique_per_query": [
+          2884,
+          1470
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3883,
+          "training_after": 3419,
+          "swaps": 320,
+          "moved": 552
+        },
+        {
+          "training_before": 1925,
+          "training_after": 1402,
+          "swaps": 429,
+          "moved": 777
+        }
+      ],
+      "validation": {
+        "miss": [
+          1232,
+          648
+        ],
+        "unique_per_query": [
+          1867,
+          1027
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          766,
+          421
+        ],
+        "unique_per_query": [
+          1335,
+          728
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1297,
+          653
+        ],
+        "unique_per_query": [
+          2735,
+          1470
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          2563,
+          621
+        ],
+        "unique_per_query": [
+          1934,
+          845
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          1633,
+          393
+        ],
+        "unique_per_query": [
+          1366,
+          575
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          3110,
+          686
+        ],
+        "unique_per_query": [
+          2831,
+          1211
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          2451,
+          621
+        ],
+        "unique_per_query": [
+          1848,
+          845
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          1571,
+          393
+        ],
+        "unique_per_query": [
+          1311,
+          575
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          2996,
+          686
+        ],
+        "unique_per_query": [
+          2702,
+          1211
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          2563,
+          680
+        ],
+        "unique_per_query": [
+          1934,
+          928
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          1633,
+          440
+        ],
+        "unique_per_query": [
+          1366,
+          649
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          3110,
+          785
+        ],
+        "unique_per_query": [
+          2831,
+          1347
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3795,
+          "training_after": 3301,
+          "swaps": 351,
+          "moved": 609
+        },
+        {
+          "training_before": 1561,
+          "training_after": 1077,
+          "swaps": 394,
+          "moved": 718
+        }
+      ],
+      "validation": {
+        "miss": [
+          2451,
+          680
+        ],
+        "unique_per_query": [
+          1848,
+          928
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          1571,
+          440
+        ],
+        "unique_per_query": [
+          1311,
+          649
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          2996,
+          785
+        ],
+        "unique_per_query": [
+          2702,
+          1347
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 3623,
+          "training_after": 3055,
+          "swaps": 415,
+          "moved": 714
+        },
+        {
+          "training_before": 1278,
+          "training_after": 821,
+          "swaps": 383,
+          "moved": 691
+        }
+      ],
+      "validation": {
+        "miss": [
+          4351,
+          639
+        ],
+        "unique_per_query": [
+          1855,
+          748
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          2889,
+          425
+        ],
+        "unique_per_query": [
+          1304,
+          506
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          5597,
+          795
+        ],
+        "unique_per_query": [
+          2721,
+          1065
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 3623,
+          "training_after": 3055,
+          "swaps": 415,
+          "moved": 714
+        },
+        {
+          "training_before": 1278,
+          "training_after": 821,
+          "swaps": 383,
+          "moved": 691
+        }
+      ],
+      "validation": {
+        "miss": [
+          4454,
+          639
+        ],
+        "unique_per_query": [
+          1783,
+          748
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          2756,
+          425
+        ],
+        "unique_per_query": [
+          1238,
+          506
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          5677,
+          795
+        ],
+        "unique_per_query": [
+          2604,
+          1065
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 3623,
+          "training_after": 3055,
+          "swaps": 415,
+          "moved": 714
+        },
+        {
+          "training_before": 1278,
+          "training_after": 821,
+          "swaps": 383,
+          "moved": 691
+        }
+      ],
+      "validation": {
+        "miss": [
+          4351,
+          716
+        ],
+        "unique_per_query": [
+          1855,
+          827
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          2889,
+          472
+        ],
+        "unique_per_query": [
+          1304,
+          569
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          5597,
+          876
+        ],
+        "unique_per_query": [
+          2721,
+          1162
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 3623,
+          "training_after": 3055,
+          "swaps": 415,
+          "moved": 714
+        },
+        {
+          "training_before": 1278,
+          "training_after": 821,
+          "swaps": 383,
+          "moved": 691
+        }
+      ],
+      "validation": {
+        "miss": [
+          4454,
+          716
+        ],
+        "unique_per_query": [
+          1783,
+          827
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "held": {
+        "miss": [
+          2756,
+          472
+        ],
+        "unique_per_query": [
+          1238,
+          569
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          5677,
+          876
+        ],
+        "unique_per_query": [
+          2604,
+          1162
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          31118,
+          5104
+        ],
+        "unique_per_query": [
+          2104,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          22438,
+          3642
+        ],
+        "unique_per_query": [
+          1525,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          46209,
+          7594
+        ],
+        "unique_per_query": [
+          3128,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          31624,
+          5104
+        ],
+        "unique_per_query": [
+          1982,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          22819,
+          3642
+        ],
+        "unique_per_query": [
+          1437,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          46973,
+          7594
+        ],
+        "unique_per_query": [
+          2930,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          31118,
+          5316
+        ],
+        "unique_per_query": [
+          2104,
+          1367
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          22438,
+          3827
+        ],
+        "unique_per_query": [
+          1525,
+          944
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          46209,
+          7938
+        ],
+        "unique_per_query": [
+          3128,
+          1962
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          31624,
+          5316
+        ],
+        "unique_per_query": [
+          1982,
+          1367
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          22819,
+          3827
+        ],
+        "unique_per_query": [
+          1437,
+          944
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          46973,
+          7938
+        ],
+        "unique_per_query": [
+          2930,
+          1962
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4143,
+          "training_after": 3743,
+          "swaps": 221,
+          "moved": 375
+        },
+        {
+          "training_before": 2511,
+          "training_after": 1985,
+          "swaps": 429,
+          "moved": 789
+        }
+      ],
+      "validation": {
+        "miss": [
+          32326,
+          5396
+        ],
+        "unique_per_query": [
+          2104,
+          1293
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          23415,
+          3888
+        ],
+        "unique_per_query": [
+          1525,
+          890
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          47914,
+          7963
+        ],
+        "unique_per_query": [
+          3123,
+          1861
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4143,
+          "training_after": 3743,
+          "swaps": 221,
+          "moved": 375
+        },
+        {
+          "training_before": 2511,
+          "training_after": 1985,
+          "swaps": 429,
+          "moved": 789
+        }
+      ],
+      "validation": {
+        "miss": [
+          32862,
+          5396
+        ],
+        "unique_per_query": [
+          1990,
+          1293
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          23770,
+          3888
+        ],
+        "unique_per_query": [
+          1421,
+          890
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          48549,
+          7963
+        ],
+        "unique_per_query": [
+          2906,
+          1861
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4143,
+          "training_after": 3743,
+          "swaps": 221,
+          "moved": 375
+        },
+        {
+          "training_before": 2511,
+          "training_after": 1985,
+          "swaps": 429,
+          "moved": 789
+        }
+      ],
+      "validation": {
+        "miss": [
+          32326,
+          5609
+        ],
+        "unique_per_query": [
+          2104,
+          1335
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          23415,
+          4035
+        ],
+        "unique_per_query": [
+          1525,
+          951
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          47914,
+          8249
+        ],
+        "unique_per_query": [
+          3123,
+          1934
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.25,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4143,
+          "training_after": 3743,
+          "swaps": 221,
+          "moved": 375
+        },
+        {
+          "training_before": 2511,
+          "training_after": 1985,
+          "swaps": 429,
+          "moved": 789
+        }
+      ],
+      "validation": {
+        "miss": [
+          32862,
+          5609
+        ],
+        "unique_per_query": [
+          1990,
+          1335
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          23770,
+          4035
+        ],
+        "unique_per_query": [
+          1421,
+          951
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          48549,
+          8249
+        ],
+        "unique_per_query": [
+          2906,
+          1934
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4139,
+          "training_after": 3739,
+          "swaps": 201,
+          "moved": 337
+        },
+        {
+          "training_before": 2470,
+          "training_after": 1924,
+          "swaps": 447,
+          "moved": 811
+        }
+      ],
+      "validation": {
+        "miss": [
+          34118,
+          5741
+        ],
+        "unique_per_query": [
+          2104,
+          1278
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          24773,
+          4218
+        ],
+        "unique_per_query": [
+          1521,
+          880
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          50494,
+          8581
+        ],
+        "unique_per_query": [
+          3117,
+          1844
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4139,
+          "training_after": 3739,
+          "swaps": 201,
+          "moved": 337
+        },
+        {
+          "training_before": 2470,
+          "training_after": 1924,
+          "swaps": 447,
+          "moved": 811
+        }
+      ],
+      "validation": {
+        "miss": [
+          34543,
+          5741
+        ],
+        "unique_per_query": [
+          1988,
+          1278
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          25082,
+          4218
+        ],
+        "unique_per_query": [
+          1430,
+          880
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          51025,
+          8581
+        ],
+        "unique_per_query": [
+          2918,
+          1844
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4139,
+          "training_after": 3739,
+          "swaps": 201,
+          "moved": 337
+        },
+        {
+          "training_before": 2470,
+          "training_after": 1924,
+          "swaps": 447,
+          "moved": 811
+        }
+      ],
+      "validation": {
+        "miss": [
+          34118,
+          5885
+        ],
+        "unique_per_query": [
+          2104,
+          1309
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          24773,
+          4276
+        ],
+        "unique_per_query": [
+          1521,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          50494,
+          8860
+        ],
+        "unique_per_query": [
+          3117,
+          1912
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "share": 0.5,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4139,
+          "training_after": 3739,
+          "swaps": 201,
+          "moved": 337
+        },
+        {
+          "training_before": 2470,
+          "training_after": 1924,
+          "swaps": 447,
+          "moved": 811
+        }
+      ],
+      "validation": {
+        "miss": [
+          34543,
+          5885
+        ],
+        "unique_per_query": [
+          1988,
+          1309
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          25082,
+          4276
+        ],
+        "unique_per_query": [
+          1430,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          51025,
+          8860
+        ],
+        "unique_per_query": [
+          2918,
+          1912
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          13044,
+          1435
+        ],
+        "unique_per_query": [
+          2104,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          8972,
+          974
+        ],
+        "unique_per_query": [
+          1525,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          18135,
+          1896
+        ],
+        "unique_per_query": [
+          3128,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          13030,
+          1435
+        ],
+        "unique_per_query": [
+          1982,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          8916,
+          974
+        ],
+        "unique_per_query": [
+          1437,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          18210,
+          1896
+        ],
+        "unique_per_query": [
+          2930,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          13044,
+          1628
+        ],
+        "unique_per_query": [
+          2104,
+          1367
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          8972,
+          1036
+        ],
+        "unique_per_query": [
+          1525,
+          944
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          18135,
+          2060
+        ],
+        "unique_per_query": [
+          3128,
+          1962
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          13030,
+          1628
+        ],
+        "unique_per_query": [
+          1982,
+          1367
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          8916,
+          1036
+        ],
+        "unique_per_query": [
+          1437,
+          944
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          18210,
+          2060
+        ],
+        "unique_per_query": [
+          2930,
+          1962
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4132,
+          "training_after": 3744,
+          "swaps": 194,
+          "moved": 331
+        },
+        {
+          "training_before": 2394,
+          "training_after": 1835,
+          "swaps": 460,
+          "moved": 835
+        }
+      ],
+      "validation": {
+        "miss": [
+          15990,
+          1761
+        ],
+        "unique_per_query": [
+          2103,
+          1232
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          11179,
+          1200
+        ],
+        "unique_per_query": [
+          1519,
+          861
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          22234,
+          2438
+        ],
+        "unique_per_query": [
+          3111,
+          1811
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4132,
+          "training_after": 3744,
+          "swaps": 194,
+          "moved": 331
+        },
+        {
+          "training_before": 2394,
+          "training_after": 1835,
+          "swaps": 460,
+          "moved": 835
+        }
+      ],
+      "validation": {
+        "miss": [
+          16320,
+          1761
+        ],
+        "unique_per_query": [
+          1989,
+          1232
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          11350,
+          1200
+        ],
+        "unique_per_query": [
+          1433,
+          861
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          22454,
+          2438
+        ],
+        "unique_per_query": [
+          2931,
+          1811
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4132,
+          "training_after": 3744,
+          "swaps": 194,
+          "moved": 331
+        },
+        {
+          "training_before": 2394,
+          "training_after": 1835,
+          "swaps": 460,
+          "moved": 835
+        }
+      ],
+      "validation": {
+        "miss": [
+          15990,
+          2007
+        ],
+        "unique_per_query": [
+          2103,
+          1305
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          11179,
+          1299
+        ],
+        "unique_per_query": [
+          1519,
+          906
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          22234,
+          2633
+        ],
+        "unique_per_query": [
+          3111,
+          1881
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.25,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4132,
+          "training_after": 3744,
+          "swaps": 194,
+          "moved": 331
+        },
+        {
+          "training_before": 2394,
+          "training_after": 1835,
+          "swaps": 460,
+          "moved": 835
+        }
+      ],
+      "validation": {
+        "miss": [
+          16320,
+          2007
+        ],
+        "unique_per_query": [
+          1989,
+          1305
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          11350,
+          1299
+        ],
+        "unique_per_query": [
+          1433,
+          906
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          22454,
+          2633
+        ],
+        "unique_per_query": [
+          2931,
+          1881
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          18878,
+          2326
+        ],
+        "unique_per_query": [
+          2096,
+          1176
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          13193,
+          1593
+        ],
+        "unique_per_query": [
+          1510,
+          820
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          26353,
+          3214
+        ],
+        "unique_per_query": [
+          3098,
+          1712
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          19193,
+          2326
+        ],
+        "unique_per_query": [
+          1973,
+          1176
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          13394,
+          1593
+        ],
+        "unique_per_query": [
+          1416,
+          820
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          26832,
+          3214
+        ],
+        "unique_per_query": [
+          2902,
+          1712
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          18878,
+          2558
+        ],
+        "unique_per_query": [
+          2096,
+          1257
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          13193,
+          1727
+        ],
+        "unique_per_query": [
+          1510,
+          862
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          26353,
+          3577
+        ],
+        "unique_per_query": [
+          3098,
+          1812
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "share": 0.5,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          19193,
+          2558
+        ],
+        "unique_per_query": [
+          1973,
+          1257
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          13394,
+          1727
+        ],
+        "unique_per_query": [
+          1416,
+          862
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          26832,
+          3577
+        ],
+        "unique_per_query": [
+          2902,
+          1812
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          1753,
+          849
+        ],
+        "unique_per_query": [
+          2104,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          1011,
+          520
+        ],
+        "unique_per_query": [
+          1525,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1769,
+          836
+        ],
+        "unique_per_query": [
+          3128,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          1479,
+          849
+        ],
+        "unique_per_query": [
+          1982,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          898,
+          520
+        ],
+        "unique_per_query": [
+          1437,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1547,
+          836
+        ],
+        "unique_per_query": [
+          2930,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          1753,
+          889
+        ],
+        "unique_per_query": [
+          2104,
+          1367
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          1011,
+          538
+        ],
+        "unique_per_query": [
+          1525,
+          944
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1769,
+          849
+        ],
+        "unique_per_query": [
+          3128,
+          1962
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4151,
+          "training_after": 3761,
+          "swaps": 206,
+          "moved": 343
+        },
+        {
+          "training_before": 2556,
+          "training_after": 2029,
+          "swaps": 429,
+          "moved": 787
+        }
+      ],
+      "validation": {
+        "miss": [
+          1479,
+          889
+        ],
+        "unique_per_query": [
+          1982,
+          1367
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          898,
+          538
+        ],
+        "unique_per_query": [
+          1437,
+          944
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1547,
+          849
+        ],
+        "unique_per_query": [
+          2930,
+          1962
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          4576,
+          910
+        ],
+        "unique_per_query": [
+          2096,
+          1176
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          2882,
+          565
+        ],
+        "unique_per_query": [
+          1510,
+          820
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          5655,
+          1030
+        ],
+        "unique_per_query": [
+          3098,
+          1712
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          4293,
+          910
+        ],
+        "unique_per_query": [
+          1973,
+          1176
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          2702,
+          565
+        ],
+        "unique_per_query": [
+          1416,
+          820
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          5288,
+          1030
+        ],
+        "unique_per_query": [
+          2902,
+          1712
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          4576,
+          978
+        ],
+        "unique_per_query": [
+          2096,
+          1257
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          2882,
+          608
+        ],
+        "unique_per_query": [
+          1510,
+          862
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          5655,
+          1087
+        ],
+        "unique_per_query": [
+          3098,
+          1812
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.25,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4115,
+          "training_after": 3705,
+          "swaps": 219,
+          "moved": 358
+        },
+        {
+          "training_before": 2263,
+          "training_after": 1711,
+          "swaps": 452,
+          "moved": 815
+        }
+      ],
+      "validation": {
+        "miss": [
+          4293,
+          978
+        ],
+        "unique_per_query": [
+          1973,
+          1257
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          2702,
+          608
+        ],
+        "unique_per_query": [
+          1416,
+          862
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          5288,
+          1087
+        ],
+        "unique_per_query": [
+          2902,
+          1812
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 0,
+      "stats": [
+        {
+          "training_before": 4048,
+          "training_after": 3570,
+          "swaps": 263,
+          "moved": 444
+        },
+        {
+          "training_before": 1973,
+          "training_after": 1409,
+          "swaps": 458,
+          "moved": 817
+        }
+      ],
+      "validation": {
+        "miss": [
+          7874,
+          1007
+        ],
+        "unique_per_query": [
+          2065,
+          1058
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          5231,
+          644
+        ],
+        "unique_per_query": [
+          1482,
+          727
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          10330,
+          1324
+        ],
+        "unique_per_query": [
+          3053,
+          1537
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 1,
+      "stats": [
+        {
+          "training_before": 4048,
+          "training_after": 3570,
+          "swaps": 263,
+          "moved": 444
+        },
+        {
+          "training_before": 1973,
+          "training_after": 1409,
+          "swaps": 458,
+          "moved": 817
+        }
+      ],
+      "validation": {
+        "miss": [
+          7985,
+          1007
+        ],
+        "unique_per_query": [
+          1948,
+          1058
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          5175,
+          644
+        ],
+        "unique_per_query": [
+          1381,
+          727
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          10232,
+          1324
+        ],
+        "unique_per_query": [
+          2841,
+          1537
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 2,
+      "stats": [
+        {
+          "training_before": 4048,
+          "training_after": 3570,
+          "swaps": 263,
+          "moved": 444
+        },
+        {
+          "training_before": 1973,
+          "training_after": 1409,
+          "swaps": 458,
+          "moved": 817
+        }
+      ],
+      "validation": {
+        "miss": [
+          7874,
+          1178
+        ],
+        "unique_per_query": [
+          2065,
+          1174
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          5231,
+          719
+        ],
+        "unique_per_query": [
+          1482,
+          787
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          10330,
+          1454
+        ],
+        "unique_per_query": [
+          3053,
+          1658
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "share": 0.5,
+      "refine_mask": 3,
+      "stats": [
+        {
+          "training_before": 4048,
+          "training_after": 3570,
+          "swaps": 263,
+          "moved": 444
+        },
+        {
+          "training_before": 1973,
+          "training_after": 1409,
+          "swaps": 458,
+          "moved": 817
+        }
+      ],
+      "validation": {
+        "miss": [
+          7985,
+          1178
+        ],
+        "unique_per_query": [
+          1948,
+          1174
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "held": {
+        "miss": [
+          5175,
+          719
+        ],
+        "unique_per_query": [
+          1381,
+          787
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          10232,
+          1454
+        ],
+        "unique_per_query": [
+          2841,
+          1658
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      }
+    }
+  ],
+  "selected": [
+    {
+      "steps": 64,
+      "budget": 256,
+      "control": {
+        "steps": 64,
+        "budget": 256,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 3883,
+            "training_after": 3419,
+            "swaps": 320,
+            "moved": 552
+          },
+          {
+            "training_before": 1925,
+            "training_after": 1402,
+            "swaps": 429,
+            "moved": 777
+          }
+        ],
+        "validation": {
+          "miss": [
+            19483,
+            2299
+          ],
+          "unique_per_query": [
+            1966,
+            975
+          ],
+          "access": [
+            29739,
+            4096
+          ]
+        },
+        "held": {
+          "miss": [
+            13907,
+            1600
+          ],
+          "unique_per_query": [
+            1392,
+            664
+          ],
+          "access": [
+            21638,
+            3072
+          ]
+        },
+        "official": {
+          "miss": [
+            28453,
+            3300
+          ],
+          "unique_per_query": [
+            2884,
+            1384
+          ],
+          "access": [
+            44519,
+            6400
+          ]
+        }
+      },
+      "selected": {
+        "steps": 64,
+        "budget": 256,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 3883,
+            "training_after": 3419,
+            "swaps": 320,
+            "moved": 552
+          },
+          {
+            "training_before": 1925,
+            "training_after": 1402,
+            "swaps": 429,
+            "moved": 777
+          }
+        ],
+        "validation": {
+          "miss": [
+            19483,
+            2299
+          ],
+          "unique_per_query": [
+            1966,
+            975
+          ],
+          "access": [
+            29739,
+            4096
+          ]
+        },
+        "held": {
+          "miss": [
+            13907,
+            1600
+          ],
+          "unique_per_query": [
+            1392,
+            664
+          ],
+          "access": [
+            21638,
+            3072
+          ]
+        },
+        "official": {
+          "miss": [
+            28453,
+            3300
+          ],
+          "unique_per_query": [
+            2884,
+            1384
+          ],
+          "access": [
+            44519,
+            6400
+          ]
+        }
+      },
+      "recall": 0.9990000000000001,
+      "official_trace": "9ccb3d4ee2d4e2e1567167fe847ea4928ba8c4d9f9796bddadb3c533102b9c80"
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "control": {
+        "steps": 64,
+        "budget": 1024,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 3883,
+            "training_after": 3419,
+            "swaps": 320,
+            "moved": 552
+          },
+          {
+            "training_before": 1925,
+            "training_after": 1402,
+            "swaps": 429,
+            "moved": 777
+          }
+        ],
+        "validation": {
+          "miss": [
+            7262,
+            853
+          ],
+          "unique_per_query": [
+            1966,
+            975
+          ],
+          "access": [
+            29739,
+            4096
+          ]
+        },
+        "held": {
+          "miss": [
+            4918,
+            564
+          ],
+          "unique_per_query": [
+            1392,
+            664
+          ],
+          "access": [
+            21638,
+            3072
+          ]
+        },
+        "official": {
+          "miss": [
+            9823,
+            1099
+          ],
+          "unique_per_query": [
+            2884,
+            1384
+          ],
+          "access": [
+            44519,
+            6400
+          ]
+        }
+      },
+      "selected": {
+        "steps": 64,
+        "budget": 1024,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 3883,
+            "training_after": 3419,
+            "swaps": 320,
+            "moved": 552
+          },
+          {
+            "training_before": 1925,
+            "training_after": 1402,
+            "swaps": 429,
+            "moved": 777
+          }
+        ],
+        "validation": {
+          "miss": [
+            7262,
+            853
+          ],
+          "unique_per_query": [
+            1966,
+            975
+          ],
+          "access": [
+            29739,
+            4096
+          ]
+        },
+        "held": {
+          "miss": [
+            4918,
+            564
+          ],
+          "unique_per_query": [
+            1392,
+            664
+          ],
+          "access": [
+            21638,
+            3072
+          ]
+        },
+        "official": {
+          "miss": [
+            9823,
+            1099
+          ],
+          "unique_per_query": [
+            2884,
+            1384
+          ],
+          "access": [
+            44519,
+            6400
+          ]
+        }
+      },
+      "recall": 0.9990000000000001,
+      "official_trace": "9ccb3d4ee2d4e2e1567167fe847ea4928ba8c4d9f9796bddadb3c533102b9c80"
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "control": {
+        "steps": 64,
+        "budget": 2048,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 3883,
+            "training_after": 3419,
+            "swaps": 320,
+            "moved": 552
+          },
+          {
+            "training_before": 1925,
+            "training_after": 1402,
+            "swaps": 429,
+            "moved": 777
+          }
+        ],
+        "validation": {
+          "miss": [
+            1378,
+            590
+          ],
+          "unique_per_query": [
+            1966,
+            975
+          ],
+          "access": [
+            29739,
+            4096
+          ]
+        },
+        "held": {
+          "miss": [
+            809,
+            392
+          ],
+          "unique_per_query": [
+            1392,
+            664
+          ],
+          "access": [
+            21638,
+            3072
+          ]
+        },
+        "official": {
+          "miss": [
+            1386,
+            609
+          ],
+          "unique_per_query": [
+            2884,
+            1384
+          ],
+          "access": [
+            44519,
+            6400
+          ]
+        }
+      },
+      "selected": {
+        "steps": 64,
+        "budget": 2048,
+        "share": 0,
+        "refine_mask": 1,
+        "stats": [
+          {
+            "training_before": 3883,
+            "training_after": 3419,
+            "swaps": 320,
+            "moved": 552
+          },
+          {
+            "training_before": 1925,
+            "training_after": 1402,
+            "swaps": 429,
+            "moved": 777
+          }
+        ],
+        "validation": {
+          "miss": [
+            1232,
+            590
+          ],
+          "unique_per_query": [
+            1867,
+            975
+          ],
+          "access": [
+            29739,
+            4096
+          ]
+        },
+        "held": {
+          "miss": [
+            766,
+            392
+          ],
+          "unique_per_query": [
+            1335,
+            664
+          ],
+          "access": [
+            21638,
+            3072
+          ]
+        },
+        "official": {
+          "miss": [
+            1297,
+            609
+          ],
+          "unique_per_query": [
+            2735,
+            1384
+          ],
+          "access": [
+            44519,
+            6400
+          ]
+        }
+      },
+      "recall": 0.9990000000000001,
+      "official_trace": "9ccb3d4ee2d4e2e1567167fe847ea4928ba8c4d9f9796bddadb3c533102b9c80"
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "control": {
+        "steps": 128,
+        "budget": 256,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 4151,
+            "training_after": 3761,
+            "swaps": 206,
+            "moved": 343
+          },
+          {
+            "training_before": 2556,
+            "training_after": 2029,
+            "swaps": 429,
+            "moved": 787
+          }
+        ],
+        "validation": {
+          "miss": [
+            31118,
+            5104
+          ],
+          "unique_per_query": [
+            2104,
+            1308
+          ],
+          "access": [
+            45740,
+            8192
+          ]
+        },
+        "held": {
+          "miss": [
+            22438,
+            3642
+          ],
+          "unique_per_query": [
+            1525,
+            914
+          ],
+          "access": [
+            33428,
+            6144
+          ]
+        },
+        "official": {
+          "miss": [
+            46209,
+            7594
+          ],
+          "unique_per_query": [
+            3128,
+            1890
+          ],
+          "access": [
+            68836,
+            12800
+          ]
+        }
+      },
+      "selected": {
+        "steps": 128,
+        "budget": 256,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 4151,
+            "training_after": 3761,
+            "swaps": 206,
+            "moved": 343
+          },
+          {
+            "training_before": 2556,
+            "training_after": 2029,
+            "swaps": 429,
+            "moved": 787
+          }
+        ],
+        "validation": {
+          "miss": [
+            31118,
+            5104
+          ],
+          "unique_per_query": [
+            2104,
+            1308
+          ],
+          "access": [
+            45740,
+            8192
+          ]
+        },
+        "held": {
+          "miss": [
+            22438,
+            3642
+          ],
+          "unique_per_query": [
+            1525,
+            914
+          ],
+          "access": [
+            33428,
+            6144
+          ]
+        },
+        "official": {
+          "miss": [
+            46209,
+            7594
+          ],
+          "unique_per_query": [
+            3128,
+            1890
+          ],
+          "access": [
+            68836,
+            12800
+          ]
+        }
+      },
+      "recall": 1.0,
+      "official_trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6"
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "control": {
+        "steps": 128,
+        "budget": 1024,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 4151,
+            "training_after": 3761,
+            "swaps": 206,
+            "moved": 343
+          },
+          {
+            "training_before": 2556,
+            "training_after": 2029,
+            "swaps": 429,
+            "moved": 787
+          }
+        ],
+        "validation": {
+          "miss": [
+            13044,
+            1435
+          ],
+          "unique_per_query": [
+            2104,
+            1308
+          ],
+          "access": [
+            45740,
+            8192
+          ]
+        },
+        "held": {
+          "miss": [
+            8972,
+            974
+          ],
+          "unique_per_query": [
+            1525,
+            914
+          ],
+          "access": [
+            33428,
+            6144
+          ]
+        },
+        "official": {
+          "miss": [
+            18135,
+            1896
+          ],
+          "unique_per_query": [
+            3128,
+            1890
+          ],
+          "access": [
+            68836,
+            12800
+          ]
+        }
+      },
+      "selected": {
+        "steps": 128,
+        "budget": 1024,
+        "share": 0,
+        "refine_mask": 1,
+        "stats": [
+          {
+            "training_before": 4151,
+            "training_after": 3761,
+            "swaps": 206,
+            "moved": 343
+          },
+          {
+            "training_before": 2556,
+            "training_after": 2029,
+            "swaps": 429,
+            "moved": 787
+          }
+        ],
+        "validation": {
+          "miss": [
+            13030,
+            1435
+          ],
+          "unique_per_query": [
+            1982,
+            1308
+          ],
+          "access": [
+            45740,
+            8192
+          ]
+        },
+        "held": {
+          "miss": [
+            8916,
+            974
+          ],
+          "unique_per_query": [
+            1437,
+            914
+          ],
+          "access": [
+            33428,
+            6144
+          ]
+        },
+        "official": {
+          "miss": [
+            18210,
+            1896
+          ],
+          "unique_per_query": [
+            2930,
+            1890
+          ],
+          "access": [
+            68836,
+            12800
+          ]
+        }
+      },
+      "recall": 1.0,
+      "official_trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6"
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "control": {
+        "steps": 128,
+        "budget": 2048,
+        "share": 0,
+        "refine_mask": 0,
+        "stats": [
+          {
+            "training_before": 4151,
+            "training_after": 3761,
+            "swaps": 206,
+            "moved": 343
+          },
+          {
+            "training_before": 2556,
+            "training_after": 2029,
+            "swaps": 429,
+            "moved": 787
+          }
+        ],
+        "validation": {
+          "miss": [
+            1753,
+            849
+          ],
+          "unique_per_query": [
+            2104,
+            1308
+          ],
+          "access": [
+            45740,
+            8192
+          ]
+        },
+        "held": {
+          "miss": [
+            1011,
+            520
+          ],
+          "unique_per_query": [
+            1525,
+            914
+          ],
+          "access": [
+            33428,
+            6144
+          ]
+        },
+        "official": {
+          "miss": [
+            1769,
+            836
+          ],
+          "unique_per_query": [
+            3128,
+            1890
+          ],
+          "access": [
+            68836,
+            12800
+          ]
+        }
+      },
+      "selected": {
+        "steps": 128,
+        "budget": 2048,
+        "share": 0,
+        "refine_mask": 1,
+        "stats": [
+          {
+            "training_before": 4151,
+            "training_after": 3761,
+            "swaps": 206,
+            "moved": 343
+          },
+          {
+            "training_before": 2556,
+            "training_after": 2029,
+            "swaps": 429,
+            "moved": 787
+          }
+        ],
+        "validation": {
+          "miss": [
+            1479,
+            849
+          ],
+          "unique_per_query": [
+            1982,
+            1308
+          ],
+          "access": [
+            45740,
+            8192
+          ]
+        },
+        "held": {
+          "miss": [
+            898,
+            520
+          ],
+          "unique_per_query": [
+            1437,
+            914
+          ],
+          "access": [
+            33428,
+            6144
+          ]
+        },
+        "official": {
+          "miss": [
+            1547,
+            836
+          ],
+          "unique_per_query": [
+            2930,
+            1890
+          ],
+          "access": [
+            68836,
+            12800
+          ]
+        }
+      },
+      "recall": 1.0,
+      "official_trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6"
+    }
+  ]
+}
