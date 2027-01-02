@@ -8055,3 +8055,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual06:24 verifiedf27f90f395dcd516d9da63081087b8e7c8aa8df0 tree0bdbfb0e4b2d2ed1925dacf1a143c793a1a1c28d raw38/38+live,33 changed plus5 identical, exact identity/parent. Accepted1099. 5511 terminal setup failure missing fixture env; same-engine5520 corrected plus actual shared tail prepared. 5519 external aggregate reference terminal0.
 
 - 06:25 UTC: accepted1099 verified f27f90f3 raw38/38+live and user/Activity notified. 5511 stage built, test setup fixture env wrong (exit1), preserve original; same-patch5520 corrected source and shared-reader rollover proof. 5519 external exact range analytics actual0. Catalog0625 replaces5511 with5520 (6 native active). No new count. 
+
+- Actual06:27 verified34ba0acc536ddd805c8289a4397e97e6f10b2c39 treeaa391c07ae1fa42752925366d11e9900d50dbe1f raw22/22+live, identity/parent exact. 5520 queued. 5512 actual normal PASS all original48 source + nullable and five shared key/alias shapes, race ongoing. 5521 actual external indexed range crossover terminal0. Count1099.
+
+- 06:29 UTC: 5521 external exact indexed temporal crossover terminal0, 5522 native root-bound degree timeline source prepared. Catalog0629 adds5522 (7 native active). 0625 verified22/22+live,5520 exact same active-group corrected queued;5512 actual normal all48 original+nullable and five shared-key/alias cases0, race ongoing. Accepted1099 unchanged.
