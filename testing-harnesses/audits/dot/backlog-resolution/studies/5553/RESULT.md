@@ -1,0 +1,2 @@
+# Native persistence test setup failure
+Stock owner and exact test built; initial runner exported ZS_ROAD5543 while copied native reference test reads ZS_ROAD5553. Zero fixture paths, test exited before any graph/index code. Original exact source and receipt preserved. 5557 corrects only environment variable in independent runner, same test source/engine/fixtures/controls, no production claim or acceptance.

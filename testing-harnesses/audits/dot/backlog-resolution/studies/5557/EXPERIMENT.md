@@ -1,0 +1,2 @@
+# Same native persisted landmark reference, runner-only fixture correction
+5553 initial test reached fixture enumeration with an empty environment; native test expected ZS_ROAD5553 but runner copied prior ZS_ROAD5543. Correct only runner binding, use exact unchanged 5553 test source and stock DF263, exact prior road subsets. All native atomic index/receipt/full pages/caches/stale/reopen/deep controls unchanged. No native patch or result before actual execution.
