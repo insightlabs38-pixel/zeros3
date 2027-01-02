@@ -8161,3 +8161,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual08:24 verified2098f8111a661a20fd821ab46fd7836e982a970a tree130aeda4a9767a0ec05c56ee7e37547dee86f487 raw30/30+live,30 changed, exact identity/parent. Count1106. 5560 queued behind5558, native single lock.
 
 - 08:25 UTC:5558 canonical adjacency native terminal0, fresh reuse small held. 5562 native place-block full-history reference source prepared, catalog0825 removes terminal5558 and adds5562 behind current5560. 0822 verified30/30+live accepted1106, no cumulative.
+
+- Actual08:27 verified70e1bbeefb611f3cf5e95df7b8d5306bfa6d3d6b treef8366fda0e9c06740597f5261a14312e2e1fea15 raw12/12+live,12 changed, exact identity/parent. Count1106. 5560 actual terminal0; 5562 queued.
+
+- 08:28 UTC:5560 path witness actual native terminal0, 5563 shared-dictionary batch path proof and bounded zlib reference prepared. Catalog0828 replaces terminal5560 with5563 behind current5562. 0825 verified12/12+live1106. No cumulative.
