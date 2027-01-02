@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5530/rolling.py", line 53, in <module>
+    vs=sorted(r['v'] for r in rows);ts=sorted(r['t'] for r in rows);lo=vs[len(vs)*hpct//1000];hi=ts[len(ts)*cpct//1000]
+                                                                                                 ~~^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range

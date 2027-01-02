@@ -1,0 +1,1 @@
+From campaign root with the pinned fixture archive restored: `python studies/5529/rolling.py > studies/5529/out/rolling.txt`. Verify input SHA-256; only aggregate receipts are output. No native engine edits.
