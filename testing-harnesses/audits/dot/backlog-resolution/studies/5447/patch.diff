@@ -1,0 +1,84 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -228477,11 +228477,15 @@
+ // were used meanwhile. A record is its length, its key, the facts, and eight bytes of the SHA-256 of these; it needs no
+ // other care, since what is damaged or missing is made again.
+ type factsLog struct {
+-	mu    sync.Mutex
+-	ready bool
+-	gen   [2]factsGen // the newer first
++	mu        sync.Mutex
++	ready     bool
++	gen       [2]factsGen         // the newer first
++	access    uint64              // local request clock, no format change
++	olderSeen map[factsKey]uint64 // bounded promotion history for the older file
+ }
+ 
++const factsPromotionEntries = 8192
++
+ type (
+ 	factsKey [16]byte
+ 	factsGen struct {
+@@ -228541,6 +228545,12 @@
+ 	l.mu.Lock()
+ 	defer l.mu.Unlock()
+ 	l.open(s)
++	if !s.sharedOpen {
++		if l.access++; l.access == 0 {
++			l.access = 1
++			l.olderSeen = nil
++		}
++	}
+ 	for i := range l.gen {
+ 		x, ok := l.gen[i].at[k]
+ 		if !ok {
+@@ -228555,14 +228565,30 @@
+ 			delete(l.gen[i].at, k)
+ 			continue
+ 		}
+-		if i == 1 {
+-			l.add(s, k, b[:x[1]])
++		if i == 1 && !s.sharedOpen {
++			l.promoteOld(s, k, b[:x[1]])
+ 		}
+ 		return b[:x[1]]
+ 	}
+ 	return nil
+ }
+ 
++// A single scan of the older file need not append each payload again.
++// Promote a recently repeated old hit; bound auxiliary metadata and retain
++// stock promotion when that bound cannot track a new key. Held: mu.
++func (l *factsLog) promoteOld(s *Store, k factsKey, b []byte) {
++	last, seen := l.olderSeen[k]
++	if seen && l.access-last <= uint64(max(1, len(l.gen[0].at))) || !seen && len(l.olderSeen) >= factsPromotionEntries {
++		delete(l.olderSeen, k)
++		l.add(s, k, b)
++		return
++	}
++	if l.olderSeen == nil {
++		l.olderSeen = map[factsKey]uint64{}
++	}
++	l.olderSeen[k] = l.access
++}
++
+ func (l *factsLog) put(s *Store, k factsKey, f *colFacts) { l.putRaw(s, k, f.encode()) }
+ 
+ func (l *factsLog) putRaw(s *Store, k factsKey, b []byte) {
+@@ -228587,6 +228613,7 @@
+ 		}
+ 		l.gen[1] = *g
+ 		*g = factsGen{at: map[factsKey][2]int64{}}
++		l.olderSeen = nil
+ 	}
+ 	if g.f == nil {
+ 		os.Mkdir(filepath.Join(s.root, rgPlanCacheDir), 0o755)
+@@ -228617,6 +228644,8 @@
+ 		l.gen[i] = factsGen{}
+ 	}
+ 	l.ready = false
++	l.olderSeen = nil
++	l.access = 0
+ }
+ 
+ // factsKeyOf names a column chunk by the chunks that hold its bytes, and by what else its facts depend on. false: it has no such name.
