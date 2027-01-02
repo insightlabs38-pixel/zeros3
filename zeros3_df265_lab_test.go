@@ -39,6 +39,10 @@ func TestDF265Lab(t *testing.T) {
 		from[n] = x
 	}
 	n, _ := strconv.Atoi(os.Getenv("MW_N"))
+	for _, v := range strings.Fields(os.Getenv("MW_ORDER")) { // an order of variables, from 1
+		k, _ := strconv.Atoi(v)
+		mwOrder = append(mwOrder, k-1)
+	}
 	memory, _ := strconv.ParseInt(os.Getenv("MW_MEMORY"), 10, 64)
 	raw, err := os.ReadFile(os.Getenv("MW_QUERIES"))
 	mustOK(t, err)

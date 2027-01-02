@@ -381215,10 +381215,10 @@ func (b *sqlBinder) explain(out *strings.Builder, r *sqlRel, depth int) {
 			}
 			fmt.Fprintf(out, "; #%d = %s(%s)", r.out[len(r.exprs)+i], a.op, arg)
 		}
-	case "walk", "hop", "steps":
-		b.explainGraph(out, r)
 	case "meet":
 		b.explainMeet(out, r)
+	case "walk", "hop", "steps":
+		b.explainGraph(out, r)
 	case "join":
 		fmt.Fprintf(out, " %s", r.kind)
 		for i, e := range r.eq {
@@ -403291,6 +403291,7 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 // Variables for tests and the lab.
 var (
 	mwForce    = 0              // 1: never, 2: wherever it can be done
+	mwOrder    []int            // of variables, if it is for so many
 	mwBatch    = 1024           // values of a step at once
 	mwMemoMost = 1 << 18        // parts that are kept of one step
 	mwLong     = 1 << 15        // edges of a vertex from which on they may be read where they are
@@ -403305,6 +403306,7 @@ const (
 	mwCostLoad = 200
 	mwCostEdge = 100
 	mwCostScan = 100 // an edge that a scan passes
+	mwCostStep = 40  // to begin a step, in values that are looked up
 )
 
 var errMwMany = errors.New("sql: a part of a join has more rows than can be counted")
@@ -404103,6 +404105,8 @@ type mwNear interface {
 	list(code uint64) (*mwList, error)
 	// roots appends values of the first variable from one on, ascending, as many as to has room for, where nothing else says them
 	roots(from uint64, to []uint64) ([]uint64, error)
+	// ahead is told which lists will be wanted next
+	ahead(codes []uint64) error
 }
 
 // mwAtom is an input: rows that bind some variables.
@@ -404148,6 +404152,7 @@ type mwStep struct {
 
 	// where it is
 	n     int
+	at    int // where it goes on in code
 	code  []uint64
 	sel   []uint32
 	pos   [][]uint32 // by use, and that in the common list
@@ -404654,6 +404659,13 @@ func (x *mwJoin) fill(s *mwStep) (n int, ended bool, err error) {
 			}
 		}
 	}
+	for _, u := range s.uses {
+		if a := x.atoms[u.atom]; a.near != nil && u.level < len(a.vars)-1 {
+			if err := a.near.ahead(code[:n]); err != nil {
+				return 0, true, err
+			}
+		}
+	}
 	if y := s.lists[len(s.uses)]; y != nil { // where the values of the common list were
 		for _, i := range s.olds {
 			at, to := s.both.pos[i], s.pos[i]
@@ -404853,7 +404865,7 @@ func (x *mwJoin) count(s *mwStep, least bool) (total uint64, err error) {
 
 // below is how many rows there are for the values that a step has in code.
 func (x *mwJoin) below(s *mwStep, least bool) (total uint64, err error) {
-	for r := range s.n {
+	for r := s.at; r < s.n; r++ {
 		if err := x.bind(s, r); err != nil {
 			return 0, err
 		}
@@ -404988,7 +405000,7 @@ func (x *mwJoin) run(i int, w uint64) (bool, error) {
 
 // batch goes on from each of the values that a step has in code. i is its place in the program.
 func (x *mwJoin) batch(i int, s *mwStep, w uint64) (ok bool, err error) {
-	for r := range s.n {
+	for r := s.at; r < s.n; r++ {
 		if err := x.bind(s, r); err != nil {
 			return false, err
 		}
@@ -405016,27 +405028,35 @@ type mwLot struct {
 }
 
 // lots goes on from the values of the first step itself as long as serial says so, and then gives those that are left in lots; nil: there are no more.
-func (x *mwJoin) lots(serial func() bool) (next func() (*mwLot, error), err error) {
+func (x *mwJoin) lots(serial func(n int) bool) (next func(size int) (*mwLot, error), err error) {
 	s := x.steps[0]
 	ok, err := x.begin(s)
 	if err != nil {
 		return nil, err
 	}
-	at := 0
-	for ok && serial() {
-		if ok, err = x.more(s); err != nil {
+	at, all := 0, 0
+	for serial(all) {
+		if at == s.n {
+			if !ok {
+				return func(int) (*mwLot, error) { return nil, nil }, nil
+			}
+			if ok, err = x.more(s); err != nil {
+				return nil, err
+			}
+			if at = 0; !ok {
+				at = s.n
+				continue
+			}
+		}
+		n := s.n
+		s.at, s.n = at, min(n, at+mwLotSize)
+		more, err := x.first(s)
+		all, at = all+s.n-at, s.n
+		if s.at, s.n = 0, n; err != nil || !more {
 			return nil, err
 		}
-		if !ok {
-			at = s.n
-			break
-		}
-		if more, err := x.first(s); err != nil || !more {
-			return nil, err
-		}
-		at = s.n
 	}
-	return func() (*mwLot, error) {
+	return func(size int) (*mwLot, error) {
 		if at == s.n {
 			if !ok {
 				return nil, nil
@@ -405046,7 +405066,7 @@ func (x *mwJoin) lots(serial func() bool) (next func() (*mwLot, error), err erro
 			}
 			at = 0
 		}
-		n := min(mwLotSize, s.n-at)
+		n := min(size, s.n-at)
 		l := &mwLot{code: slices.Clone(s.code[at : at+n])}
 		for _, p := range s.pos {
 			l.pos = append(l.pos, slices.Clone(p[at:at+n]))
@@ -405138,6 +405158,7 @@ type mwSizes struct {
 type mwGraph struct {
 	n     int
 	atoms []mwAtomSizes
+	tries int
 	near  []uint32 // by variable: those that share an atom or a check
 	want  uint32   // variables that the answer needs, or whose rows it does
 }
@@ -405177,11 +405198,11 @@ func (g *mwGraph) domain(v int) float64 {
 }
 
 // step says what binding v costs once, and how many values it has then.
-func (g *mwGraph) step(v int, bound uint32, through [2]uint32) (work, fan float64, by int) {
+func (g *mwGraph) step(v int, bound uint32, through [2]uint32) (work, fan float64, by, of int) {
 	var l []float64
 	best := math.Inf(1)
 	lazy := 0.0
-	by = -1
+	by, of = -1, -1
 	for _, a := range g.atoms {
 		k := slices.Index(a.vars, v)
 		if k < 0 {
@@ -405189,12 +405210,13 @@ func (g *mwGraph) step(v int, bound uint32, through [2]uint32) (work, fan float6
 		}
 		first := true
 		n := a.all[k]
+		from := -1
 		for _, u := range a.vars {
 			if u == v || bound>>u&1 == 0 {
 				continue
 			}
 			if first {
-				first, n = false, a.each[k]
+				first, n, from = false, a.each[k], u
 			}
 			for e, t := range through {
 				if t>>u&1 != 0 {
@@ -405207,13 +405229,13 @@ func (g *mwGraph) step(v int, bound uint32, through [2]uint32) (work, fan float6
 			continue
 		}
 		if l = append(l, n); n < best {
-			if best, by = n, -1; !first {
-				by = a.ends[k]
+			if best, by, of = n, -1, -1; !first {
+				by, of = a.ends[k], from
 			}
 		}
 	}
 	if len(l) == 0 {
-		return lazy + 1, lazy, -1
+		return lazy + mwCostStep, lazy, -1, -1
 	}
 	d := g.domain(v)
 	fan = best
@@ -405225,7 +405247,7 @@ func (g *mwGraph) step(v int, bound uint32, through [2]uint32) (work, fan float6
 		}
 		fan *= max(min(1, n/d), 0.05) // neighbours of neighbours are often neighbours
 	}
-	return 1 + best*float64(len(l)), fan, by
+	return mwCostStep + best*float64(len(l)), fan, by, of
 }
 
 func (g *mwGraph) best(in, bound uint32, through [2]uint32, count float64) (cost float64, order []int) {
@@ -405242,13 +405264,17 @@ func (g *mwGraph) best(in, bound uint32, through [2]uint32, count float64) (cost
 	type cand struct {
 		v         int
 		work, fan float64
-		by        int
+		by, of    int
 	}
 	var l []cand
 	for m := in; m != 0; m &= m - 1 {
 		v := bits.TrailingZeros32(m)
-		w, f, by := g.step(v, bound, through)
-		l = append(l, cand{v, w, f, by})
+		w, f, by, of := g.step(v, bound, through)
+		l = append(l, cand{v, w, f, by, of})
+	}
+	linked := func(c cand) bool { return g.near[c.v]&bound != 0 }
+	if slices.ContainsFunc(l, linked) { // all combinations with a variable that nothing leads to are taken only of few values
+		l = slices.DeleteFunc(l, func(c cand) bool { return !linked(c) && c.fan > 64 })
 	}
 	slices.SortStableFunc(l, func(a, b cand) int {
 		if a.work < b.work {
@@ -405256,7 +405282,9 @@ func (g *mwGraph) best(in, bound uint32, through [2]uint32, count float64) (cost
 		}
 		return b2i(a.work > b.work)
 	})
-	if len(l) > 6 {
+	if g.tries++; g.tries > 20_000 { // many variables: what was not tried until now is taken as it comes
+		l = l[:1]
+	} else if len(l) > 6 {
 		l = l[:3]
 	}
 	cost = math.Inf(1)
@@ -405264,8 +405292,9 @@ func (g *mwGraph) best(in, bound uint32, through [2]uint32, count float64) (cost
 		sum := times * c.work
 		o := []int{c.v}
 		t := through
-		if c.by >= 0 {
+		if c.by >= 0 { // it is at the end of a row, and so is the one that led to it: vertices with many edges are, more often
 			t[c.by] |= 1 << c.v
+			t[1-c.by] |= 1 << c.of
 		}
 		now := times * max(c.fan, 1e-6)
 		for rest := open &^ (1 << c.v); rest != 0 && sum < cost; {
@@ -405709,6 +405738,43 @@ func (l *mwList) sub(i, j int) *mwList {
 	return y
 }
 
+// ahead reads the pages of an index that lists begin in together, where packs are remote.
+func (e *mwEdges) ahead(vs []uint64) error {
+	ix := e.a.near.ix
+	if ix == nil || !e.x.reads.on() {
+		return nil
+	}
+	var l []uint64
+	for _, v := range vs {
+		if e.lists.get(v) == nil {
+			l = append(l, v)
+		}
+	}
+	defer e.x.x.s.beginRead()()
+	for _, in := range []bool{false, true} {
+		var labels []uint32
+		some := false
+		for _, p := range e.parts() {
+			if p.in == in {
+				some, labels = true, append(labels, e.labels(p)...)
+			}
+		}
+		if slices.Sort(labels); !some || e.a.g != nil && len(labels) == 0 {
+			continue
+		}
+		for now := range slices.Chunk(l, adjAhead) {
+			order := make([]int, len(now))
+			for i := range order {
+				order[i] = i
+			}
+			if err := ix.ahead(e.x.x.ctx, in, now, order, labels, e.x.reads); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // named are the labels of which a vertex has one if it has such edges; nil: the schema does not say so.
 func (e *mwEdges) named() (out []uint32) {
 	if e.a.g == nil {
@@ -405891,6 +405957,7 @@ type mwMeet struct {
 	held   int64      // lists that stay
 	lent   int64      // and those that are only kept while there is room
 	sides  []*mwSide
+	reads  *vecReads
 	pull   func() (*bagBatch, error, bool)
 	stop   func()
 	closed bool
@@ -405970,6 +406037,9 @@ func (x *mwMeet) close() {
 	if x.stop != nil {
 		x.stop()
 	}
+	if x.reads != nil {
+		x.reads.close()
+	}
 	x.x.m.leave(x)
 	x.x.m.charge(-x.held - x.lent)
 	x.held, x.lent, x.cols, x.edges, x.j, x.sides = 0, 0, nil, nil, nil, nil
@@ -406034,7 +406104,7 @@ func (x *mwMeet) ready(need map[int]bool) error {
 	m := x.r.meet
 	n := len(x.r.in)
 	j := &mwJoin{nvars: len(m.kinds), wants: make([]bool, len(m.kinds)), checks: m.checks, least: m.least, ctx: x.x.ctx, take: x.take}
-	x.j, x.cols, x.perm = j, make([][]*mwCol, n), make([][]uint32, n)
+	x.j, x.cols, x.perm, x.reads = j, make([][]*mwCol, n), make([][]uint32, n), x.x.s.cellReads()
 	verts := make([]*mwVerts, n)
 	order := make([]int, 0, n)
 	j.atoms = make([]*mwAtom, n)
@@ -406200,7 +406270,9 @@ func (x *mwMeet) ready(need map[int]bool) error {
 		}
 		g.atoms = append(g.atoms, a)
 	}
-	_, j.order = g.order()
+	if _, j.order = g.order(); len(mwOrder) == len(j.order) {
+		j.order = slices.Clone(mwOrder)
+	}
 	place := make([]int, len(j.order))
 	for i, v := range j.order {
 		place[v] = i
@@ -406751,7 +406823,14 @@ func (x *mwMeet) rows(yield func(*bagBatch, error) bool) {
 		me.flush()
 		return
 	}
-	next, err := me.j.lots(func() bool { return me.j.work+me.read() < mwAlone })
+	size := mwLotSize
+	next, err := me.j.lots(func(n int) bool {
+		did := me.j.work + me.read()
+		if n > 0 { // values of which some are much more work than others go alone
+			size = int(min(int64(mwLotSize), max(1, int64(n)*(1<<14)/max(did, 1))))
+		}
+		return did < mwAlone
+	})
 	if err != nil {
 		yield(nil, err)
 		return
@@ -406759,7 +406838,7 @@ func (x *mwMeet) rows(yield func(*bagBatch, error) bool) {
 	if next == nil {
 		return
 	}
-	lot, err := next()
+	lot, err := next(size)
 	if err != nil {
 		yield(nil, err)
 		return
@@ -406833,7 +406912,7 @@ func (x *mwMeet) rows(yield func(*bagBatch, error) bool) {
 	for {
 		select {
 		case give <- lot:
-			if lot, err = next(); err != nil {
+			if lot, err = next(size); err != nil {
 				stop(err)
 				return
 			}

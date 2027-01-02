@@ -533,6 +533,67 @@ func TestDF265Bounds(t *testing.T) {
 	}
 }
 
+// A chain and a wheel of many edges find an order soon.
+func TestDF265Long(t *testing.T) {
+	mwtTune(t)
+	s := newTestStore(t)
+	id, edges := mwtHub(t, s, 40, true)
+	from := map[string]SQLFrom{"g": {Records: id}}
+	chain, wheel := "(v0)", "(h)"
+	for i := range 15 {
+		chain += fmt.Sprintf("-[e%d]->(v%d)", i, i+1)
+	}
+	for i := range 7 {
+		wheel += fmt.Sprintf(", (h)-[s%d]->(r%d), (r%d)-[t%d]-(r%d)", i, i, i, i, (i+1)%7)
+	}
+	ways := map[int]int{} // walks of 15 edges, by their last vertex
+	for i := range 48 {
+		ways[i] = 1
+	}
+	for range 15 {
+		next := map[int]int{}
+		for _, e := range edges {
+			next[e[1]] += ways[e[0]]
+		}
+		ways = next
+	}
+	n := 0
+	for _, w := range ways {
+		n += w
+	}
+	mwtSame(t, s, from, "SELECT count(*) FROM GRAPH_TABLE (g MATCH "+chain+" COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{n})})
+	both, out := map[[2]int]int{}, map[[2]int]int{}
+	for _, e := range edges {
+		out[e]++
+		both[e]++
+		if e[0] != e[1] {
+			both[[2]int{e[1], e[0]}]++
+		}
+	}
+	n = 0
+	for h := range 48 { // closed walks of 7 edges over what h leads to
+		for first := range 48 {
+			at := map[int]int{first: out[[2]int{h, first}]}
+			for i := range 7 {
+				next := map[int]int{}
+				for v, w := range at {
+					for u := range 48 {
+						if k := both[[2]int{v, u}]; k > 0 && w > 0 {
+							if i < 6 {
+								k *= out[[2]int{h, u}]
+							}
+							next[u] += w * k
+						}
+					}
+				}
+				at = next
+			}
+			n += at[first]
+		}
+	}
+	mwtSame(t, s, from, "SELECT count(*) FROM GRAPH_TABLE (g MATCH "+strings.TrimPrefix(wheel, "(h), ")+" COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{n})})
+}
+
 // Which plan is taken: circles at once, counts without listing, chains that are listed by joins of two; and where joins of two have little between them, those.
 func TestDF265Choice(t *testing.T) {
 	mwtTune(t)
@@ -745,4 +806,41 @@ func TestDF265Typed(t *testing.T) {
 			t.Errorf("round %d: %d questions were answered by an index", round, by)
 		}
 	}
+}
+
+// Where packs are remote, the lists that values of a step lead to are asked for together.
+func TestDF265Remote(t *testing.T) {
+	mwtTune(t)
+	dir := t.TempDir()
+	s := df245Must(OpenStore(dir))(t)
+	id, edges := mwtHub(t, s, 20000, true)
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, true)
+	s = df255Fresh(t, dir, net)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	rows := 0
+	for _, e := range edges {
+		rows += b2i(e[1] == 0 && e[0] > 0 && e[0] < 6000)
+	}
+	// 0 -> b -> 0: a list of a vertex with many, and those of its neighbours.
+	mwtSame(t, s, map[string]SQLFrom{"g": {Records: id}}, "SELECT count(*) FROM GRAPH_TABLE (g MATCH (a)-[x]->(b)-[y]->(a) WHERE a._id = 0 AND b._id > 0 AND b._id < 6000 COLUMNS (1 AS one))", 0, []string{fmt.Sprint([]any{mwtBack(edges, 6000)})})
+	if gets := net.gets.Load(); gets == 0 || gets > 60 || rows < 500 {
+		t.Errorf("%d requests for the lists of %d vertices", gets, rows)
+	}
+}
+
+// mwtBack counts 0->b->0 with 0 < b < n.
+func mwtBack(edges [][2]int, n int) (count int) {
+	in := map[int]int{}
+	for _, e := range edges {
+		if e[1] == 0 {
+			in[e[0]]++
+		}
+	}
+	for _, e := range edges {
+		if e[0] == 0 && e[1] > 0 && e[1] < n {
+			count += in[e[1]]
+		}
+	}
+	return count
 }
