@@ -8285,3 +8285,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 11:10 UTC:5635 actual native grouped WALK24 exact0,5634/5636 compile-only failures preserved, corrected5637/5639 and native source-diff5638 prepared. Catalog1110 active5637/5638/5639, strict native sequential. Latest verified3befad5c raw11/11+live accepted1111. No cumulative.
 
 - Actual11:14 verified124e5eb592d0b0f4a49e3ea977c542a2e3f189e2 treeb25572123534716771d59873396c6a4fa2cb71c8 raw31/31+live, exact identity/parent. Accepted1111. Sequential native5637/5638/5639 launched from catalog1110.
+
+- Actual11:16 verified029635645c2b5926cb4309c4442a6f3816829ddf treec4bc99387a2560d55d9a7f85a2071661c45fbc42 raw8/8+live exact parent/identity. Accepted1111. Native queue5637/5638/5639/5640. 5640 launched under native exclusive flock after current sequential queue completes.
+
+- 11:17 UTC:5637 actual native failed typed control because same private note as compact lab, preserved terminal/replay; corrected5641 source ready. Catalog1117 active5638/5639/5640/5641; no duplicate active runner. Latest verified02963564 raw8/8+live, accepted1111.
