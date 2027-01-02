@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5517/holdout.py", line 131, in <module>
+    vs=nodes[at:at+128];ls={v:a[d][v]for v in vs};da=adraw(ls);dd=degraw({v:degrees(q)for v,q in ls})
+                                                                                          ^^^
+TypeError: cannot unpack non-iterable int object

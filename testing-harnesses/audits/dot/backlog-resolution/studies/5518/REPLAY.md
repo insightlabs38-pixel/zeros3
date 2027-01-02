@@ -1,0 +1,1 @@
+Restore the exact public SNAP source events from the 5517 replay and its aggregate holdout.json, check out/input.sha256, then run python studies/5518/intern.py. Only aggregate results and carrier hashes persisted.
