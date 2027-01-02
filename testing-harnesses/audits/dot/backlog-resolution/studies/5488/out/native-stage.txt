@@ -1,0 +1,14 @@
+=== RUN   TestNativeAdjPackedDegree5488
+    reference_test.go:306: phasebase queries130 editRowsPerRound0 oldNs7667029 candidateNs10224428 runs1
+    reference_test.go:345: phasebridge queries130 editRowsPerRound10398 oldNs986182 candidateNs712336 runs2
+    reference_test.go:363: phaserun queries130 editRowsPerRound10398 oldNs1902861 candidateNs1406635 runs2
+    reference_test.go:382: phasefold queries130 editRows7346 runs2
+    reference_test.go:382: phasefold queries130 editRows3272 runs2
+    reference_test.go:382: phasefold queries130 editRows2924 runs2
+    reference_test.go:382: phasefold queries130 editRows14 runs2
+    reference_test.go:405: phasefolded queries130 editRowsPerRound0 oldNs351782 candidateNs1440764 runs1
+    reference_test.go:417: phasereopen queries130 editRows0 runs1
+    reference_test.go:418: real fixture edges27267 modelBefore21813 modelAfter21813 partialFolds18
+--- PASS: TestNativeAdjPackedDegree5488 (3.57s)
+PASS
+ok  	command-line-arguments	3.596s
