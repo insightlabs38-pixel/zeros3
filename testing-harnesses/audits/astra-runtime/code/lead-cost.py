@@ -35,17 +35,21 @@ def parse(path):
     assert arm is None and len(shapes)==2
     return group,measurements
 
+# Loopbuf uses EP+A duplicates and no profile input.
+ring=sys.argv[1]=='--loopbuf'
+labels=('EU','CF','EP') if ring else ('EP','EF','CF')
+trial,other,base=labels
 print('group case metric ratio median lower first last rows')
-for path in sys.argv[1:-1]:
+for path in (sys.argv[2:] if ring else sys.argv[1:-1]):
     group,seq=parse(path)
     blocks=[dict(seq[i:i+4]) for i in range(0,len(seq),4)]
-    assert len(blocks)==(4 if group in ('full','disconnect') else 2)
-    assert all(set(b)=={'CF','A','EP','EF'} for b in blocks)
+    assert len(blocks)==(4 if group=='full' or (not ring and group=='disconnect') else 2)
+    assert all(set(b)==set(labels)|{'A'} for b in blocks)
     if len(blocks)==4:
         assert all({list(b)[k] for b in blocks}==set(blocks[0]) for k in range(4))
     for spec in blocks[0]['CF']:
         for metric in ('MBs','cpuUSop','first95','p99','heapBop','packBop','probe','steal','throttle'):
-            for t,c in [('EP','CF+A'),('EF','CF+A'),('EP','EF'),('A','CF')]:
+            for t,c in [(trial,base+'+A'),(other,base+'+A'),(trial,other),('A',base)]:
                 def avg(b):return sum(b[j][spec][metric] for j in c.split('+'))/len(c.split('+'))
                 if any(avg(b)==0 for b in blocks):continue
                 v=[b[t][spec][metric]/avg(b) for b in blocks]
@@ -53,6 +57,7 @@ for path in sys.argv[1:-1]:
                     q=[val for val,b in zip(v,blocks) if (list(b).index(t)<list(b).index(c.split('+')[0]))==before]
                     return round(median(q),3) if q else '-'
                 print(group,spec,metric,t+'/'+c,round(median(v),3),sum(x<1 for x in v),order(True),order(False),','.join(f'{x:.3f}' for x in v))
+if ring:sys.exit(0)
 def milliseconds(value):
     if value=='0':return 0
     if value.endswith('ms'):return float(value[:-2])

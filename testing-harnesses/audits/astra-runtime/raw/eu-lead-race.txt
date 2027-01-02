@@ -1,0 +1,15 @@
+TestAstraPipeBudget
+TestAstraProgressPipeline
+TestAstraSerialPages
+TestPackRun_ConcurrentReadersAndHTTP
+=== RUN   TestAstraPipeBudget
+--- PASS: TestAstraPipeBudget (0.87s)
+=== RUN   TestAstraProgressPipeline
+2027/01/02 01:38:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2027/01/02 01:39:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestAstraProgressPipeline (47.61s)
+=== RUN   TestAstraSerialPages
+--- PASS: TestAstraSerialPages (0.80s)
+=== RUN   TestPackRun_ConcurrentReadersAndHTTP
+--- PASS: TestPackRun_ConcurrentReadersAndHTTP (1.76s)
+PASS
