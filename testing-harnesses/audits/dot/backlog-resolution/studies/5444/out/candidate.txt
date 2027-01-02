@@ -1,0 +1,185 @@
+=== RUN   TestActualNativeJoinPredicate5444
+    reference_test.go:281: case layoutnatural epoch0 cohortcluster variantstock matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutnatural epoch0 cohortcluster variantstock dynamicfalse matches64 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs22034364
+    reference_test.go:281: case layoutnatural epoch0 cohortcluster variantrange matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutnatural epoch0 cohortcluster variantrange dynamicfalse matches64 probeRows16098 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs11266598
+    reference_test.go:281: case layoutnatural epoch0 cohortcluster variantset matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutnatural epoch0 cohortcluster variantset dynamicfalse matches64 probeRows16098 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs15300770
+    reference_test.go:281: case layoutnatural epoch0 cohortscattered variantstock matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutnatural epoch0 cohortscattered variantstock dynamicfalse matches64 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs13153944
+    reference_test.go:281: case layoutnatural epoch0 cohortscattered variantrange matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutnatural epoch0 cohortscattered variantrange dynamicfalse matches64 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs20001160
+    reference_test.go:281: case layoutnatural epoch0 cohortscattered variantset matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutnatural epoch0 cohortscattered variantset dynamicfalse matches64 probeRows21526 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs16307835
+    reference_test.go:281: case layoutnatural epoch0 cohortduplicate variantstock matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutnatural epoch0 cohortduplicate variantstock dynamicfalse matches4 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs9403607
+    reference_test.go:281: case layoutnatural epoch0 cohortduplicate variantrange matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutnatural epoch0 cohortduplicate variantrange dynamicfalse matches4 probeRows15836 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs11871019
+    reference_test.go:281: case layoutnatural epoch0 cohortduplicate variantset matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutnatural epoch0 cohortduplicate variantset dynamicfalse matches4 probeRows15836 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs8126792
+    reference_test.go:281: case layoutnatural epoch0 cohortnullmix variantstock matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutnatural epoch0 cohortnullmix variantstock dynamicfalse matches51 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs12541075
+    reference_test.go:281: case layoutnatural epoch0 cohortnullmix variantrange matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutnatural epoch0 cohortnullmix variantrange dynamicfalse matches51 probeRows16098 selected63 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7529836
+    reference_test.go:281: case layoutnatural epoch0 cohortnullmix variantset matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutnatural epoch0 cohortnullmix variantset dynamicfalse matches51 probeRows16098 selected51 parts0 left0 bytes0 spill0 totalScans2 elapsedNs11106154
+    reference_test.go:281: case layoutnatural epoch0 cohortover64 variantstock matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutnatural epoch0 cohortover64 variantstock dynamicfalse matches96 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs14081491
+    reference_test.go:281: case layoutnatural epoch0 cohortover64 variantrange matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutnatural epoch0 cohortover64 variantrange dynamicfalse matches96 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs14977510
+    reference_test.go:281: case layoutnatural epoch0 cohortover64 variantset matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutnatural epoch0 cohortover64 variantset dynamicfalse matches96 probeRows21540 selected96 parts0 left0 bytes0 spill0 totalScans2 elapsedNs16621791
+    reference_test.go:281: case layoutnatural epoch0 cohortoversized variantstock matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutnatural epoch0 cohortoversized variantstock dynamicfalse matches161 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs11073797
+    reference_test.go:281: case layoutnatural epoch0 cohortoversized variantrange matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutnatural epoch0 cohortoversized variantrange dynamicfalse matches161 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs14076353
+    reference_test.go:281: case layoutnatural epoch0 cohortoversized variantset matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutnatural epoch0 cohortoversized variantset dynamicfalse matches161 probeRows21559 selected161 parts0 left0 bytes0 spill0 totalScans2 elapsedNs22687103
+    reference_test.go:281: case layoutnatural epoch0 cohortempty variantstock matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutnatural epoch0 cohortempty variantstock dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans1 elapsedNs1187132
+    reference_test.go:281: case layoutnatural epoch0 cohortempty variantrange matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutnatural epoch0 cohortempty variantrange dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs1068156
+    reference_test.go:281: case layoutnatural epoch0 cohortempty variantset matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutnatural epoch0 cohortempty variantset dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2752085
+    reference_test.go:294: case control layoutnatural epoch0 query"select count(*) from p left join h on p.v=h.v" digest2829a28c41f59c3b3aebdbf37837c260f260bae88fed156b4fb2188b5883ed40
+    reference_test.go:294: case control layoutnatural epoch0 query"select count(*) from p join h on p.v+0=h.v" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:294: case control layoutnatural epoch0 query"select count(*) from p join h on p.v=h.v and p.id>0" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:281: case layoutnatural epoch1 cohortcluster variantstock matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutnatural epoch1 cohortcluster variantstock dynamicfalse matches64 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs16367323
+    reference_test.go:281: case layoutnatural epoch1 cohortcluster variantrange matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutnatural epoch1 cohortcluster variantrange dynamicfalse matches64 probeRows21448 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs9363498
+    reference_test.go:281: case layoutnatural epoch1 cohortcluster variantset matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutnatural epoch1 cohortcluster variantset dynamicfalse matches64 probeRows16132 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs11695089
+    reference_test.go:281: case layoutnatural epoch1 cohortscattered variantstock matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutnatural epoch1 cohortscattered variantstock dynamicfalse matches64 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs12831215
+    reference_test.go:281: case layoutnatural epoch1 cohortscattered variantrange matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutnatural epoch1 cohortscattered variantrange dynamicfalse matches64 probeRows21559 selected21336 parts1 left0 bytes6158082 spill0 totalScans2 elapsedNs8758670
+    reference_test.go:281: case layoutnatural epoch1 cohortscattered variantset matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutnatural epoch1 cohortscattered variantset dynamicfalse matches64 probeRows21526 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs11784321
+    reference_test.go:281: case layoutnatural epoch1 cohortduplicate variantstock matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutnatural epoch1 cohortduplicate variantstock dynamicfalse matches4 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs6721266
+    reference_test.go:281: case layoutnatural epoch1 cohortduplicate variantrange matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutnatural epoch1 cohortduplicate variantrange dynamicfalse matches4 probeRows15904 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4623872
+    reference_test.go:281: case layoutnatural epoch1 cohortduplicate variantset matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutnatural epoch1 cohortduplicate variantset dynamicfalse matches4 probeRows15904 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5724606
+    reference_test.go:281: case layoutnatural epoch1 cohortnullmix variantstock matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutnatural epoch1 cohortnullmix variantstock dynamicfalse matches51 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs12824225
+    reference_test.go:281: case layoutnatural epoch1 cohortnullmix variantrange matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutnatural epoch1 cohortnullmix variantrange dynamicfalse matches51 probeRows16132 selected63 parts0 left0 bytes0 spill0 totalScans2 elapsedNs8383553
+    reference_test.go:281: case layoutnatural epoch1 cohortnullmix variantset matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutnatural epoch1 cohortnullmix variantset dynamicfalse matches51 probeRows16132 selected51 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7473012
+    reference_test.go:281: case layoutnatural epoch1 cohortover64 variantstock matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutnatural epoch1 cohortover64 variantstock dynamicfalse matches96 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs7662092
+    reference_test.go:281: case layoutnatural epoch1 cohortover64 variantrange matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutnatural epoch1 cohortover64 variantrange dynamicfalse matches96 probeRows21559 selected21336 parts1 left0 bytes6158082 spill0 totalScans2 elapsedNs13364596
+    reference_test.go:281: case layoutnatural epoch1 cohortover64 variantset matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutnatural epoch1 cohortover64 variantset dynamicfalse matches96 probeRows21540 selected96 parts0 left0 bytes0 spill0 totalScans2 elapsedNs13193037
+    reference_test.go:281: case layoutnatural epoch1 cohortoversized variantstock matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutnatural epoch1 cohortoversized variantstock dynamicfalse matches161 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs15267650
+    reference_test.go:281: case layoutnatural epoch1 cohortoversized variantrange matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutnatural epoch1 cohortoversized variantrange dynamicfalse matches161 probeRows21559 selected21336 parts1 left0 bytes6158082 spill0 totalScans2 elapsedNs17454421
+    reference_test.go:281: case layoutnatural epoch1 cohortoversized variantset matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutnatural epoch1 cohortoversized variantset dynamicfalse matches161 probeRows21559 selected161 parts0 left0 bytes0 spill0 totalScans2 elapsedNs18525556
+    reference_test.go:281: case layoutnatural epoch1 cohortempty variantstock matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutnatural epoch1 cohortempty variantstock dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans1 elapsedNs3581195
+    reference_test.go:281: case layoutnatural epoch1 cohortempty variantrange matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutnatural epoch1 cohortempty variantrange dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7830302
+    reference_test.go:281: case layoutnatural epoch1 cohortempty variantset matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutnatural epoch1 cohortempty variantset dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7385913
+    reference_test.go:294: case control layoutnatural epoch1 query"select count(*) from p left join h on p.v=h.v" digest2829a28c41f59c3b3aebdbf37837c260f260bae88fed156b4fb2188b5883ed40
+    reference_test.go:294: case control layoutnatural epoch1 query"select count(*) from p join h on p.v+0=h.v" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:294: case control layoutnatural epoch1 query"select count(*) from p join h on p.v=h.v and p.id>0" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:281: case layoutordered-value epoch0 cohortcluster variantstock matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutordered-value epoch0 cohortcluster variantstock dynamictrue matches64 probeRows98 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5323881
+    reference_test.go:281: case layoutordered-value epoch0 cohortcluster variantrange matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutordered-value epoch0 cohortcluster variantrange dynamicfalse matches64 probeRows98 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2518569
+    reference_test.go:281: case layoutordered-value epoch0 cohortcluster variantset matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutordered-value epoch0 cohortcluster variantset dynamicfalse matches64 probeRows98 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4681869
+    reference_test.go:281: case layoutordered-value epoch0 cohortscattered variantstock matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutordered-value epoch0 cohortscattered variantstock dynamictrue matches64 probeRows2609 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs6298538
+    reference_test.go:281: case layoutordered-value epoch0 cohortscattered variantrange matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutordered-value epoch0 cohortscattered variantrange dynamicfalse matches64 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs9634660
+    reference_test.go:281: case layoutordered-value epoch0 cohortscattered variantset matches64 digeste60ef0c8c8c6694ff912e5ef254e7dde45e85c39590cfa8fde0e94fe05bacc2c
+    reference_test.go:282: layoutordered-value epoch0 cohortscattered variantset dynamicfalse matches64 probeRows2609 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs6684071
+    reference_test.go:281: case layoutordered-value epoch0 cohortduplicate variantstock matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutordered-value epoch0 cohortduplicate variantstock dynamictrue matches4 probeRows114 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2936999
+    reference_test.go:281: case layoutordered-value epoch0 cohortduplicate variantrange matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutordered-value epoch0 cohortduplicate variantrange dynamicfalse matches4 probeRows114 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2322377
+    reference_test.go:281: case layoutordered-value epoch0 cohortduplicate variantset matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutordered-value epoch0 cohortduplicate variantset dynamicfalse matches4 probeRows114 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs3397463
+    reference_test.go:281: case layoutordered-value epoch0 cohortnullmix variantstock matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutordered-value epoch0 cohortnullmix variantstock dynamictrue matches51 probeRows98 selected51 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4377768
+    reference_test.go:281: case layoutordered-value epoch0 cohortnullmix variantrange matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutordered-value epoch0 cohortnullmix variantrange dynamicfalse matches51 probeRows98 selected63 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7251723
+    reference_test.go:281: case layoutordered-value epoch0 cohortnullmix variantset matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutordered-value epoch0 cohortnullmix variantset dynamicfalse matches51 probeRows98 selected51 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2948426
+    reference_test.go:281: case layoutordered-value epoch0 cohortover64 variantstock matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutordered-value epoch0 cohortover64 variantstock dynamicfalse matches96 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs9745855
+    reference_test.go:281: case layoutordered-value epoch0 cohortover64 variantrange matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutordered-value epoch0 cohortover64 variantrange dynamicfalse matches96 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs10198457
+    reference_test.go:281: case layoutordered-value epoch0 cohortover64 variantset matches96 digest601136e5d39aaffd0109e7b092f476db5e3878a06d849aaf2fa53bfceb648b5b
+    reference_test.go:282: layoutordered-value epoch0 cohortover64 variantset dynamicfalse matches96 probeRows4448 selected96 parts0 left0 bytes0 spill0 totalScans2 elapsedNs10821642
+    reference_test.go:281: case layoutordered-value epoch0 cohortoversized variantstock matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutordered-value epoch0 cohortoversized variantstock dynamicfalse matches161 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs8659213
+    reference_test.go:281: case layoutordered-value epoch0 cohortoversized variantrange matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutordered-value epoch0 cohortoversized variantrange dynamicfalse matches161 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs10994909
+    reference_test.go:281: case layoutordered-value epoch0 cohortoversized variantset matches161 digest41f78abef8bb9b0451ed9e63c8c98c291b348bd75a52e7f0470b3be386f12096
+    reference_test.go:282: layoutordered-value epoch0 cohortoversized variantset dynamicfalse matches161 probeRows6781 selected161 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7205104
+    reference_test.go:281: case layoutordered-value epoch0 cohortempty variantstock matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutordered-value epoch0 cohortempty variantstock dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans1 elapsedNs1470352
+    reference_test.go:281: case layoutordered-value epoch0 cohortempty variantrange matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutordered-value epoch0 cohortempty variantrange dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4262056
+    reference_test.go:281: case layoutordered-value epoch0 cohortempty variantset matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutordered-value epoch0 cohortempty variantset dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2907986
+    reference_test.go:294: case control layoutordered-value epoch0 query"select count(*) from p left join h on p.v=h.v" digest2829a28c41f59c3b3aebdbf37837c260f260bae88fed156b4fb2188b5883ed40
+    reference_test.go:294: case control layoutordered-value epoch0 query"select count(*) from p join h on p.v+0=h.v" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:294: case control layoutordered-value epoch0 query"select count(*) from p join h on p.v=h.v and p.id>0" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:281: case layoutordered-value epoch1 cohortcluster variantstock matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutordered-value epoch1 cohortcluster variantstock dynamicfalse matches64 probeRows21559 selected21559 parts1 left0 bytes3094804 spill0 totalScans2 elapsedNs41391965
+    reference_test.go:281: case layoutordered-value epoch1 cohortcluster variantrange matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutordered-value epoch1 cohortcluster variantrange dynamicfalse matches64 probeRows21349 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs25523082
+    reference_test.go:281: case layoutordered-value epoch1 cohortcluster variantset matches64 digest1f3cc560eb4ee90bf18e7c3f7ab6907e088afea4838cadeb4a15df2de00ee4da
+    reference_test.go:282: layoutordered-value epoch1 cohortcluster variantset dynamicfalse matches64 probeRows539 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs17533183
+    reference_test.go:281: case layoutordered-value epoch1 cohortscattered variantstock matches62 digestc8b6770d04f248354f45d38f16b8a409d5475ff153f9d514a44924613b512208
+    reference_test.go:282: layoutordered-value epoch1 cohortscattered variantstock dynamictrue matches62 probeRows3807 selected62 parts0 left0 bytes0 spill0 totalScans2 elapsedNs12939155
+    reference_test.go:281: case layoutordered-value epoch1 cohortscattered variantrange matches62 digestc8b6770d04f248354f45d38f16b8a409d5475ff153f9d514a44924613b512208
+    reference_test.go:282: layoutordered-value epoch1 cohortscattered variantrange dynamicfalse matches62 probeRows21559 selected21336 parts1 left0 bytes6158269 spill0 totalScans2 elapsedNs11456925
+    reference_test.go:281: case layoutordered-value epoch1 cohortscattered variantset matches62 digestc8b6770d04f248354f45d38f16b8a409d5475ff153f9d514a44924613b512208
+    reference_test.go:282: layoutordered-value epoch1 cohortscattered variantset dynamicfalse matches62 probeRows3807 selected62 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4540239
+    reference_test.go:281: case layoutordered-value epoch1 cohortduplicate variantstock matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutordered-value epoch1 cohortduplicate variantstock dynamictrue matches4 probeRows500 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2853836
+    reference_test.go:281: case layoutordered-value epoch1 cohortduplicate variantrange matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutordered-value epoch1 cohortduplicate variantrange dynamicfalse matches4 probeRows500 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2729281
+    reference_test.go:281: case layoutordered-value epoch1 cohortduplicate variantset matches4 digestf5eceba5ba84ed0de117f9c6c601360756eaa4c9a6b4cb269a20dc3357f254df
+    reference_test.go:282: layoutordered-value epoch1 cohortduplicate variantset dynamicfalse matches4 probeRows500 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs3704779
+    reference_test.go:281: case layoutordered-value epoch1 cohortnullmix variantstock matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutordered-value epoch1 cohortnullmix variantstock dynamictrue matches51 probeRows539 selected51 parts0 left0 bytes0 spill0 totalScans2 elapsedNs13935855
+    reference_test.go:281: case layoutordered-value epoch1 cohortnullmix variantrange matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutordered-value epoch1 cohortnullmix variantrange dynamicfalse matches51 probeRows539 selected63 parts0 left0 bytes0 spill0 totalScans2 elapsedNs6926610
+    reference_test.go:281: case layoutordered-value epoch1 cohortnullmix variantset matches51 digestc176830cc93d3117f51706f1c22c74cbe12ff6826dedfc164c13f5dcc05953b4
+    reference_test.go:282: layoutordered-value epoch1 cohortnullmix variantset dynamicfalse matches51 probeRows539 selected51 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5090195
+    reference_test.go:281: case layoutordered-value epoch1 cohortover64 variantstock matches95 digesta494aefaaa9db4fb1a6ed2baf759308a46cc948b6b2a6293556eb20dd917ec9c
+    reference_test.go:282: layoutordered-value epoch1 cohortover64 variantstock dynamicfalse matches95 probeRows21559 selected21559 parts1 left0 bytes3094804 spill0 totalScans2 elapsedNs12366565
+    reference_test.go:281: case layoutordered-value epoch1 cohortover64 variantrange matches95 digesta494aefaaa9db4fb1a6ed2baf759308a46cc948b6b2a6293556eb20dd917ec9c
+    reference_test.go:282: layoutordered-value epoch1 cohortover64 variantrange dynamicfalse matches95 probeRows21559 selected21336 parts1 left0 bytes6158269 spill0 totalScans2 elapsedNs29185289
+    reference_test.go:281: case layoutordered-value epoch1 cohortover64 variantset matches95 digesta494aefaaa9db4fb1a6ed2baf759308a46cc948b6b2a6293556eb20dd917ec9c
+    reference_test.go:282: layoutordered-value epoch1 cohortover64 variantset dynamicfalse matches95 probeRows5100 selected95 parts0 left0 bytes0 spill0 totalScans2 elapsedNs9151073
+    reference_test.go:281: case layoutordered-value epoch1 cohortoversized variantstock matches160 digestc0d178735227108c554c017df41957d7b812a5c651f6876c60ee795ddf18763d
+    reference_test.go:282: layoutordered-value epoch1 cohortoversized variantstock dynamicfalse matches160 probeRows21559 selected21559 parts1 left0 bytes3094804 spill0 totalScans2 elapsedNs9853336
+    reference_test.go:281: case layoutordered-value epoch1 cohortoversized variantrange matches160 digestc0d178735227108c554c017df41957d7b812a5c651f6876c60ee795ddf18763d
+    reference_test.go:282: layoutordered-value epoch1 cohortoversized variantrange dynamicfalse matches160 probeRows21559 selected21336 parts1 left0 bytes6158269 spill0 totalScans2 elapsedNs14077514
+    reference_test.go:281: case layoutordered-value epoch1 cohortoversized variantset matches160 digestc0d178735227108c554c017df41957d7b812a5c651f6876c60ee795ddf18763d
+    reference_test.go:282: layoutordered-value epoch1 cohortoversized variantset dynamicfalse matches160 probeRows7617 selected160 parts0 left0 bytes0 spill0 totalScans2 elapsedNs17208811
+    reference_test.go:281: case layoutordered-value epoch1 cohortempty variantstock matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutordered-value epoch1 cohortempty variantstock dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans1 elapsedNs2051885
+    reference_test.go:281: case layoutordered-value epoch1 cohortempty variantrange matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutordered-value epoch1 cohortempty variantrange dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs1262824
+    reference_test.go:281: case layoutordered-value epoch1 cohortempty variantset matches0 digeste3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    reference_test.go:282: layoutordered-value epoch1 cohortempty variantset dynamicfalse matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs1561898
+    reference_test.go:294: case control layoutordered-value epoch1 query"select count(*) from p left join h on p.v=h.v" digest2829a28c41f59c3b3aebdbf37837c260f260bae88fed156b4fb2188b5883ed40
+    reference_test.go:294: case control layoutordered-value epoch1 query"select count(*) from p join h on p.v+0=h.v" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:294: case control layoutordered-value epoch1 query"select count(*) from p join h on p.v=h.v and p.id>0" digest00f9f95c19f328a80a35f85d92f1cb2c0e7b54d699ccdb6d8e8bac0db9f6a597
+    reference_test.go:302: promoted 7
+--- PASS: TestActualNativeJoinPredicate5444 (4.44s)
+PASS
+ok  	command-line-arguments	4.452s

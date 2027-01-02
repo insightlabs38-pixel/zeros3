@@ -1,0 +1,15 @@
+=== RUN   TestNativeLeafFactAggregate5446
+    reference_test.go:295: casenative-analyzed-seed generation86 rows21559 groups8 parentMissing0 parentLogical0 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1620 cacheCharge308323 factNs752586 fullNs9584348
+    reference_test.go:296: casewarm generation86 rows21559 groups8 parentMissing0 parentLogical0 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1620 cacheCharge308323 factNs1395919 fullNs6582067
+    reference_test.go:314: casechanged-0 generation87 rows21559 groups8 parentMissing1 parentLogical276584 leafHits1616 leafMisses4 decodedLeaves2 decodedRows64 logicalBytes9484 cacheEntries1624 cacheCharge309082 factNs1016737 fullNs7709328
+    reference_test.go:315: casewarm-0 generation87 rows21559 groups8 parentMissing1 parentLogical276584 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1624 cacheCharge309082 factNs768119 fullNs8545192
+    reference_test.go:314: casechanged-1 generation88 rows21559 groups8 parentMissing1 parentLogical277176 leafHits1616 leafMisses4 decodedLeaves2 decodedRows34 logicalBytes5164 cacheEntries1628 cacheCharge309841 factNs613710 fullNs6642587
+    reference_test.go:315: casewarm-1 generation88 rows21559 groups8 parentMissing1 parentLogical277176 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1628 cacheCharge309841 factNs1427606 fullNs8812873
+    reference_test.go:314: casechanged-2 generation89 rows21559 groups8 parentMissing7 parentLogical3297098 leafHits1558 leafMisses62 decodedLeaves31 decodedRows1200 logicalBytes183466 cacheEntries1690 cacheCharge321640 factNs1201969 fullNs8112464
+    reference_test.go:315: casewarm-2 generation89 rows21559 groups8 parentMissing7 parentLogical3297098 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1690 cacheCharge321640 factNs673256 fullNs7587206
+    reference_test.go:317: casehistorical generation86 rows21559 groups8 parentMissing0 parentLogical0 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1690 cacheCharge321640 factNs737721 fullNs7253303
+    reference_test.go:325: casereopened generation89 rows21559 groups8 parentMissing7 parentLogical3297098 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1690 cacheCharge321640 factNs1932345 fullNs23987738
+    reference_test.go:326: casehistorical-reopened generation86 rows21559 groups8 parentMissing0 parentLogical0 leafHits1620 leafMisses0 decodedLeaves0 decodedRows0 logicalBytes0 cacheEntries1690 cacheCharge321640 factNs1392761 fullNs11703388
+--- PASS: TestNativeLeafFactAggregate5446 (0.82s)
+PASS
+ok  	command-line-arguments	1.579s
