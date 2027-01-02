@@ -1,0 +1,47 @@
+# code/judge.py: numpy and the source file alone
+canine    pattern: 228 vertices, truth 228, with a vector 228
+animal    pattern: 4009 vertices, truth 4009, with a vector 4009
+artifact  pattern: 11071 vertices, truth 11071, with a vector 11071
+adverb    pattern: 8108 vertices, truth 8108, with a vector 3622
+noun      pattern: 208920 vertices, truth 208920, with a vector 84956
+canine    exact                    recall@10 1.000  least 1.00
+canine    post-filter of 10        recall@10 0.000  least 0.00
+canine    post-filter of 100       recall@10 0.035  least 0.00
+canine    post-filter of 1000      recall@10 0.065  least 0.00
+canine     APPROXIMATE EFFORT 64   recall@10 1.000  least 1.00
+canine     APPROXIMATE EFFORT 256  recall@10 1.000  least 1.00
+animal    exact                    recall@10 1.000  least 1.00
+animal    post-filter of 10        recall@10 0.045  least 0.00
+animal    post-filter of 100       recall@10 0.110  least 0.00
+animal    post-filter of 1000      recall@10 0.505  least 0.00
+animal     APPROXIMATE EFFORT 64   recall@10 1.000  least 1.00
+animal     APPROXIMATE EFFORT 256  recall@10 1.000  least 1.00
+artifact  exact                    recall@10 1.000  least 1.00
+artifact  post-filter of 10        recall@10 0.245  least 0.00
+artifact  post-filter of 100       recall@10 0.505  least 0.00
+artifact  post-filter of 1000      recall@10 0.830  least 0.00
+artifact   APPROXIMATE EFFORT 64   recall@10 1.000  least 1.00
+artifact   APPROXIMATE EFFORT 256  recall@10 1.000  least 1.00
+adverb    exact                    recall@10 1.000  least 1.00
+adverb    post-filter of 10        recall@10 0.005  least 0.00
+adverb    post-filter of 100       recall@10 0.125  least 0.00
+adverb    post-filter of 1000      recall@10 0.775  least 0.00
+adverb     APPROXIMATE EFFORT 64   recall@10 1.000  least 1.00
+adverb     APPROXIMATE EFFORT 256  recall@10 1.000  least 1.00
+noun      exact                    recall@10 1.000  least 1.00
+noun      post-filter of 10        recall@10 0.800  least 0.10
+noun      post-filter of 100       recall@10 1.000  least 1.00
+noun      post-filter of 1000      recall@10 1.000  least 1.00
+noun       APPROXIMATE EFFORT 64   recall@10 1.000  least 1.00
+noun       APPROXIMATE EFFORT 256  recall@10 1.000  least 1.00
+all       exact                    recall@10 1.000  least 1.00
+all        APPROXIMATE EFFORT 64   recall@10 1.000  least 1.00
+all        APPROXIMATE EFFORT 256  recall@10 1.000  least 1.00
+answers outside the pattern, or too few: 0
+
+# RDFC-1.0: digest by zeros3 and by pyoxigraph 0.5.14 (code/ox_canon.py), equal for all three
+Open English WordNet 2024, 3,854,624 triples, 561,304 blank nodes, 312 alike      ae699b91f0a9c5c56c4958fffc4a52e5a733c1dfc017441916bbf4ad485f671b
+WebDataCommons 2023-12 LakeBodyOfWater, 176,105 quads, 4,422 graphs, 16,508 blank nodes, 2,181 alike    1f071232d67f05fcb1839dd1b82117a127286ea51eed005cbc6027131a22e841
+WebDataCommons 2023-12 Continent, 2,186,278 quads, 517,876 blank nodes, 19,954 alike, after 731 of 2,219,972 lines that neither takes    36e8a5c726f18d8aeea5ac95666c70bd5fa2026c75253b753cc5ebdf88e360d8
+# RDFLib 7.6.0 (code/rdflib_judge.py): 1,995 graphs of LakeBodyOfWater, source against export: 1,975 isomorphic as they are, the other 20 once language tags are in lower case (RDF compares them so, RDFLib does not)
+# W3C: 368 cases of rdf-tests (N-Triples, N-Quads 1.1 and 1.2, c14n) and rdf-canon (SHA-256) are testdata/df267/w3c.json; all as they should be but 18 with triples as terms, which are refused

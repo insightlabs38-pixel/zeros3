@@ -612,20 +612,25 @@ func df267Rows(t *testing.T, s *Store, id string) (rows map[uint64]string, vecs 
 	x := must2(s.TypedOpen(id, 0))
 	defer x.Close()
 	rows, vecs = map[uint64]string{}, map[uint64][]byte{}
-	must2(x.Scan(TypedScan{}, func(r *TypedRow) error {
-		k, n := r.Values[0].Num.lo, len(r.Values)
-		for i, v := range r.Values[1 : n-1] {
-			if v.State == TypedPresent {
-				rows[k] += fmt.Sprintf("%d=%s%d;", i, v.B, v.Num.lo)
-			} else {
-				rows[k] += ";"
+	for q := (TypedScan{}); ; {
+		st := must2(x.Scan(q, func(r *TypedRow) error {
+			k, n := r.Values[0].Num.lo, len(r.Values)
+			for i, v := range r.Values[1 : n-1] {
+				if v.State == TypedPresent {
+					rows[k] += fmt.Sprintf("%d=%s%d;", i, v.B, v.Num.lo)
+				} else {
+					rows[k] += ";"
+				}
 			}
+			if v := &r.Values[n-1]; v.State == TypedPresent {
+				vecs[k] = bytes.Clone(v.B)
+			}
+			return nil
+		}))
+		if q.After = st.Next; st.Next == "" {
+			break
 		}
-		if v := &r.Values[n-1]; v.State == TypedPresent {
-			vecs[k] = bytes.Clone(v.B)
-		}
-		return nil
-	}))
+	}
 	return rows, vecs
 }
 

@@ -1,0 +1,5 @@
+{"class":"http://www.w3.org/ns/lemon/ontolex#LexicalConcept","columns":[
+{"name":"definition","path":["https://globalwordnet.github.io/schemas/wn#definition","http://www.w3.org/1999/02/22-rdf-syntax-ns#value"],"type":"text","many":"least"},
+{"name":"pos","path":["https://globalwordnet.github.io/schemas/wn#partOfSpeech"],"type":"text"},
+{"name":"subject","path":["http://purl.org/dc/terms/subject"],"type":"text"}],
+"vectors":[{"name":"v","type":"vector(float32,384)","of":["definition"]}]}

@@ -1,0 +1,46 @@
+without a defect: passes
+ 0 a tag keeps its case: caught: zeros3_df267_test.go:80: n12qc dirlangtagged_string.nq: ["<http://a.example/s> <http://a.example/p> \"chat\"@E
+ 1 a relative IRI is taken: caught: zeros3_df267_test.go:75: n11q NQuadsNegativeSyntax nt-syntax-bad-uri-09.nq: <nil>
+ 2 xsd:string is another datatype than none: caught: zeros3_df267_test.go:80: n12qc literal_with_string_dt.nq: ["<http://example/s> <http://example/p> \"foo\"^^<ht
+ 3 an escaped > is a part of an IRI: caught: zeros3_df267_test.go:107: "<http://a\\u003e> <http://p> <http://b> .": 1, <nil>
+ 4 DEL is written as it is: caught: zeros3_df267_test.go:80: n12qc literal_needing_uchar_escaping-02.nq: ["<http://a.example/s> <http://a.example/
+ 5 a quad that comes twice is two: caught: zeros3_df267_test.go:243: "<http://e/4> <http://p/1> \"\" .\n" is there twice
+ 6 the head is not asked for a quad that a load brings: caught: zeros3_df267_test.go:385: again: &{Root:0xc0f07e7f600 Committed:true Quads:6 Inserted:3 Deleted:0 Present:0 Ab
+ 7 a triple in two graphs is one quad: caught: zeros3_df267_test.go:289: seed 0: &{Root:0x39eaf2fdedc0 Committed:true Quads:101 Inserted:0 Deleted:1 Present:
+ 8 labels of two documents are one node: caught: zeros3_df267_test.go:245: seed 0: loaded
+ 9 a scope does not last: caught: zeros3_df267_test.go:245: seed 0: loaded
+10 terms without a quad stay: caught: zeros3_df267_test.go:317: 33 terms, not 32; &{Root:0x89a8157f4a0 Quads:68 Terms:map[blank:13 graph:18 iri:12 l
+11 a node that names a graph goes: caught: zeros3_df267_test.go:295: graph 01a2d4ae-9277-70fe-a2b7-9eeac6f72bd9/0000000000000008: records: corrupt record
+12 the last row of a patch does not win: caught: zeros3_df267_test.go:397: gone and back in one patch: &{Root:0x9d3706b66e0 Committed:true Quads:4 Inserted:0 D
+13 a diff tells the same quad under another number: caught: zeros3_df267_test.go:409: 1 1 <nil> H id <urn:uuid:01a2d4ae-8ec7-7f31-9fe3-adb173956aaa#5> .
+14 a node of another fork gets a new number: caught: zeros3_df267_test.go:367: seed 4: 9 to 5: &{Root:0x95fe8254580 Committed:true Quads:84 Inserted:8 Deleted:4 Pr
+15 the dataset goes on in the range of the fork: caught: panic: row 5: records: the head generation is not the expected one: _:b943869394947 is a blank node in the pat
+16 a patch of a stranger is taken: caught: zeros3_df267_test.go:460: <nil>
+17 datasets that are no relations are compared: caught: zeros3_df267_test.go:466: <nil>
+18 a plain batch changes a dataset: caught: zeros3_df267_test.go:494: a batch: <nil>
+19 a plain load changes a dataset: caught: zeros3_df267_test.go:494: a load: <nil>
+20 what comes from elsewhere is not checked: caught: zeros3_df267_test.go:542: a graph of no node: <nil>; <nil>
+21 the archive does not mark the store: caught: zeros3_df267_test.go:1159: the archive has another dataset
+22 canonical: nodes that are alike are named as they come: caught: zeros3_df267_test.go:129: test047-in.nq: <nil>
+23 canonical: one order of nodes that are alike: caught: zeros3_df267_test.go:124: test074-in.nq: <nil>
+24 canonical: a quad that comes twice counts twice: caught: zeros3_df267_test.go:151: _:c14n0 <http://p/0> _:c14n1 .
+25 canonical: no bound: caught (does not end)
+26 sheets: a path is followed back one step too few: caught: zeros3_df267_test.go:783: patch 2
+27 sheets: who joins the class is not seen: caught: zeros3_df267_test.go:783: patch 1
+28 sheets: what goes is not followed back: caught: zeros3_df267_test.go:783: patch 1
+29 sheets: a vector of a text that changed stays: caught: zeros3_df267_test.go:794: patch 2: row 20 "0=http://e/40;;;;4=w160;" to "0=http://e/40;;;;4=w150;", its vector
+30 sheets: any change takes the vector: caught: zeros3_df267_test.go:794: patch 0: row 3 "0=http://e/90;;;;4=w40;" to "0=http://e/90;;;;4=w40;", its vector 00
+31 sheets: the language is not asked: caught: zeros3_df267_test.go:807: before the vectors:
+32 sheets: the first value instead of the least: caught: zeros3_df267_test.go:736: made:
+33 sheets: the note names the generation before: caught: zeros3_df267_test.go:736: made: bound to {Graph:01a2d4ae-9821-7463-8b7c-c3c1f6333aac Generation:1 Commitment:e
+34 sheets: vectors of an old text are stored: caught: zeros3_df267_test.go:814: 2 2 0
+35 a number is read whatever its datatype: caught: zeros3_df267_test.go:876: "12" as  in int64: 12 (<nil>), not !
+36 a time without a zone is in UTC unasked: caught: zeros3_df267_test.go:876: "2024-02-29" as date in timestamp: "2024-02-29T00:00:00Z" (<nil>), not !
+37 nearest: among is not asked: caught: zeros3_df267_test.go:1001: below 2, 1: [], not [http://e/505]; {"memory":268435456,"peak":27288840,"spilled_by
+38 nearest: a walk does not ask who is among: caught: zeros3_df267_test.go:1013: ranks: [[2 http://e/398 1.0764806964384737 4] [3 http://e/814 1.3649054944414765 4]
+39 nearest: no order: caught: zeros3_df267_test.go:1001: below 0, 10: [http://e/1836 http://e/2980 http://e/1839 http://e/1886 http://e/1975
+40 nearest: a sheet of another generation is bound: caught: zeros3_df267_test.go:1062: <nil>
+41 archives leave the vector index: caught: zeros3_df267_test.go:1141: &{Graph:01a2d4ae-9bec-769d-a34c-8f1f25579b89 Roots:[01a2d4ae-9bec-769d-a34c-8f1f255
+42 owners: a sheet of another one goes along: caught: zeros3_df267_test.go:1274: POST rdf/apply: 400 {"code":"InvalidArgument","message":"root 1: sheet 01a2d4ae-9c6
+43 rows after a long one are lost: caught: panic: runtime error: slice bounds out of range [:2021161080] with capacity 72000 [recovered, repanicked]
+44 of 44

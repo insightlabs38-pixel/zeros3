@@ -30,6 +30,6 @@ So lookups give 8 to 12 times on questions from few vertices; adjacency adds not
 - Fuzzing of the parser found a panic older than this group (EXTRACT at the end of a text); it is refused now.
 
 ## Negatives and limits
-- Vertices, edges and paths of a hop do not spill. SHORTEST and the other modes take one edge pattern. Estimates of degrees are guesses: a hop from some thousand vertices reads every edge once, which DF267 saw as 0.8 s on 3.9M edges where half as many vertices took 27 ms.
+- Vertices, edges and paths of a hop do not spill. SHORTEST and the other modes take one edge pattern. Estimates of degrees are guesses: a join whose small side has more than 4,096 rows reads the other side whole. DF267 saw that as 0.76 s on 1.6M vertices where 4,009 rows took 21 ms, and changed it (an earlier text here named another cause, without a profile, and was wrong).
 - Found by DF267 while it waited, and **not repaired here**: 16zz19 loses its place, and panics, when a sort holds a row of more than 64 KiB and another one after it in the same page. It is as old as DF257 (in the pin); DF267 has repair and test.
 - Gates, raw/gate.txt: the first fast run failed four tests that build old versions, for want of their commits in a shallow clone; with these fetched, fast is clean (3,202 results reused, 341 fresh) and authority passes in full (1094 s), on one binary.

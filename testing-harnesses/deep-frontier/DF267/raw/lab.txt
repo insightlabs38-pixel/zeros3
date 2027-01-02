@@ -1,0 +1,45 @@
+# Hybrid questions, 20 a set, warm, in one process (zeros3_df267_lab_test.go, TestDF267LabHybrid); 'only' is the pattern alone
+canine                             p50    2.36 ms  p95    3.21 ms   complete (exact), 228 of 228 measured
+canine     APPROXIMATE EFFORT 64   p50    2.44 ms  p95    3.32 ms   complete (exact), 228 of 228 measured
+canine     APPROXIMATE EFFORT 256  p50    2.53 ms  p95    3.33 ms   complete (exact), 228 of 228 measured
+canine    only                     p50    1.43 ms  p95    2.18 ms   
+animal                             p50   20.18 ms  p95   30.02 ms   complete (exact), 4009 of 4009 measured
+animal     APPROXIMATE EFFORT 64   p50   20.34 ms  p95   21.95 ms   complete (exact), 4009 of 4009 measured
+animal     APPROXIMATE EFFORT 256  p50   20.34 ms  p95   27.85 ms   complete (exact), 4009 of 4009 measured
+animal    only                     p50   18.27 ms  p95   20.42 ms   
+artifact                           p50   57.18 ms  p95   61.48 ms   complete (exact), 11071 of 11071 measured
+artifact   APPROXIMATE EFFORT 64   p50   57.89 ms  p95   63.37 ms   complete (exact), 11071 of 11071 measured
+artifact   APPROXIMATE EFFORT 256  p50   57.82 ms  p95   60.30 ms   complete (exact), 11071 of 11071 measured
+artifact  only                     p50   53.39 ms  p95   56.65 ms   
+adverb                             p50  130.27 ms  p95  134.35 ms   complete (exact), 3622 of 8108 measured
+adverb     APPROXIMATE EFFORT 64   p50  132.96 ms  p95  136.69 ms   complete (exact), 3622 of 8108 measured
+adverb     APPROXIMATE EFFORT 256  p50  131.55 ms  p95  135.45 ms   complete (exact), 3622 of 8108 measured
+adverb    only                     p50  128.62 ms  p95  135.51 ms   
+noun                               p50 1806.62 ms  p95 1845.37 ms   complete (exact), 84956 of 208920 measured
+noun       APPROXIMATE EFFORT 64   p50 1799.37 ms  p95 1903.00 ms   approximate (walk), 3148 of 208920 measured
+noun       APPROXIMATE EFFORT 256  p50 1790.44 ms  p95 1819.73 ms   complete (exact), 84956 of 208920 measured
+noun      only                     p50 1574.46 ms  p95 1600.68 ms   
+all                                p50   21.66 ms  p95   22.46 ms   complete (exact), 120630 of 120630 measured
+all        APPROXIMATE EFFORT 64   p50   21.73 ms  p95   23.77 ms   complete (exact), 120630 of 120630 measured
+all        APPROXIMATE EFFORT 256  p50   21.33 ms  p95   21.85 ms   complete (exact), 120630 of 120630 measured
+PASS
+
+# the same before a join asked for more than 4,096 keys
+artifact p50 756-763 ms, adverb p50 810-816 ms (the first lab run of this session, same store)
+
+# TestDF267LabChanges
+dataset alone                        p50    1.43 ms  p95    2.68 ms   102.6 KB each
+refresh after 100: 18.4 ms, 100 rows read, 52 updated, 52 vectors cleared
+with the sheet in one decision       p50    3.57 ms  p95    6.63 ms   149.9 KB each
+dataset alone                        p50    1.61 ms  p95    2.87 ms   115.1 KB each
+refresh after 100: 16.4 ms, 100 rows read, 45 updated, 45 vectors cleared
+with the sheet in one decision       p50    4.03 ms  p95    8.04 ms   184.9 KB each
+a sheet made anew: 1053 ms
+rows equal to those of a sheet made anew: 120630
+a pattern of generation 2: 1 quads, 1.23 ms
+PASS
+
+# code/bulk.py, medians of 3 new processes
+zeros3 store 294 MB
+oxigraph load     8.3 s  CPU   18.0 s  peak   2017 MB; export 15.5 s; store 597 MB
+{'quads': 3854624, 'blank_nodes': 561304, 'blank_nodes_alike': 312, 'sha256': 'ae699b91f0a9c5c56c4958fffc4a52e5a733c1dfc017441916bbf4ad485f671b'}

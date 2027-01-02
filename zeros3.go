@@ -399390,10 +399390,6 @@ func (x *sqlExec) edges(r *sqlRel, h *gtHop, path bool, st *BagStats) *gtEdges {
 	a.near = gtForce&8 == 0 && from.pack == nil && (h.adj != nil || x.canAsk(r, from.key[0]))
 	if a.most = gtSize(r, from.exprs()[0].col) / 16; h.adj != nil {
 		a.most = float64(h.adj.g.st.n[gphEdges]) / 16
-	} else if r.op == "scan" {
-		if t, ok := r.src.handle.(*Relation); ok && t.graph != nil { // a type bounds nothing that is read: all edges are, and a vertex that is asked for costs as much as some 30 (DF267 raw/lab.txt)
-			a.most = max(a.most, float64(r.src.rows)/32)
-		}
 	}
 	if gtForce&4 != 0 {
 		a.most = math.Inf(1)
@@ -400394,6 +400390,8 @@ func (x *sqlExec) stepsFlow(r *sqlRel) (*sqlFlow, error) {
 const (
 	gtFew   = 4096 // rows of the small side
 	gtWorth = 16   // times as many the other one has
+
+	gtManyKeys = 1 << 16 // and where the other one is large
 )
 
 // path to the scan that gives column id of r: what is between may leave out rows by itself, and no more.
@@ -400600,7 +400598,11 @@ func (x *sqlExec) sides(r *sqlRel) (l, z *sqlFlow, err error) {
 		}
 		st := &gtStash{in: x.toBag(f), m: x.m}
 		f.bag = st
-		all, err := st.keep(gtFew)
+		most := gtFew
+		if !hop { // a key that is asked for costs as much as some 30 rows that are read on the way (DF267 raw/lab.txt)
+			most = max(most, min(gtManyKeys, int(gtSize(r.in[big], r.eq[at][big].col)/64)))
+		}
+		all, err := st.keep(most)
 		if err != nil {
 			st.close()
 			return nil, nil, err
