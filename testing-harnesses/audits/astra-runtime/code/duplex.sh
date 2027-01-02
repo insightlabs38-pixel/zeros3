@@ -7,7 +7,7 @@ unset ZEROS3_INGEST_ABLATE ZEROS3_G1_RETIRE_ALL ZEROS3_PIPE_WORKERS PROFILE DUPL
 case "$3" in
  single) export PAYLOAD=fresh UPLOAD=8/1/17;;
  burst) export PAYLOAD=fresh UPLOAD=4/4/36;;
- repeat) export PAYLOAD=repeat UPLOAD=8/3/27;;
+ repeat) export PAYLOAD=repeat UPLOAD=8/3/24;;
  mixed) export PAYLOAD=mixed UPLOAD=4/2/33;;
  held) export PAYLOAD=source UPLOAD=3/3/45;;
  *) exit 2;;

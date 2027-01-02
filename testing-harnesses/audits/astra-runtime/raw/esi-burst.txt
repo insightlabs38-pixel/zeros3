@@ -1,0 +1,72 @@
+arm=C set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=139.749 wallMS=139.900
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=290.2 wallMS=520.39 cpuUSop=30147 p50=52664 p95=82482 p99=100714 max=100714 heapBop=824313 allocOp=958 rssKiB=200016 diskR=0 diskW=0 writes=5475
+handoff pipes=9 batches=54 inputB=37748736 streamNS=128533793 sumNS=107810215 writerWaitNS=118007391 writerNS=229269482 streamWaitNS=16106 stolenB=0 claims=0 joinNS=0 streamBacklog=34
+PASS
+process utime=2.01213 stime=0.782235 maxrss=392504 minflt=94893 majflt=0 inblock=0 oublock=0 nvcsw=2286 nivcsw=1096
+guestCPUs=3 endCPUs=3 ticks=631 stealTicks=50
+probe=after zlib=1.3.2 MiB=96 cpuMS=148.611 wallMS=148.663
+arm=T set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=145.583 wallMS=145.587
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=278.2 wallMS=542.72 cpuUSop=30259 p50=53027 p95=100740 p99=106438 max=106438 heapBop=831812 allocOp=961 rssKiB=200276 diskR=0 diskW=0 writes=5473
+handoff pipes=11 batches=66 inputB=46137344 streamNS=194846926 sumNS=124494010 writerWaitNS=183698908 writerNS=96187654 streamWaitNS=35042100 stolenB=3857373 claims=14 joinNS=7754 streamBacklog=38
+PASS
+process utime=1.893161 stime=0.53327 maxrss=389332 minflt=93375 majflt=0 inblock=0 oublock=0 nvcsw=2221 nivcsw=1246
+guestCPUs=3 endCPUs=3 ticks=519 stealTicks=25
+probe=after zlib=1.3.2 MiB=96 cpuMS=145.769 wallMS=145.953
+arm=A set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=146.220 wallMS=146.230
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=280.7 wallMS=537.89 cpuUSop=30947 p50=49042 p95=117095 p99=167224 max=167224 heapBop=819475 allocOp=959 rssKiB=200208 diskR=0 diskW=0 writes=5475
+handoff pipes=11 batches=67 inputB=46137344 streamNS=138144484 sumNS=109181798 writerWaitNS=166472299 writerNS=107591170 streamWaitNS=153694 stolenB=0 claims=0 joinNS=0 streamBacklog=42
+PASS
+process utime=1.908093 stime=0.581819 maxrss=389308 minflt=93610 majflt=0 inblock=0 oublock=0 nvcsw=2034 nivcsw=1152
+guestCPUs=3 endCPUs=3 ticks=540 stealTicks=41
+probe=after zlib=1.3.2 MiB=96 cpuMS=147.113 wallMS=147.161
+arm=B set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=151.598 wallMS=151.744
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=251.5 wallMS=600.31 cpuUSop=34507 p50=56173 p95=167435 p99=178897 max=178897 heapBop=814438 allocOp=960 rssKiB=200080 diskR=0 diskW=0 writes=5471
+handoff pipes=10 batches=60 inputB=41943040 streamNS=102191666 sumNS=146967178 writerWaitNS=174414882 writerNS=128887179 streamWaitNS=21592 stolenB=2893805 claims=13 joinNS=5732 streamBacklog=36
+PASS
+process utime=1.86913 stime=0.728565 maxrss=389192 minflt=93337 majflt=0 inblock=0 oublock=0 nvcsw=2072 nivcsw=1382
+guestCPUs=3 endCPUs=3 ticks=545 stealTicks=24
+probe=after zlib=1.3.2 MiB=96 cpuMS=152.164 wallMS=152.390
+arm=B set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=151.618 wallMS=152.166
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=249.4 wallMS=605.38 cpuUSop=34815 p50=55360 p95=119935 p99=133573 max=133573 heapBop=769349 allocOp=959 rssKiB=198544 diskR=0 diskW=0 writes=5473
+handoff pipes=11 batches=67 inputB=46137344 streamNS=138010304 sumNS=137366832 writerWaitNS=155735459 writerNS=139740384 streamWaitNS=50109 stolenB=3325646 claims=11 joinNS=7955942 streamBacklog=39
+PASS
+process utime=2.018635 stime=0.967899 maxrss=391312 minflt=94107 majflt=0 inblock=0 oublock=0 nvcsw=2442 nivcsw=1570
+guestCPUs=3 endCPUs=3 ticks=666 stealTicks=41
+probe=after zlib=1.3.2 MiB=96 cpuMS=147.418 wallMS=149.250
+arm=A set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=143.302 wallMS=143.515
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=302.5 wallMS=499.14 cpuUSop=29165 p50=41269 p95=97069 p99=114505 max=114505 heapBop=775189 allocOp=961 rssKiB=198416 diskR=0 diskW=0 writes=5475
+handoff pipes=13 batches=78 inputB=54525952 streamNS=212408360 sumNS=107223268 writerWaitNS=110495755 writerNS=154893506 streamWaitNS=26169 stolenB=0 claims=0 joinNS=0 streamBacklog=48
+PASS
+process utime=1.929052 stime=0.659092 maxrss=390108 minflt=93740 majflt=0 inblock=0 oublock=8 nvcsw=2122 nivcsw=1306
+guestCPUs=3 endCPUs=3 ticks=563 stealTicks=32
+probe=after zlib=1.3.2 MiB=96 cpuMS=152.504 wallMS=152.742
+arm=T set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=149.404 wallMS=149.618
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=310.5 wallMS=486.34 cpuUSop=28909 p50=44649 p95=92442 p99=104398 max=104398 heapBop=784844 allocOp=960 rssKiB=198668 diskR=0 diskW=0 writes=5477
+handoff pipes=11 batches=66 inputB=46137344 streamNS=93906666 sumNS=149937087 writerWaitNS=175529608 writerNS=128666969 streamWaitNS=499826 stolenB=2760221 claims=12 joinNS=5245 streamBacklog=43
+PASS
+process utime=1.869977 stime=0.689716 maxrss=389080 minflt=94527 majflt=0 inblock=0 oublock=0 nvcsw=2214 nivcsw=1223
+guestCPUs=3 endCPUs=3 ticks=554 stealTicks=23
+probe=after zlib=1.3.2 MiB=96 cpuMS=148.902 wallMS=148.943
+arm=C set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=149.266 wallMS=149.290
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=300.7 wallMS=502.23 cpuUSop=28256 p50=54975 p95=87616 p99=95686 max=95686 heapBop=793460 allocOp=959 rssKiB=199120 diskR=0 diskW=0 writes=5469
+handoff pipes=11 batches=66 inputB=46137344 streamNS=158303354 sumNS=110385050 writerWaitNS=149397111 writerNS=95652454 streamWaitNS=34553365 stolenB=0 claims=0 joinNS=0 streamBacklog=42
+PASS
+process utime=1.8699949999999999 stime=0.9985179999999999 maxrss=392960 minflt=95316 majflt=0 inblock=0 oublock=0 nvcsw=2568 nivcsw=1409
+guestCPUs=3 endCPUs=3 ticks=655 stealTicks=26
+probe=after zlib=1.3.2 MiB=96 cpuMS=194.612 wallMS=194.950
