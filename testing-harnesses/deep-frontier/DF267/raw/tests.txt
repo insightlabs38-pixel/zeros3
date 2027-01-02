@@ -1,0 +1,17 @@
+# DF267's own tree before the merge, Go 1.27.5
+-test.run 'TestDF(267|25[789]|26[0-3]|25[01])': normal 117 pass, 0 fail; retire-all 117 pass, 0 fail
+race, -test.run DF267: 14 pass, 0 races. FuzzDF267Quads 40 s: no finding
+--- PASS: TestDF267Syntax (0.10s)
+--- PASS: TestDF267Canonical (1.63s)
+--- PASS: TestDF267Model (1.33s)
+--- PASS: TestDF267Set (0.02s)
+--- PASS: TestDF267Forks (0.03s)
+--- PASS: TestDF267Admission (3.96s)
+--- PASS: TestDF267Sheets (0.80s)
+--- PASS: TestDF267Values (0.00s)
+--- PASS: TestDF267Nearest (5.05s)
+--- PASS: TestDF267Lifecycle (0.39s)
+--- PASS: TestDF267Server (0.07s)
+--- PASS: TestDF267CLI (30.02s)
+--- PASS: TestDF267LongRows (3.36s)
+--- PASS: FuzzDF267Quads (0.00s)
