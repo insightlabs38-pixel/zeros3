@@ -15,13 +15,13 @@ asked for, where a pattern is selective); **the pattern first, as a set of keys,
 - **Sheets**: rows for the instances of a class or the vertices of a label, columns by paths of predicates and XSD types, bound by their note to graph, generation and definition. Refreshed from differences, alone or in the decision that changes the graph. A vector is cleared when a column that it was made of changes.
 - **NEAREST (s BY v TO .. LIMIT k [APPROXIMATE] BOUND TO g AMONG (SELECT ..))**: a source of 16zz21; refuses a sheet of another generation than the query reads. Distances, paths, edges and ranks are joined by the vertex.
 - Archives of a graph take sheets, and vector indexes of these, that belong to it.
-- **Repaired on the way**: 16zz19 panicked when rows followed one of more than 64 KiB in its page (as old as DF257; a real literal found it). A join now asks a large side for up to 65,536 keys instead of 4,096: 756 to 57 ms and 813 to 130 ms for two patterns here.
+- **Repaired on the way**: 16zz19 panicked when rows followed one of more than 64 KiB in its page (as old as DF257; a real literal found it). A join now asks a large side for up to 65,536 keys instead of 4,096: 756 to 57 ms and 813 to 130 ms for two patterns here, before the merge.
 
 ## Results (raw/lab.txt; Open English WordNet, 3.85M triples, 120,630 definitions embedded by all-MiniLM-L6-v2; warm, p50)
 | vertices that the pattern selects | 228 | 4,009 | 11,071 | 8,108 (3,622 with a vector) | 208,920 (84,956) | no pattern |
 |---|---|---|---|---|---|---|
-| pattern and 10 nearest, ms | 2.4 | 20 | 57 | 130 | 1807 | 22 |
-| the pattern alone, ms | 1.4 | 18 | 53 | 129 | 1574 | |
+| pattern and 10 nearest, ms | 2.7 | 22 | 61 | 142 | 1892 | 24 |
+| the pattern alone, ms | 1.6 | 19 | 57 | 139 | 1613 | |
 
 | 3.85M triples, 545 MB of text | load | export | canonical digest | store |
 |---|---|---|---|---|
@@ -30,6 +30,13 @@ asked for, where a pattern is selective); **the pattern first, as a set of keys,
 
 A patch of 3 quads: 1.4-1.6 ms and 103-115 KB; with the sheet in the same decision 3.6-4.0 ms and 150-185 KB. Refresh after 100 patches: 16-18 ms against 1053 ms for a sheet made anew, with equal rows.
 
+## Integration
+- All three peers' heads are ancestors; section by section (code/merge.py), two small conflicts with each of DF264 and DF266, none with DF265. Map 165 entries, producer sums regenerated, 48 test costs added.
+- **Graph archives** take what each section derives of the generation: indexes, DF264's results, DF266's collections at every instant, sheets and their vector indexes.
+- **Patterns**: cyclic ones go to DF265's operator and choose the candidates of NEAREST; checked against counted triangles, with that operator chosen, off and on. It changed no answer of the lab and cost 2 to 16% there.
+- **DF266 and datasets**: events change a graph by plain batches, so a dataset refuses them. Valid time of quads is not offered.
+- DF265 was finished by DF269's session after its lease ran out; two of its receipts are lost, and the comments that cited them say so.
+
 ## Proof (raw/)
 - **W3C**: 368 cases, all as they should be but 18 with triples as terms. **pyoxigraph**: equal canonical digests for WordNet and two crawls of WebDataCommons (up to 517,876 blank nodes, 4,422 named graphs). **RDFLib**: 1,995 graphs of a crawl isomorphic, 20 of them once language tags are in lower case.
 - **numpy and the source file alone**: sizes of all patterns; no answer outside of one; recall@10 1.000 in every row, exact or not.
@@ -37,7 +44,7 @@ A patch of 3 quads: 1.4-1.6 ms and 103-115 KB; with the sheet in the same decisi
 
 ## Negatives and limits
 - **Loads take 2.5 times as long as Oxigraph's**, and keep the keys of all terms in memory. 4,096 predicates of at most 255 bytes.
-- **The vector index is hardly used here**: measuring 120,630 rows exactly takes 22 ms. Only the largest pattern was walked, and nearly all of its time is the pattern.
+- **The vector index is hardly used here**: measuring 120,630 rows exactly takes 24 ms. Only the largest pattern was walked, and nearly all of its time is the pattern.
 - No inference, no SPARQL, no triples as terms, no Turtle. A triple in two graphs fits a pattern twice unless the pattern says which. Ranks over a dataset want `labels` (iri, blank): without, every literal is a vertex.
 - Canonical form: quads with blank nodes are held (512 MB); data made to be hard ends with an error. Sheets: definitions of about 600 bytes, compressed.
 - Gates: raw/gate.txt.
