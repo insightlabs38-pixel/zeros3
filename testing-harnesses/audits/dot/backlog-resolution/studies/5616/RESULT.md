@@ -1,0 +1,2 @@
+# Actual corrected missing CAIDA source panel
+Exact same 5615 code and pinned original CAIDA as5611/5614; no repeated Google/Epinions. All-source bound30.175M->1.029M, exact closed243000. Certainty0/32/256 all128 replicates certified10% relative with4096/1024/256 draws respectively, all coverage128/128; mean errors.710/.883/1.073%, mean relative half4.42/6.46/7.94%. Certainty256 distinct evaluated sources mean496.8/26258. Strong candidate for source-bound sampled native index reference; no approximate native API yet.

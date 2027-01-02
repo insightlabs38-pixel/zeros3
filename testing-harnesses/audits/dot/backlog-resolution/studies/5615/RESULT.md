@@ -1,0 +1,2 @@
+# Actual two completed source panels, final invocation error
+Google exact all-source closure upper envelope59.122M->40.194M, Epinions39.718M->18.553M. Multiplicity-safe tighter bound verified against every exact source count. Google all128 repetitions certified at1024 draws each, Epinions top256 mean1168 draws, all128 certified (previous4096). Exact coverage128/128 per arm. Final CAIDA input path omitted windows component; process exited1 after six completed panels. 5616 runs only missing same-source CAIDA against identical code.

@@ -8247,3 +8247,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual10:19 verifiede2a037a5fb0052415f40ea1f42f8c0286df638a1 tree2b33a44ecdcf86c519df0421c08c90750620a576 raw17/17+live,17 changed, exact identity/parent. Accepted1111. 5607 native directory queued;5608 full source actual0 now.
 
 - 10:24 UTC:5607 native0 selective directory exact96 queries per six panels; 5608 full OEWN sort actual0 RSS-81.1%, 5609 encounter IDs0,5610/5611/5612 all actual source refs0,5613 compile receipt and5614 corrected finite-look bounded motif estimation active. Catalog1024 removes terminal5607/5608, external5614 exact source; native none until next investigation. Latest verifiede2a037a5 raw17/17+live accepted1111. No cumulative.
+
+- Actual10:27 verified8371747683bf086666b357c265bdcc825e23011b treee5a4f401db3454ab6a49d94a5e698013702383ed raw57/57+live,56 changed, exact identity/parent. Accepted1111. 5614 actual9 certified motif panels0;5615 tighter envelope actual source underway.
+
+- 10:30 UTC:5614 actual finite-look variance bound0;5615 actual two source panels exact then final path-only failure,5616 same source corrected CAIDA-only0, all three tight bound cert strong. 5617 actual all122 inferred validity masks/queries0; prepared native5618 source motif estimate and5619 interval set native storage reference. Catalog1030 native5618 then5619, external none. Last verified83717476 raw57/57+live accepted1111. No cumulative.

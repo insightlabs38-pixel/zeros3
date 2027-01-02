@@ -1,0 +1,16 @@
+sourceweb-Google.txt.gz vertices875713 edges5105039 wedges59121860 tightBound40194047 closed28198954
+certainty0 rep128 targetRelative0.1 stopped128 coverage128 samplesAvg1024.0 uniqueAvg1021.0 meanRelativeError0.006769 meanRelativeHalf0.052299 exactOracle=yes
+certainty32 rep128 targetRelative0.1 stopped128 coverage128 samplesAvg1024.0 uniqueAvg1053.4 meanRelativeError0.007346 meanRelativeHalf0.052154 exactOracle=yes
+certainty256 rep128 targetRelative0.1 stopped128 coverage128 samplesAvg1024.0 uniqueAvg1277.5 meanRelativeError0.007417 meanRelativeHalf0.051605 exactOracle=yes
+sourcesoc-Epinions1.txt.gz vertices75879 edges508837 wedges39717906 tightBound18553316 closed3586405
+certainty0 rep128 targetRelative0.1 stopped128 coverage128 samplesAvg4096.0 uniqueAvg2092.4 meanRelativeError0.006244 meanRelativeHalf0.046683 exactOracle=yes
+certainty32 rep128 targetRelative0.1 stopped128 coverage128 samplesAvg4096.0 uniqueAvg2187.2 meanRelativeError0.006038 meanRelativeHalf0.041730 exactOracle=yes
+certainty256 rep128 targetRelative0.1 stopped128 coverage128 samplesAvg1168.0 uniqueAvg1177.0 meanRelativeError0.008554 meanRelativeHalf0.085107 exactOracle=yes
+panic: open /tmp/zs-caida5484/as-caida20071015.txt: no such file or directory
+
+goroutine 1 [running]:
+main.load({0x7fff1f5a2aee, 0x26})
+	/tmp/zs-resume/studies/5615/reference.go:31 +0xc05
+main.main()
+	/tmp/zs-resume/studies/5615/reference.go:195 +0xb3
+exit status 2

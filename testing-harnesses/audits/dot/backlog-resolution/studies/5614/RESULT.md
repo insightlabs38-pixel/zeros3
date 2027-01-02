@@ -1,0 +1,2 @@
+# Actual finite-look 95% certified motif estimate
+All nine source/certainty arms,128 repeated exact-oracle calibrations each. Google all arms met 10% relative certificate, top32 mean1336 draws; Epinions top32 all met at4096, mean relative half8.10%; sparse CAIDA none certified by16384 even with256 certainty (mean observed error0.39%, rigorous half10.92%). Every observed interval covered exact full source count. Do not confuse actual error with guaranteed error. Tight envelope successor5615/5616.
