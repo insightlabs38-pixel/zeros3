@@ -1,0 +1,12 @@
+=== RUN   TestBoundedShapeSelector5414
+    reference_test.go:138: mnist pages30 raw1934336 stock118578 oracle111667 admitted111676 eligible28 trials28 admittedTrials24 oracleWins27 admittedWins23 stockTime304.72321ms proposalTime6.931123ms trialTime114.949004ms
+    reference_test.go:138: weather-air pages64 raw4133520 stock2016818 oracle2016186 admitted2016186 eligible62 trials62 admittedTrials43 oracleWins1 admittedWins1 stockTime734.16914ms proposalTime120.278253ms trialTime469.641578ms
+    reference_test.go:138: weather-time pages1 raw11680 stock33 oracle33 admitted33 eligible0 trials0 admittedTrials0 oracleWins0 admittedWins0 stockTime1.042891ms proposalTime50ns trialTime0s
+    reference_test.go:138: held-air pages16 raw1048576 stock515172 oracle515172 admitted515172 eligible16 trials16 admittedTrials12 oracleWins0 admittedWins0 stockTime735.40259ms proposalTime127.781337ms trialTime312.792475ms
+    reference_test.go:138: held-z pages16 raw1048576 stock153906 oracle153906 admitted153906 eligible6 trials6 admittedTrials3 oracleWins0 admittedWins0 stockTime197.360244ms proposalTime14.456395ms trialTime41.636964ms
+    reference_test.go:138: held-u pages16 raw1048576 stock328018 oracle326151 admitted326151 eligible4 trials4 admittedTrials3 oracleWins2 admittedWins2 stockTime109.887886ms proposalTime3.529208ms trialTime26.039199ms
+    reference_test.go:138: held-v pages16 raw1048576 stock340024 oracle337397 admitted337397 eligible1 trials1 admittedTrials1 oracleWins1 admittedWins1 stockTime101.194531ms proposalTime979.368µs trialTime3.364026ms
+    reference_test.go:138: sift pages25 raw1638400 stock295722 oracle295722 admitted295722 eligible0 trials0 admittedTrials0 oracleWins0 admittedWins0 stockTime609.063228ms proposalTime127.066µs trialTime0s
+--- PASS: TestBoundedShapeSelector5414 (4.67s)
+PASS
+ok  	command-line-arguments	4.843s

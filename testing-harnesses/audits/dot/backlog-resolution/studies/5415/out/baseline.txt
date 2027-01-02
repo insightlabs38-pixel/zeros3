@@ -1,0 +1,12 @@
+=== RUN   TestNumericWorkspaceExact5415
+    reference_test.go:126: identity pages=214 sha256=31e454b43df0700e8d2f1d1c7e723708f188c7f82b01d602171df5c9b9e33a9d
+--- PASS: TestNumericWorkspaceExact5415 (6.32s)
+=== RUN   TestNumericWorkspaceConcurrent5415
+--- PASS: TestNumericWorkspaceConcurrent5415 (0.35s)
+=== RUN   TestNumericWorkspaceCosts5415
+    reference_test.go:182: cost rep0 pages214 identity566707 alloc42580432 mallocs21923 elapsedNs466633866 scratchCap512 xCap161792 yCap161792
+    reference_test.go:182: cost rep1 pages214 identity566707 alloc42580432 mallocs21923 elapsedNs1251963124 scratchCap512 xCap161792 yCap161792
+    reference_test.go:182: cost rep2 pages214 identity566707 alloc42580432 mallocs21923 elapsedNs487232585 scratchCap512 xCap161792 yCap161792
+--- PASS: TestNumericWorkspaceCosts5415 (2.77s)
+PASS
+ok  	command-line-arguments	10.039s
