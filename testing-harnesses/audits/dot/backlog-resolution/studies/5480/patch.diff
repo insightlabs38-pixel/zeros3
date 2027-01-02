@@ -1,0 +1,381 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -381449,11 +381449,17 @@
+ 	if req.Into != nil {
+ 		return s.sqlInto(ctx, req, x, head)
+ 	}
++	return s.sqlEmitRows(ctx, req, x, head, row)
++}
++
++// sqlEmitRows executes a bound, leased question but does not release its sources.
++func (s *Store) sqlEmitRows(ctx context.Context, req *SQLRequest, x *sqlQuestion, head func(*SQLHead) error, row func([]byte) error) (*SQLEnd, error) {
+ 	if err := head(&x.head); err != nil {
+ 		return nil, err
+ 	}
+ 	end := &SQLEnd{}
+ 	var b []byte
++	var err error
+ 	end.Stats, err = s.sqlRun(ctx, req, x, func(v []TypedValue) error {
+ 		b = append(b[:0], '[')
+ 		for i := range v {
+@@ -406051,3 +406057,360 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// SQLSeriesCut identifies one exact immutable generation of a capture series.
++type SQLSeriesCut struct {
++	Generation uint64 `json:"generation"`
++	Commitment string `json:"commitment"`
++}
++
++// SQLSeriesRequest repeats an exact read-only query at explicit capture cuts.
++// Window controls concurrently held plans (default 8, maximum 64), not total
++// history length. Query must not override captured sources or publish output.
++// Existing per-query memory/spill limits still apply.
++type SQLSeriesRequest struct {
++	Version int            `json:"version"`
++	Capture string         `json:"capture"`
++	Cuts    []SQLSeriesCut `json:"cuts"`
++	Query   SQLRequest     `json:"query"`
++	Window  int            `json:"window,omitempty"`
++}
++type SQLSeriesHead struct {
++	Capture SQLSeriesCut `json:"capture"`
++	Created time.Time    `json:"created"`
++	Answer  SQLHead      `json:"answer"`
++}
++type SQLSeriesEnd struct {
++	Completed int   `json:"completed"`
++	Rows      int64 `json:"rows"`
++}
++type sqlSeriesHeld struct {
++	capture  *FileTreeReader
++	head     SQLSeriesHead
++	question *sqlQuestion
++	req      SQLRequest
++}
++
++func releaseSQLSeriesHeld(held []sqlSeriesHeld) {
++	for _, c := range held {
++		if c.question != nil {
++			c.question.held.release()
++		}
++		c.capture.Close()
++	}
++}
++
++// SQLSeries emits separate complete-cut receipts in the requested order. It
++// preflights each window before emitting any member of that window. Earlier
++// windows can be complete even if a later cut is pruned or fails. A caller
++// must observe a nil returned error to claim the whole series is complete.
++// Each row buffer is valid only during its callback, as with SQL.
++func (s *Store) SQLSeries(ctx context.Context, req *SQLSeriesRequest, head func(*SQLSeriesHead) error, row func(uint64, []byte) error, end func(uint64, *SQLEnd) error) (result SQLSeriesEnd, err error) {
++	if req == nil || req.Version != sqlVersion || req.Query.Version != sqlVersion || !validSnapshotUUID(req.Capture) || len(req.Cuts) == 0 || head == nil || row == nil || end == nil {
++		return result, fmt.Errorf("%w: invalid capture series", errSQL)
++	}
++	series := req.Capture
++	cuts := slices.Clone(req.Cuts)
++	q := req.Query
++	q.Params = slices.Clone(q.Params)
++	for i, p := range q.Params {
++		q.Params[i] = bytes.Clone(p)
++	}
++	if q.Capture != "" || q.Generation != 0 || q.Cut != "" || len(q.From) != 0 || q.Explain || q.Into != nil {
++		return result, fmt.Errorf("%w: capture series sources are explicit", errSQL)
++	}
++	q.From = nil
++	window := cmp.Or(req.Window, 8)
++	if window < 1 || window > 64 {
++		return result, fmt.Errorf("%w: capture series window must be 1 to 64", errSQL)
++	}
++	for i, c := range cuts {
++		if c.Generation == 0 || i > 0 && c.Generation <= cuts[i-1].Generation {
++			return result, fmt.Errorf("%w: capture series generations must increase", errSQL)
++		}
++		if _, e := decodeHexSHA256(c.Commitment); e != nil {
++			return result, fmt.Errorf("%w: capture series commitment", errSQL)
++		}
++	}
++	o, _ := ctx.Value(ownScopeKey{}).(*owner)
++	if e := s.ownHas(o, "tree", series, errNoSuchFileTree); e != nil {
++		return result, e
++	}
++	var columns []SQLColumn
++	var memo sqlSeriesMemo
++	for first := 0; first < len(cuts); {
++		if e := ctx.Err(); e != nil {
++			return result, e
++		}
++		stop := first + min(window, len(cuts)-first)
++		err = func() error {
++			held := make([]sqlSeriesHeld, 0, stop-first)
++			defer func() { releaseSQLSeriesHeld(held) }()
++			for _, cut := range cuts[first:stop] {
++				if e := ctx.Err(); e != nil {
++					return e
++				}
++				rd, e := s.FileTreeOpenReader(series, cut.Generation)
++				if e != nil {
++					return e
++				}
++				held = append(held, sqlSeriesHeld{capture: rd})
++				c := &held[len(held)-1]
++				r, e := captureRecordOf(rd)
++				if e != nil {
++					return e
++				}
++				if hex.EncodeToString(rd.root.commit[:]) != cut.Commitment {
++					return errSQLCut
++				}
++				c.req = q
++				c.req.Capture = series
++				c.req.Generation = cut.Generation
++				x, e := s.sqlAsk(ctx, &c.req)
++				if e != nil {
++					return e
++				}
++				c.question = x
++				for _, f := range x.head.From {
++					j := slices.IndexFunc(r.Members, func(m CaptureMember) bool { return m.Name == f.Name })
++					if j < 0 || r.Members[j].ID != f.ID || r.Members[j].Generation != f.Generation || r.Members[j].Commitment != f.Commitment {
++						return errSQLCut
++					}
++				}
++				if columns == nil {
++					columns = slices.Clone(x.head.Columns)
++				} else if !slices.Equal(columns, x.head.Columns) {
++					return fmt.Errorf("%w: capture series answer schema changed", errSQL)
++				}
++				c.head = SQLSeriesHead{Capture: cut, Created: r.Created, Answer: x.head}
++			}
++			for i := range held {
++				c := &held[i]
++				if e := ctx.Err(); e != nil {
++					return e
++				}
++				gen := c.capture.root.Gen
++				finish, e := s.sqlSeriesEmit(ctx, c, &memo, head, func(b []byte) error {
++					if e := ctx.Err(); e != nil {
++						return e
++					}
++					return row(gen, b)
++				})
++				if e != nil {
++					return e
++				}
++				if e = ctx.Err(); e != nil {
++					return e
++				}
++				if finish.Rows < 0 || result.Rows > math.MaxInt64-finish.Rows {
++					return fmt.Errorf("%w: capture series row count", errSQL)
++				}
++				rows := finish.Rows
++				if e = end(gen, finish); e != nil {
++					return e
++				}
++				result.Completed++
++				result.Rows += rows
++			}
++			return nil
++		}()
++		if err != nil {
++			return result, err
++		}
++		first = stop
++	}
++	return result, nil
++}
++
++// sqlSeriesMemo holds one complete adjacent ordered answer, within one call.
++// A fresh bound/authorized source cut is still mandatory for every capture.
++const sqlSeriesMemoLimit = 256 << 10
++
++type sqlSeriesMemo struct {
++	key   [32]byte
++	valid bool
++	rows  [][]byte
++	held  int
++}
++
++func (m *sqlSeriesMemo) clear() { *m = sqlSeriesMemo{} }
++func seriesMemoType(t TypedType) bool {
++	switch t.Kind {
++	case 0, TypedInt32, TypedInt64, TypedUint32, TypedUint64, TypedBool, TypedText, TypedTimestamp, sqlKindDate:
++		return true
++	case TypedDecimal:
++		return t.Scale == 0 && t.Precision == 38
++	}
++	return false
++}
++func seriesMemoExpr(e *sqlExpr) bool {
++	if e == nil {
++		return true
++	}
++	if !seriesMemoType(e.typ) {
++		return false
++	}
++	for _, k := range e.kids {
++		if !seriesMemoExpr(k) {
++			return false
++		}
++	}
++	return true
++}
++func (q *sqlQuestion) seriesMemoKey(req *SQLRequest) (key [32]byte, ok bool) {
++	if req.Memory != 0 || req.Spill != 0 || len(q.before) != 0 || len(q.head.From) == 0 {
++		return key, false
++	}
++	for _, v := range q.held.srcs {
++		r, yes := v.handle.(*Relation)
++		if !yes || r.rd == nil || r.typed == nil {
++			return key, false
++		}
++	}
++	// Bound tree preserves explicit sort, including projected key lineage.
++	r := q.bound
++	if r.op != "sort" || r.limit != -1 || r.offset != 0 || len(r.keys) == 0 || len(r.in) != 1 {
++		return key, false
++	}
++	// Either order every shown column, or prove projected ordering covers
++	// every key of an immediate grouped result (one row per key tuple).
++	ordered := func(id int) bool { return slices.ContainsFunc(r.keys, func(k sqlKey) bool { return k.col == id }) }
++	complete := true
++	for _, id := range r.out {
++		if !ordered(id) {
++			complete = false
++			break
++		}
++	}
++	if !complete {
++		p := r.in[0]
++		if p.op != "project" || len(p.in) != 1 {
++			return key, false
++		}
++		g := p.in[0]
++		for g.op == "filter" && len(g.in) == 1 {
++			g = g.in[0]
++		}
++		if g.op != "group" || len(g.exprs) == 0 || len(g.out) < len(g.exprs) {
++			return key, false
++		}
++		for _, id := range g.out[:len(g.exprs)] {
++			if !slices.ContainsFunc(r.keys, func(k sqlKey) bool {
++				at := slices.Index(p.out, k.col)
++				return at >= 0 && at < len(p.exprs) && p.exprs[at].op == "col" && p.exprs[at].col == id
++			}) {
++				return key, false
++			}
++		}
++	}
++	var check func(*sqlRel) bool
++	check = func(x *sqlRel) bool {
++		switch x.op {
++		case "sort":
++			if x != r {
++				return false
++			}
++		case "scan", "filter", "project", "group":
++		case "join":
++			if x.kind != "inner" {
++				return false
++			}
++		default:
++			return false
++		}
++		for _, id := range x.out {
++			if !seriesMemoType(q.b.cols[id].typ) {
++				return false
++			}
++		}
++		for _, a := range x.aggs {
++			if a.op != "count" && (a.arg == nil || a.arg.typ.Kind != TypedInt64 || a.op != "sum" && a.op != "min" && a.op != "max") {
++				return false
++			}
++			if !seriesMemoExpr(a.arg) {
++				return false
++			}
++		}
++		for _, e := range x.exprs {
++			if !seriesMemoExpr(e) {
++				return false
++			}
++		}
++		for _, e := range x.conj {
++			if !seriesMemoExpr(e) {
++				return false
++			}
++		}
++		for _, e := range x.eq {
++			if !seriesMemoExpr(e[0]) || !seriesMemoExpr(e[1]) {
++				return false
++			}
++		}
++		for _, in := range x.in {
++			if !check(in) {
++				return false
++			}
++		}
++		return true
++	}
++	if !check(r) {
++		return key, false
++	}
++	b, e := json.Marshal(struct {
++		Cut, Query string
++		From       []SQLSource
++		Columns    []SQLColumn
++	}{q.head.Cut, q.head.Query, q.head.From, q.head.Columns})
++	if e != nil {
++		return key, false
++	}
++	return sha256.Sum256(b), true
++}
++func (s *Store) sqlSeriesEmit(ctx context.Context, c *sqlSeriesHeld, m *sqlSeriesMemo, head func(*SQLSeriesHead) error, row func([]byte) error) (*SQLEnd, error) {
++	k, eligible := c.question.seriesMemoKey(&c.req)
++	if eligible && m.valid && m.key == k {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		if err := head(&c.head); err != nil {
++			return nil, err
++		}
++		var scratch []byte
++		for _, b := range m.rows {
++			if err := ctx.Err(); err != nil {
++				return nil, err
++			}
++			scratch = append(scratch[:0], b...)
++			if err := row(scratch); err != nil {
++				return nil, err
++			}
++		}
++		rows := int64(len(m.rows))
++		stats, e := json.Marshal(sqlStats{Scans: []*sqlScanned{}, Plan: &BagStats{Op: "cache", How: "series-answer", Rows: rows}})
++		if e != nil {
++			return nil, e
++		}
++		return &SQLEnd{Rows: rows, Stats: stats}, nil
++	}
++	m.clear()
++	var tmp sqlSeriesMemo
++	finish, e := s.sqlEmitRows(ctx, &c.req, c.question, func(*SQLHead) error { return head(&c.head) }, func(b []byte) error {
++		if eligible {
++			// Charge row backing, descriptor capacity and replay scratch conservatively.
++			if len(b) > (sqlSeriesMemoLimit-64)/3 || tmp.held > sqlSeriesMemoLimit-64-3*len(b) {
++				eligible = false
++				tmp.clear()
++			} else {
++				tmp.rows = append(tmp.rows, bytes.Clone(b))
++				tmp.held += 64 + 3*len(b)
++			}
++		}
++		return row(b)
++	})
++	if e == nil && ctx.Err() == nil && eligible && finish.Rows == int64(len(tmp.rows)) {
++		tmp.key = k
++		tmp.valid = true
++		*m = tmp
++	}
++	return finish, e
++}

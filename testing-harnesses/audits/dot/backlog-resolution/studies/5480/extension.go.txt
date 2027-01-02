@@ -1,0 +1,103 @@
+// sqlSeriesMemo holds one complete adjacent ordered answer, within one call.
+// A fresh bound/authorized source cut is still mandatory for every capture.
+const sqlSeriesMemoLimit = 256 << 10
+type sqlSeriesMemo struct {
+ key [32]byte
+ valid bool
+ rows [][]byte
+ held int
+}
+func (m *sqlSeriesMemo) clear() { *m=sqlSeriesMemo{} }
+func seriesMemoType(t TypedType) bool {
+ switch t.Kind {
+ case 0,TypedInt32,TypedInt64,TypedUint32,TypedUint64,TypedBool,TypedText,TypedTimestamp,sqlKindDate:return true
+ case TypedDecimal:return t.Scale==0&&t.Precision==38
+ }
+ return false
+}
+func seriesMemoExpr(e *sqlExpr) bool {
+ if e==nil{return true}
+ if !seriesMemoType(e.typ){return false}
+ for _,k:=range e.kids{if !seriesMemoExpr(k){return false}}
+ return true
+}
+func (q *sqlQuestion) seriesMemoKey(req *SQLRequest)(key [32]byte,ok bool){
+ if req.Memory!=0||req.Spill!=0||len(q.before)!=0||len(q.head.From)==0{return key,false}
+ for _,v:=range q.held.srcs{r,yes:=v.handle.(*Relation);if !yes||r.rd==nil||r.typed==nil{return key,false}}
+ // Bound tree preserves explicit sort, including projected key lineage.
+ r:=q.bound
+ if r.op!="sort"||r.limit!=-1||r.offset!=0||len(r.keys)==0||len(r.in)!=1{return key,false}
+ // Either order every shown column, or prove projected ordering covers
+ // every key of an immediate grouped result (one row per key tuple).
+ ordered:=func(id int)bool{return slices.ContainsFunc(r.keys,func(k sqlKey)bool{return k.col==id})}
+ complete:=true
+ for _,id:=range r.out{if !ordered(id){complete=false;break}}
+ if !complete{
+  p:=r.in[0]
+  if p.op!="project"||len(p.in)!=1{return key,false}
+  g:=p.in[0]
+  for g.op=="filter"&&len(g.in)==1{g=g.in[0]}
+  if g.op!="group"||len(g.exprs)==0||len(g.out)<len(g.exprs){return key,false}
+  for _,id:=range g.out[:len(g.exprs)]{
+   if !slices.ContainsFunc(r.keys,func(k sqlKey)bool{
+    at:=slices.Index(p.out,k.col)
+    return at>=0&&at<len(p.exprs)&&p.exprs[at].op=="col"&&p.exprs[at].col==id
+   }){return key,false}
+  }
+ }
+ var check func(*sqlRel)bool
+ check=func(x *sqlRel)bool{
+  switch x.op{
+   case "sort":if x!=r{return false}
+   case "scan","filter","project","group":
+   case "join":if x.kind!="inner"{return false}
+   default:return false
+  }
+  for _,id:=range x.out{if !seriesMemoType(q.b.cols[id].typ){return false}}
+  for _,a:=range x.aggs{
+   if a.op!="count"&&(a.arg==nil||a.arg.typ.Kind!=TypedInt64||a.op!="sum"&&a.op!="min"&&a.op!="max"){return false}
+   if !seriesMemoExpr(a.arg){return false}
+  }
+  for _,e:=range x.exprs{if !seriesMemoExpr(e){return false}}
+  for _,e:=range x.conj{if !seriesMemoExpr(e){return false}}
+  for _,e:=range x.eq{if !seriesMemoExpr(e[0])||!seriesMemoExpr(e[1]){return false}}
+  for _,in:=range x.in{if !check(in){return false}}
+  return true
+ }
+ if !check(r){return key,false}
+ b,e:=json.Marshal(struct{Cut,Query string;From []SQLSource;Columns []SQLColumn}{q.head.Cut,q.head.Query,q.head.From,q.head.Columns})
+ if e!=nil{return key,false}
+ return sha256.Sum256(b),true
+}
+func(s *Store) sqlSeriesEmit(ctx context.Context,c *sqlSeriesHeld,m *sqlSeriesMemo,head func(*SQLSeriesHead)error,row func([]byte)error)(*SQLEnd,error){
+ k,eligible:=c.question.seriesMemoKey(&c.req)
+ if eligible&&m.valid&&m.key==k{
+  if err:=ctx.Err();err!=nil{return nil,err}
+  if err:=head(&c.head);err!=nil{return nil,err}
+  var scratch []byte
+  for _,b:=range m.rows{
+   if err:=ctx.Err();err!=nil{return nil,err}
+   scratch=append(scratch[:0],b...)
+   if err:=row(scratch);err!=nil{return nil,err}
+  }
+  rows:=int64(len(m.rows))
+  stats,e:=json.Marshal(sqlStats{Scans:[]*sqlScanned{},Plan:&BagStats{Op:"cache",How:"series-answer",Rows:rows}})
+  if e!=nil{return nil,e}
+  return &SQLEnd{Rows:rows,Stats:stats},nil
+ }
+ m.clear()
+ var tmp sqlSeriesMemo
+ finish,e:=s.sqlEmitRows(ctx,&c.req,c.question,func(*SQLHead)error{return head(&c.head)},func(b []byte)error{
+  if eligible{
+   // Charge row backing, descriptor capacity and replay scratch conservatively.
+   if len(b)>(sqlSeriesMemoLimit-64)/3||tmp.held>sqlSeriesMemoLimit-64-3*len(b){
+    eligible=false;tmp.clear()
+   }else{tmp.rows=append(tmp.rows,bytes.Clone(b));tmp.held+=64+3*len(b)}
+  }
+  return row(b)
+ })
+ if e==nil&&ctx.Err()==nil&&eligible&&finish.Rows==int64(len(tmp.rows)){
+  tmp.key=k;tmp.valid=true;*m=tmp
+ }
+ return finish,e
+}

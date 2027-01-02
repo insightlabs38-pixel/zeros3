@@ -1,0 +1,7629 @@
+{
+  "graph_sha256": "d8e33d1027829aac24093d5136b7a66494b67d6c85ad2b781462673332685256",
+  "split_indices": [
+    17425,
+    6610,
+    22834,
+    11225,
+    21556,
+    23897,
+    21747,
+    10675,
+    4595,
+    922,
+    10156,
+    438,
+    3430,
+    13243,
+    15756,
+    8109,
+    7443,
+    5065,
+    14113,
+    14664,
+    19864,
+    5170,
+    14184,
+    15897,
+    13683,
+    11179,
+    11748,
+    23912,
+    22631,
+    2316,
+    20858,
+    14792,
+    23091,
+    13585,
+    14282,
+    888,
+    15171,
+    1436,
+    7591,
+    22801,
+    637,
+    3467,
+    15449,
+    5140,
+    598,
+    11797,
+    14404,
+    5017,
+    13205,
+    21163,
+    9385,
+    19849,
+    17329,
+    10442,
+    10944,
+    2424,
+    16030,
+    3449,
+    9178,
+    10725,
+    9589,
+    18371,
+    11819,
+    20025,
+    21281,
+    10983,
+    12546,
+    112,
+    7456,
+    2674,
+    14940,
+    19942,
+    8622,
+    13031,
+    9928,
+    24660,
+    9465,
+    13282,
+    2727,
+    10461,
+    10028,
+    7080,
+    607,
+    1127,
+    10468,
+    16035,
+    1575,
+    2488,
+    19790,
+    7404,
+    9174,
+    22036,
+    4346,
+    19420,
+    3052,
+    12807,
+    10196,
+    1686,
+    17246,
+    19074,
+    17649,
+    24045,
+    17101,
+    1579,
+    11513,
+    9329,
+    7632,
+    19581,
+    9136,
+    19674,
+    13438,
+    6700,
+    12716,
+    8838,
+    15632,
+    14377,
+    19313,
+    19366,
+    13306,
+    15514,
+    3156,
+    6918,
+    17081,
+    3057,
+    21610,
+    23611,
+    9079,
+    9650,
+    965,
+    11441,
+    5397,
+    22236,
+    5179,
+    21223,
+    15289,
+    6958,
+    4006,
+    4177,
+    9769,
+    24258,
+    5029,
+    6059,
+    17443,
+    3727,
+    23234,
+    2734,
+    24441,
+    18096,
+    2485,
+    5415,
+    12227,
+    10560,
+    335,
+    18120,
+    13618,
+    9176,
+    10548,
+    17938,
+    23081,
+    16910,
+    10943,
+    15268,
+    9148,
+    964,
+    14165,
+    21238,
+    21182,
+    23468,
+    5282,
+    19493,
+    14934,
+    21420,
+    9450,
+    3110,
+    21743,
+    9238,
+    21082,
+    11464,
+    1501,
+    21626,
+    18233,
+    11535,
+    22815,
+    1214,
+    10018,
+    22852,
+    6903,
+    550,
+    17280,
+    6705,
+    23215,
+    22581,
+    11509,
+    22899,
+    833,
+    4379,
+    17496,
+    8604,
+    12567,
+    21037,
+    3008,
+    17722,
+    9605,
+    6689,
+    9133,
+    15327,
+    11960,
+    23572,
+    8452,
+    13389,
+    21642,
+    6061,
+    19257,
+    4384,
+    20343,
+    8433,
+    21321,
+    1960,
+    24571,
+    10188,
+    12640,
+    14075,
+    117,
+    15884,
+    10334,
+    23063,
+    24231,
+    16160,
+    9058,
+    9722,
+    20750,
+    16775,
+    19201,
+    12337,
+    19063,
+    16378,
+    16781,
+    22106,
+    8031,
+    19435
+  ],
+  "rows": [
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          17293,
+          1861
+        ],
+        "unique_per_query": [
+          4019,
+          1535
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12689,
+          1403
+        ],
+        "unique_per_query": [
+          3019,
+          1175
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          26040,
+          2918
+        ],
+        "unique_per_query": [
+          6275,
+          2433
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          11654,
+          1051
+        ],
+        "unique_per_query": [
+          1779,
+          688
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8331,
+          731
+        ],
+        "unique_per_query": [
+          1263,
+          489
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          17063,
+          1500
+        ],
+        "unique_per_query": [
+          2606,
+          991
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          16437,
+          1754
+        ],
+        "unique_per_query": [
+          3663,
+          1393
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12081,
+          1309
+        ],
+        "unique_per_query": [
+          2720,
+          1030
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          24801,
+          2745
+        ],
+        "unique_per_query": [
+          5727,
+          2199
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          13100,
+          1380
+        ],
+        "unique_per_query": [
+          1848,
+          1015
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          9507,
+          956
+        ],
+        "unique_per_query": [
+          1322,
+          697
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          19824,
+          2027
+        ],
+        "unique_per_query": [
+          2717,
+          1501
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          13100,
+          1380
+        ],
+        "unique_per_query": [
+          1848,
+          1015
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          9507,
+          956
+        ],
+        "unique_per_query": [
+          1322,
+          697
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          19824,
+          2027
+        ],
+        "unique_per_query": [
+          2717,
+          1501
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          16831,
+          1750
+        ],
+        "unique_per_query": [
+          4000,
+          1457
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12372,
+          1347
+        ],
+        "unique_per_query": [
+          3008,
+          1121
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          25120,
+          2753
+        ],
+        "unique_per_query": [
+          6254,
+          2303
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          12183,
+          1110
+        ],
+        "unique_per_query": [
+          1766,
+          663
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8833,
+          791
+        ],
+        "unique_per_query": [
+          1256,
+          469
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          17854,
+          1577
+        ],
+        "unique_per_query": [
+          2584,
+          955
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          16273,
+          1704
+        ],
+        "unique_per_query": [
+          3602,
+          1345
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12004,
+          1291
+        ],
+        "unique_per_query": [
+          2675,
+          996
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          24456,
+          2677
+        ],
+        "unique_per_query": [
+          5631,
+          2127
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          13727,
+          1442
+        ],
+        "unique_per_query": [
+          1846,
+          1012
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10007,
+          1022
+        ],
+        "unique_per_query": [
+          1321,
+          694
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          20657,
+          2137
+        ],
+        "unique_per_query": [
+          2712,
+          1487
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          13726,
+          1432
+        ],
+        "unique_per_query": [
+          1832,
+          1006
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          9985,
+          1011
+        ],
+        "unique_per_query": [
+          1310,
+          688
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          20491,
+          2148
+        ],
+        "unique_per_query": [
+          2685,
+          1506
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4028,
+        3971
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          16484,
+          1688
+        ],
+        "unique_per_query": [
+          3983,
+          1387
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12197,
+          1311
+        ],
+        "unique_per_query": [
+          2996,
+          1073
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          24632,
+          2672
+        ],
+        "unique_per_query": [
+          6229,
+          2219
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          13059,
+          1204
+        ],
+        "unique_per_query": [
+          1758,
+          648
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          9549,
+          880
+        ],
+        "unique_per_query": [
+          1253,
+          460
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          19175,
+          1765
+        ],
+        "unique_per_query": [
+          2572,
+          930
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          16157,
+          1655
+        ],
+        "unique_per_query": [
+          3539,
+          1297
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          11936,
+          1270
+        ],
+        "unique_per_query": [
+          2628,
+          963
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          24224,
+          2612
+        ],
+        "unique_per_query": [
+          5532,
+          2060
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          14405,
+          1462
+        ],
+        "unique_per_query": [
+          1819,
+          999
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10556,
+          1084
+        ],
+        "unique_per_query": [
+          1298,
+          683
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          21615,
+          2269
+        ],
+        "unique_per_query": [
+          2651,
+          1466
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          14251,
+          1431
+        ],
+        "unique_per_query": [
+          1799,
+          982
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10489,
+          1047
+        ],
+        "unique_per_query": [
+          1278,
+          682
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          21370,
+          2205
+        ],
+        "unique_per_query": [
+          2615,
+          1454
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4009,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          13624,
+          1444
+        ],
+        "unique_per_query": [
+          4019,
+          1535
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10091,
+          1118
+        ],
+        "unique_per_query": [
+          3019,
+          1175
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          20531,
+          2254
+        ],
+        "unique_per_query": [
+          6275,
+          2433
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          3922,
+          584
+        ],
+        "unique_per_query": [
+          1779,
+          688
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          2738,
+          395
+        ],
+        "unique_per_query": [
+          1263,
+          489
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          5440,
+          721
+        ],
+        "unique_per_query": [
+          2606,
+          991
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          11594,
+          1239
+        ],
+        "unique_per_query": [
+          3663,
+          1393
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8652,
+          914
+        ],
+        "unique_per_query": [
+          2720,
+          1030
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          17690,
+          1946
+        ],
+        "unique_per_query": [
+          5727,
+          2199
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          4638,
+          901
+        ],
+        "unique_per_query": [
+          1848,
+          1015
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3085,
+          580
+        ],
+        "unique_per_query": [
+          1322,
+          697
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          6471,
+          1268
+        ],
+        "unique_per_query": [
+          2717,
+          1501
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          4638,
+          901
+        ],
+        "unique_per_query": [
+          1848,
+          1015
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3085,
+          580
+        ],
+        "unique_per_query": [
+          1322,
+          697
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          6471,
+          1268
+        ],
+        "unique_per_query": [
+          2717,
+          1501
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          12754,
+          1281
+        ],
+        "unique_per_query": [
+          3961,
+          1297
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          9477,
+          986
+        ],
+        "unique_per_query": [
+          2982,
+          998
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          19031,
+          2030
+        ],
+        "unique_per_query": [
+          6174,
+          2073
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          5007,
+          562
+        ],
+        "unique_per_query": [
+          1743,
+          619
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3448,
+          386
+        ],
+        "unique_per_query": [
+          1240,
+          442
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          6786,
+          738
+        ],
+        "unique_per_query": [
+          2543,
+          887
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          11362,
+          1158
+        ],
+        "unique_per_query": [
+          3415,
+          1216
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8491,
+          846
+        ],
+        "unique_per_query": [
+          2534,
+          899
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          17215,
+          1841
+        ],
+        "unique_per_query": [
+          5335,
+          1934
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          5632,
+          933
+        ],
+        "unique_per_query": [
+          1755,
+          966
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3798,
+          610
+        ],
+        "unique_per_query": [
+          1250,
+          660
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          7778,
+          1314
+        ],
+        "unique_per_query": [
+          2550,
+          1419
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          5414,
+          864
+        ],
+        "unique_per_query": [
+          1767,
+          914
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3806,
+          579
+        ],
+        "unique_per_query": [
+          1256,
+          642
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          7626,
+          1314
+        ],
+        "unique_per_query": [
+          2535,
+          1403
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4010,
+        3994
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          11975,
+          1201
+        ],
+        "unique_per_query": [
+          3872,
+          1153
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8956,
+          869
+        ],
+        "unique_per_query": [
+          2927,
+          840
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          17899,
+          1852
+        ],
+        "unique_per_query": [
+          6042,
+          1788
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          6138,
+          583
+        ],
+        "unique_per_query": [
+          1694,
+          579
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          4268,
+          394
+        ],
+        "unique_per_query": [
+          1219,
+          400
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          8372,
+          807
+        ],
+        "unique_per_query": [
+          2497,
+          832
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          11082,
+          1139
+        ],
+        "unique_per_query": [
+          3160,
+          1084
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8271,
+          797
+        ],
+        "unique_per_query": [
+          2343,
+          784
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          16633,
+          1727
+        ],
+        "unique_per_query": [
+          4936,
+          1688
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          6703,
+          969
+        ],
+        "unique_per_query": [
+          1651,
+          896
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          4647,
+          611
+        ],
+        "unique_per_query": [
+          1170,
+          600
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          9422,
+          1354
+        ],
+        "unique_per_query": [
+          2362,
+          1313
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          6626,
+          941
+        ],
+        "unique_per_query": [
+          1636,
+          894
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          4525,
+          618
+        ],
+        "unique_per_query": [
+          1160,
+          604
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          9092,
+          1370
+        ],
+        "unique_per_query": [
+          2352,
+          1335
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4037,
+        3991
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          8999,
+          981
+        ],
+        "unique_per_query": [
+          4019,
+          1535
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          6684,
+          734
+        ],
+        "unique_per_query": [
+          3019,
+          1175
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          13623,
+          1449
+        ],
+        "unique_per_query": [
+          6275,
+          2433
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          1165,
+          430
+        ],
+        "unique_per_query": [
+          1779,
+          688
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          708,
+          255
+        ],
+        "unique_per_query": [
+          1263,
+          489
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          1172,
+          422
+        ],
+        "unique_per_query": [
+          2606,
+          991
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          6769,
+          775
+        ],
+        "unique_per_query": [
+          3663,
+          1393
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          5047,
+          541
+        ],
+        "unique_per_query": [
+          2720,
+          1030
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          10323,
+          1202
+        ],
+        "unique_per_query": [
+          5727,
+          2199
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          1228,
+          609
+        ],
+        "unique_per_query": [
+          1848,
+          1015
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          757,
+          421
+        ],
+        "unique_per_query": [
+          1322,
+          697
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          1256,
+          805
+        ],
+        "unique_per_query": [
+          2717,
+          1501
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          1228,
+          609
+        ],
+        "unique_per_query": [
+          1848,
+          1015
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          757,
+          421
+        ],
+        "unique_per_query": [
+          1322,
+          697
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          1256,
+          805
+        ],
+        "unique_per_query": [
+          2717,
+          1501
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          8513,
+          871
+        ],
+        "unique_per_query": [
+          3872,
+          1153
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          6414,
+          598
+        ],
+        "unique_per_query": [
+          2927,
+          840
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          12853,
+          1285
+        ],
+        "unique_per_query": [
+          6042,
+          1788
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          1541,
+          433
+        ],
+        "unique_per_query": [
+          1694,
+          579
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1056,
+          263
+        ],
+        "unique_per_query": [
+          1219,
+          400
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          1982,
+          450
+        ],
+        "unique_per_query": [
+          2497,
+          832
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          6560,
+          718
+        ],
+        "unique_per_query": [
+          3160,
+          1084
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          4838,
+          492
+        ],
+        "unique_per_query": [
+          2343,
+          784
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          9992,
+          1110
+        ],
+        "unique_per_query": [
+          4936,
+          1688
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          1583,
+          613
+        ],
+        "unique_per_query": [
+          1651,
+          896
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          961,
+          426
+        ],
+        "unique_per_query": [
+          1170,
+          600
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          1606,
+          859
+        ],
+        "unique_per_query": [
+          2362,
+          1313
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          1537,
+          638
+        ],
+        "unique_per_query": [
+          1636,
+          894
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          904,
+          422
+        ],
+        "unique_per_query": [
+          1160,
+          604
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          1556,
+          882
+        ],
+        "unique_per_query": [
+          2352,
+          1335
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4037,
+        3991
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          7843,
+          771
+        ],
+        "unique_per_query": [
+          3636,
+          892
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          5875,
+          524
+        ],
+        "unique_per_query": [
+          2752,
+          618
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          11658,
+          1159
+        ],
+        "unique_per_query": [
+          5644,
+          1371
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          2418,
+          421
+        ],
+        "unique_per_query": [
+          1591,
+          501
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1700,
+          272
+        ],
+        "unique_per_query": [
+          1145,
+          342
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          3227,
+          495
+        ],
+        "unique_per_query": [
+          2353,
+          714
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          6247,
+          651
+        ],
+        "unique_per_query": [
+          2648,
+          850
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          4555,
+          446
+        ],
+        "unique_per_query": [
+          1960,
+          590
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          9413,
+          1023
+        ],
+        "unique_per_query": [
+          4141,
+          1301
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4008,
+        3980
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          2209,
+          628
+        ],
+        "unique_per_query": [
+          1436,
+          776
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1362,
+          411
+        ],
+        "unique_per_query": [
+          1021,
+          513
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          2632,
+          902
+        ],
+        "unique_per_query": [
+          2043,
+          1138
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4014,
+        3979
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 32,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          2104,
+          674
+        ],
+        "unique_per_query": [
+          1425,
+          796
+        ],
+        "access": [
+          18607,
+          2048
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1241,
+          426
+        ],
+        "unique_per_query": [
+          998,
+          518
+        ],
+        "access": [
+          13654,
+          1536
+        ]
+      },
+      "official": {
+        "miss": [
+          2368,
+          981
+        ],
+        "unique_per_query": [
+          1982,
+          1177
+        ],
+        "access": [
+          28052,
+          3200
+        ]
+      },
+      "moved_records": [
+        4028,
+        3934
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          27721,
+          3764
+        ],
+        "unique_per_query": [
+          4087,
+          2508
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          20137,
+          2830
+        ],
+        "unique_per_query": [
+          3067,
+          1900
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          41421,
+          5859
+        ],
+        "unique_per_query": [
+          6385,
+          3892
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          19483,
+          2299
+        ],
+        "unique_per_query": [
+          1966,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          13907,
+          1600
+        ],
+        "unique_per_query": [
+          1392,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          28453,
+          3300
+        ],
+        "unique_per_query": [
+          2884,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          26410,
+          3538
+        ],
+        "unique_per_query": [
+          3827,
+          2199
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          19233,
+          2625
+        ],
+        "unique_per_query": [
+          2879,
+          1600
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          39428,
+          5515
+        ],
+        "unique_per_query": [
+          6017,
+          3388
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          21948,
+          2747
+        ],
+        "unique_per_query": [
+          1930,
+          1353
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          15931,
+          1918
+        ],
+        "unique_per_query": [
+          1397,
+          952
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          32847,
+          4031
+        ],
+        "unique_per_query": [
+          2894,
+          1999
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          21948,
+          2747
+        ],
+        "unique_per_query": [
+          1930,
+          1353
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          15931,
+          1918
+        ],
+        "unique_per_query": [
+          1397,
+          952
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          32847,
+          4031
+        ],
+        "unique_per_query": [
+          2894,
+          1999
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          27150,
+          3605
+        ],
+        "unique_per_query": [
+          4081,
+          2426
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          19698,
+          2749
+        ],
+        "unique_per_query": [
+          3066,
+          1847
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          40266,
+          5621
+        ],
+        "unique_per_query": [
+          6380,
+          3766
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          20313,
+          2478
+        ],
+        "unique_per_query": [
+          1962,
+          958
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          14579,
+          1763
+        ],
+        "unique_per_query": [
+          1387,
+          648
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          29698,
+          3504
+        ],
+        "unique_per_query": [
+          2877,
+          1360
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          26242,
+          3466
+        ],
+        "unique_per_query": [
+          3765,
+          2156
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          19089,
+          2625
+        ],
+        "unique_per_query": [
+          2832,
+          1566
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          38888,
+          5441
+        ],
+        "unique_per_query": [
+          5919,
+          3318
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          22892,
+          2831
+        ],
+        "unique_per_query": [
+          1928,
+          1346
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          16531,
+          2068
+        ],
+        "unique_per_query": [
+          1397,
+          946
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          33912,
+          4291
+        ],
+        "unique_per_query": [
+          2893,
+          1988
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          22653,
+          2794
+        ],
+        "unique_per_query": [
+          1921,
+          1310
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          16329,
+          1968
+        ],
+        "unique_per_query": [
+          1374,
+          917
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          33393,
+          4156
+        ],
+        "unique_per_query": [
+          2845,
+          1916
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4007,
+        4003
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          26660,
+          3504
+        ],
+        "unique_per_query": [
+          4074,
+          2346
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          19424,
+          2691
+        ],
+        "unique_per_query": [
+          3058,
+          1801
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          39319,
+          5471
+        ],
+        "unique_per_query": [
+          6373,
+          3644
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          21556,
+          2689
+        ],
+        "unique_per_query": [
+          1958,
+          943
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          15571,
+          1947
+        ],
+        "unique_per_query": [
+          1386,
+          637
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          31454,
+          3916
+        ],
+        "unique_per_query": [
+          2874,
+          1335
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          26145,
+          3410
+        ],
+        "unique_per_query": [
+          3701,
+          2107
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          19027,
+          2606
+        ],
+        "unique_per_query": [
+          2784,
+          1529
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          38514,
+          5342
+        ],
+        "unique_per_query": [
+          5822,
+          3238
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          23828,
+          2971
+        ],
+        "unique_per_query": [
+          1901,
+          1324
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          17249,
+          2210
+        ],
+        "unique_per_query": [
+          1374,
+          933
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          35093,
+          4527
+        ],
+        "unique_per_query": [
+          2827,
+          1940
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          23657,
+          2954
+        ],
+        "unique_per_query": [
+          1898,
+          1280
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          17099,
+          2157
+        ],
+        "unique_per_query": [
+          1383,
+          910
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          34782,
+          4433
+        ],
+        "unique_per_query": [
+          2797,
+          1916
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4017,
+        4008
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          21882,
+          2948
+        ],
+        "unique_per_query": [
+          4087,
+          2508
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          16098,
+          2273
+        ],
+        "unique_per_query": [
+          3067,
+          1900
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          32812,
+          4533
+        ],
+        "unique_per_query": [
+          6385,
+          3892
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          7262,
+          853
+        ],
+        "unique_per_query": [
+          1966,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          4918,
+          564
+        ],
+        "unique_per_query": [
+          1392,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          9823,
+          1099
+        ],
+        "unique_per_query": [
+          2884,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          18998,
+          2493
+        ],
+        "unique_per_query": [
+          3827,
+          2199
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          14001,
+          1766
+        ],
+        "unique_per_query": [
+          2879,
+          1600
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          28532,
+          3778
+        ],
+        "unique_per_query": [
+          6017,
+          3388
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          8413,
+          1337
+        ],
+        "unique_per_query": [
+          1930,
+          1353
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          5709,
+          923
+        ],
+        "unique_per_query": [
+          1397,
+          952
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          11989,
+          1890
+        ],
+        "unique_per_query": [
+          2894,
+          1999
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          8413,
+          1337
+        ],
+        "unique_per_query": [
+          1930,
+          1353
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          5709,
+          923
+        ],
+        "unique_per_query": [
+          1397,
+          952
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          11989,
+          1890
+        ],
+        "unique_per_query": [
+          2894,
+          1999
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          20812,
+          2675
+        ],
+        "unique_per_query": [
+          4067,
+          2229
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          15277,
+          2065
+        ],
+        "unique_per_query": [
+          3054,
+          1699
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          30551,
+          4086
+        ],
+        "unique_per_query": [
+          6365,
+          3439
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          9179,
+          923
+        ],
+        "unique_per_query": [
+          1952,
+          902
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          6246,
+          609
+        ],
+        "unique_per_query": [
+          1381,
+          616
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          12361,
+          1199
+        ],
+        "unique_per_query": [
+          2861,
+          1278
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          18773,
+          2427
+        ],
+        "unique_per_query": [
+          3573,
+          2009
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          13775,
+          1725
+        ],
+        "unique_per_query": [
+          2688,
+          1454
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          27806,
+          3694
+        ],
+        "unique_per_query": [
+          5623,
+          3083
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          10075,
+          1457
+        ],
+        "unique_per_query": [
+          1832,
+          1281
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          6879,
+          984
+        ],
+        "unique_per_query": [
+          1319,
+          891
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          13959,
+          2043
+        ],
+        "unique_per_query": [
+          2703,
+          1873
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          9935,
+          1416
+        ],
+        "unique_per_query": [
+          1833,
+          1254
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          6966,
+          957
+        ],
+        "unique_per_query": [
+          1322,
+          874
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          14057,
+          1965
+        ],
+        "unique_per_query": [
+          2676,
+          1812
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4035,
+        4002
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          19756,
+          2479
+        ],
+        "unique_per_query": [
+          4054,
+          2008
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          14436,
+          1887
+        ],
+        "unique_per_query": [
+          3045,
+          1514
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          28895,
+          3784
+        ],
+        "unique_per_query": [
+          6329,
+          3090
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          11038,
+          1102
+        ],
+        "unique_per_query": [
+          1934,
+          845
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          7572,
+          704
+        ],
+        "unique_per_query": [
+          1366,
+          575
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          15050,
+          1459
+        ],
+        "unique_per_query": [
+          2831,
+          1211
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          18323,
+          2345
+        ],
+        "unique_per_query": [
+          3317,
+          1818
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          13429,
+          1663
+        ],
+        "unique_per_query": [
+          2496,
+          1305
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          26953,
+          3534
+        ],
+        "unique_per_query": [
+          5224,
+          2765
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          11832,
+          1639
+        ],
+        "unique_per_query": [
+          1726,
+          1223
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8379,
+          1114
+        ],
+        "unique_per_query": [
+          1238,
+          858
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          16729,
+          2293
+        ],
+        "unique_per_query": [
+          2526,
+          1774
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          11603,
+          1586
+        ],
+        "unique_per_query": [
+          1713,
+          1185
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8116,
+          1093
+        ],
+        "unique_per_query": [
+          1234,
+          842
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          16306,
+          2251
+        ],
+        "unique_per_query": [
+          2475,
+          1757
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4022,
+        4009
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          14489,
+          1955
+        ],
+        "unique_per_query": [
+          4087,
+          2508
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10686,
+          1483
+        ],
+        "unique_per_query": [
+          3067,
+          1900
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          21775,
+          2925
+        ],
+        "unique_per_query": [
+          6385,
+          3892
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          1378,
+          590
+        ],
+        "unique_per_query": [
+          1966,
+          975
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          809,
+          392
+        ],
+        "unique_per_query": [
+          1392,
+          664
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1386,
+          609
+        ],
+        "unique_per_query": [
+          2884,
+          1384
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          10990,
+          1553
+        ],
+        "unique_per_query": [
+          3827,
+          2199
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8086,
+          1019
+        ],
+        "unique_per_query": [
+          2879,
+          1600
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          16601,
+          2276
+        ],
+        "unique_per_query": [
+          6017,
+          3388
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          1350,
+          886
+        ],
+        "unique_per_query": [
+          1930,
+          1353
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          802,
+          579
+        ],
+        "unique_per_query": [
+          1397,
+          952
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1427,
+          986
+        ],
+        "unique_per_query": [
+          2894,
+          1999
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          1350,
+          886
+        ],
+        "unique_per_query": [
+          1930,
+          1353
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          802,
+          579
+        ],
+        "unique_per_query": [
+          1397,
+          952
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1427,
+          986
+        ],
+        "unique_per_query": [
+          2894,
+          1999
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          14068,
+          1778
+        ],
+        "unique_per_query": [
+          4054,
+          2008
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10316,
+          1343
+        ],
+        "unique_per_query": [
+          3045,
+          1514
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          20736,
+          2689
+        ],
+        "unique_per_query": [
+          6329,
+          3090
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          2563,
+          621
+        ],
+        "unique_per_query": [
+          1934,
+          845
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1633,
+          393
+        ],
+        "unique_per_query": [
+          1366,
+          575
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          3110,
+          686
+        ],
+        "unique_per_query": [
+          2831,
+          1211
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          10779,
+          1481
+        ],
+        "unique_per_query": [
+          3317,
+          1818
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          7943,
+          968
+        ],
+        "unique_per_query": [
+          2496,
+          1305
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          16216,
+          2161
+        ],
+        "unique_per_query": [
+          5224,
+          2765
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          2103,
+          927
+        ],
+        "unique_per_query": [
+          1726,
+          1223
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1172,
+          610
+        ],
+        "unique_per_query": [
+          1238,
+          858
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          2069,
+          1125
+        ],
+        "unique_per_query": [
+          2526,
+          1774
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          1952,
+          912
+        ],
+        "unique_per_query": [
+          1713,
+          1185
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1135,
+          603
+        ],
+        "unique_per_query": [
+          1234,
+          842
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          1955,
+          1162
+        ],
+        "unique_per_query": [
+          2475,
+          1757
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4022,
+        4009
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          13143,
+          1590
+        ],
+        "unique_per_query": [
+          3967,
+          1605
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          9633,
+          1129
+        ],
+        "unique_per_query": [
+          2986,
+          1150
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          19171,
+          2443
+        ],
+        "unique_per_query": [
+          6183,
+          2467
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          4351,
+          639
+        ],
+        "unique_per_query": [
+          1855,
+          748
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          2889,
+          425
+        ],
+        "unique_per_query": [
+          1304,
+          506
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          5597,
+          795
+        ],
+        "unique_per_query": [
+          2721,
+          1065
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          10414,
+          1338
+        ],
+        "unique_per_query": [
+          2805,
+          1435
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          7646,
+          872
+        ],
+        "unique_per_query": [
+          2112,
+          1006
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          15440,
+          2009
+        ],
+        "unique_per_query": [
+          4424,
+          2180
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4020,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          3505,
+          961
+        ],
+        "unique_per_query": [
+          1488,
+          1073
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          2046,
+          643
+        ],
+        "unique_per_query": [
+          1055,
+          742
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          3887,
+          1257
+        ],
+        "unique_per_query": [
+          2153,
+          1557
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4004,
+        3995
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 64,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          3260,
+          980
+        ],
+        "unique_per_query": [
+          1474,
+          1049
+        ],
+        "access": [
+          29739,
+          4096
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1881,
+          623
+        ],
+        "unique_per_query": [
+          1043,
+          710
+        ],
+        "access": [
+          21638,
+          3072
+        ]
+      },
+      "official": {
+        "miss": [
+          3560,
+          1308
+        ],
+        "unique_per_query": [
+          2077,
+          1525
+        ],
+        "access": [
+          44519,
+          6400
+        ]
+      },
+      "moved_records": [
+        4033,
+        4017
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          42626,
+          7584
+        ],
+        "unique_per_query": [
+          4096,
+          3461
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          31152,
+          5705
+        ],
+        "unique_per_query": [
+          3072,
+          2604
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          64108,
+          11803
+        ],
+        "unique_per_query": [
+          6399,
+          5372
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          31118,
+          5104
+        ],
+        "unique_per_query": [
+          2104,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          22438,
+          3642
+        ],
+        "unique_per_query": [
+          1525,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          46209,
+          7594
+        ],
+        "unique_per_query": [
+          3128,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          40924,
+          7175
+        ],
+        "unique_per_query": [
+          3904,
+          2996
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          29912,
+          5414
+        ],
+        "unique_per_query": [
+          2951,
+          2171
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          61472,
+          11212
+        ],
+        "unique_per_query": [
+          6156,
+          4677
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          35276,
+          5627
+        ],
+        "unique_per_query": [
+          2011,
+          1603
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          25653,
+          3969
+        ],
+        "unique_per_query": [
+          1467,
+          1108
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          53006,
+          8539
+        ],
+        "unique_per_query": [
+          3004,
+          2349
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          35276,
+          5627
+        ],
+        "unique_per_query": [
+          2011,
+          1603
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          25653,
+          3969
+        ],
+        "unique_per_query": [
+          1467,
+          1108
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          53006,
+          8539
+        ],
+        "unique_per_query": [
+          3004,
+          2349
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          41936,
+          7304
+        ],
+        "unique_per_query": [
+          4095,
+          3400
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          30645,
+          5514
+        ],
+        "unique_per_query": [
+          3072,
+          2567
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          62566,
+          11341
+        ],
+        "unique_per_query": [
+          6399,
+          5277
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          32326,
+          5396
+        ],
+        "unique_per_query": [
+          2104,
+          1293
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          23415,
+          3888
+        ],
+        "unique_per_query": [
+          1525,
+          890
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          47914,
+          7963
+        ],
+        "unique_per_query": [
+          3123,
+          1861
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          40796,
+          7084
+        ],
+        "unique_per_query": [
+          3840,
+          2947
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          29812,
+          5338
+        ],
+        "unique_per_query": [
+          2904,
+          2132
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          60816,
+          11009
+        ],
+        "unique_per_query": [
+          6057,
+          4595
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          36499,
+          5897
+        ],
+        "unique_per_query": [
+          2011,
+          1597
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          26500,
+          4236
+        ],
+        "unique_per_query": [
+          1467,
+          1100
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          54313,
+          8925
+        ],
+        "unique_per_query": [
+          3003,
+          2332
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          36304,
+          5905
+        ],
+        "unique_per_query": [
+          1979,
+          1550
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          26432,
+          4242
+        ],
+        "unique_per_query": [
+          1441,
+          1055
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          54117,
+          8836
+        ],
+        "unique_per_query": [
+          2941,
+          2287
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4015,
+        4016
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          41402,
+          7107
+        ],
+        "unique_per_query": [
+          4094,
+          3349
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          30259,
+          5384
+        ],
+        "unique_per_query": [
+          3071,
+          2540
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          61586,
+          11046
+        ],
+        "unique_per_query": [
+          6398,
+          5197
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          34118,
+          5741
+        ],
+        "unique_per_query": [
+          2104,
+          1278
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          24773,
+          4218
+        ],
+        "unique_per_query": [
+          1521,
+          880
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          50494,
+          8581
+        ],
+        "unique_per_query": [
+          3117,
+          1844
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          40586,
+          6977
+        ],
+        "unique_per_query": [
+          3776,
+          2893
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          29655,
+          5266
+        ],
+        "unique_per_query": [
+          2856,
+          2088
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          60381,
+          10850
+        ],
+        "unique_per_query": [
+          5957,
+          4500
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          37649,
+          6176
+        ],
+        "unique_per_query": [
+          1982,
+          1574
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          27375,
+          4504
+        ],
+        "unique_per_query": [
+          1444,
+          1085
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          55876,
+          9401
+        ],
+        "unique_per_query": [
+          2938,
+          2280
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 256,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          37421,
+          6220
+        ],
+        "unique_per_query": [
+          1925,
+          1578
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          27184,
+          4516
+        ],
+        "unique_per_query": [
+          1414,
+          1070
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          55533,
+          9445
+        ],
+        "unique_per_query": [
+          2868,
+          2340
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4004,
+        4010
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          33821,
+          5924
+        ],
+        "unique_per_query": [
+          4096,
+          3461
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          24840,
+          4496
+        ],
+        "unique_per_query": [
+          3072,
+          2604
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          50841,
+          9189
+        ],
+        "unique_per_query": [
+          6399,
+          5372
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          13044,
+          1435
+        ],
+        "unique_per_query": [
+          2104,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          8972,
+          974
+        ],
+        "unique_per_query": [
+          1525,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          18135,
+          1896
+        ],
+        "unique_per_query": [
+          3128,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          29750,
+          4972
+        ],
+        "unique_per_query": [
+          3904,
+          2996
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          22031,
+          3640
+        ],
+        "unique_per_query": [
+          2951,
+          2171
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          44631,
+          7710
+        ],
+        "unique_per_query": [
+          6156,
+          4677
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          14740,
+          2123
+        ],
+        "unique_per_query": [
+          2011,
+          1603
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10345,
+          1368
+        ],
+        "unique_per_query": [
+          1467,
+          1108
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          21604,
+          2869
+        ],
+        "unique_per_query": [
+          3004,
+          2349
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          14740,
+          2123
+        ],
+        "unique_per_query": [
+          2011,
+          1603
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          10345,
+          1368
+        ],
+        "unique_per_query": [
+          1467,
+          1108
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          21604,
+          2869
+        ],
+        "unique_per_query": [
+          3004,
+          2349
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          32537,
+          5396
+        ],
+        "unique_per_query": [
+          4093,
+          3237
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          23758,
+          4139
+        ],
+        "unique_per_query": [
+          3071,
+          2451
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          47965,
+          8345
+        ],
+        "unique_per_query": [
+          6397,
+          5011
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          15990,
+          1761
+        ],
+        "unique_per_query": [
+          2103,
+          1232
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          11179,
+          1200
+        ],
+        "unique_per_query": [
+          1519,
+          861
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          22234,
+          2438
+        ],
+        "unique_per_query": [
+          3111,
+          1811
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          29609,
+          4865
+        ],
+        "unique_per_query": [
+          3648,
+          2773
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          21720,
+          3569
+        ],
+        "unique_per_query": [
+          2760,
+          1998
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          43628,
+          7538
+        ],
+        "unique_per_query": [
+          5759,
+          4317
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          17607,
+          2532
+        ],
+        "unique_per_query": [
+          1914,
+          1518
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12370,
+          1615
+        ],
+        "unique_per_query": [
+          1387,
+          1042
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          25059,
+          3377
+        ],
+        "unique_per_query": [
+          2818,
+          2193
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          17535,
+          2392
+        ],
+        "unique_per_query": [
+          1891,
+          1486
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12473,
+          1556
+        ],
+        "unique_per_query": [
+          1380,
+          1046
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          24990,
+          3387
+        ],
+        "unique_per_query": [
+          2781,
+          2201
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4030,
+        4025
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          31162,
+          5045
+        ],
+        "unique_per_query": [
+          4092,
+          2994
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          22752,
+          3838
+        ],
+        "unique_per_query": [
+          3070,
+          2263
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          45469,
+          7762
+        ],
+        "unique_per_query": [
+          6394,
+          4634
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          18878,
+          2326
+        ],
+        "unique_per_query": [
+          2096,
+          1176
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          13193,
+          1593
+        ],
+        "unique_per_query": [
+          1510,
+          820
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          26353,
+          3214
+        ],
+        "unique_per_query": [
+          3098,
+          1712
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          29017,
+          4718
+        ],
+        "unique_per_query": [
+          3392,
+          2541
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          21267,
+          3448
+        ],
+        "unique_per_query": [
+          2568,
+          1823
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          42411,
+          7252
+        ],
+        "unique_per_query": [
+          5359,
+          3947
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          20607,
+          3008
+        ],
+        "unique_per_query": [
+          1796,
+          1415
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          14588,
+          1968
+        ],
+        "unique_per_query": [
+          1302,
+          984
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          29230,
+          4078
+        ],
+        "unique_per_query": [
+          2606,
+          2054
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 1024,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          20340,
+          2902
+        ],
+        "unique_per_query": [
+          1756,
+          1420
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          14405,
+          1869
+        ],
+        "unique_per_query": [
+          1271,
+          959
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          28747,
+          4038
+        ],
+        "unique_per_query": [
+          2576,
+          2077
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4031,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          22387,
+          3903
+        ],
+        "unique_per_query": [
+          4096,
+          3461
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          16482,
+          2934
+        ],
+        "unique_per_query": [
+          3072,
+          2604
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          33804,
+          5929
+        ],
+        "unique_per_query": [
+          6399,
+          5372
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          1753,
+          849
+        ],
+        "unique_per_query": [
+          2104,
+          1308
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1011,
+          520
+        ],
+        "unique_per_query": [
+          1525,
+          914
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1769,
+          836
+        ],
+        "unique_per_query": [
+          3128,
+          1890
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          17742,
+          2896
+        ],
+        "unique_per_query": [
+          3904,
+          2996
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12839,
+          2027
+        ],
+        "unique_per_query": [
+          2951,
+          2171
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          26039,
+          4414
+        ],
+        "unique_per_query": [
+          6156,
+          4677
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          1652,
+          1044
+        ],
+        "unique_per_query": [
+          2011,
+          1603
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          910,
+          662
+        ],
+        "unique_per_query": [
+          1467,
+          1108
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1731,
+          1101
+        ],
+        "unique_per_query": [
+          3004,
+          2349
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          1652,
+          1044
+        ],
+        "unique_per_query": [
+          2011,
+          1603
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          910,
+          662
+        ],
+        "unique_per_query": [
+          1467,
+          1108
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          1731,
+          1101
+        ],
+        "unique_per_query": [
+          3004,
+          2349
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          22222,
+          3595
+        ],
+        "unique_per_query": [
+          4092,
+          2994
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          16199,
+          2700
+        ],
+        "unique_per_query": [
+          3070,
+          2263
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          32563,
+          5435
+        ],
+        "unique_per_query": [
+          6394,
+          4634
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          4576,
+          910
+        ],
+        "unique_per_query": [
+          2096,
+          1176
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          2882,
+          565
+        ],
+        "unique_per_query": [
+          1510,
+          820
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          5655,
+          1030
+        ],
+        "unique_per_query": [
+          3098,
+          1712
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          17488,
+          2828
+        ],
+        "unique_per_query": [
+          3392,
+          2541
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12716,
+          1957
+        ],
+        "unique_per_query": [
+          2568,
+          1823
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          25429,
+          4276
+        ],
+        "unique_per_query": [
+          5359,
+          3947
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          3275,
+          1099
+        ],
+        "unique_per_query": [
+          1796,
+          1415
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1750,
+          674
+        ],
+        "unique_per_query": [
+          1302,
+          984
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          3152,
+          1300
+        ],
+        "unique_per_query": [
+          2606,
+          2054
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.25,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          3071,
+          1147
+        ],
+        "unique_per_query": [
+          1756,
+          1420
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          1696,
+          703
+        ],
+        "unique_per_query": [
+          1271,
+          959
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          3006,
+          1388
+        ],
+        "unique_per_query": [
+          2576,
+          2077
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4031,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "id",
+      "validation": {
+        "miss": [
+          20748,
+          3266
+        ],
+        "unique_per_query": [
+          4063,
+          2564
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          15071,
+          2379
+        ],
+        "unique_per_query": [
+          3058,
+          1882
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          29956,
+          4989
+        ],
+        "unique_per_query": [
+          6354,
+          3958
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        0,
+        0
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "spatial",
+      "validation": {
+        "miss": [
+          7874,
+          1007
+        ],
+        "unique_per_query": [
+          2065,
+          1058
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          5231,
+          644
+        ],
+        "unique_per_query": [
+          1482,
+          727
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          10330,
+          1324
+        ],
+        "unique_per_query": [
+          3053,
+          1537
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4032,
+        4032
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "frequency",
+      "validation": {
+        "miss": [
+          16703,
+          2684
+        ],
+        "unique_per_query": [
+          2880,
+          2072
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          12220,
+          1829
+        ],
+        "unique_per_query": [
+          2184,
+          1467
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          24335,
+          4012
+        ],
+        "unique_per_query": [
+          4559,
+          3198
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4006,
+        4021
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "coaccess",
+      "validation": {
+        "miss": [
+          5825,
+          1320
+        ],
+        "unique_per_query": [
+          1579,
+          1254
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3552,
+          807
+        ],
+        "unique_per_query": [
+          1141,
+          854
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          6671,
+          1646
+        ],
+        "unique_per_query": [
+          2256,
+          1802
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4013,
+        4005
+      ],
+      "forward_maps_bytes": 32768
+    },
+    {
+      "steps": 128,
+      "budget_slots_each_region": 2048,
+      "hot_share": 0.5,
+      "layout": "residual",
+      "validation": {
+        "miss": [
+          5540,
+          1303
+        ],
+        "unique_per_query": [
+          1526,
+          1270
+        ],
+        "access": [
+          45740,
+          8192
+        ]
+      },
+      "holdout_learn": {
+        "miss": [
+          3330,
+          763
+        ],
+        "unique_per_query": [
+          1104,
+          843
+        ],
+        "access": [
+          33428,
+          6144
+        ]
+      },
+      "official": {
+        "miss": [
+          6204,
+          1639
+        ],
+        "unique_per_query": [
+          2198,
+          1823
+        ],
+        "access": [
+          68836,
+          12800
+        ]
+      },
+      "moved_records": [
+        4035,
+        4020
+      ],
+      "forward_maps_bytes": 32768
+    }
+  ],
+  "selection": [
+    {
+      "steps": 32,
+      "budget": 256,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        12705,
+        12705
+      ],
+      "held_learn": [
+        9062,
+        9062
+      ],
+      "official": [
+        18563,
+        18563
+      ],
+      "recall": 0.982,
+      "official_trace": "c4eb1c98e181344941c19a4ec3fddaed626e6197e5da998f3fcce24eed53d81b",
+      "train_trace": "30f2a055816f6721112d31a6c6a38207ccdbdf245b8666881f9f27c5f6ce9fc0",
+      "validation_trace": "6b2650c9450c34e1e169e70f0b006f5d72b040b0ce7156a3d85fbdc321fafc5b",
+      "held_trace": "95ebdda04411b97e50cf816b97bc03244908cd6677c48125cb92fa2fd94204b7"
+    },
+    {
+      "steps": 32,
+      "budget": 1024,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        4506,
+        4506
+      ],
+      "held_learn": [
+        3133,
+        3133
+      ],
+      "official": [
+        6161,
+        6161
+      ],
+      "recall": 0.982,
+      "official_trace": "c4eb1c98e181344941c19a4ec3fddaed626e6197e5da998f3fcce24eed53d81b",
+      "train_trace": "30f2a055816f6721112d31a6c6a38207ccdbdf245b8666881f9f27c5f6ce9fc0",
+      "validation_trace": "6b2650c9450c34e1e169e70f0b006f5d72b040b0ce7156a3d85fbdc321fafc5b",
+      "held_trace": "95ebdda04411b97e50cf816b97bc03244908cd6677c48125cb92fa2fd94204b7"
+    },
+    {
+      "steps": 32,
+      "budget": 2048,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        1595,
+        1595
+      ],
+      "held_learn": [
+        963,
+        963
+      ],
+      "official": [
+        1594,
+        1594
+      ],
+      "recall": 0.982,
+      "official_trace": "c4eb1c98e181344941c19a4ec3fddaed626e6197e5da998f3fcce24eed53d81b",
+      "train_trace": "30f2a055816f6721112d31a6c6a38207ccdbdf245b8666881f9f27c5f6ce9fc0",
+      "validation_trace": "6b2650c9450c34e1e169e70f0b006f5d72b040b0ce7156a3d85fbdc321fafc5b",
+      "held_trace": "95ebdda04411b97e50cf816b97bc03244908cd6677c48125cb92fa2fd94204b7"
+    },
+    {
+      "steps": 64,
+      "budget": 256,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        21782,
+        21782
+      ],
+      "held_learn": [
+        15507,
+        15507
+      ],
+      "official": [
+        31753,
+        31753
+      ],
+      "recall": 0.9990000000000001,
+      "official_trace": "9ccb3d4ee2d4e2e1567167fe847ea4928ba8c4d9f9796bddadb3c533102b9c80",
+      "train_trace": "8be6798486eb5c570e1ea613ad809eb361640a17fdec970136809447ae17772e",
+      "validation_trace": "afc9c252a3a1ffba0688432999905b02ae20a40408e0e7285b436abdbf11cb93",
+      "held_trace": "101d6cdca051fde04a0b60294211492e6d3a8730a3b29c05f8247a9f15c46286"
+    },
+    {
+      "steps": 64,
+      "budget": 1024,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        8115,
+        8115
+      ],
+      "held_learn": [
+        5482,
+        5482
+      ],
+      "official": [
+        10922,
+        10922
+      ],
+      "recall": 0.9990000000000001,
+      "official_trace": "9ccb3d4ee2d4e2e1567167fe847ea4928ba8c4d9f9796bddadb3c533102b9c80",
+      "train_trace": "8be6798486eb5c570e1ea613ad809eb361640a17fdec970136809447ae17772e",
+      "validation_trace": "afc9c252a3a1ffba0688432999905b02ae20a40408e0e7285b436abdbf11cb93",
+      "held_trace": "101d6cdca051fde04a0b60294211492e6d3a8730a3b29c05f8247a9f15c46286"
+    },
+    {
+      "steps": 64,
+      "budget": 2048,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        1968,
+        1968
+      ],
+      "held_learn": [
+        1201,
+        1201
+      ],
+      "official": [
+        1995,
+        1995
+      ],
+      "recall": 0.9990000000000001,
+      "official_trace": "9ccb3d4ee2d4e2e1567167fe847ea4928ba8c4d9f9796bddadb3c533102b9c80",
+      "train_trace": "8be6798486eb5c570e1ea613ad809eb361640a17fdec970136809447ae17772e",
+      "validation_trace": "afc9c252a3a1ffba0688432999905b02ae20a40408e0e7285b436abdbf11cb93",
+      "held_trace": "101d6cdca051fde04a0b60294211492e6d3a8730a3b29c05f8247a9f15c46286"
+    },
+    {
+      "steps": 128,
+      "budget": 256,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        36222,
+        36222
+      ],
+      "held_learn": [
+        26080,
+        26080
+      ],
+      "official": [
+        53803,
+        53803
+      ],
+      "recall": 1.0,
+      "official_trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6",
+      "train_trace": "c25ae53d90c4a604d10a414855b963afabf426dcd2bf2c040a119ac840e12ca2",
+      "validation_trace": "bbdc5b63c886d0bfbe9dcba568ca7c61e5c1b89a68fe59cc0fa98f29380e2150",
+      "held_trace": "2ac1acff5e5e88814304cb75c407b33543586d98e4395152709c661c1fe94f62"
+    },
+    {
+      "steps": 128,
+      "budget": 1024,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        14479,
+        14479
+      ],
+      "held_learn": [
+        9946,
+        9946
+      ],
+      "official": [
+        20031,
+        20031
+      ],
+      "recall": 1.0,
+      "official_trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6",
+      "train_trace": "c25ae53d90c4a604d10a414855b963afabf426dcd2bf2c040a119ac840e12ca2",
+      "validation_trace": "bbdc5b63c886d0bfbe9dcba568ca7c61e5c1b89a68fe59cc0fa98f29380e2150",
+      "held_trace": "2ac1acff5e5e88814304cb75c407b33543586d98e4395152709c661c1fe94f62"
+    },
+    {
+      "steps": 128,
+      "budget": 2048,
+      "selected": "spatial",
+      "share": 0,
+      "control": "spatial",
+      "control_share": 0,
+      "validation": [
+        2602,
+        2602
+      ],
+      "held_learn": [
+        1531,
+        1531
+      ],
+      "official": [
+        2605,
+        2605
+      ],
+      "recall": 1.0,
+      "official_trace": "a7d88f95be13859d7373e117464fdb7c5042974db78906dcb66cb3b6cea468c6",
+      "train_trace": "c25ae53d90c4a604d10a414855b963afabf426dcd2bf2c040a119ac840e12ca2",
+      "validation_trace": "bbdc5b63c886d0bfbe9dcba568ca7c61e5c1b89a68fe59cc0fa98f29380e2150",
+      "held_trace": "2ac1acff5e5e88814304cb75c407b33543586d98e4395152709c661c1fe94f62"
+    }
+  ]
+}
