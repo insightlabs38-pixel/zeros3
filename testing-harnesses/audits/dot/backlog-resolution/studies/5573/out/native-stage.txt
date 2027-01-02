@@ -1,0 +1,11 @@
+=== RUN   TestNativeWeightedLandmarks5573
+    reference_test.go:831: native graph 3214/36906 exact prepEdges1178800
+    reference_test.go:832: index packedfalse records102 values425452 nodeB7710 chunkB425452
+    reference_test.go:832: index packedtrue records102 values326468 nodeB7710 chunkB326468
+    reference_test.go:908: native persisted packedfalse budget4096 reads3912 bytes16029072 hits13 peak1858 graphEdges16144 ns101807843
+    reference_test.go:908: native persisted packedtrue budget4096 reads1869 bytes5800647 hits2056 peak3428 graphEdges16144 ns69541783
+    reference_test.go:908: native persisted packedfalse budget16384 reads1794 bytes7324164 hits2131 peak14344 graphEdges16144 ns69008032
+    reference_test.go:908: native persisted packedtrue budget16384 reads1710 bytes5311392 hits2215 peak16384 graphEdges16144 ns58510658
+--- PASS: TestNativeWeightedLandmarks5573 (1.23s)
+PASS
+ok  	command-line-arguments	1.250s

@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -399235,24 +399235,25 @@
+ // gtEdges are the edges of a hop, by the vertex that they are left from. They are read all at once, or for the vertices that are asked for, if the source has an order
+ // or an index for that, and until that is no gain.
+ type gtEdges struct {
+-	x     *sqlExec
+-	rel   *sqlRel
+-	h     *gtHop
+-	keys  bool // edges are named
+-	order bool // those of a vertex are in the order of their names
+-	verts gtSet
+-	names gtBytes // of edges
+-	ids   *gtSet  // or so, if one may come twice
+-	lists [][]gtOut
+-	have  []bool
+-	all   bool
+-	near  bool // vertices can be asked for
+-	most  float64
+-	held  int64
+-	types []TypedType
+-	st    *BagStats
+-	asked int
+-	n     int32 // edges so far, by which parallel ones without names are told apart
++	x        *sqlExec
++	rel      *sqlRel
++	h        *gtHop
++	keys     bool // edges are named
++	order    bool // those of a vertex are in the order of their names
++	verts    gtSet
++	names    gtBytes // of edges
++	ids      *gtSet  // or so, if one may come twice
++	lists    [][]gtOut
++	have     []bool
++	all      bool
++	near     bool // vertices can be asked for
++	most     float64
++	held     int64 // total retained metadata and adjacency lists
++	listHeld int64 // portion of held that owns current adjacency list backing arrays
++	types    []TypedType
++	st       *BagStats
++	asked    int
++	n        int32 // edges so far, by which parallel ones without names are told apart
+ }
+ 
+ const gtAsk = 1024 // vertices asked for at once
+@@ -399286,18 +399287,19 @@
+ 	if a.ids != nil {
+ 		n += a.ids.size()
+ 	}
+-	if more := n - a.held; more > 0 {
++	// List backing bytes cannot stand in for metadata capacity.
++	if more := n - (a.held - a.listHeld); more > 0 {
+ 		if err := a.x.m.need(more); err != nil {
+ 			return fmt.Errorf("edges of a path pattern: %w", err)
+ 		}
+-		a.held = n
++		a.held += more
+ 	}
+ 	return nil
+ }
+ 
+ func (a *gtEdges) close() {
+ 	a.x.m.charge(-a.held)
+-	a.held = 0
++	a.held, a.listHeld = 0, 0
+ }
+ 
+ func (a *gtEdges) vertex(key []byte) int32 {
+@@ -399461,12 +399463,32 @@
+ }
+ 
+ func (a *gtEdges) settle(near []int32, outs []gtOut, whole bool) error {
++	// Charge metadata that grew in the final short batch too.
++	if err := a.charge(); err != nil {
++		return err
++	}
+ 	own := 8 * int64(len(outs))
+-	if err := a.x.m.need(own); err != nil {
++	scratch := 4 * int64(len(near))
++	if whole {
++		scratch = 8 * (int64(len(a.lists)) + 1)
++	}
++	if err := a.x.m.need(own + scratch); err != nil {
+ 		return fmt.Errorf("edges of a path pattern: %w", err)
+ 	}
++	old := a.listHeld
+ 	a.held += own
++	a.listHeld += own
+ 	a.place(near, outs, whole)
++	// No caller retains an adjacency list across ready(): the depth-first
++	// stack is built after all its ready calls, and shortest uses edge IDs.
++	// Whole replacement drops all old list backing slices after the new
++	// ones have been charged. Names/vertex identities stay independently held.
++	if whole {
++		a.held -= old
++		a.listHeld -= old
++		a.x.m.charge(-old)
++	}
++	a.x.m.charge(-scratch)
+ 	a.st.Built += int64(len(outs))
+ 	return nil
+ }
+@@ -399482,7 +399504,8 @@
+ 		for i := 1; i < len(end); i++ {
+ 			end[i] += end[i-1]
+ 		}
+-		at := slices.Clone(end)
++		at := make([]int32, len(end))
++		copy(at, end)
+ 		for i, v := range near {
+ 			l[at[v]] = outs[i]
+ 			at[v]++
+@@ -400906,6 +400929,14 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	// Unlike the periodic callback, the last partial chunk might never have
++	// reached a multiple of 1024, and must still be charged before settling.
++	if more := 4*int64(cap(near)) + 8*int64(cap(outs)) - held; more > 0 {
++		if err := a.x.m.need(more); err != nil {
++			return fmt.Errorf("edges of a path pattern: %w", err)
++		}
++		held += more
++	}
+ 	a.st.Read += int64(n)
+ 	return a.settle(near, outs, only == nil)
+ }
