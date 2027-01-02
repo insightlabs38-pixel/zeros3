@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -167389,6 +167389,27 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanRows(b, seq, from, false)
++}
++
++// Only full group opening needs a length-exact retained collection. Keep
++// ordinary tail/verification/small scan growth and use slabs beyond the
++// initial allocation frontier to avoid repeated large copies.
++func agScanRows(b []byte, seq uint64, from int64, tight bool) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	var slabs [][]agEnt
++	var nSlabs int
++	defer func() {
++		if len(slabs) == 0 {
++			return
++		}
++		all := make([]agEnt, nSlabs+len(ents))
++		at := 0
++		for _, slab := range slabs {
++			at += copy(all[at:], slab)
++		}
++		copy(all[at:], ents)
++		ents = all
++	}()
+ 	off := from
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+@@ -167415,6 +167436,11 @@
+ 		if kind == agSealFrame {
+ 			return ents, off + n, true, damaged
+ 		}
++		if tight && len(ents) == cap(ents) && (len(ents) >= 512 || len(slabs) != 0) {
++			slabs = append(slabs, ents)
++			nSlabs += len(ents)
++			ents = make([]agEnt, 0, 128)
++		}
+ 		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off, n, kind}})
+ 		off += n
+ 	}
+@@ -167447,12 +167473,18 @@
+ 		f.Close()
+ 		return nil, err
+ 	}
+-	g.ents, g.end, g.sealed, g.damaged = agScan(b, seq, agHeaderLen)
++	g.ents, g.end, g.sealed, g.damaged = agScanRows(b, seq, agHeaderLen, true)
+ 	return g, nil
+ }
+ 
+ // apply makes frames the latest of their contents (caller holds mu for writing).
+ func (x *agLog) apply(g *agGroup, ents []agEnt) {
++	x.applyOwned(g, ents, false)
++}
++
++// applyOwned can transfer a newly opened private exact-sized frame array.
++// It never transfers a caller's appended tail or a larger backing array.
++func (x *agLog) applyOwned(g *agGroup, ents []agEnt, own bool) {
+ 	for _, e := range ents {
+ 		if prev, ok := x.get(e.sha); ok {
+ 			if pg := x.groups[prev.seq]; pg != nil {
+@@ -167464,7 +167496,11 @@
+ 		g.live += e.loc.n
+ 	}
+ 	if !g.sealed {
+-		g.ents = append(g.ents, ents...)
++		if own && len(g.ents) == 0 && cap(ents) == len(ents) {
++			g.ents = ents
++		} else {
++			g.ents = append(g.ents, ents...)
++		}
+ 	}
+ }
+ 
+@@ -167512,7 +167548,7 @@
+ 		x.last = q
+ 		fr := g.ents
+ 		g.ents = nil
+-		x.apply(g, fr)
++		x.applyOwned(g, fr, true)
+ 		if g.sealed {
+ 			g.ents = nil
+ 		}
+@@ -167590,7 +167626,7 @@
+ 		x.groups[next], x.last = g, next
+ 		fr := g.ents
+ 		g.ents = nil
+-		x.apply(g, fr)
++		x.applyOwned(g, fr, true)
+ 		if g.sealed {
+ 			g.ents = nil
+ 		}
