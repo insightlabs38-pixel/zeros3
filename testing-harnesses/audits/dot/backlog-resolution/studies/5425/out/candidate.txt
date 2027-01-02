@@ -1,0 +1,482 @@
+=== RUN   TestNativeAutoSortSpill5425
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1046969 elapsedNs7553894
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs1575663129
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap3145728 limit-1 okfalse result0 physical3145728 written2789895 read0 peak1051833 elapsedNs209370941
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs20748199
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap4194304 limit-1 oktrue result21559 physical3780608 written3344706 read3344706 peak1051833 elapsedNs95567247
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs27014448
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap5242880 limit-1 oktrue result21559 physical3780608 written3344706 read3344706 peak1051833 elapsedNs137323084
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs14841994
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap1073741824 limit-1 oktrue result21559 physical3780608 written3344706 read3344706 peak1051833 elapsedNs82957969
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs20704364
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap68719476736 limit-1 oktrue result21559 physical5124096 written4982463 read4982463 peak1061689 elapsedNs72807064
+    common_test.go:191: direct sourcepypi key0 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs25589114
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2079090 elapsedNs12859102
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs11844027
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap3145728 limit-1 okfalse result0 physical3129344 written2815346 read0 peak2098674 elapsedNs89869045
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs25486437
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap4194304 limit-1 oktrue result21559 physical3686400 written3302775 read3302775 peak2098674 elapsedNs117122173
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs34527401
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap5242880 limit-1 oktrue result21559 physical3686400 written3302775 read3302775 peak2098674 elapsedNs131607362
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs15504316
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap1073741824 limit-1 oktrue result21559 physical3686400 written3302775 read3302775 peak2098674 elapsedNs88246047
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs18559157
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap68719476736 limit-1 oktrue result21559 physical5058560 written4982463 read4982463 peak2106610 elapsedNs62427292
+    common_test.go:191: direct sourcepypi key0 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs15913683
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap0 limit-1 okfalse result0 physical0 written0 read0 peak4176356 elapsedNs24741927
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs22426223
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap3145728 limit-1 okfalse result0 physical3108864 written2961758 read0 peak4187684 elapsedNs58589841
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs13435908
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap4194304 limit-1 oktrue result21559 physical3448832 written3281621 read3281621 peak4187684 elapsedNs89048147
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs16147931
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap5242880 limit-1 oktrue result21559 physical3448832 written3281621 read3281621 peak4187684 elapsedNs133445728
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs20077259
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap1073741824 limit-1 oktrue result21559 physical3448832 written3281621 read3281621 peak4187684 elapsedNs103420454
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs10335569
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap68719476736 limit-1 oktrue result21559 physical5021696 written4982463 read4982463 peak4194276 elapsedNs89116890
+    common_test.go:191: direct sourcepypi key0 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs584376849
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap0 limit-1 oktrue result21559 physical0 written0 read0 peak5744136 elapsedNs897751522
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs22592343
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap3145728 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs64691006
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs16680546
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap4194304 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs67763116
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs11701452
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap5242880 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs61642871
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs23434540
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap1073741824 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs61730020
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs23070411
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap68719476736 limit-1 oktrue result21559 physical0 written0 read0 peak5744136 elapsedNs66290951
+    common_test.go:191: direct sourcepypi key0 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs23163278
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1046969 elapsedNs7797448
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs23426894
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap3145728 limit-1 okfalse result0 physical3137536 written2863395 read0 peak1051833 elapsedNs56042456
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs16444687
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap4194304 limit-1 oktrue result21559 physical3784704 written3436943 read3436943 peak1051833 elapsedNs134833346
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs26192825
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap5242880 limit-1 oktrue result21559 physical3784704 written3436943 read3436943 peak1051833 elapsedNs193574289
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs33032986
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap1073741824 limit-1 oktrue result21559 physical3784704 written3436943 read3436943 peak1051833 elapsedNs189507821
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs19579234
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap68719476736 limit-1 oktrue result21559 physical5128192 written4982463 read4982463 peak1061689 elapsedNs114334434
+    common_test.go:191: direct sourcepypi key4 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak394297 elapsedNs19846805
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2079090 elapsedNs7123006
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs18304682
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap3145728 limit-1 okfalse result0 physical3125248 written2834377 read0 peak2098674 elapsedNs67496871
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs25745408
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap4194304 limit-1 oktrue result21559 physical3756032 written3388442 read3388442 peak2098674 elapsedNs143745966
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs10208240
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap5242880 limit-1 oktrue result21559 physical3756032 written3388442 read3388442 peak2098674 elapsedNs868149543
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs57944279
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap1073741824 limit-1 oktrue result21559 physical3756032 written3388442 read3388442 peak2098674 elapsedNs211783563
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs12837530
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap68719476736 limit-1 oktrue result21559 physical5058560 written4982463 read4982463 peak2106546 elapsedNs38031504
+    common_test.go:191: direct sourcepypi key4 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak412146 elapsedNs13193281
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap0 limit-1 okfalse result0 physical0 written0 read0 peak4176356 elapsedNs11598675
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs12108995
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap3145728 limit-1 okfalse result0 physical3141632 written3041466 read0 peak4187684 elapsedNs32007617
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs9796354
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap4194304 limit-1 oktrue result21559 physical3481600 written3364696 read3364696 peak4187684 elapsedNs61898866
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs10376549
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap5242880 limit-1 oktrue result21559 physical3481600 written3364696 read3364696 peak4187684 elapsedNs66203265
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs8456385
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap1073741824 limit-1 oktrue result21559 physical3481600 written3364696 read3364696 peak4187684 elapsedNs82233728
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs9490527
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap68719476736 limit-1 oktrue result21559 physical5021696 written4982463 read4982463 peak4194276 elapsedNs37828904
+    common_test.go:191: direct sourcepypi key4 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak460004 elapsedNs10222100
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap0 limit-1 oktrue result21559 physical0 written0 read0 peak5744136 elapsedNs36981319
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs17628836
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap3145728 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs32089564
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs12554441
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap4194304 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs30252342
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs13523370
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap5242880 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs30890122
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs11545059
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap1073741824 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs40876343
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs11861103
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap68719476736 limit-1 oktrue result21559 physical0 written0 read0 peak5744136 elapsedNs30211648
+    common_test.go:191: direct sourcepypi key4 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak557640 elapsedNs12131389
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1046969 elapsedNs4516203
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak402617 elapsedNs13570956
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap3145728 limit-1 okfalse result0 physical3141632 written3095576 read0 peak1051833 elapsedNs43100257
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak402617 elapsedNs25570924
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap4194304 limit-1 oktrue result21559 physical4026368 written3956299 read3956299 peak1051833 elapsedNs153597923
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak402617 elapsedNs18662226
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap5242880 limit-1 oktrue result21559 physical4026368 written3956299 read3956299 peak1051833 elapsedNs148992301
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak402617 elapsedNs13647453
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap1073741824 limit-1 oktrue result21559 physical4026368 written3956299 read3956299 peak1051833 elapsedNs111264238
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak402617 elapsedNs15959819
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap68719476736 limit-1 oktrue result21559 physical5140480 written4982463 read4982463 peak1061689 elapsedNs55381627
+    common_test.go:191: direct sourcepypi key6 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak402617 elapsedNs19987580
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2079090 elapsedNs15222832
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak420402 elapsedNs1335415696
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap3145728 limit-1 okfalse result0 physical3125248 written3026355 read0 peak2098674 elapsedNs233690697
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak420402 elapsedNs24824609
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap4194304 limit-1 oktrue result21559 physical3805184 written3682112 read3682112 peak2098674 elapsedNs115513240
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak420402 elapsedNs18748339
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap5242880 limit-1 oktrue result21559 physical3805184 written3682112 read3682112 peak2098674 elapsedNs100208006
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak420402 elapsedNs14060986
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap1073741824 limit-1 oktrue result21559 physical3805184 written3682112 read3682112 peak2098674 elapsedNs216904212
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak420402 elapsedNs21069625
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap68719476736 limit-1 oktrue result21559 physical5058560 written4982463 read4982463 peak2106546 elapsedNs104107509
+    common_test.go:191: direct sourcepypi key6 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak420402 elapsedNs17188760
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap0 limit-1 okfalse result0 physical0 written0 read0 peak4176356 elapsedNs18571289
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak476452 elapsedNs16800483
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap3145728 limit-1 okfalse result0 physical3141632 written3089011 read0 peak4187684 elapsedNs69472682
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak476452 elapsedNs15553481
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap4194304 limit-1 oktrue result21559 physical3756032 written3679278 read3679278 peak4187684 elapsedNs141440379
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak476452 elapsedNs17819822
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap5242880 limit-1 oktrue result21559 physical3756032 written3679278 read3679278 peak4187684 elapsedNs101510178
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak476452 elapsedNs18654387
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap1073741824 limit-1 oktrue result21559 physical3756032 written3679278 read3679278 peak4187684 elapsedNs120648322
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak476452 elapsedNs15653459
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap68719476736 limit-1 oktrue result21559 physical5021696 written4982463 read4982463 peak4194276 elapsedNs53006415
+    common_test.go:191: direct sourcepypi key6 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak476452 elapsedNs9807537
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap0 limit-1 oktrue result21559 physical0 written0 read0 peak5744136 elapsedNs48616715
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak590472 elapsedNs11718165
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap3145728 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs52302024
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak590472 elapsedNs12397699
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap4194304 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs71911975
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak590472 elapsedNs10470392
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap5242880 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs1214325180
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak590472 elapsedNs36086799
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap1073741824 limit-1 oktrue result21559 physical0 written0 read0 peak5883400 elapsedNs76222863
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak590472 elapsedNs13974357
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap68719476736 limit-1 oktrue result21559 physical0 written0 read0 peak5744136 elapsedNs54074886
+    common_test.go:191: direct sourcepypi key6 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak590472 elapsedNs18094005
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1047983 elapsedNs8746876
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs21783061
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap3145728 limit-1 oktrue result48326 physical1757184 written1227809 read1227809 peak1050159 elapsedNs103089611
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs16102251
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap4194304 limit-1 oktrue result48326 physical1757184 written1227809 read1227809 peak1050159 elapsedNs86231719
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs18939785
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap5242880 limit-1 oktrue result48326 physical1757184 written1227809 read1227809 peak1050159 elapsedNs85809868
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14201554
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap1073741824 limit-1 oktrue result48326 physical1757184 written1227809 read1227809 peak1050159 elapsedNs108052129
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs9419501
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap68719476736 limit-1 oktrue result48326 physical2416640 written2398768 read2398768 peak1059759 elapsedNs71973261
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14650836
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2092565 elapsedNs26179544
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs13139867
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap3145728 limit-1 oktrue result48326 physical1347584 written1200213 read1200213 peak2094805 elapsedNs108799563
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs15240226
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap4194304 limit-1 oktrue result48326 physical1347584 written1200213 read1200213 peak2094805 elapsedNs265032613
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs42309908
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap5242880 limit-1 oktrue result48326 physical1347584 written1200213 read1200213 peak2094805 elapsedNs191316139
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs56770184
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap1073741824 limit-1 oktrue result48326 physical1347584 written1200213 read1200213 peak2094805 elapsedNs971146612
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs16728800
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap68719476736 limit-1 oktrue result48326 physical2412544 written2398768 read2398768 peak2104405 elapsedNs55325558
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs8388789
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap0 limit-1 oktrue result48326 physical0 written0 read0 peak3564650 elapsedNs43974571
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10043349
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap3145728 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs39064848
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs12015342
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap4194304 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs50430696
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs12856218
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap5242880 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs59719394
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10280551
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap1073741824 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs62192267
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs7628642
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap68719476736 limit-1 oktrue result48326 physical0 written0 read0 peak3564650 elapsedNs50756029
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs14309771
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap0 limit-1 oktrue result48326 physical0 written0 read0 peak3665536 elapsedNs104278286
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs11506038
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap3145728 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs56529493
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10970604
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap4194304 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs53103015
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs8776753
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap5242880 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs102530301
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs13895723
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap1073741824 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs38927709
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs11884978
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap68719476736 limit-1 oktrue result48326 physical0 written0 read0 peak3665536 elapsedNs50547455
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key1 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs15497261
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1047983 elapsedNs9147323
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs7390038
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap3145728 limit-1 oktrue result48326 physical1466368 written1197110 read1197110 peak1050159 elapsedNs62677562
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs8109626
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap4194304 limit-1 oktrue result48326 physical1466368 written1197110 read1197110 peak1050159 elapsedNs53978563
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs11491406
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap5242880 limit-1 oktrue result48326 physical1466368 written1197110 read1197110 peak1050159 elapsedNs74862103
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs10669398
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap1073741824 limit-1 oktrue result48326 physical1466368 written1197110 read1197110 peak1050159 elapsedNs61794373
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs11670971
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap68719476736 limit-1 oktrue result48326 physical2424832 written2398768 read2398768 peak1059759 elapsedNs51477503
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14109124
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2092565 elapsedNs19209140
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs14184220
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap3145728 limit-1 oktrue result48326 physical1294336 written1170703 read1170703 peak2094805 elapsedNs66240795
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs10055103
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap4194304 limit-1 oktrue result48326 physical1294336 written1170703 read1170703 peak2094805 elapsedNs75112640
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs9776675
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap5242880 limit-1 oktrue result48326 physical1294336 written1170703 read1170703 peak2094805 elapsedNs68964977
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs14600401
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap1073741824 limit-1 oktrue result48326 physical1294336 written1170703 read1170703 peak2094805 elapsedNs779083660
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs27178427
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap68719476736 limit-1 oktrue result48326 physical2412544 written2398768 read2398768 peak2104405 elapsedNs96641697
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs15893762
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap0 limit-1 oktrue result48326 physical0 written0 read0 peak3564650 elapsedNs69400283
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs12874121
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap3145728 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs75738458
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs27661312
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap4194304 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs69990276
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10248820
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap5242880 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs68503424
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10940573
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap1073741824 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs67227345
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs11061532
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap68719476736 limit-1 oktrue result48326 physical0 written0 read0 peak3564650 elapsedNs65612521
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10091453
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap0 limit-1 oktrue result48326 physical0 written0 read0 peak3665536 elapsedNs72431307
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12187182
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap3145728 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs71890204
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10892372
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap4194304 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs80709840
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs16006629
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap5242880 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs62011918
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12877987
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap1073741824 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs118834191
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12832129
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap68719476736 limit-1 oktrue result48326 physical0 written0 read0 peak3665536 elapsedNs88148647
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key3 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12644471
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1047983 elapsedNs10767015
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14903042
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap3145728 limit-1 oktrue result48326 physical1314816 written1151967 read1151967 peak1050159 elapsedNs139394687
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs18043372
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap4194304 limit-1 oktrue result48326 physical1314816 written1151967 read1151967 peak1050159 elapsedNs96502978
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs96990537
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap5242880 limit-1 oktrue result48326 physical1314816 written1151967 read1151967 peak1050159 elapsedNs154480229
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs43342118
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap1073741824 limit-1 oktrue result48326 physical1314816 written1151967 read1151967 peak1050159 elapsedNs156212925
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14723646
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap68719476736 limit-1 oktrue result48326 physical2428928 written2398768 read2398768 peak1059759 elapsedNs84112699
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs12486346
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2092565 elapsedNs23087951
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs12520652
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap3145728 limit-1 oktrue result48326 physical1232896 written1131535 read1131535 peak2094805 elapsedNs98962582
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs18488261
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap4194304 limit-1 oktrue result48326 physical1232896 written1131535 read1131535 peak2094805 elapsedNs80123981
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs10437471
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap5242880 limit-1 oktrue result48326 physical1232896 written1131535 read1131535 peak2094805 elapsedNs101693028
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs12291186
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap1073741824 limit-1 oktrue result48326 physical1232896 written1131535 read1131535 peak2094805 elapsedNs67714970
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs9293519
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap68719476736 limit-1 oktrue result48326 physical2412544 written2398768 read2398768 peak2104405 elapsedNs72169158
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs9714544
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap0 limit-1 oktrue result48326 physical0 written0 read0 peak3564650 elapsedNs69936616
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs7472286
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap3145728 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs55615868
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs8415476
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap4194304 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs65765342
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs16060410
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap5242880 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs65124325
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs26409774
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap1073741824 limit-1 oktrue result48326 physical0 written0 read0 peak3703914 elapsedNs90422246
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs16497316
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap68719476736 limit-1 oktrue result48326 physical0 written0 read0 peak3564650 elapsedNs77937838
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs16256274
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap0 limit-1 oktrue result48326 physical0 written0 read0 peak3665536 elapsedNs746002277
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs16234007
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap3145728 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs86809512
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs15581331
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap4194304 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs101975582
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs14308684
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap5242880 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs89299291
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10267475
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap1073741824 limit-1 oktrue result48326 physical0 written0 read0 peak3804800 elapsedNs94744451
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs18360558
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap68719476736 limit-1 oktrue result48326 physical0 written0 read0 peak3665536 elapsedNs88985673
+    common_test.go:191: direct sourcegreen_tripdata_2025-01.parquet key5 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs9970304
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1047983 elapsedNs4072425
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs10375976
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap3145728 limit-1 oktrue result48893 physical1802240 written1258319 read1258319 peak1050159 elapsedNs63039598
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs15893092
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap4194304 limit-1 oktrue result48893 physical1802240 written1258319 read1258319 peak1050159 elapsedNs69005323
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs12800444
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap5242880 limit-1 oktrue result48893 physical1802240 written1258319 read1258319 peak1050159 elapsedNs63082992
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14059891
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap1073741824 limit-1 oktrue result48893 physical1802240 written1258319 read1258319 peak1050159 elapsedNs64018278
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs12491791
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap68719476736 limit-1 oktrue result48893 physical2453504 written2437139 read2437139 peak1059695 elapsedNs50609382
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs9392418
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2092565 elapsedNs24552823
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs10061770
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap3145728 limit-1 oktrue result48893 physical1409024 written1229993 read1229993 peak2094805 elapsedNs64976524
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs15641408
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap4194304 limit-1 oktrue result48893 physical1409024 written1229993 read1229993 peak2094805 elapsedNs104062194
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs15557290
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap5242880 limit-1 oktrue result48893 physical1409024 written1229993 read1229993 peak2094805 elapsedNs82535193
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs19086349
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap1073741824 limit-1 oktrue result48893 physical1409024 written1229993 read1229993 peak2094805 elapsedNs82339018
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs15856938
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap68719476736 limit-1 oktrue result48893 physical2449408 written2437139 read2437139 peak2104405 elapsedNs86434035
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs19664150
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap0 limit-1 oktrue result48893 physical0 written0 read0 peak3597546 elapsedNs56384786
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs29430479
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap3145728 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs56631642
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs662774495
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap4194304 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs165591835
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs26439471
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap5242880 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs60649305
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs31252718
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap1073741824 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs86547300
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs11237964
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap68719476736 limit-1 oktrue result48893 physical0 written0 read0 peak3597546 elapsedNs54751475
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs12217741
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap0 limit-1 oktrue result48893 physical0 written0 read0 peak3698368 elapsedNs51285001
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12553133
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap3145728 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs56561145
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs9657040
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap4194304 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs46275603
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12098057
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap5242880 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs57838122
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10306154
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap1073741824 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs71278800
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs13122900
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap68719476736 limit-1 oktrue result48893 physical0 written0 read0 peak3698368 elapsedNs47090549
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key1 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs16293815
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1047983 elapsedNs7054893
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs14833462
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap3145728 limit-1 oktrue result48893 physical1540096 written1228681 read1228681 peak1050159 elapsedNs83420747
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs18630297
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap4194304 limit-1 oktrue result48893 physical1540096 written1228681 read1228681 peak1050159 elapsedNs100238351
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs15289229
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap5242880 limit-1 oktrue result48893 physical1540096 written1228681 read1228681 peak1050159 elapsedNs95584825
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs21255804
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap1073741824 limit-1 oktrue result48893 physical1540096 written1228681 read1228681 peak1050159 elapsedNs110702553
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs16642635
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap68719476736 limit-1 oktrue result48893 physical2465792 written2437139 read2437139 peak1059759 elapsedNs74863124
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs15110053
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2092565 elapsedNs19358694
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs17616967
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap3145728 limit-1 oktrue result48893 physical1339392 written1201139 read1201139 peak2094805 elapsedNs220484815
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs38862076
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap4194304 limit-1 oktrue result48893 physical1339392 written1201139 read1201139 peak2094805 elapsedNs690188304
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs11961750
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap5242880 limit-1 oktrue result48893 physical1339392 written1201139 read1201139 peak2094805 elapsedNs63375006
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs13433161
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap1073741824 limit-1 oktrue result48893 physical1339392 written1201139 read1201139 peak2094805 elapsedNs63144480
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs13664309
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap68719476736 limit-1 oktrue result48893 physical2449408 written2437139 read2437139 peak2104405 elapsedNs46539538
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs12754255
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap0 limit-1 oktrue result48893 physical0 written0 read0 peak3597546 elapsedNs48983827
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10939256
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap3145728 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs59044590
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10746324
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap4194304 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs58629660
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs8591575
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap5242880 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs66967990
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs10808561
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap1073741824 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs72283529
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs9098386
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap68719476736 limit-1 oktrue result48893 physical0 written0 read0 peak3597546 elapsedNs74814195
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs13324522
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap0 limit-1 oktrue result48893 physical0 written0 read0 peak3698368 elapsedNs108041316
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs18273968
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap3145728 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs87491546
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs9263420
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap4194304 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs68009819
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs14100290
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap5242880 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs61022412
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs13267777
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap1073741824 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs57743210
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10983251
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap68719476736 limit-1 oktrue result48893 physical0 written0 read0 peak3698368 elapsedNs53268498
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key3 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10688102
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap0 limit-1 okfalse result0 physical0 written0 read0 peak1047983 elapsedNs6257125
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap0 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs10781932
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap3145728 limit-1 oktrue result48893 physical1392640 written1191542 read1191542 peak1050159 elapsedNs75891161
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs11419066
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap4194304 limit-1 oktrue result48893 physical1392640 written1191542 read1191542 peak1050159 elapsedNs80480594
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs15053904
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap5242880 limit-1 oktrue result48893 physical1392640 written1191542 read1191542 peak1050159 elapsedNs86191580
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs12668337
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap1073741824 limit-1 oktrue result48893 physical1392640 written1191542 read1191542 peak1050159 elapsedNs73588348
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs10417782
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap68719476736 limit-1 oktrue result48893 physical2465792 written2437139 read2437139 peak1059759 elapsedNs834702373
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget1048576 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak132143 elapsedNs22299163
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap0 limit-1 okfalse result0 physical0 written0 read0 peak2092565 elapsedNs36023196
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap0 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs13717402
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap3145728 limit-1 oktrue result48893 physical1277952 written1170481 read1170481 peak2094805 elapsedNs88530316
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs8664203
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap4194304 limit-1 oktrue result48893 physical1277952 written1170481 read1170481 peak2094805 elapsedNs78273783
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs9174569
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap5242880 limit-1 oktrue result48893 physical1277952 written1170481 read1170481 peak2094805 elapsedNs68744308
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs13443537
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap1073741824 limit-1 oktrue result48893 physical1277952 written1170481 read1170481 peak2094805 elapsedNs74250709
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs21770049
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap68719476736 limit-1 oktrue result48893 physical2449408 written2437139 read2437139 peak2104405 elapsedNs53809310
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget2097152 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak156181 elapsedNs12479808
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap0 limit-1 oktrue result48893 physical0 written0 read0 peak3597546 elapsedNs95262344
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap0 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs23047723
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap3145728 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs124972643
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs20711029
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap4194304 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs87459449
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs31196762
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap5242880 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs99685542
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs12499447
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap1073741824 limit-1 oktrue result48893 physical0 written0 read0 peak3736810 elapsedNs76687172
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs22096282
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap68719476736 limit-1 oktrue result48893 physical0 written0 read0 peak3597546 elapsedNs98435187
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget4194304 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak213226 elapsedNs11473557
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap0 limit-1 oktrue result48893 physical0 written0 read0 peak3698368 elapsedNs67932624
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap0 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs10379526
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap3145728 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs69747614
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap3145728 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs9560411
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap4194304 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs64991685
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap4194304 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs15306427
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap5242880 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs72638911
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap5242880 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12582681
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap1073741824 limit-1 oktrue result48893 physical0 written0 read0 peak3837632 elapsedNs833539859
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap1073741824 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs15699802
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap68719476736 limit-1 oktrue result48893 physical0 written0 read0 peak3698368 elapsedNs69501660
+    common_test.go:191: direct sourcegreen_tripdata_2025-09.parquet key5 budget8388608 cap68719476736 limit128 oktrue result128 physical0 written0 read0 peak318656 elapsedNs12710730
+--- PASS: TestNativeAutoSortSpill5425 (35.53s)
+=== RUN   TestNativeAutoSpillSQL5425
+    common_test.go:319: sql query0 mem4194304 cap0 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled3623989 elapsedNs77342853
+    common_test.go:319: sql query0 mem4194304 cap4194304 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled2056447 elapsedNs107776263
+    common_test.go:319: sql query0 mem4194304 cap6291456 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled2056447 elapsedNs120292255
+    common_test.go:319: sql query0 mem4194304 cap16777216 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled2056447 elapsedNs101906960
+    common_test.go:319: sql query0 mem8388608 cap0 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled0 elapsedNs76791599
+    common_test.go:319: sql query0 mem8388608 cap4194304 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled0 elapsedNs93887534
+    common_test.go:319: sql query0 mem8388608 cap6291456 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled0 elapsedNs82759289
+    common_test.go:319: sql query0 mem8388608 cap16777216 oktrue rows21559 digeste11b32173f327802c90116852909cd9cc6fbdb811b554b67378372e5fd9aeb67 spilled0 elapsedNs113811457
+    common_test.go:319: sql query1 mem4194304 cap0 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs16066274
+    common_test.go:319: sql query1 mem4194304 cap4194304 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs27565816
+    common_test.go:319: sql query1 mem4194304 cap6291456 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs39192585
+    common_test.go:319: sql query1 mem4194304 cap16777216 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs39517979
+    common_test.go:319: sql query1 mem8388608 cap0 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs33878286
+    common_test.go:319: sql query1 mem8388608 cap4194304 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs1036028904
+    common_test.go:319: sql query1 mem8388608 cap6291456 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs63114109
+    common_test.go:319: sql query1 mem8388608 cap16777216 oktrue rows8 digest1000e2183283b8a4259f3fa207053f5707e7c1a0da31162236f348c3cb588d39 spilled0 elapsedNs18713436
+    common_test.go:319: sql query2 mem4194304 cap0 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs55053595
+    common_test.go:319: sql query2 mem4194304 cap4194304 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs62532384
+    common_test.go:319: sql query2 mem4194304 cap6291456 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs82508992
+    common_test.go:319: sql query2 mem4194304 cap16777216 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs48405901
+    common_test.go:319: sql query2 mem8388608 cap0 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs56082583
+    common_test.go:319: sql query2 mem8388608 cap4194304 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs53669730
+    common_test.go:319: sql query2 mem8388608 cap6291456 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs72012122
+    common_test.go:319: sql query2 mem8388608 cap16777216 oktrue rows21559 digest14b531fcabab49f917f5405b595fafb22415b0779b0d22b59bf3ab374b13b395 spilled0 elapsedNs61672016
+    common_test.go:319: sql query3 mem4194304 cap0 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled1540449 elapsedNs84107226
+    common_test.go:319: sql query3 mem4194304 cap4194304 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled353909 elapsedNs77153787
+    common_test.go:319: sql query3 mem4194304 cap6291456 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled353897 elapsedNs71950287
+    common_test.go:319: sql query3 mem4194304 cap16777216 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled353909 elapsedNs66129939
+    common_test.go:319: sql query3 mem8388608 cap0 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled0 elapsedNs72090181
+    common_test.go:319: sql query3 mem8388608 cap4194304 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled0 elapsedNs74164506
+    common_test.go:319: sql query3 mem8388608 cap6291456 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled0 elapsedNs94154700
+    common_test.go:319: sql query3 mem8388608 cap16777216 oktrue rows20000 digestd72b0b6000d5720518d642fb363ba27af273d723719ba8a9c60af615c7484423 spilled0 elapsedNs63225394
+    common_test.go:319: sql query4 mem4194304 cap0 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs12770947
+    common_test.go:319: sql query4 mem4194304 cap4194304 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs11355545
+    common_test.go:319: sql query4 mem4194304 cap6291456 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs10414629
+    common_test.go:319: sql query4 mem4194304 cap16777216 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs12517917
+    common_test.go:319: sql query4 mem8388608 cap0 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs8029433
+    common_test.go:319: sql query4 mem8388608 cap4194304 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs12822029
+    common_test.go:319: sql query4 mem8388608 cap6291456 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs14465989
+    common_test.go:319: sql query4 mem8388608 cap16777216 oktrue rows128 digesta2cf6a729d4516d7edf5b484a0272a8932e6ba0e2d4360f0c7cff6f49e53d59b spilled0 elapsedNs11600588
+--- PASS: TestNativeAutoSpillSQL5425 (4.22s)
+=== RUN   TestAutoNativeSpillCodec5425
+--- PASS: TestAutoNativeSpillCodec5425 (0.00s)
+=== RUN   TestAutoNativeRawWriter5425
+--- PASS: TestAutoNativeRawWriter5425 (0.00s)
+PASS
+ok  	command-line-arguments	39.774s
