@@ -7,9 +7,11 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"math/rand/v2"
 	"net/http"
 	"net/url"
@@ -736,8 +738,17 @@ func TestDF270Batch(t *testing.T) {
 	do := func(b JSONBatch) (*JSONBatchResult, error) { return s.JSONCommit(t.Context(), id, &b) }
 	one := func(e JSONEdit) (*JSONBatchResult, error) { return do(JSONBatch{Docs: []JSONEdit{e}}) }
 	res := must2(do(JSONBatch{Docs: []JSONEdit{{Key: "big", Put: big}, {Key: "as it is", Exact: &text}}, Ops: []RecordOp{{Op: "put", Key: "raw", Value: []byte{0, 1, 255}}}}))
-	if !res.Root.Docs || res.New != 3 {
+	if !res.Root.Docs || res.New != 3 || res.Root.raw[8] != recRootDocs {
 		t.Fatalf("%+v", res)
+	}
+	for v := range byte(9) { // no root of another version is taken for one of these
+		raw := bytes.Clone(res.Root.raw[:len(res.Root.raw)-4])
+		raw[8] = v
+		raw = binary.LittleEndian.AppendUint32(raw, crc32.Checksum(raw, castagnoliTable))
+		r, err := parseRecordsRoot(raw)
+		if (err == nil) != (v == recRootVersion || v == recRootDocs) || err == nil && r.Docs != (v == recRootDocs) {
+			t.Fatalf("version %d: %v", v, err)
+		}
 	}
 	rd := must2(s.RecordsOpen(id, 0))
 	defer rd.Close()

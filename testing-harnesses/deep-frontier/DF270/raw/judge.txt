@@ -1,0 +1,16 @@
+# code/export_read.py on exports of the lab's stores: -0 put whole, -1 as patches
+gh-1.zrx: 26 generations equal the canonical text of their revisions (6946322 bytes the last); 26 structured rows, 1211 groups, 4232 distinct segments whose nesting was seen in their text
+gh-0.zrx: 26 generations equal the canonical text of their revisions (6946322 bytes the last); 26 structured rows, 1211 groups, 4232 distinct segments whose nesting was seen in their text
+bcd-1.zrx: 26 generations equal the canonical text of their revisions (11756569 bytes the last); 26 structured rows, 2334 groups, 12002 distinct segments whose nesting was seen in their text
+bcd-0.zrx: 26 generations equal the canonical text of their revisions (11756569 bytes the last); 26 structured rows, 2334 groups, 12002 distinct segments whose nesting was seen in their text
+# code/oracle.py cases N SEED (seeds 11-14, then 21-24), run through TestDF270Oracle on the candidate b433ef2f, sizes as they are and very small, with differences and their patches: all pass
+# (case 6074 of the first 20000 failed on f3b6e230 with very small segments: repaired in b433ef2f, kept in testdata)
+5000 cases, 2113 equal to jsonpatch and rfc8785 as well
+5000 cases, 2075 equal to jsonpatch and rfc8785 as well
+5000 cases, 2010 equal to jsonpatch and rfc8785 as well
+5000 cases, 2031 equal to jsonpatch and rfc8785 as well
+10000 cases, 4022 equal to jsonpatch and rfc8785 as well
+10000 cases, 4119 equal to jsonpatch and rfc8785 as well
+10000 cases, 4163 equal to jsonpatch and rfc8785 as well
+10000 cases, 4072 equal to jsonpatch and rfc8785 as well
+# json-patch-test-suite 1.1.0: 91 of 91 (in testdata); RFC 7396 appendix A: 15 of 15

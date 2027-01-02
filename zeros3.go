@@ -329241,7 +329241,7 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 //	its commitment | origin UUID | u64 origin generation | its commitment | u64 records | u64 key bytes | u64 value bytes |
 //	tree reference (digest, u32 bytes, u8 level) | version 2, a typed collection (section 16zz6): u32 schema number, schema digest, u64 rows |
 //	u16 note bytes | note | CRC32C of everything before it. Version 3 is version 2 of a collection with vectors (section 16zz10),
-//	version 4 is version 1 of one that has, or had, structured documents (section 16zz32).
+//	version 6 is version 1 of one that has, or had, structured documents (section 16zz32).
 //
 // Batch. A batch is a list of puts, deletes and checks, at most recBatchOps of them and recBatchBytes of keys and values,
 // each key once, and optionally the head it is for. Checks (absent, present, a value's SHA-256) are read at the head under
@@ -329271,6 +329271,7 @@ const (
 	recRootExt     = ".zrc"
 	recRootMagic   = "ZS3RECRT"
 	recRootVersion = 1
+	recRootDocs    = 6 // with structured documents (section 16zz32); 4 and 5 are another form's (DF268)
 	recNodeMagic   = "ZRN1"
 	recRootFixed   = 16 + 16 + 8 + 8 + 8 + 32 + 16 + 8 + 32 + 3*8 + 37 + 2 + 4
 	recMaxKey      = 4 << 10
@@ -329459,9 +329460,9 @@ type RecordsRoot struct {
 	Note       string    `json:"note,omitempty"`
 	Schema     uint32    `json:"schema,omitempty"` // the number of its schema: a typed collection (section 16zz6, DF244); 0: opaque
 	SchemaHash [32]byte  `json:"-"`
-	Rows       int64     `json:"rows,omitempty"`      // of a typed one; Records counts its schemas and large values too
-	Vectors    bool      `json:"vectors,omitempty"`   // a schema of it has, or had, a field of vectors (section 16zz10)
-	Docs       bool      `json:"documents,omitempty"` // it has, or had, structured documents (section 16zz32)
+	Rows       int64     `json:"rows,omitempty"`       // of a typed one; Records counts its schemas and large values too
+	Vectors    bool      `json:"vectors,omitempty"`    // a schema of it has, or had, a field of vectors (section 16zz10)
+	Docs       bool      `json:"structured,omitempty"` // it has, or had, structured documents (section 16zz32)
 
 	tree   volRef
 	raw    []byte
@@ -329545,7 +329546,7 @@ func (r *RecordsRoot) seal() {
 	le := binary.LittleEndian
 	b := make([]byte, 0, recRootFixed+recTypedFixed+len(r.Note))
 	b = append(b, recRootMagic...)
-	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors)+3*b2i(r.Docs))), 0, 0, 0, 0, 0, 0)
+	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors)+(recRootDocs-recRootVersion)*b2i(r.Docs))), 0, 0, 0, 0, 0, 0)
 	u := volUUIDBytes(r.ID)
 	b = append(b, u[:]...)
 	b = le.AppendUint64(b, r.Gen)
@@ -329582,8 +329583,8 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 		return bad("checksum")
 	}
 	version := le.Uint16(b[8:])
-	if version < recRootVersion || version > recRootVersion+3 || (version == recRootVersion+1 || version == recRootVersion+2) && len(b) < recRootFixed+recTypedFixed {
-		return bad(fmt.Sprintf("version %d (this build reads %d to %d)", version, recRootVersion, recRootVersion+3))
+	if version < recRootVersion || version > recRootVersion+2 && version != recRootDocs || (version == recRootVersion+1 || version == recRootVersion+2) && len(b) < recRootFixed+recTypedFixed {
+		return bad(fmt.Sprintf("version %d (this build reads %d to %d and %d)", version, recRootVersion, recRootVersion+2, recRootDocs))
 	}
 	p := b[16 : len(b)-4]
 	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
@@ -329601,7 +329602,7 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 	r.Records, r.KeyBytes, r.ValueBytes = int64(u64()), int64(u64()), int64(u64())
 	copy(r.tree.sum[:], take(32))
 	r.tree.n, r.tree.level = le.Uint32(take(4)), take(1)[0]
-	if r.Docs = version == recRootVersion+3; version != recRootVersion && !r.Docs {
+	if r.Docs = version == recRootDocs; version != recRootVersion && !r.Docs {
 		r.Vectors = version == recRootVersion+2
 		r.Schema = le.Uint32(take(4))
 		copy(r.SchemaHash[:], take(32))
@@ -419578,7 +419579,7 @@ func runRDF(args []string) {
 // structured document only what they ask for.
 //
 // Trust. What comes from elsewhere is cut again from its own text before its root gets a name (sdocAdmit): a row that says something else of its text is
-// refused. The roots of collections that have, or had, such documents are of version 4, and the store feature "recordsdocs" is recorded before the
+// refused. The roots of collections that have, or had, such documents are of version 6, and the store feature "recordsdocs" is recorded before the
 // first, so builds that do not know them refuse the store. Reachability lists groups and segments as chunks that the map's leaf names.
 //
 // What it costs: a document in segments has one digest for some 4 KiB and is compressed in smaller pieces than one written whole. The SHA-256 of its bytes is

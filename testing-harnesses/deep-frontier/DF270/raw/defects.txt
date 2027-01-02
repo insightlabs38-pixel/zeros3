@@ -1,0 +1,65 @@
+# code/defects.py on the candidate b433ef2f, tests 7bbaa52f
+none planted: pass
+0 caught order of names by bytes TestDF270Model
+1 caught a name twice, apart TestDF270Canonical
+2 caught the first counts TestDF270Canonical
+3 caught a lone surrogate TestDF270Canonical
+4 caught zeros behind the point stay TestDF270Oracle
+5 caught large numbers from 10^20 TestDF270Canonical
+6 caught small numbers from 10^-6 TestDF270Oracle
+7 caught the sign of zero TestDF270Oracle
+8 caught then: closed beyond what is open TestDF270Model
+9 caught then: the name before TestDF270Model
+10 caught summary: commas of the level above count on TestDF270Model
+11 caught summary: a name that goes on TestDF270Model
+12 caught summary: a long name is whole TestDF270Model
+13 caught cut: knows what came before TestDF270Model
+14 caught cut: inside an escape TestDF270Model
+15 caught group: ends by chance only after the most TestDF270Shapes
+16 caught a part is used again out of step TestDF270Model
+17 caught a group is used again out of step TestDF270Model
+18 caught way: kept over an edit TestDF270Shapes
+19 caught way: groups open before it TestDF270Shapes
+20 caught child: passes the element TestDF270Model
+21 caught child: a cut name is believed TestDF270Model
+22 caught child: a name begun before TestDF270Shapes
+23 caught end: of the level above TestDF270Model
+24 caught a path without a slash TestDF270Batch
+25 caught a tilde alone TestDF270Batch
+26 caught ~01 is a slash TestDF270Model
+27 caught index 01 TestDF270Batch
+28 caught past the end is the end TestDF270Oracle
+29 caught remove: the comma stays TestDF270Model
+30 caught add: a member twice TestDF270Model
+31 caught replace makes TestDF270Oracle
+32 caught a test of null where nothing is TestDF270Oracle
+33 caught absent: null is absent TestDF270Batch
+34 caught move into itself TestDF270Batch
+35 caught move: the path as it was before TestDF270Model
+36 caught no more levels than there may be TestDF270Batch
+37 caught splice: one fewer TestDF270Model
+38 caught merge: null is put TestDF270Oracle
+39 caught merge: null below a new object TestDF270Oracle
+40 caught diff: an element that went TestDF270Oracle
+41 caught row: what its parts say is believed TestDF270Shapes
+42 caught reachability: groups TestDF270Model
+43 caught reachability: a group that is lost is nothing TestDF270Life
+44 caught admission: a root from elsewhere is believed TestDF270Life
+45 caught proof: parts are not compared TestDF270Life
+46 caught the root does not say it TestDF270Model
+47 caught the merge does not say it TestDF270Life
+48 caught export: what the record had again TestDF270Life
+49 caught an ordinary put of the same bytes TestDF270Batch
+50 caught SHA-256 of a structured document TestDF270Batch
+51 caught if absent TestDF270Batch
+52 caught if version TestDF270Batch
+53 caught expect TestDF270Batch
+54 caught respelled is not said TestDF270Batch
+55 caught original: canonical text is one TestDF270Batch
+56 caught each: a test that fails is an error TestDF270Batch
+57 caught each: another failure is none TestDF270Batch
+58 caught each: past the range TestDF270Batch
+59 caught fields: none of an array in a path TestDF270Index
+60 caught fields: one that is not there is null TestDF270Index
+61 caught owner: indexes of another TestDF270Server
+planted 62 missed or not planted: []

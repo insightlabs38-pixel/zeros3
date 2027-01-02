@@ -1,0 +1,50 @@
+# TestDF270Lab (tag df270lab; data by code/fetch.py), alone on the host, go1.27.5. Engine f3b6e230: the candidate b433ef2f differs by the shift of remembered places in sdDoc.open alone.
+# wrote: bytes of new chunks and nodes of a commit. disk: the store with all generations, online; settled: after gc and repack -compression auto offline; head only: the same with one generation.
+# The first 'doc' of revisions is put whole, the last line is the same as patches (JSONPatchOf of neighbours).
+== gh: 26 revisions, the last of 6946322 bytes, put whole; the last line: as patches (p50 29625 bytes, p95 719368)
+arm        edit p50       p95  wrote p50        p95 of it meta  path p50       p95     whole        disk     settled   head only
+full       41.191ms   55.08ms    3144777    5865471       1840        0s        0s  11.402ms    81117921     1343789      602811
+doc        66.809ms  86.724ms     298705    3179441      40526        0s        0s  12.503ms    22115333     2456128      995289
+full2      41.538ms  57.058ms    3144777    5865471       1840        0s        0s  11.941ms    81117921     1343789      602811
+doc         6.372ms  81.743ms     298705    3179441      40526        0s        0s  12.593ms    21937890     2261963      995191
+== bcd: 26 revisions, the last of 11756569 bytes, put whole; the last line: as patches (p50 62497 bytes, p95 1581564)
+arm        edit p50       p95  wrote p50        p95 of it meta  path p50       p95     whole        disk     settled   head only
+full       76.543ms  93.975ms    9084736   11358311       1910        0s        0s   23.19ms   220262735     7526399      562996
+doc       121.088ms 134.974ms     705062   11146750      74840        0s        0s  23.338ms    57228801     4816001     1366610
+full2      75.795ms  83.738ms    9084736   11358311       1910        0s        0s  22.155ms   220262735     7526399      562996
+doc        14.999ms 339.173ms     705062   11146750      74840        0s        0s  22.397ms    56970618     4938421     1366524
+== 200 single edits of a document of 8185 bytes
+arm        edit p50       p95  wrote p50        p95 of it meta  path p50       p95     whole        disk     settled   head only
+full          947µs   1.605ms       9181      10048         86     103µs     232µs      84µs     1895280       98365        7573
+doc           898µs   1.327ms       4235       8499        150      89µs     174µs      93µs     1080506       99356        8442
+log           757µs   1.328ms       1373       3890       1257     334µs     776µs     347µs      440012       92161        7754
+full2         942µs   1.532ms       9181      10048         86      99µs     285µs     108µs     1895280       98365        7573
+== 200 single edits of a document of 101888 bytes
+arm        edit p50       p95  wrote p50        p95 of it meta  path p50       p95     whole        disk     settled   head only
+full        2.327ms   3.156ms     102633     103685         88     802µs   1.269ms     172µs    20698304      115261       12937
+doc         1.169ms   1.881ms      12061      20935       1288     144µs     210µs     266µs     2444427      152555       24245
+log           889µs   1.561ms       1960       4407       1846   2.968ms   6.775ms   2.234ms     1160421       92248       13102
+full2       2.369ms    3.18ms     102633     103685         88     807µs   1.246ms     208µs    20698304      115261       12937
+== 200 single edits of a document of 1048500 bytes
+arm        edit p50       p95  wrote p50        p95 of it meta  path p50       p95     whole        disk     settled   head only
+full       13.438ms  14.795ms     525705    1049940        228   7.464ms   8.808ms   2.066ms   122432593      239745       55885
+doc         1.293ms   1.914ms      11187      24971       4566     189µs     271µs   2.352ms     3719800      274779      114181
+log           956µs   2.065ms       1539       4107       1330  16.896ms  20.673ms  10.998ms     7735220      170603       56108
+full2      13.842ms  16.103ms     525705    1049940        228   7.416ms   8.505ms   1.979ms   122432593      239745       55885
+== 60 single edits of a document of 10489393 bytes
+arm        edit p50       p95  wrote p50        p95 of it meta  path p50       p95     whole        disk     settled   head only
+full      124.301ms 134.837ms     423494    1526293       1735  74.645ms  83.664ms  22.263ms    46969687      882713      739019
+doc         1.274ms   2.232ms      13267      30430       6146     247µs     308µs  22.576ms    11707057     1363481     1254528
+log           757µs   1.736ms       2096       3550       1980 157.629ms 168.908ms  99.283ms    18731798      696448      517295
+full2     126.507ms  136.34ms     423494    1526293       1735  73.579ms  76.276ms  22.514ms    46969687      882713      739019
+== index of 24 documents of 1 MB, full: made in 156.523ms; brought on after an edit p50 13.328ms, p95 14.968ms; edit and index in one decision p50 0s, p95 0s
+== index of 24 documents of 1 MB, doc : made in 5.317ms; brought on after an edit p50 1.266ms, p95 1.953ms; edit and index in one decision p50 3.198ms, p95 4.801ms
+== index of 24 documents of 1 MB, full: made in 153.819ms; brought on after an edit p50 13.726ms, p95 15.728ms; edit and index in one decision p50 0s, p95 0s
+== index of 24 documents of 1 MB, doc : made in 4.87ms; brought on after an edit p50 1.183ms, p95 1.729ms; edit and index in one decision p50 3.031ms, p95 4.122ms
+# again on the candidate b433ef2f, 1 MB: full, doc, full2
+== 200 single edits of a document of 1048500 bytes
+full       13.998ms  16.698ms     525705    1049940        228    7.92ms  10.606ms   2.504ms   122432593      239745       55885
+doc          1.18ms    1.92ms      11187      24971       4566     191µs     318µs   2.605ms     3719800      274779      114181
+full2      14.236ms  17.066ms     525705    1049940        228   7.749ms  10.743ms   2.046ms   122432593      239745       55885
+# sizes of segments and groups (prototype on df267's tree before the pin, 200 edits of 1 MB: wrote p50, whole read, settled, head only): 2 KiB in 64: 8450, 3.4 ms, 326 KB, 158 KB;
+# 4 KiB in 32 (taken): 11187, 2.1 ms, 275 KB, 114 KB; 8 KiB in 32: 24136, 1.7 ms, 245 KB, 86 KB. A flat list of 2 KiB segments in the record (model): 98 KB of list an edit at 6 MB, 300 KB at 12 MB.
