@@ -8309,3 +8309,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual11:29 verified223838539924ed093b0c6437df81887ba5f40a30 tree5755b8af70b814b37033c393231d49f442954452 raw19/19+live exact parent/identity. Accepted1111. Native5645 and external5644 launched; 5639 and5643 terminal actual0.
 
 - 11:30 UTC:5639 native0 actual budgeted grouping,5643/5644 external0 actual heldout and high-cardinality profile. 5645 native under exclusive flock; catalog1130 active only5645. Latest verified22383853 raw19/19+live accepted1111. No cumulative.
+
+- Actual11:32 verified0cd7e6f05205ef3c50d84c561f50370ce1f33f81 tree7df09ec9b75813a07485ee144312eda6e195d085 raw12/12+live exact parent/identity. Accepted1111. Native5645 active; 5646 forced fallback and5647 carrier comparison source local.
+
+- 11:32 UTC:5646/5647 source and recovery catalog1132 ready, active native5645/5646 and external5647. Latest verified0cd7e6f0 raw12/12+live accepted1111.
