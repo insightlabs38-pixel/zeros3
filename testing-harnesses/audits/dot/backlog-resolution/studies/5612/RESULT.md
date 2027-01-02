@@ -1,0 +1,2 @@
+# Actual constant-space aggregate factors
+18 exact producer panels, each seed and warm replay identical, no new factors during warm repeat. Cold Google/Epinions/CAIDA local12.61/36.64/38.19ms brute vs43.16/90.66/64.64ms factor; warm14.78/25.91/36.51ms. Prep markedly improved from 5610 especially CAIDA; retained factor only useful on specific repeated groups. No universal default, especially Google small-degree or one-shot cases. Native reuse and charged memory still necessary.

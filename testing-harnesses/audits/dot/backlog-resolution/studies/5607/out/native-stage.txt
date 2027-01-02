@@ -1,0 +1,22 @@
+=== RUN   TestNativeTemporalRunReference5607
+=== RUN   TestNativeTemporalRunReference5607/CollegeMsg.txt.gz/0
+    reference_test.go:354: sourceCollegeMsg.txt.gz width0 events96 nodeBytes3229101 chunkBytes0 commitsNs142478904 maxRuns0 query96 baseB49789 fullRunB0 selectedRunB0 directoryB0 fullRuns0 selectedRuns0 exact
+=== RUN   TestNativeTemporalRunReference5607/CollegeMsg.txt.gz/16
+    reference_test.go:354: sourceCollegeMsg.txt.gz width16 events96 nodeBytes2082541 chunkBytes32954 commitsNs76006839 maxRuns15 query96 baseB49310 fullRunB10960 selectedRunB4617 directoryB4464 fullRuns48 selectedRuns17 exact
+=== RUN   TestNativeTemporalRunReference5607/CollegeMsg.txt.gz/64
+    reference_test.go:354: sourceCollegeMsg.txt.gz width64 events96 nodeBytes1486946 chunkBytes219010 commitsNs60166056 maxRuns63 query96 baseB48620 fullRunB414864 selectedRunB15090 directoryB167984 fullRuns1840 selectedRuns56 exact
+=== RUN   TestNativeTemporalRunReference5607/email-Eu-core-temporal.txt.gz/0
+    reference_test.go:354: sourceemail-Eu-core-temporal.txt.gz width0 events96 nodeBytes2917287 chunkBytes0 commitsNs135164480 maxRuns0 query96 baseB47613 fullRunB0 selectedRunB0 directoryB0 fullRuns0 selectedRuns0 exact
+=== RUN   TestNativeTemporalRunReference5607/email-Eu-core-temporal.txt.gz/16
+    reference_test.go:354: sourceemail-Eu-core-temporal.txt.gz width16 events96 nodeBytes1949548 chunkBytes34280 commitsNs78991697 maxRuns15 query96 baseB47159 fullRunB11056 selectedRunB4320 directoryB4512 fullRuns48 selectedRuns16 exact
+=== RUN   TestNativeTemporalRunReference5607/email-Eu-core-temporal.txt.gz/64
+    reference_test.go:354: sourceemail-Eu-core-temporal.txt.gz width64 events96 nodeBytes1533547 chunkBytes221192 commitsNs52120568 maxRuns63 query96 baseB46410 fullRunB418512 selectedRunB14952 directoryB169792 fullRuns1840 selectedRuns58 exact
+--- PASS: TestNativeTemporalRunReference5607 (9.04s)
+    --- PASS: TestNativeTemporalRunReference5607/CollegeMsg.txt.gz/0 (2.26s)
+    --- PASS: TestNativeTemporalRunReference5607/CollegeMsg.txt.gz/16 (0.99s)
+    --- PASS: TestNativeTemporalRunReference5607/CollegeMsg.txt.gz/64 (2.29s)
+    --- PASS: TestNativeTemporalRunReference5607/email-Eu-core-temporal.txt.gz/0 (0.99s)
+    --- PASS: TestNativeTemporalRunReference5607/email-Eu-core-temporal.txt.gz/16 (0.72s)
+    --- PASS: TestNativeTemporalRunReference5607/email-Eu-core-temporal.txt.gz/64 (1.71s)
+PASS
+ok  	command-line-arguments	9.073s

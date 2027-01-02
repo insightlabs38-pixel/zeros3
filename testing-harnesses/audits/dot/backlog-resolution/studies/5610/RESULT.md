@@ -1,0 +1,2 @@
+# Actual graph factorized aggregates
+18 actual panels, each source seed exact count/sum/min/max and null/empty state; same path multiplicity and distinct endpoints. Total brute visits Google146257, Epinions1964192, CAIDA5537718 vs factor reused groups12399/27072/40336 plus prep120840/591061/489754 source rows. The first implementation's allocation-heavy factor preparation dominated: all three sources materially slower. HOLD blanket admission; 5612 removes per-leaf lists/sorts and independently measures retained factor reuse.
