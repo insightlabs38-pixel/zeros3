@@ -8239,3 +8239,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual10:12 verifiedb33ae877f91999695b18280ab55e75909c045746 tree6803937b0d13b21345d8eecf816829c0bcd4d21c raw26/26+live,24 changed, exact identity/parent. Accepted1111. 5603 actual producer and two sort arms0; 5601 native active.
 
 - 10:16 UTC:5601 actual native0 all six temporal small-event histories, correct lower node writes;5603 actual both external sort arms0 with472k+ genuine triples, full source5606 producer active after5604 setup/5605 compile-only receipts preserved. Catalog1016 removes terminal5601/5603, active native none, external5606 exact source. Latest verifiedb33ae877 raw26/26+live accepted1111. No cumulative.
+
+- Actual10:16 verifiedb083785b9ec5b6f9a80a5b252c9da127a9010469 treee8162acfaaadc972a2b614c5844aa475bd70be1a raw39/39+live,34 changed, exact identity/parent. Accepted1111. 5606 actual full WordNet sort underway.
+
+- 10:18 UTC:5606 full producer0 exact3.787M triples, baseline setup-only GNU time missing, receipt preserved. 5608 corrected separate process RSS wrapper active, same compiled source and actual verified full spool, no producer rerun. 5607 native temporal directory source prepared, catalog1018 active5607 and external5608. Last verifiedb083785b raw39/39+live count1111, user milestone10:18. No cumulative.

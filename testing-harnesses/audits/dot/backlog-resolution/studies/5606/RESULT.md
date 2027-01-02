@@ -1,0 +1,2 @@
+# Actual producer complete, measurement setup blocker only
+Full OEWN2026 streaming producer passed3,786,784 triples and11,360,352 occurrences,577,561,793B spool SHA2ae22edb91db375c3c2dfb6ee8ef1d82d55a8d948926f66386c3a3d6340a6a31. Corrected banded reference compiled. GNU time is absent (/usr/bin/time), baseline command failed before algorithm execution. 5608 replaces only measurement wrapper and verifies exact full spool before reusing it; preserve original producer and failure receipt.
