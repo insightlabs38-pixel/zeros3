@@ -407,6 +407,27 @@ func df205Maintain(s *Store) error {
 	return err
 }
 
+// df205Idle waits until no request uses a view: a client has all of an answer a little before the handler lets go, and a view that ends in between is dropped by the handler, not by who ends it.
+func df205Idle(t *testing.T, s *Store, id string) {
+	t.Helper()
+	w := &s.views
+	for end := time.Now().Add(20 * time.Second); ; time.Sleep(time.Millisecond) {
+		w.mu.Lock()
+		x := w.find(id, nil)
+		n := -1
+		if x != nil {
+			n = x.uses
+		}
+		w.mu.Unlock()
+		if n == 0 {
+			return
+		}
+		if n < 0 || time.Now().After(end) {
+			t.Fatalf("view %s has %d uses", id, n)
+		}
+	}
+}
+
 func df205Snaps(t *testing.T, s *Store) (out []string) {
 	t.Helper()
 	l, err := os.ReadDir(filepath.Join(s.root, "snapshots"))
@@ -785,6 +806,7 @@ func TestDF205Restart(t *testing.T) {
 	if r, err := s.ViewRenew(v.View, nil); err != nil || r.Cut != v.Cut || !r.At.Equal(v.At) {
 		t.Fatalf("%+v %v", r, err)
 	}
+	df205Idle(t, s, v.View)
 	mustOK(t, s.ViewEnd(v.View, nil))
 	if n := df205Snaps(t, s); len(n) != 0 {
 		t.Fatal(n)
@@ -828,6 +850,7 @@ func TestDF205Restart(t *testing.T) {
 			t.Fatalf("%s: views %v, snapshots %v", p, s.Views(nil), df205Snaps(t, s))
 		} else if whole {
 			df205All(t, df145Serve(t, s), q.View)
+			df205Idle(t, s, q.View)
 			mustOK(t, s.ViewEnd(q.View, nil))
 		}
 		if l, err := os.ReadDir(filepath.Join(at, viewsDir)); err == nil || len(s.vols.readers)+len(s.snapPins) > 0 {

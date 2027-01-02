@@ -5,3 +5,8 @@
    Cause: both counts depend on how busy the host is, and each was taken once. Idle both are 19 or 20; with 8 at a time in retire-all mode 19 to 24, each of them. It is as old as the test: the pin df968783 fails 4 of 24 such runs, this tree 3 of 24.
    Repair: each way costs the least of up to 6 measurements, taken again only if the bound is not met (zeros3_df258_test.go). Bounds, rows and all other assertions are as they were; no engine code changed.
    With it 128 of 128 such runs pass, and a way made to cost three requests more always fails.
+3. fast again in full, candidate 693aecbe (the repair above): PASS rc=0, 220 s. 3577 selected, all fresh: 3285 pass, 292 skip, 0 failing. bin 56a143cb7c4b run 20270102T110839Z-bd368b289e5a.
+4. authority, same commit and binary: **FAIL** rc=1, 1107 s. Retired lane: 4141 selected, all fresh: 3858 pass (TestDF258Remote among them), 282 skip, **1 fail**. run 20270102T111216Z-e027b1b3656c. Native lane: 0 failing. run 20270102T112957Z-e38aaed2bfc3.
+     TestDF205Restart: a snapshot is there after its view has ended.
+   Cause: a view that ends while a request uses it is dropped when the request lets go, as it should be. The test ended it as soon as the client had the answer, which is a little before. As old as the test: with 8 at a time the pin df968783 fails 5 of 80 runs, this tree 7 of 80.
+   Repair: the test waits until no request uses the view before it ends it, at two places (zeros3_df205_test.go). No assertion and no engine code changed. With it 300 of 300 such runs pass.
