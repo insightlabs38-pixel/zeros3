@@ -420179,7 +420179,7 @@ type sdDoc struct {
 	size    int64
 	read    int64
 	err     error
-	way     []sdWay // to the value that the last path led to: the next one is often near. Groups are opened after it, or before a removal, which ends it
+	way     []sdWay // to the value that the last path led to: the next one is often near.
 }
 
 // sdWay is a step of a path that was taken, and where the value begins that it leads to.
@@ -420212,6 +420212,11 @@ func (d *sdDoc) open(i int) int {
 		return 0
 	}
 	d.p = slices.Replace(d.p, i, i+1, sdPieces(l)...)
+	for k := range d.way { // the whole document may be read, whatever path was the last
+		if w := &d.way[k].at; w.i > i {
+			w.i += len(l) - 1
+		}
+	}
 	return len(l) - 1
 }
 

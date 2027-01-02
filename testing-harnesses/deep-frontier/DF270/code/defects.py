@@ -23,6 +23,7 @@ D = [  # what, old, new; § is "this defect is on"
  ('a part is used again out of step', 'if p := &d.p[i]; p.old && len(buf) == 0 && mid', 'if p := &d.p[i]; p.old && (len(buf) == 0 || §) && mid'),
  ('a group is used again out of step', '(p.segs == 0 || len(l) == 0) {', '(p.segs == 0 || len(l) == 0 || §) {'),
  ('way: kept over an edit', 'if w := d.way[k].at; w.i > a.i || w.i == a.i && w.off >= a.off {', 'if w := d.way[k].at; !§ && (w.i > a.i || w.i == a.i && w.off >= a.off) {'),
+ ('way: groups open before it', 'if w := &d.way[k].at; w.i > i {\n\t\t\tw.i += len(l) - 1\n\t\t}\n\t}\n\treturn', 'if w := &d.way[k].at; w.i > i && !§ {\n\t\t\tw.i += len(l) - 1\n\t\t}\n\t}\n\treturn'),
  ('child: passes the element', 'skip = index < 0 || x.n+int64(s.commas) < index', 'skip = index < 0 || x.n+int64(s.commas) < index+int64(b2i(§))'),
  ('child: a cut name is believed', '&& !(s.cut && strings.HasPrefix(name, s.name))', '&& (§ || !(s.cut && strings.HasPrefix(name, s.name)))'),
  ('child: a name begun before', "value = value || r == 0\n", "value = value || r == 0 && !§\n"),

@@ -488,7 +488,7 @@ func TestDF270Shapes(t *testing.T) {
 	}
 	// The end of a long name, a text that orders after what is looked for, and that, in one segment.
 	for n := range 64 {
-		v := df270Obj{strings.Repeat("n", 500+n): `"zzz"`, "o": "1", "p": "2"}
+		v := df270Obj{"a": df270Quote(strings.ToValidUTF8(chance.String()[:400], "")), strings.Repeat("n", 500+n): `"zzz"`, "o": "1", "p": "2"} // what begins the document is not passed over
 		if got, err := df270Open(cut(v), store).get("/o"); err != nil || string(got) != "1" {
 			t.Fatalf("behind a name of %d bytes: %s %v", 500+n, got, err)
 		}
@@ -561,6 +561,13 @@ func TestDF270Shapes(t *testing.T) {
 			if !errors.Is(err, lost) {
 				t.Fatalf("%s: read %d fails: %v", patch, fail, err)
 			}
+		}
+	}
+	// A place that is remembered moves when the groups before it are opened, as by one who reads everything.
+	first := df270Open(cut(df270Obj{"l": &some, "z": df270Obj{"a": "1", "b": df270Obj{"c": "2"}}}), store)
+	for i, o := range must2(sdOps([]byte(`[{"op":"test","path":"/z/b/c","value":2},{"op":"copy","from":"","path":"/z/b/d"},{"op":"test","path":"/z/b/c","value":2},{"op":"test","path":"/z/b/d/z/a","value":1}]`))) {
+		if err := first.do(&o, recMaxValue); err != nil {
+			t.Fatalf("operation %d: %v", i, err)
 		}
 	}
 	// Rows that are not of the one form, or that do not add up.
