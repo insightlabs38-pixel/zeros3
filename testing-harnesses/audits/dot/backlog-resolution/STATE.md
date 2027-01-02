@@ -8227,3 +8227,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual09:59 verified6002295af8b819f1b2ecc60e16d9f8257d1ab81a treec303860821514d4ad26f51ee2fa95c8114e3cca3 raw34/34+live,30 changed, exact identity/parent. Accepted1110. 5595 native actual0 now, independent candidate preparation.
 
 - 10:00 UTC:5595 actual valid native group reference3.379s0, all four allocation profiles exact, substantial reductions when growth repeated. 5600 independent stock-only one-line native scratch candidate source/patch/qualification prepared, catalog1000 removes terminal5595 and queues5600. Latest verified6002295 raw34/34+live accepted1110. No cumulative.
+
+- Actual10:01 verifiedfebc9d6355c39b0367f19dda2fecd39353015a9c tree1c386d266b2b2fa4b8dde25238417ad214719285 raw13/13+live,13 changed, exact identity/parent. Accepted1110. 5600 native candidate queued.
+
+- 10:04 UTC:5600 native qualification active normal/race/replay (exact replay already0). 5601 original DF266 temporal event-run native Records reference prepared, catalog1004 adds5601 behind5600. Latest verifiedfebc9d63 raw13/13+live accepted1110. No cumulative.
