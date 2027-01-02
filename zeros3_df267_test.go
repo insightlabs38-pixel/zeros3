@@ -371,6 +371,45 @@ func TestDF267Model(t *testing.T) {
 	}
 }
 
+// What a set is: what comes again, in a load, in a patch, or after it had gone, changes nothing, and of several rows on one quad the last counts.
+func TestDF267Set(t *testing.T) {
+	s := newTestStore(t)
+	id := must2(s.RDFCreate("")).ID
+	doc := "<http://a> <http://p> <http://b> .\n<http://a> <http://p> <http://b> <http://g> .\n_:x <http://p> \"1\" _:x .\n"
+	load := func(text string) *RDFResult {
+		t.Helper()
+		return must2(s.RDFLoad(t.Context(), id, strings.NewReader(text), RDFLoadOptions{Scope: "s"}))
+	}
+	load(doc)
+	if r := load(doc); r.Committed || r.Inserted != 0 || r.Present != 3 || r.Root.Gen != 2 {
+		t.Fatalf("again: %+v", r)
+	}
+	if r := load(doc + "<http://a> <http://p> <http://b> <http://h> .\n<http://a> <http://new> <http://b> .\n"); r.Inserted != 2 || r.Present != 3 || r.Quads != 5 {
+		t.Fatalf("some of it: %+v", r)
+	}
+	df267Admit(t, s, id, 0)
+	apply := func(rows string) *RDFResult {
+		t.Helper()
+		return must2(s.RDFApply(t.Context(), id, must2(ReadRDFPatch(strings.NewReader(rows)))))
+	}
+	q := "<http://a> <http://p> <http://b> ."
+	if r := apply("D " + q + "\nA " + q); r.Committed || r.Present != 1 {
+		t.Fatalf("gone and back in one patch: %+v", r)
+	}
+	if r := apply("A <http://z> <http://p> <http://b> .\nD <http://z> <http://p> <http://b> ."); r.Committed || r.Absent != 1 {
+		t.Fatalf("come and gone in one patch: %+v", r)
+	}
+	apply("D " + q)
+	apply("A " + q)
+	x, y := must2(s.RDFOpen(id, 3)), must2(s.RDFOpen(id, 5))
+	defer x.Close()
+	defer y.Close()
+	var w bytes.Buffer
+	if gone, came, err := RDFDiff(t.Context(), x, y, &w); err != nil || gone+came != 0 || strings.Contains(w.String(), "\nD ") || must2(x.Canonical(t.Context(), io.Discard, 0)).SHA256 != must2(y.Canonical(t.Context(), io.Discard, 0)).SHA256 {
+		t.Fatal(gone, came, err, w.String())
+	}
+}
+
 // Two forks change one dataset, nodes of their own among it; patches bring both together, twice without harm, and nobody gives a number again that another one gave.
 func TestDF267Forks(t *testing.T) {
 	s := newTestStore(t)
@@ -762,15 +801,27 @@ func TestDF267Sheets(t *testing.T) {
 	if cleared == 0 {
 		t.Fatal("no vector was cleared")
 	}
-	// Vectors of an older generation come only where nothing changed since.
+	// Vectors of an older generation come only where nothing changed since; a label of another language is none.
+	old := must2(s.RDFApplyWith(t.Context(), id, must2(ReadRDFPatch(strings.NewReader("A <http://v/1> <"+rdfSyntax+"type> <http://c/Thing> .\nA <http://v/1> <http://p/label> \"a\"@en .\nA <http://v/2> <"+rdfSyntax+"type> <http://c/Thing> .\nA <http://v/2> <http://p/label> \"b\"@en .\nA <http://v/3> <"+rdfSyntax+"type> <http://c/Thing> .\nA <http://v/3> <http://p/label> \"c\"@de ."))), []string{sheet}))
 	gen := must2(s.RecordsRootAt(sheet, 0)).Gen
-	rows, _ := df267Rows(t, s, sheet)
-	first := slices.Min(slices.Collect(maps.Keys(rows)))
-	x := must2(s.TypedOpen(sheet, 0))
-	v, _ := x.schema.Field("v")
-	x.Close()
-	must2(s.TypedCommit(sheet, &TypedBatch{Note: must2(s.RecordsRootAt(sheet, 0)).Note, Ops: []TypedOp{{Op: "update", Key: []TypedValue{TypedUint(first)}, Set: []TypedCell{{v.ID, TypedValue{State: TypedNull}}}}}}))
-	_ = gen
+	check("before the vectors")
+	at := must2(s.TypedOpen(sheet, gen))
+	pend := must2(at.GraphSheetPending(t.Context(), "v", io.Discard))
+	at.Close()
+	must2(s.RDFApplyWith(t.Context(), id, must2(ReadRDFPatch(strings.NewReader("D <http://v/1> <http://p/label> \"a\"@en .\nA <http://v/1> <http://p/label> \"other\"@en ."))), []string{sheet}))
+	set, passed, _, err := s.GraphSheetVectors(t.Context(), sheet, SheetVectors{"v", gen}, bytes.NewReader(bytes.Repeat([]byte{0, 0, 128, 63}, int(4*pend))))
+	if mustOK(t, err); passed != 1 || set != pend-1 || pend < 2 || !old.Committed {
+		t.Fatal(pend, set, passed)
+	}
+	_, vecs := df267Rows(t, s, sheet)
+	for k, want := range map[string]bool{"http://v/1": false, "http://v/2": true, "http://v/3": false} {
+		g := must2(s.GraphOpen(id, 0))
+		v, _, err := g.VertexByKey(k)
+		if mustOK(t, err); (vecs[v] != nil) != want {
+			t.Errorf("%s: vector %x", k, vecs[v])
+		}
+		g.Close()
+	}
 	// The generation that a sheet is of may be gone: all is read again.
 	must2(s.RDFApply(t.Context(), id, must2(ReadRDFPatch(strings.NewReader("A <http://e/new> <"+rdfSyntax+"type> <http://c/Thing> .")))))
 	must2(s.RecordsRetain(id, 1))
@@ -958,8 +1009,8 @@ JOIN GRAPH_TABLE (g MATCH (a IS iri)-[IS "http://p/kind"]->(b), p = ANY SHORTEST
 	defer usual()
 	nearExact, nearNodePrice, nearLinkPrice = 1, 0, 0 // so few rows are not worth a walk
 	found, all, walked := 0, 0, false
-	for range 20 {
-		got, _, want, stats := ask(0, 10, " APPROXIMATE EFFORT 64")
+	for i := range 30 {
+		got, _, want, stats := ask(i%3, 10, " APPROXIMATE EFFORT 64")
 		walked = walked || strings.Contains(stats, "approximate (walk)")
 		for _, x := range want {
 			all++
