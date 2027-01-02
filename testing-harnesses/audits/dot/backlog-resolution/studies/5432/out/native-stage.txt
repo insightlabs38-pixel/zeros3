@@ -1,0 +1,126 @@
+=== RUN   TestNativeClosedFactGroup5432
+    reference_test.go:136: casecold rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:136: timing cold factsfalse scans1 elapsedNs6924051
+    reference_test.go:138: casewarm rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:138: timing warm factsfalse scans1 elapsedNs7395496
+    reference_test.go:139: casecount-only rows1 digest379108bece5f1b516afe1b4143841385b8bc53e8b64ee717df6850edeb828e64
+    reference_test.go:139: timing count-only factsfalse scans1 elapsedNs2060848
+    reference_test.go:140: caseminmax rows1 digestcddc71d7f3dd304a8d3ff172bdf3d4780e572e36cb15d551e692050dd2e37af5
+    reference_test.go:140: timing minmax factsfalse scans1 elapsedNs5082343
+    reference_test.go:142: casefallback-0 rows1 digestc29bf6e05be1e845ffd6d4d388e717b166b922a9d8478e207d22f7b6e388af1d
+    reference_test.go:142: timing fallback-0 factsfalse scans1 elapsedNs6461360
+    reference_test.go:142: casefallback-1 rows1 digestdea8ce03cb5336318d195c0ac1e17e3edc6671195c551a0abb1601177e414fcc
+    reference_test.go:142: timing fallback-1 factsfalse scans1 elapsedNs4980301
+    reference_test.go:142: casefallback-2 rows1 digeste59fd9f143726991733307ee476e289497ded0242f6a17750bb0d90817c6393e
+    reference_test.go:142: timing fallback-2 factsfalse scans1 elapsedNs5179578
+    reference_test.go:142: casefallback-3 rows8 digestfaeb4c8e2f86a424dda70b2abc6b80b63e0eb62e21ecddfb05d8572536e0c5e7
+    reference_test.go:142: timing fallback-3 factsfalse scans1 elapsedNs4834185
+    reference_test.go:142: casefallback-4 rows1 digest5db8497a70072d691e7ea5e1b821c110935eab10130520fe62cc0169ece5b8bd
+    reference_test.go:142: timing fallback-4 factsfalse scans1 elapsedNs7916319
+    reference_test.go:160: casechanged-0 rows1 digestaee4662f7c9ea6d0500576bf4a4fe9c54173f52be29e9027efe278dca3fba1b5
+    reference_test.go:160: timing changed-0 factsfalse scans1 elapsedNs8006303
+    reference_test.go:162: casewarm-0 rows1 digestaee4662f7c9ea6d0500576bf4a4fe9c54173f52be29e9027efe278dca3fba1b5
+    reference_test.go:162: timing warm-0 factsfalse scans1 elapsedNs6202285
+    reference_test.go:160: casechanged-1 rows1 digeste1ddf85507d873d978ea96f6562d3d3a54383f68c08bdff13c35ba008a1533d2
+    reference_test.go:160: timing changed-1 factsfalse scans1 elapsedNs6426749
+    reference_test.go:162: casewarm-1 rows1 digeste1ddf85507d873d978ea96f6562d3d3a54383f68c08bdff13c35ba008a1533d2
+    reference_test.go:162: timing warm-1 factsfalse scans1 elapsedNs6769717
+    reference_test.go:160: casechanged-2 rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:160: timing changed-2 factsfalse scans1 elapsedNs6796617
+    reference_test.go:162: casewarm-2 rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:162: timing warm-2 factsfalse scans1 elapsedNs8116737
+    reference_test.go:164: casehistorical rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:164: timing historical factsfalse scans1 elapsedNs7192376
+    reference_test.go:172: casereopened rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:172: timing reopened factsfalse scans1 elapsedNs18888113
+    reference_test.go:173: casehistorical-reopened rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:173: timing historical-reopened factsfalse scans1 elapsedNs9118494
+    reference_test.go:178: caseempty rows1 digestcb5827288661fb401d80e030ac7ec3d9037802ea8c67400807dd05a37ae7a16c
+    reference_test.go:178: timing empty factsfalse scans1 elapsedNs368817
+--- PASS: TestNativeClosedFactGroup5432 (0.61s)
+PASS
+ok  	command-line-arguments	0.619s
+=== RUN   TestNativeClosedFactGroup5432
+    reference_test.go:136: casecold rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:136: timing cold factsfalse scans1 elapsedNs11093065
+    reference_test.go:138: casewarm rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:138: timing warm factstrue scans0 elapsedNs343779
+    reference_test.go:139: casecount-only rows1 digest379108bece5f1b516afe1b4143841385b8bc53e8b64ee717df6850edeb828e64
+    reference_test.go:139: timing count-only factstrue scans0 elapsedNs194819
+    reference_test.go:140: caseminmax rows1 digestcddc71d7f3dd304a8d3ff172bdf3d4780e572e36cb15d551e692050dd2e37af5
+    reference_test.go:140: timing minmax factstrue scans0 elapsedNs160157
+    reference_test.go:142: casefallback-0 rows1 digestc29bf6e05be1e845ffd6d4d388e717b166b922a9d8478e207d22f7b6e388af1d
+    reference_test.go:142: timing fallback-0 factsfalse scans1 elapsedNs12491457
+    reference_test.go:142: casefallback-1 rows1 digestdea8ce03cb5336318d195c0ac1e17e3edc6671195c551a0abb1601177e414fcc
+    reference_test.go:142: timing fallback-1 factsfalse scans1 elapsedNs6848884
+    reference_test.go:142: casefallback-2 rows1 digeste59fd9f143726991733307ee476e289497ded0242f6a17750bb0d90817c6393e
+    reference_test.go:142: timing fallback-2 factsfalse scans1 elapsedNs6128315
+    reference_test.go:142: casefallback-3 rows8 digestfaeb4c8e2f86a424dda70b2abc6b80b63e0eb62e21ecddfb05d8572536e0c5e7
+    reference_test.go:142: timing fallback-3 factsfalse scans1 elapsedNs5691787
+    reference_test.go:142: casefallback-4 rows1 digest5db8497a70072d691e7ea5e1b821c110935eab10130520fe62cc0169ece5b8bd
+    reference_test.go:142: timing fallback-4 factsfalse scans1 elapsedNs8879183
+    reference_test.go:160: casechanged-0 rows1 digestaee4662f7c9ea6d0500576bf4a4fe9c54173f52be29e9027efe278dca3fba1b5
+    reference_test.go:160: timing changed-0 factsfalse scans1 elapsedNs6482209
+    reference_test.go:162: casewarm-0 rows1 digestaee4662f7c9ea6d0500576bf4a4fe9c54173f52be29e9027efe278dca3fba1b5
+    reference_test.go:162: timing warm-0 factstrue scans0 elapsedNs696632
+    reference_test.go:160: casechanged-1 rows1 digeste1ddf85507d873d978ea96f6562d3d3a54383f68c08bdff13c35ba008a1533d2
+    reference_test.go:160: timing changed-1 factsfalse scans1 elapsedNs8351160
+    reference_test.go:162: casewarm-1 rows1 digeste1ddf85507d873d978ea96f6562d3d3a54383f68c08bdff13c35ba008a1533d2
+    reference_test.go:162: timing warm-1 factstrue scans0 elapsedNs468715
+    reference_test.go:160: casechanged-2 rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:160: timing changed-2 factsfalse scans1 elapsedNs9314127
+    reference_test.go:162: casewarm-2 rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:162: timing warm-2 factstrue scans0 elapsedNs340665
+    reference_test.go:164: casehistorical rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:164: timing historical factstrue scans0 elapsedNs366443
+    reference_test.go:172: casereopened rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:172: timing reopened factstrue scans0 elapsedNs2731248
+    reference_test.go:173: casehistorical-reopened rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:173: timing historical-reopened factstrue scans0 elapsedNs874517
+    reference_test.go:178: caseempty rows1 digestcb5827288661fb401d80e030ac7ec3d9037802ea8c67400807dd05a37ae7a16c
+    reference_test.go:178: timing empty factsfalse scans1 elapsedNs279014
+--- PASS: TestNativeClosedFactGroup5432 (0.58s)
+PASS
+ok  	command-line-arguments	0.595s
+=== RUN   TestNativeClosedFactGroup5432
+    reference_test.go:136: casecold rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:136: timing cold factsfalse scans1 elapsedNs201257340
+    reference_test.go:138: casewarm rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:138: timing warm factstrue scans0 elapsedNs13442984
+    reference_test.go:139: casecount-only rows1 digest379108bece5f1b516afe1b4143841385b8bc53e8b64ee717df6850edeb828e64
+    reference_test.go:139: timing count-only factstrue scans0 elapsedNs3855401
+    reference_test.go:140: caseminmax rows1 digestcddc71d7f3dd304a8d3ff172bdf3d4780e572e36cb15d551e692050dd2e37af5
+    reference_test.go:140: timing minmax factstrue scans0 elapsedNs1518820
+    reference_test.go:142: casefallback-0 rows1 digestc29bf6e05be1e845ffd6d4d388e717b166b922a9d8478e207d22f7b6e388af1d
+    reference_test.go:142: timing fallback-0 factsfalse scans1 elapsedNs141091492
+    reference_test.go:142: casefallback-1 rows1 digestdea8ce03cb5336318d195c0ac1e17e3edc6671195c551a0abb1601177e414fcc
+    reference_test.go:142: timing fallback-1 factsfalse scans1 elapsedNs89420095
+    reference_test.go:142: casefallback-2 rows1 digeste59fd9f143726991733307ee476e289497ded0242f6a17750bb0d90817c6393e
+    reference_test.go:142: timing fallback-2 factsfalse scans1 elapsedNs126703116
+    reference_test.go:142: casefallback-3 rows8 digestfaeb4c8e2f86a424dda70b2abc6b80b63e0eb62e21ecddfb05d8572536e0c5e7
+    reference_test.go:142: timing fallback-3 factsfalse scans1 elapsedNs84695636
+    reference_test.go:142: casefallback-4 rows1 digest5db8497a70072d691e7ea5e1b821c110935eab10130520fe62cc0169ece5b8bd
+    reference_test.go:142: timing fallback-4 factsfalse scans1 elapsedNs176867185
+    reference_test.go:160: casechanged-0 rows1 digestaee4662f7c9ea6d0500576bf4a4fe9c54173f52be29e9027efe278dca3fba1b5
+    reference_test.go:160: timing changed-0 factsfalse scans1 elapsedNs181393151
+    reference_test.go:162: casewarm-0 rows1 digestaee4662f7c9ea6d0500576bf4a4fe9c54173f52be29e9027efe278dca3fba1b5
+    reference_test.go:162: timing warm-0 factstrue scans0 elapsedNs2807719
+    reference_test.go:160: casechanged-1 rows1 digeste1ddf85507d873d978ea96f6562d3d3a54383f68c08bdff13c35ba008a1533d2
+    reference_test.go:160: timing changed-1 factsfalse scans1 elapsedNs155062464
+    reference_test.go:162: casewarm-1 rows1 digeste1ddf85507d873d978ea96f6562d3d3a54383f68c08bdff13c35ba008a1533d2
+    reference_test.go:162: timing warm-1 factstrue scans0 elapsedNs15876595
+    reference_test.go:160: casechanged-2 rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:160: timing changed-2 factsfalse scans1 elapsedNs189945758
+    reference_test.go:162: casewarm-2 rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:162: timing warm-2 factstrue scans0 elapsedNs1979338
+    reference_test.go:164: casehistorical rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:164: timing historical factstrue scans0 elapsedNs2763929
+    reference_test.go:172: casereopened rows1 digest2b0e5672a2af65ec7f3f9fbab0f0f5938185bfccf00d3185eae393346be3502b
+    reference_test.go:172: timing reopened factstrue scans0 elapsedNs29214314
+    reference_test.go:173: casehistorical-reopened rows1 digest1e772786a469085a7c17647a1114a6b5f4dd6a45a80dceafc5a91f9b9de264c6
+    reference_test.go:173: timing historical-reopened factstrue scans0 elapsedNs3828533
+    reference_test.go:178: caseempty rows1 digestcb5827288661fb401d80e030ac7ec3d9037802ea8c67400807dd05a37ae7a16c
+    reference_test.go:178: timing empty factsfalse scans1 elapsedNs1342146
+--- PASS: TestNativeClosedFactGroup5432 (13.77s)
+PASS
+ok  	command-line-arguments	14.817s
