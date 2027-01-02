@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -405872,20 +405872,57 @@
+ // starts in the table, how many records precede each block and each group. It is only read after it is built,
+ // so one value serves concurrent decodes (the read cache keeps it by representation digest).
+ type repSSIndexed struct {
+-	rec    *repSSRecipe
+-	starts []int64 // starts[i]: table offset of block i; starts[len(Blocks)]: end of the data blocks
+-	before []int64 // before[i]: records in blocks [0, i)
+-	groups []int64 // groups[g]: records in groups [0, g); groups[len(Groups)]: every record
++	rec   *repSSRecipe
++	small []uint32 // contiguous starts, before, groups; only after exact prefix checks
++	wide  []int64
+ }
+ 
++func (x *repSSIndexed) at(i int) int64 {
++	if x.small != nil {
++		return int64(x.small[i])
++	}
++	return x.wide[i]
++}
++func (x *repSSIndexed) start(i int) int64  { return x.at(i) }
++func (x *repSSIndexed) before(i int) int64 { return x.at(len(x.rec.Blocks) + 1 + i) }
++func (x *repSSIndexed) group(i int) int64  { return x.at(2*(len(x.rec.Blocks)+1) + i) }
+ func repSSIndex(rec *repSSRecipe) *repSSIndexed {
+-	x := &repSSIndexed{rec: rec, starts: make([]int64, len(rec.Blocks)+1), before: make([]int64, len(rec.Blocks)+1), groups: make([]int64, len(rec.Groups)+1)}
+-	for i := range rec.Blocks {
+-		x.starts[i+1] = x.starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
+-		x.before[i+1] = x.before[i] + int64(rec.Blocks[i].Entries)
++	if rec.Size < 0 || rec.Size > math.MaxUint32 {
++		return repSSIndexWide(rec)
++	}
++	blocks := len(rec.Blocks) + 1
++	groups := 2 * blocks
++	x := &repSSIndexed{rec: rec, small: make([]uint32, groups+len(rec.Groups)+1)}
++	for i, b := range rec.Blocks {
++		if b.CSize > math.MaxUint32-repSStrailerLen {
++			return repSSIndexWide(rec)
++		}
++		start := uint64(x.small[i]) + b.CSize + repSStrailerLen
++		before := uint64(x.small[blocks+i]) + uint64(b.Entries)
++		if start > math.MaxUint32 || before > math.MaxUint32 {
++			return repSSIndexWide(rec)
++		}
++		x.small[i+1], x.small[blocks+i+1] = uint32(start), uint32(before)
++	}
++	for i, k := range rec.Groups {
++		n := uint64(x.small[groups+i]) + uint64(k)
++		if n > math.MaxUint32 {
++			return repSSIndexWide(rec)
++		}
++		x.small[groups+i+1] = uint32(n)
++	}
++	return x
++}
++func repSSIndexWide(rec *repSSRecipe) *repSSIndexed {
++	blocks := len(rec.Blocks) + 1
++	groups := 2 * blocks
++	x := &repSSIndexed{rec: rec, wide: make([]int64, groups+len(rec.Groups)+1)}
++	for i, b := range rec.Blocks {
++		x.wide[i+1] = x.wide[i] + int64(b.CSize) + repSStrailerLen
++		x.wide[blocks+i+1] = x.wide[blocks+i] + int64(b.Entries)
+ 	}
+-	for g, k := range rec.Groups {
+-		x.groups[g+1] = x.groups[g] + int64(k)
++	for i, k := range rec.Groups {
++		x.wide[groups+i+1] = x.wide[groups+i] + int64(k)
+ 	}
+ 	return x
+ }
+@@ -405895,7 +405932,7 @@
+ func (x *repSSIndexed) retained(raw int) int64 {
+ 	r := x.rec
+ 	n := int64(raw) + 1024 + int64(cap(r.Blocks))*int64(reflect.TypeFor[repSSBlockRec]().Size()) + 8*int64(cap(r.Trailers)) +
+-		4*int64(cap(r.Groups)) + 32*int64(cap(r.Digests)) + 8*int64(len(x.starts)+len(x.before)+len(x.groups))
++		4*int64(cap(r.Groups)) + 32*int64(cap(r.Digests)) + 4*int64(cap(x.small)) + 8*int64(cap(x.wide))
+ 	for i := range r.Blocks {
+ 		if e := r.Blocks[i].Explicit; e != nil {
+ 			n += 64 + 4*int64(cap(e.Restarts)+cap(e.Shared))
+@@ -405921,17 +405958,16 @@
+ 	}
+ 	end := off + n
+ 	dataEnd := rec.Size - rec.TailLen
+-	starts := x.starts
+-	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
++	first := sort.Search(len(rec.Blocks), func(i int) bool { return x.start(i+1) > off })
+ 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
+ 	var bw repSSBlockWriter
+ 	var key []byte
+ 	var payload bytes.Buffer
+ 	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
+-		r0 := x.before[first]
++		r0 := x.before(first)
+ 		// locate the group of record r0 (the first whose records end after it) and skip to it
+-		g := sort.Search(len(rec.Groups), func(i int) bool { return x.groups[i+1] > r0 })
+-		acc := x.groups[g]
++		g := sort.Search(len(rec.Groups), func(i int) bool { return x.group(i+1) > r0 })
++		acc := x.group(g)
+ 		if g < len(rec.Groups) {
+ 			if err := cur.load(g); err != nil {
+ 				return st, err
+@@ -405945,7 +405981,7 @@
+ 		}
+ 	}
+ 	var written int64
+-	pos := starts[first]
++	pos := x.start(first)
+ 	lastBlock := -1
+ 	for bi := first; bi < len(rec.Blocks) && pos < end && pos < dataEnd; bi++ {
+ 		bl := &rec.Blocks[bi]

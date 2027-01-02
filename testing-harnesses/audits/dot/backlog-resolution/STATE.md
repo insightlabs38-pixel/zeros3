@@ -8087,3 +8087,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual07:01 verified5eadb6e02c40470a9a11eee54167f0062f5c948f tree631043996d0344d89bff2556ef10b03266fc9679 raw30/30+live,22 changed plus8 identical, exact identity/parent. Accepted1103. 5525 native grouped reference0,5532 external retractable extrema0,5533 source prepared.
 
 - 07:02 UTC: 5525 native grouped source reference terminal0,5532 external retractable min/max terminal0. Catalog0702 removes5525 adds5533 native weighted bag reference, 5526/5527/5533 active. 0700 verified30/30+live accepted1103; no cumulative.
+
+- Actual07:04 verifiedc8bbce14a2ad36bda38beaa6f55ca7ce370b9d62 treed1e4a151d6f45740346b49ea950ca299d6b68cd0 raw23/23+live,15 changed plus8 identical, exact identity/parent. Accepted1103. 5533 queued after exact publication.
+
+- 07:10 UTC: native5526 bounded known-size grouped-read candidate all0 qualifies independent #1104. Original MA87 compact SST source5534 prepared with actual four producer-verified SST, exact original fixture restoration through recorded metadata span/outside/full hash. Catalog0710 removes5526 adds5534, active5527/5533/5534. 0702 verified23/23+live, accepted1103;1104 pending publication. No cumulative.
