@@ -1,0 +1,22 @@
+=== RUN   TestNativeSelectiveSpool5513
+    reference_test.go:604: spool namesqlite-base cap0 points9 pointBytes75246 sourceCalls5904 sourceBytes11168082 spoolHits0 spoolRead0 spoolStored0 charge0
+    reference_test.go:644: namesqlite-base nativePointLeaves9/1476 carrierPointBytes75246 nativeImportResolverCalls5904 carrierBytes2834175 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool namesqlite-base cap1048576 points9 pointBytes75246 sourceCalls5082 sourceBytes9634179 spoolHits822 spoolRead3093093 spoolStored1031031 charge1048567
+    reference_test.go:644: namesqlite-base nativePointLeaves9/1476 carrierPointBytes75246 nativeImportResolverCalls5082 carrierBytes2834175 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool namesqlite-base cap16777216 points9 pointBytes75246 sourceCalls1476 sourceBytes2834175 spoolHits4428 spoolRead16835298 spoolStored5611766 charge5706230
+    reference_test.go:644: namesqlite-base nativePointLeaves9/1476 carrierPointBytes75246 nativeImportResolverCalls1476 carrierBytes2834175 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool namesqlite-settled cap0 points8 pointBytes69594 sourceCalls5952 sourceBytes11278402 spoolHits0 spoolRead0 spoolStored0 charge0
+    reference_test.go:644: namesqlite-settled nativePointLeaves8/1488 carrierPointBytes69594 nativeImportResolverCalls5952 carrierBytes2862097 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool namesqlite-settled cap1048576 points8 pointBytes69594 sourceCalls5124 sourceBytes9745552 spoolHits828 spoolRead3092502 spoolStored1030834 charge1048498
+    reference_test.go:644: namesqlite-settled nativePointLeaves8/1488 carrierPointBytes69594 nativeImportResolverCalls5124 carrierBytes2862097 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool namesqlite-settled cap16777216 points8 pointBytes69594 sourceCalls1488 sourceBytes2862097 spoolHits4464 spoolRead17006355 spoolStored5668785 charge5764017
+    reference_test.go:644: namesqlite-settled nativePointLeaves8/1488 carrierPointBytes69594 nativeImportResolverCalls1488 carrierBytes2862097 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool nametyped-vector cap0 points9 pointBytes42688 sourceCalls1300 sourceBytes4425324 spoolHits0 spoolRead0 spoolStored0 charge0
+    reference_test.go:644: nametyped-vector nativePointLeaves9/325 carrierPointBytes42688 nativeImportResolverCalls1300 carrierBytes1115676 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool nametyped-vector cap1048576 points9 pointBytes42688 sourceCalls508 sourceBytes1831068 spoolHits792 spoolRead3094446 spoolStored1031482 charge1048378
+    reference_test.go:644: nametyped-vector nativePointLeaves9/325 carrierPointBytes42688 nativeImportResolverCalls508 carrierBytes1115676 root exact full verify/idempotence/damaged refusal
+    reference_test.go:604: spool nametyped-vector cap16777216 points9 pointBytes42688 sourceCalls325 sourceBytes1115676 spoolHits975 spoolRead3962364 spoolStored1320788 charge1341588
+    reference_test.go:644: nametyped-vector nativePointLeaves9/325 carrierPointBytes42688 nativeImportResolverCalls325 carrierBytes1115676 root exact full verify/idempotence/damaged refusal
+--- PASS: TestNativeSelectiveSpool5513 (21.93s)
+PASS
+ok  	command-line-arguments	21.946s

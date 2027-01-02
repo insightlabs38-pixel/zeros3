@@ -1,0 +1,1 @@
+From the backlog directory, restore exact fixture archive and verify out/input.sha256. Run python studies/5524/guarded.py. SQLite uses memory-local ordinary SQL as independent correctness oracle, not a cross-engine performance comparison.
