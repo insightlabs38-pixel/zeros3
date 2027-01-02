@@ -1,0 +1,53 @@
+// TemporalInterval describes one half-open interval in signed integer time or
+// signed microseconds since the Unix epoch. The rule names which time domain.
+type TemporalInterval struct { From, To int64 }
+
+// EncodeTemporalIntervals encodes sorted disjoint, non-touching validity
+// intervals as canonical 16-byte signed big-endian pairs. An empty present
+// binary value means never valid, not unbounded. Adjacent intervals should be
+// coalesced by the caller. Signed extremes represent open bounds as elsewhere.
+func EncodeTemporalIntervals(v []TemporalInterval) ([]byte,error) {
+ if len(v) > math.MaxInt/16 { return nil,gphErr("too many temporal intervals") }
+ b:=make([]byte,0,len(v)*16)
+ for i,x:=range v {
+  if x.From>=x.To || i>0 && v[i-1].To>=x.From {return nil,gphErr("temporal intervals must be strictly separated and nonempty")}
+  b=binary.BigEndian.AppendUint64(b,uint64(x.From))
+  b=binary.BigEndian.AppendUint64(b,uint64(x.To))
+ }
+ return b,nil
+}
+
+// tgrOwned keeps the ordinary one-span path allocation-free. A list is
+// explicitly selected by the rule; a missing selected property is an error.
+type tgrOwned struct { single tgrSpan; many []tgrSpan; list bool }
+func (o tgrOwned) spans() []tgrSpan {
+ if o.list { return o.many }
+ if o.single.from>=o.single.to {return nil}
+ return []tgrSpan{o.single}
+}
+func (x *tgrGraph) edgeOwn(at [2]int, many int, vals []TypedValue)(tgrOwned,error){
+ s:=x.own(at,vals)
+ if x.d.Interval==0 {return tgrOwned{single:s},nil}
+ if many<0||many>=len(vals)||vals[many].State!=TypedPresent {return tgrOwned{},gphErr("an edge has no selected interval list")}
+ b:=vals[many].B
+ if len(b)%16!=0 {return tgrOwned{},gphErr("invalid temporal interval list length")}
+ out:=tgrOwned{single:s,list:true}
+ var last int64
+ for i:=0;i<len(b);i+=16 {
+  from,to:=int64(binary.BigEndian.Uint64(b[i:])),int64(binary.BigEndian.Uint64(b[i+8:]))
+  if from>=to || i>0 && last>=from {return tgrOwned{},gphErr("temporal intervals must be strictly separated and nonempty")}
+  last=to
+  if a,b:=max(from,s.from),min(to,s.to); a<b {out.many=append(out.many,tgrSpan{a,b})}
+ }
+ return out,nil
+}
+func (x *tgrGraph) effectiveOwned(from,to uint64,o tgrOwned)([]tgrSpan,error){
+ if !o.list{return x.effective(from,to,o.single)}
+ return x.effectiveSpans(from,to,o.many)
+}
+func (x *tgrGraph) edgeEffective(e *GraphEdge)([]tgrSpan,error){
+ if x.d.Interval==0 {return x.effective(e.From,e.To,x.own(x.at[gphEdges],e.Values))}
+ o,err:=x.edgeOwn(x.at[gphEdges],x.intervalAt,e.Values)
+ if err!=nil{return nil,err}
+ return x.effectiveOwned(e.From,e.To,o)
+}

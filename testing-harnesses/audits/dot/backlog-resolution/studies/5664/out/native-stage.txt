@@ -1,0 +1,14 @@
+=== RUN   TestNativeRDFCarrier5664
+    reference_test.go:428: group=0 cases=55 dag=false vertices=118 edges=63 nativeNodeBytes=40856 nativeChunkBytes=0 rootValueBytes=29066 load=6.733728ms exact
+    reference_test.go:428: group=0 cases=55 dag=true vertices=199 edges=298 nativeNodeBytes=73365 nativeChunkBytes=0 rootValueBytes=49494 load=4.663841ms exact
+    reference_test.go:428: group=1 cases=1 dag=false vertices=2 edges=1 nativeNodeBytes=888 nativeChunkBytes=0 rootValueBytes=637 load=324.09µs exact
+    reference_test.go:428: group=1 cases=1 dag=true vertices=8 edges=7 nativeNodeBytes=3095 nativeChunkBytes=0 rootValueBytes=2207 load=330.439µs exact
+    reference_test.go:428: group=2 cases=1 dag=false vertices=17 edges=16 nativeNodeBytes=7562 nativeChunkBytes=0 rootValueBytes=5485 load=933.14µs exact
+    reference_test.go:428: group=2 cases=1 dag=true vertices=69 edges=100 nativeNodeBytes=23135 nativeChunkBytes=0 rootValueBytes=14844 load=842.267µs exact
+    reference_test.go:428: group=3 cases=1 dag=false vertices=129 edges=128 nativeNodeBytes=55844 nativeChunkBytes=0 rootValueBytes=41672 load=2.551295ms exact
+    reference_test.go:428: group=3 cases=1 dag=true vertices=293 edges=548 nativeNodeBytes=104868 nativeChunkBytes=0 rootValueBytes=67430 load=4.164532ms exact
+    reference_test.go:428: group=4 cases=1 dag=false vertices=1025 edges=1024 nativeNodeBytes=448068 nativeChunkBytes=0 rootValueBytes=335309 load=89.164974ms exact
+    reference_test.go:428: group=4 cases=1 dag=true vertices=2085 edges=4132 nativeNodeBytes=775181 nativeChunkBytes=0 rootValueBytes=496650 load=36.52028ms exact
+--- PASS: TestNativeRDFCarrier5664 (0.37s)
+PASS
+ok  	command-line-arguments	0.377s

@@ -1,0 +1,419 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -411256,11 +411256,13 @@
+ 
+ // TemporalRule says what of a graph is its time.
+ type TemporalRule struct {
+-	From    string   `json:"from,omitempty"`    // properties of vertices and edges: "valid_from"
+-	To      string   `json:"to,omitempty"`      // "valid_to"
+-	Ends    string   `json:"ends,omitempty"`    // clip (the default where vertices have such a property) or ignore
+-	Periods string   `json:"periods,omitempty"` // a type whose loops say when a vertex is valid; its edges are not edges of the graph in time
+-	Types   []string `json:"types,omitempty"`   // only edges of these; none: all
++	Intervals    string   `json:"intervals,omitempty"`     // binary edge property with canonical half-open interval pairs
++	IntervalTime string   `json:"interval_time,omitempty"` // integer or timestamp (Unix microseconds)
++	From         string   `json:"from,omitempty"`          // properties of vertices and edges: "valid_from"
++	To           string   `json:"to,omitempty"`            // "valid_to"
++	Ends         string   `json:"ends,omitempty"`          // clip (the default where vertices have such a property) or ignore
++	Periods      string   `json:"periods,omitempty"`       // a type whose loops say when a vertex is valid; its edges are not edges of the graph in time
++	Types        []string `json:"types,omitempty"`         // only edges of these; none: all
+ }
+ 
+ // TemporalDef defines a derived collection.
+@@ -411273,6 +411275,7 @@
+ 
+ // tgrDef is a definition as it is stored: a name may change, these do not.
+ type tgrDef struct {
++	Interval   uint32    `json:"interval,omitempty"` // stable edge property ID
+ 	Kind       string    `json:"kind"`
+ 	Time       string    `json:"time"`   // timestamp or integer
+ 	Vertex     [2]uint32 `json:"vertex"` // properties from and to; 0: there is none
+@@ -411318,7 +411321,23 @@
+ 			d.Time, to[i] = kind, id
+ 		}
+ 	}
+-	if d.Edge == [2]uint32{} {
++	if r.Intervals != "" {
++		id, ok := g.def.property(gphEdges)(r.Intervals)
++		j, found := g.def.side[gphEdges].byID(id)
++		if !ok || !found || g.def.side[gphEdges].Fields[j].Type.Kind != TypedBinary {
++			return nil, gphErr("edges have no binary interval property %q", r.Intervals)
++		}
++		if r.IntervalTime != "integer" && r.IntervalTime != "timestamp" {
++			return nil, gphErr("interval_time is integer or timestamp")
++		}
++		if d.Time != "" && d.Time != r.IntervalTime {
++			return nil, gphErr("interval list time differs from scalar validity bounds")
++		}
++		d.Time, d.Interval = r.IntervalTime, id
++	} else if r.IntervalTime != "" {
++		return nil, gphErr("interval_time requires intervals")
++	}
++	if d.Edge == [2]uint32{} && d.Interval == 0 {
+ 		return nil, gphErr("edges have neither %q nor %q", cmp.Or(r.From, "valid_from"), cmp.Or(r.To, "valid_to"))
+ 	}
+ 	var err error
+@@ -411388,21 +411407,22 @@
+ 
+ // tgrGraph reads a generation of a graph by a definition.
+ type tgrGraph struct {
+-	g      *GraphReader
+-	d      *tgrDef
+-	fields [2][]string // names of from and to that the schema has, in this order
+-	at     [2][2]int   // their places among the fields read; -1: none
+-	ids    []uint64    // after load: the vertices that are not always valid
+-	span   []tgrSpan
+-	many   map[uint64][]tgrSpan // and those whose validity is not one interval, or was asked for
+-	loaded bool
+-	verts  *gphSel
+-	edges  *gphSel
+-	room   [3][]tgrSpan
++	g          *GraphReader
++	d          *tgrDef
++	fields     [2][]string // names of from and to that the schema has, in this order
++	at         [2][2]int   // their places among the fields read; -1: none
++	intervalAt int         // selected binary edge list, or -1
++	ids        []uint64    // after load: the vertices that are not always valid
++	span       []tgrSpan
++	many       map[uint64][]tgrSpan // and those whose validity is not one interval, or was asked for
++	loaded     bool
++	verts      *gphSel
++	edges      *gphSel
++	room       [3][]tgrSpan
+ }
+ 
+ func (g *GraphReader) inTime(d *tgrDef) (*tgrGraph, error) {
+-	x := &tgrGraph{g: g, d: d, many: map[uint64][]tgrSpan{}}
++	x := &tgrGraph{g: g, d: d, many: map[uint64][]tgrSpan{}, intervalAt: -1}
+ 	for side, ids := range [][2]uint32{d.Vertex, d.Edge} {
+ 		x.fields[side] = []string{}
+ 		for i, id := range ids {
+@@ -411417,6 +411437,14 @@
+ 			x.fields[side] = append(x.fields[side], g.def.side[side].Fields[j].Name)
+ 		}
+ 	}
++	if d.Interval != 0 {
++		j, ok := g.def.side[gphEdges].byID(d.Interval)
++		if !ok || g.def.side[gphEdges].Fields[j].Type.Kind != TypedBinary {
++			return nil, gphErr("generation %d has no binary interval property %d", g.rd.root.Gen, d.Interval)
++		}
++		x.intervalAt = len(x.fields[gphEdges])
++		x.fields[gphEdges] = append(x.fields[gphEdges], g.def.side[gphEdges].Fields[j].Name)
++	}
+ 	for _, t := range append([]uint32{d.Periods}, d.Types...) {
+ 		if int(t) > len(g.def.Types) {
+ 			return nil, gphErr("generation %d has no type %d", g.rd.root.Gen, t)
+@@ -411429,6 +411457,89 @@
+ 	return x, err
+ }
+ 
++// TemporalInterval describes one half-open interval in signed integer time or
++// signed microseconds since the Unix epoch. The rule names which time domain.
++type TemporalInterval struct{ From, To int64 }
++
++// EncodeTemporalIntervals encodes sorted disjoint, non-touching validity
++// intervals as canonical 16-byte signed big-endian pairs. An empty present
++// binary value means never valid, not unbounded. Adjacent intervals should be
++// coalesced by the caller. Signed extremes represent open bounds as elsewhere.
++func EncodeTemporalIntervals(v []TemporalInterval) ([]byte, error) {
++	if len(v) > math.MaxInt/16 {
++		return nil, gphErr("too many temporal intervals")
++	}
++	b := make([]byte, 0, len(v)*16)
++	for i, x := range v {
++		if x.From >= x.To || i > 0 && v[i-1].To >= x.From {
++			return nil, gphErr("temporal intervals must be strictly separated and nonempty")
++		}
++		b = binary.BigEndian.AppendUint64(b, uint64(x.From))
++		b = binary.BigEndian.AppendUint64(b, uint64(x.To))
++	}
++	return b, nil
++}
++
++// tgrOwned keeps the ordinary one-span path allocation-free. A list is
++// explicitly selected by the rule; a missing selected property is an error.
++type tgrOwned struct {
++	single tgrSpan
++	many   []tgrSpan
++	list   bool
++}
++
++func (o tgrOwned) spans() []tgrSpan {
++	if o.list {
++		return o.many
++	}
++	if o.single.from >= o.single.to {
++		return nil
++	}
++	return []tgrSpan{o.single}
++}
++func (x *tgrGraph) edgeOwn(at [2]int, many int, vals []TypedValue) (tgrOwned, error) {
++	s := x.own(at, vals)
++	if x.d.Interval == 0 {
++		return tgrOwned{single: s}, nil
++	}
++	if many < 0 || many >= len(vals) || vals[many].State != TypedPresent {
++		return tgrOwned{}, gphErr("an edge has no selected interval list")
++	}
++	b := vals[many].B
++	if len(b)%16 != 0 {
++		return tgrOwned{}, gphErr("invalid temporal interval list length")
++	}
++	out := tgrOwned{single: s, list: true}
++	var last int64
++	for i := 0; i < len(b); i += 16 {
++		from, to := int64(binary.BigEndian.Uint64(b[i:])), int64(binary.BigEndian.Uint64(b[i+8:]))
++		if from >= to || i > 0 && last >= from {
++			return tgrOwned{}, gphErr("temporal intervals must be strictly separated and nonempty")
++		}
++		last = to
++		if a, b := max(from, s.from), min(to, s.to); a < b {
++			out.many = append(out.many, tgrSpan{a, b})
++		}
++	}
++	return out, nil
++}
++func (x *tgrGraph) effectiveOwned(from, to uint64, o tgrOwned) ([]tgrSpan, error) {
++	if !o.list {
++		return x.effective(from, to, o.single)
++	}
++	return x.effectiveSpans(from, to, o.many)
++}
++func (x *tgrGraph) edgeEffective(e *GraphEdge) ([]tgrSpan, error) {
++	if x.d.Interval == 0 {
++		return x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values))
++	}
++	o, err := x.edgeOwn(x.at[gphEdges], x.intervalAt, e.Values)
++	if err != nil {
++		return nil, err
++	}
++	return x.effectiveOwned(e.From, e.To, o)
++}
++
+ func (x *tgrGraph) own(at [2]int, vals []TypedValue) tgrSpan {
+ 	s := tgrSpan{tgrMin, tgrMax}
+ 	if i := at[0]; i >= 0 && vals[i].State == TypedPresent {
+@@ -411467,7 +411578,15 @@
+ 	if x.d.Periods != 0 {
+ 		err := x.g.Edges(GraphScan{Fields: x.fields[gphEdges]}, func(e *GraphEdge) error {
+ 			if e.Type == x.d.Periods && e.From == e.To {
+-				x.many[e.From] = append(x.many[e.From], x.own(x.at[gphEdges], e.Values))
++				if x.d.Interval == 0 {
++					x.many[e.From] = append(x.many[e.From], x.own(x.at[gphEdges], e.Values))
++				} else {
++					o, err := x.edgeOwn(x.at[gphEdges], x.intervalAt, e.Values)
++					if err != nil {
++						return err
++					}
++					x.many[e.From] = append(x.many[e.From], o.spans()...)
++				}
+ 			}
+ 			return nil
+ 		})
+@@ -411500,7 +411619,16 @@
+ 	if x.d.Periods != 0 {
+ 		err := x.g.Adjacent(v, GraphAdjacency{Dir: GraphOut, Types: []uint32{x.d.Periods}, GraphScan: GraphScan{Fields: x.fields[gphEdges]}}, func(e *GraphEdge, _ string) error {
+ 			if e.From == e.To {
+-				l, periods = append(l, x.own(x.at[gphEdges], e.Values)), true
++				periods = true
++				if x.d.Interval == 0 {
++					l = append(l, x.own(x.at[gphEdges], e.Values))
++				} else {
++					o, err := x.edgeOwn(x.at[gphEdges], x.intervalAt, e.Values)
++					if err != nil {
++						return err
++					}
++					l = append(l, o.spans()...)
++				}
+ 			}
+ 			return nil
+ 		})
+@@ -411530,7 +411658,14 @@
+ 	if s.from >= s.to {
+ 		return nil, nil
+ 	}
+-	x.room[0] = append(x.room[0][:0], s)
++	return x.effectiveSpans(from, to, []tgrSpan{s})
++}
++
++func (x *tgrGraph) effectiveSpans(from, to uint64, spans []tgrSpan) ([]tgrSpan, error) {
++	if len(spans) == 0 {
++		return nil, nil
++	}
++	x.room[0] = append(x.room[0][:0], spans...)
+ 	if !x.d.Clip {
+ 		return x.room[0], nil
+ 	}
+@@ -411564,7 +411699,7 @@
+ 			return nil
+ 		}
+ 		out.gphLink = gphLink{e.From, e.To, e.ID, e.Type}
+-		if out.spans, err = x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values)); err != nil || len(out.spans) == 0 {
++		if out.spans, err = x.edgeEffective(e); err != nil || len(out.spans) == 0 {
+ 			return err
+ 		}
+ 		return fn(&out, e)
+@@ -411579,7 +411714,7 @@
+ 			return nil
+ 		}
+ 		out.gphLink = gphLink{e.From, e.To, e.ID, e.Type}
+-		if out.spans, err = x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values)); err != nil {
++		if out.spans, err = x.edgeEffective(e); err != nil {
+ 			return err
+ 		}
+ 		return fn(&out)
+@@ -411611,8 +411746,15 @@
+ 		return at
+ 	}
+ 	at := [2][2][2]int{{places(a, 0), places(a, 1)}, {places(b, 0), places(b, 1)}}
++	manyAt := [2]int{-1, -1}
++	for i, x := range []*tgrGraph{a, b} {
++		if x.intervalAt >= 0 {
++			f := slices.DeleteFunc(slices.Clone(fields), func(n string) bool { _, ok := x.g.def.property(gphEdges)(n); return !ok })
++			manyAt[i] = slices.Index(f, x.fields[gphEdges][x.intervalAt])
++		}
++	}
+ 	moved := map[uint64]bool{}
+-	put := func(x *tgrGraph, l gphLink, own tgrSpan) error {
++	put := func(x *tgrGraph, l gphLink, own tgrOwned) error {
+ 		m := out[l.id]
+ 		if m == nil {
+ 			if len(out) >= most {
+@@ -411621,7 +411763,7 @@
+ 			m = &tgrMoved{}
+ 			out[l.id] = m
+ 		}
+-		s, err := x.effective(l.from, l.to, own)
++		s, err := x.effectiveOwned(l.from, l.to, own)
+ 		if err != nil || len(s) == 0 {
+ 			return err
+ 		}
+@@ -411635,7 +411777,7 @@
+ 	type change struct {
+ 		x   *tgrGraph
+ 		l   gphLink
+-		own tgrSpan
++		own tgrOwned
+ 	}
+ 	var later []change // ends' validity is read when the difference has been
+ 	err := GraphDiff(a.g, b.g, GraphScan{Fields: fields}, func(c *GraphChange) error {
+@@ -411655,7 +411797,11 @@
+ 				if len(later) >= 2*most {
+ 					return errTgrMuch
+ 				}
+-				later = append(later, change{x, gphLink{e.From, e.To, e.ID, e.Type}, x.own(at[i][1], e.Values)})
++				o, err := x.edgeOwn(at[i][1], manyAt[i], e.Values)
++				if err != nil {
++					return err
++				}
++				later = append(later, change{x, gphLink{e.From, e.To, e.ID, e.Type}, o})
+ 			}
+ 		}
+ 		if len(moved) > 2*most {
+@@ -411688,7 +411834,11 @@
+ 				if !x.counts(e.Type) {
+ 					return nil
+ 				}
+-				return put(x, gphLink{e.From, e.To, e.ID, e.Type}, x.own(x.at[gphEdges], e.Values))
++				o, err := x.edgeOwn(x.at[gphEdges], x.intervalAt, e.Values)
++				if err != nil {
++					return err
++				}
++				return put(x, gphLink{e.From, e.To, e.ID, e.Type}, o)
+ 			})
+ 			if err != nil {
+ 				return nil, err
+@@ -413725,7 +413875,7 @@
+ 				return nil
+ 			}
+ 			out.gphLink = gphLink{e.From, e.To, e.ID, e.Type}
+-			l, err := x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values))
++			l, err := x.edgeEffective(e)
+ 			if out.spans = meets(l); err != nil || len(out.spans) == 0 {
+ 				return err
+ 			}
+@@ -413834,7 +413984,7 @@
+ func (s *Store) TemporalEdges(ctx context.Context, g *GraphReader, q *TemporalQuery, index string, fn func(e *TemporalEdge, place string) error) (way string, err error) {
+ 	d, ix := (*tgrDef)(nil), (*TemporalReader)(nil)
+ 	if index != "" {
+-		if q.From+q.To+q.Ends+q.Periods != "" || q.Types != nil {
++		if q.From+q.To+q.Ends+q.Periods+q.Intervals+q.IntervalTime != "" || q.Types != nil {
+ 			return "", gphErr("an index has its own rule of what is valid when")
+ 		}
+ 		if ix, err = s.TemporalFor(index, g.rd.root, ""); err != nil {
+@@ -413973,7 +414123,11 @@
+ 				if e, _, err = g.Edge(n, x.fields[side]); err != nil {
+ 					return err
+ 				}
+-				l = tgrJoin([]tgrSpan{x.own(x.at[side], e.Values)})
++				o, err := x.edgeOwn(x.at[side], x.intervalAt, e.Values)
++				if err != nil {
++					return err
++				}
++				l = o.spans()
+ 			}
+ 			k.Valid = d.appendSpans(nil, l)
+ 		}
+@@ -414065,6 +414219,9 @@
+ 		return nil, fmt.Errorf("%w: the head is %d, the events are for %d", errRecordsConflict, g.rd.root.Gen, expect)
+ 	}
+ 	rule := rules.TemporalRule
++	if rule.Intervals != "" || rule.IntervalTime != "" {
++		return nil, gphErr("revision events take one validity pair; edit interval-list properties through graph operations")
++	}
+ 	rule.Ends, rule.Types = "", nil
+ 	d, err := g.temporal(&rule)
+ 	if err != nil {
+@@ -414445,9 +414602,15 @@
+ 				if err := x.edges.edge(k, raw, &e); err != nil || e.ID == l.id {
+ 					return err
+ 				}
+-				if s := x.own(x.at[gphEdges], e.Values); max(s.from, own.from) < min(s.to, own.to) {
+-					b.other, b.why = e.ID, fmt.Sprintf("edge %d between the same vertices is valid at the same time", e.ID)
+-					return errGraphStop
++				o, err := x.edgeOwn(x.at[gphEdges], x.intervalAt, e.Values)
++				if err != nil {
++					return err
++				}
++				for _, s := range o.spans() {
++					if max(s.from, own.from) < min(s.to, own.to) {
++						b.other, b.why = e.ID, fmt.Sprintf("edge %d between the same vertices is valid at the same time", e.ID)
++						return errGraphStop
++					}
+ 				}
+ 				return nil
+ 			})
+@@ -414543,16 +414706,26 @@
+ 		if out.Edges++; out.Edges&0xfff == 0 && ctx.Err() != nil {
+ 			return ctx.Err()
+ 		}
+-		own := x.own(x.at[gphEdges], e.Values)
+-		out.Never += int64(b2i(own.from >= own.to))
+-		out.Reversed += int64(b2i(own.from > own.to))
+-		b, err := x.breaks(gphLink{e.From, e.To, e.ID, e.Type}, own, rules)
+-		if err == nil && b.why != "" {
+-			if out.Broken++; len(out.Some) < 20 {
+-				out.Some = append(out.Some, TemporalBrokenRow{e.ID, e.Key, b.why})
++		o, err := x.edgeOwn(x.at[gphEdges], x.intervalAt, e.Values)
++		if err != nil {
++			return err
++		}
++		spans := o.spans()
++		out.Never += int64(b2i(len(spans) == 0))
++		out.Reversed += int64(b2i(o.single.from > o.single.to))
++		for _, own := range spans {
++			b, err := x.breaks(gphLink{e.From, e.To, e.ID, e.Type}, own, rules)
++			if err != nil {
++				return err
++			}
++			if b.why != "" {
++				if out.Broken++; len(out.Some) < 20 {
++					out.Some = append(out.Some, TemporalBrokenRow{e.ID, e.Key, b.why})
++				}
++				break
+ 			}
+ 		}
+-		return err
++		return nil
+ 	})
+ }
+ 

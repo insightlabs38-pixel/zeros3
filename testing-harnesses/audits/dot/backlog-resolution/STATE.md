@@ -8391,3 +8391,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual13:08 UTC verifiedc02e371e7c806d45d80177710df911070de54696 treeef87b04e692e8f3c3adb3ce54c367398c98bdbd6 raw35/35+live exact identity/parent. Accepted1112. Native5670 queued. Native5663 terminal1 actual numerical proof bound valid but outcome metadata comparison seed field mismatch; preserve failed candidate and prepare separate metadata proof correction.
 
 - 13:10 UTC:5663 normal1 exact seed provenance vs numerical outcome mismatch; 5672 corrected separate provenance source ready. 5671 external0, high-cardinality controls disprove generic persistent join. Accepted1112, verifiedc02e371e raw35/35+live.
+
+- Actual13:14 UTC verifiedfac7bd010b5b2d2173d1f6d23909c10dd75cbc99 tree1cd5e6d986ef4ed3c0bcb670af9915aaa9264822 raw30/30+live exact identity/parent. Accepted1112. Native5672 queued. Native5664 terminal0 exact but DAG graph carrier physical cost adverse.
+
+- 13:18 UTC:5664 native role-graph actual0 but larger physical, hold default. 5673 binary role directory reference and5674 direct interval-list native rule source ready. Accepted1112, verifiedfac7bd01 raw30/30+live. 5660 actual ABBA large source running.
