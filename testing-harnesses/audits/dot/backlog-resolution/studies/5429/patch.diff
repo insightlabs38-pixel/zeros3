@@ -1,0 +1,453 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -366683,16 +366683,21 @@
+ 	merges      int    // merge joins: so many more operators give rows at the same time
+ 	seed        [2]maphash.Seed
+ 
+-	dir        string
+-	f          *os.File
+-	name       string // of f, where it could not be unlinked at once
+-	most       int64  // bytes the file may have
+-	end        int64
+-	holes      map[int32][]int64
+-	written    int64
+-	read       int64
+-	nextStatfs int64
+-	failWrite  func() error // for tests
++	dir             string
++	f               *os.File
++	name            string // of f, where it could not be unlinked at once
++	most            int64  // bytes the file may have
++	end             int64
++	holes           map[int32][]int64
++	written         int64
++	read            int64
++	nextStatfs      int64
++	failWrite       func() error // for tests
++	sortSpillBuf    []byte
++	sortSpillTable  []uint16
++	sortSpillPages  int64
++	sortSpillSaved  int64
++	sortSpillWriter []byte
+ }
+ 
+ // bagMemory readies a budget of limit bytes, spilling to a file of at most most bytes in dir ("" or 0: nowhere).
+@@ -366850,7 +366855,10 @@
+ 		}
+ 		m.f = nil
+ 	}
+-	m.charge(-int64(len(m.free)*m.size + cap(m.scratch)))
++	m.charge(-int64(len(m.free)*m.size + cap(m.scratch) + cap(m.sortSpillBuf) + 2*cap(m.sortSpillTable) + cap(m.sortSpillWriter)))
++	m.sortSpillBuf = nil
++	m.sortSpillTable = nil
++	m.sortSpillWriter = nil
+ 	m.free, m.scratch, m.ops = nil, nil, nil
+ }
+ 
+@@ -366914,22 +366922,23 @@
+ // ---- rows in pages --------------------------------------------------------------------
+ 
+ type bagPage struct {
+-	b    []byte // nil: on disk only
+-	at   int64  // in the file, if disk
+-	n    int32  // bytes
+-	rows int32
+-	sum  uint32
+-	disk bool
++	b      []byte // nil: on disk only
++	at     int64  // in the file, if disk
++	n      int32  // bytes
++	rows   int32
++	sum    uint32
++	stored int32 // physical stored bytes; 0 means not on disk
+ }
+ 
+ // bagRun is rows in pages, in the order in which they were put there. A row begins with its length, at bagHead's place for it.
+ type bagRun struct {
+-	m     *bagMem
+-	st    *BagStats
+-	pages []bagPage
+-	rows  int64
+-	bytes int64
+-	out   bool // full pages go to disk
++	m        *bagMem
++	st       *BagStats
++	pages    []bagPage
++	rows     int64
++	bytes    int64
++	out      bool // full pages go to disk
++	compress bool // immutable sorted runs only
+ }
+ 
+ // add appends a page. The list grows by a quarter, as it is charged for.
+@@ -366982,13 +366991,13 @@
+ // shed writes page i, if the file does not have it, and gives its memory.
+ func (r *bagRun) shed(i int) ([]byte, error) {
+ 	p := &r.pages[i]
+-	if !p.disk {
+-		at, sum, err := r.m.write(p.b)
++	if p.stored == 0 {
++		at, sum, stored, err := r.m.writeSortSpill(p.b, r.compress)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		p.at, p.sum, p.disk = at, sum, true
+-		r.st.Spilled += int64(len(p.b))
++		p.at, p.sum, p.stored = at, sum, int32(stored)
++		r.st.Spilled += int64(stored)
+ 	}
+ 	b := p.b
+ 	p.b = nil
+@@ -367016,10 +367025,10 @@
+ 	if p.b != nil {
+ 		r.m.give(p.b)
+ 	}
+-	if p.disk {
+-		r.m.hole(p.at, int(p.n))
++	if p.stored != 0 {
++		r.m.hole(p.at, int(p.stored))
+ 	}
+-	if p.b != nil || p.disk {
++	if p.b != nil || p.stored != 0 {
+ 		r.m.charge(-bagPageMeta)
+ 	}
+ 	*p = bagPage{}
+@@ -367055,13 +367064,13 @@
+ 	}
+ 	p := &r.pages[i]
+ 	buf = buf[:p.n]
+-	if _, err := r.m.f.ReadAt(buf, p.at); err != nil {
+-		return nil, fmt.Errorf("%w: %w", errBagDamaged, err)
++	if err := r.m.readSortSpill(p, buf); err != nil {
++		return nil, err
+ 	}
+ 	if crc32.Checksum(buf, castagnoliTable) != p.sum {
+ 		return nil, errBagDamaged
+ 	}
+-	r.m.read += int64(len(buf))
++	r.m.read += int64(p.stored)
+ 	return buf, nil
+ }
+ 
+@@ -367137,7 +367146,10 @@
+ 		return nil
+ 	}
+ 	p := &x.r.pages[x.i-1]
+-	if x.mark && p.disk && p.b == nil {
++	if x.mark && p.stored != 0 && p.b == nil {
++		if p.stored != p.n {
++			return fmt.Errorf("%w: mutable compressed page", errBagDamaged)
++		}
+ 		if _, err := x.r.m.f.WriteAt(x.cur, p.at); err != nil {
+ 			return fmt.Errorf("%w: %w", errBagSpill, err)
+ 		}
+@@ -367184,6 +367196,9 @@
+ 	if w.own != nil {
+ 		return &w.own
+ 	}
++	if w.r.compress && cap(w.r.m.sortSpillWriter) > 0 {
++		return &w.r.m.sortSpillWriter
++	}
+ 	return &w.r.m.scratch
+ }
+ 
+@@ -367220,7 +367235,7 @@
+ 	if len(*buf) == 0 {
+ 		return nil
+ 	}
+-	at, sum, err := m.write(*buf)
++	at, sum, stored, err := m.writeSortSpill(*buf, w.r.compress)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -367228,8 +367243,8 @@
+ 	for b := *buf; len(b) > 0; b = b[bagLen(b):] {
+ 		rows++
+ 	}
+-	w.r.st.Spilled += int64(len(*buf))
+-	w.r.add(bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, disk: true})
++	w.r.st.Spilled += int64(stored)
++	w.r.add(bagPage{at: at, sum: sum, n: int32(len(*buf)), rows: rows, stored: int32(stored)})
+ 	m.charge(bagPageMeta)
+ 	*buf = (*buf)[:0]
+ 	return nil
+@@ -368816,10 +368831,10 @@
+ 			return false, err
+ 		}
+ 		q := &x.r.pages[x.i]
+-		j.m.hole(q.at, int(q.n))
++		j.m.hole(q.at, int(q.stored))
+ 		p.rows.add(*q)
+ 		l := &p.rows.pages[len(p.rows.pages)-1]
+-		l.disk = false
++		l.stored = 0
+ 		p.rows.rows += int64(q.rows)
+ 		p.rows.bytes += int64(q.n)
+ 		*q = bagPage{}
+@@ -370556,6 +370571,12 @@
+ 		x.close()
+ 		return nil, err
+ 	}
++	// A constrained physical spill allowance (within eight memory budgets) favors compact immutable
++	// full-sort runs. An ordinary unlimited/default query and a standalone
++	// top-K retain the original allocation and page geometry.
++	if x.keep < 0 {
++		m.enableSortSpill()
++	}
+ 	x.rows = bagRun{m: m, st: &x.st}
+ 	m.ops = append(m.ops, x)
+ 	return x, nil
+@@ -370620,7 +370641,7 @@
+ 	if x.keep >= 0 && int64(len(refs)) > x.keep {
+ 		refs = refs[:x.keep]
+ 	}
+-	r := &bagRun{m: x.m, st: &x.st}
++	r := &bagRun{m: x.m, st: &x.st, compress: true}
+ 	x.runs = append(x.runs, r)
+ 	w := bagWriter{r: r}
+ 	for _, y := range refs {
+@@ -370862,7 +370883,8 @@
+ 
+ // fan is how many runs are merged at once: a page each, and no more than a part of what there is, as operators above need some.
+ func (x *bagSort) fan() int {
+-	return int(min(max(x.m.avail()/int64(4*(1+x.m.merges)*x.m.size), 2), 128))
++	page := max(x.m.size, cap(x.m.sortSpillWriter))
++	return int(min(max(x.m.avail()/int64(4*(1+x.m.merges)*page), 2), 128))
+ }
+ 
+ func (x *bagSort) read() error {
+@@ -370911,11 +370933,11 @@
+ 
+ // join merges the first n runs into one.
+ func (x *bagSort) join(n int) error {
+-	page, err := x.m.page(1)
++	page, err := x.m.page(max(1, cap(x.m.sortSpillWriter)))
+ 	if err != nil {
+ 		return err
+ 	}
+-	r := &bagRun{m: x.m, st: &x.st}
++	r := &bagRun{m: x.m, st: &x.st, compress: true}
+ 	w := bagWriter{r: r, own: page}
+ 	defer func() { x.m.give(w.own) }()
+ 	x.runs = append(x.runs, r)
+@@ -406051,3 +406073,220 @@
+ 	}
+ 	return out, json.Unmarshal(b, &out)
+ }
++
++// Compressed immutable sort pages are local to a query. Raw write still owns
++// allocation, quota, statfs, error injection and physical write accounting.
++func (m *bagMem) writeSortSpill(b []byte, allow bool) (int64, uint32, int, error) {
++	if e := m.ctx.Err(); e != nil {
++		return 0, 0, 0, e
++	}
++	if allow && len(m.sortSpillBuf) > 0 && len(b) <= cap(m.sortSpillBuf) && len(b) <= 65536 {
++		rawBlocks := (len(b) + bagBlock - 1) / bagBlock
++		if rawBlocks >= 4 {
++			max := min(cap(m.sortSpillBuf), (rawBlocks-1)*bagBlock)
++			if z, ok := bagSpillEncode(b, m.sortSpillBuf[:0:max], m.sortSpillTable); ok && len(z) < len(b) {
++				compBlocks := (len(z) + bagBlock - 1) / bagBlock
++				// Never grow the file instead of a valid raw-size existing hole.
++				if compBlocks < rawBlocks && (len(m.holes[int32(compBlocks)]) > 0 || len(m.holes[int32(rawBlocks)]) == 0 && m.end+int64(compBlocks)*bagBlock <= m.most) {
++					at, _, e := m.write(z)
++					if e != nil {
++						return 0, 0, 0, e
++					}
++					m.sortSpillPages++
++					m.sortSpillSaved += int64(rawBlocks-compBlocks) * bagBlock
++					return at, crc32.Checksum(b, castagnoliTable), len(z), nil
++				}
++			}
++		}
++	}
++	at, sum, e := m.write(b)
++	return at, sum, len(b), e
++}
++func (m *bagMem) readSortSpill(p *bagPage, b []byte) error {
++	if p.stored <= 0 || p.stored > p.n || len(b) != int(p.n) {
++		return errBagDamaged
++	}
++	if p.stored == p.n {
++		if _, e := m.f.ReadAt(b, p.at); e != nil {
++			return fmt.Errorf("%w: %w", errBagDamaged, e)
++		}
++		return nil
++	}
++	if int(p.stored) > cap(m.sortSpillBuf) {
++		return errBagDamaged
++	}
++	z := m.sortSpillBuf[:int(p.stored)]
++	if _, e := m.f.ReadAt(z, p.at); e != nil {
++		return fmt.Errorf("%w: %w", errBagDamaged, e)
++	}
++	if _, e := bagSpillDecode(z, b); e != nil {
++		return fmt.Errorf("%w: %w", errBagDamaged, e)
++	}
++	return nil
++}
++
++// A scoped writer preserves the query-global page size. All additional scratch
++// is admitted before operators start; only immutable sort writer uses it.
++func (m *bagMem) enableSortSpill() bool {
++	if cap(m.sortSpillWriter) > 0 {
++		return true
++	}
++	if m.dir == "" || m.most <= 0 || m.most >= bagDefaultSpill || m.most/8 > m.limit || m.limit < 1<<20 {
++		return false
++	}
++	size := int(min(int64(65536), max(int64(16384), m.limit/64)))
++	size = size / 4096 * 4096
++	const slots = 4096
++	if !m.take(int64(2*size + 2*slots)) {
++		return false
++	}
++	m.sortSpillBuf = make([]byte, size)
++	m.sortSpillTable = make([]uint16, slots)
++	m.sortSpillWriter = make([]byte, 0, size)
++	return true
++}
++
++func bagSpillEncode(src, dst []byte, tab []uint16) ([]byte, bool) {
++	clear(tab)
++	dst = dst[:0]
++	n := len(src)
++	if n == 0 || n > 65536 || len(tab) == 0 || len(tab)&(len(tab)-1) != 0 {
++		return nil, false
++	}
++	put := func(b byte) bool {
++		if len(dst) == cap(dst) {
++			return false
++		}
++		dst = append(dst, b)
++		return true
++	}
++	extend := func(n int) bool {
++		for n >= 255 {
++			if !put(255) {
++				return false
++			}
++			n -= 255
++		}
++		return put(byte(n))
++	}
++	data := func(p []byte) bool {
++		if len(p) > cap(dst)-len(dst) {
++			return false
++		}
++		dst = append(dst, p...)
++		return true
++	}
++	anchor, i := 0, 0
++	shift := uint(32 - (bagSpillBitsLen(len(tab)) - 1))
++	for i+12 <= n {
++		h := int((binary.LittleEndian.Uint32(src[i:]) * 2654435761) >> shift)
++		m := int(tab[h]) - 1
++		tab[h] = uint16(i + 1)
++		if m < 0 || i <= m || i-m > 65535 || binary.LittleEndian.Uint32(src[m:]) != binary.LittleEndian.Uint32(src[i:]) {
++			i++
++			continue
++		}
++		l := 4
++		for i+l+8 <= n-5 {
++			x := binary.LittleEndian.Uint64(src[m+l:]) ^ binary.LittleEndian.Uint64(src[i+l:])
++			if x != 0 {
++				l += bits.TrailingZeros64(x) / 8
++				break
++			}
++			l += 8
++		}
++		for i+l < n-5 && src[m+l] == src[i+l] {
++			l++
++		}
++		lit := i - anchor
++		mc := l - 4
++		if !put(byte(min(lit, 15)<<4 | min(mc, 15))) {
++			return nil, false
++		}
++		if lit >= 15 && !extend(lit-15) {
++			return nil, false
++		}
++		if !data(src[anchor:i]) || !put(byte(i-m)) || !put(byte((i-m)>>8)) {
++			return nil, false
++		}
++		if mc >= 15 && !extend(mc-15) {
++			return nil, false
++		}
++		i += l
++		anchor = i
++	}
++	lit := n - anchor
++	if !put(byte(min(lit, 15) << 4)) {
++		return nil, false
++	}
++	if lit >= 15 && !extend(lit-15) {
++		return nil, false
++	}
++	if !data(src[anchor:]) {
++		return nil, false
++	}
++	return dst, true
++}
++func bagSpillBitsLen(n int) int {
++	b := 0
++	for n > 0 {
++		n >>= 1
++		b++
++	}
++	return b
++}
++
++// Decode a bounded temporary block into the exact logical page.
++func bagSpillDecode(src, out []byte) ([]byte, error) {
++	i, j := 0, 0
++	extra := func(v int) (int, bool) {
++		if v < 15 {
++			return v, true
++		}
++		for i < len(src) {
++			x := int(src[i])
++			i++
++			if v > len(out)-x {
++				return 0, false
++			}
++			v += x
++			if x != 255 {
++				return v, true
++			}
++		}
++		return 0, false
++	}
++	for i < len(src) {
++		tok := src[i]
++		i++
++		n, ok := extra(int(tok >> 4))
++		if !ok || n > len(src)-i || n > len(out)-j {
++			return nil, fmt.Errorf("literal bounds")
++		}
++		copy(out[j:], src[i:i+n])
++		i += n
++		j += n
++		if i == len(src) {
++			if j != len(out) {
++				return nil, fmt.Errorf("output length")
++			}
++			return out, nil
++		}
++		if i+2 > len(src) {
++			return nil, fmt.Errorf("offset")
++		}
++		off := int(binary.LittleEndian.Uint16(src[i:]))
++		i += 2
++		n, ok = extra(int(tok & 15))
++		if !ok || off <= 0 || off > j || n > len(out)-j-4 {
++			return nil, fmt.Errorf("match bounds")
++		}
++		n += 4
++		k := copy(out[j:j+n], out[j-off:j])
++		for k < n {
++			k += copy(out[j+k:j+n], out[j:j+k])
++		}
++		j += n
++	}
++	return nil, fmt.Errorf("incomplete block")
++}
