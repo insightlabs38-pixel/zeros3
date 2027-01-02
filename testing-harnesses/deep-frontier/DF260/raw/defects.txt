@@ -1,0 +1,50 @@
+# code/defects.py and defects.sh: each defect alone, tests of DF260 without the command's.
+without a defect: pass
+1 restrict does not see edges: caught by Model Rules Transaction 
+2 cascade leaves the ways in: caught by Lifecycle Model Rules panic 
+3 place stays when an edge goes: caught by Lifecycle Model panic 
+4 an edge needs no end: caught by Model panic 
+5 IDs are given again: caught by Admission Cut Evolution Lifecycle Model Relation Rules Server Transaction Workspace 
+6 a passed ID needs no again: caught by Model Rules 
+7 an ID of this batch is free again: caught by Rules 
+8 unique looks at the head only: caught by Rules 
+9 unique looks at the batch only: caught by Rules 
+10 unique counts edges that went: caught by Model 
+11 undirected unique one way: caught by Rules 
+12 loops allowed: caught by Rules 
+13 the other end's labels are not looked at: caught by Model 
+14 labels go that an edge needs: caught by Rules 
+15 a key of two: caught by Model Rules Server 
+16 the old key stays: caught by Model Relation Rules 
+17 the key of what goes stays: caught by Lifecycle Model Rules panic 
+18 large values stay: caught by Lifecycle Model panic 
+19 a requirement is not looked at on update: caught by Model 
+20 null is missing: caught by Model Relation Rules 
+21 a loop is given twice: caught by Model 
+22 undirected edges only one way: caught by Model 
+23 a page begins with the last one's end: caught by Model 
+24 diff leaves edges out after vertices: caught by Model 
+25 counts of a load: caught by Cut Model panic 
+26 a load believes ends: caught by Rules 
+27 a load takes what is there: caught by Rules 
+28 a load does not compare pairs with the head: caught by Rules 
+29 a load sees no double: caught by Rules 
+30 going back gives IDs again: caught by Cut Lifecycle Workspace 
+31 a batch of records is taken: caught by Lifecycle panic 
+32 imports are not checked: caught by Admission 
+33 the check does not look for ways in: caught by Admission 
+34 the whole check does not compare the sums: caught by Admission 
+35 the whole check sees no second edge: caught by Admission 
+36 the check does not count: caught by Admission 
+37 the check against: vertices that go: caught by Admission 
+38 the check against: what went: caught by Admission 
+39 a label that goes stays listed: caught by Model 
+40 a new label is not listed: caught by Admission Evolution Model Rules 
+41 the check against: labels lost: caught by Admission 
+42 a load does not list labels: caught by Model 
+43 relation: a type bounds too much: caught by Relation 
+44 relation: <= is <: caught by Relation 
+45 the end of a text is not compared: caught by Rules 
+46 GraphML defaults are not given: caught by Files 
+47 the scan goes on in the new head: caught by Server 
+48 an index does not say which side: caught by Transaction panic 

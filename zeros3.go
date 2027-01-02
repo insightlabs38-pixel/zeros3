@@ -104,162 +104,166 @@ import (
 //   Lines    Subsystem
 //   -----    ---------
 //        1    Package overview, imports, constants, and shared utilities
-//      752    Content-defined chunking (CDC)
-//     1541    Content-addressed chunk storage (CAS)
-//     3737    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    13327    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14652    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
-//    15862    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
-//    17696    Numeric records: arrays of integers and floats coded by value (DF139)
-//    18994    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
-//    21148    Code records: machine code by the fields of its instructions (DF193)
-//    24556    Small-object segments (inline manifests, store level 11)
-//    26308    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    27138    Manifests (immutable, JSON)
-//    28100    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
-//    29673    Visibility journal (append-only, checksummed)
-//    32295    Store: format, namespace, and object CRUD
-//    33310    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    36240    Sealed journal history: compressed segments behind the durable log (DF40)
-//    37780    Folded journal history: runs of what a range still means (DF144)
-//    42124    Version history/restore, history pruning, ListObjectsV2
-//    42976    SigV4 authentication (header and presigned-URL)
-//    44296    Request payload checksums and S3-shaped XML error/response types
-//    45030    HTTP routing and S3 operation handlers
-//    46285    Conditional operations (PUT/GET/HEAD preconditions)
-//    46509    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
-//    47687    Durable operation receipts (DF146)
-//    49995    CopyObject
-//    50320    Multipart upload
-//    52465    Stats and reachability scanning
-//    58625    Verify
-//    59511    Store locking and safe offline GC
-//    59863    Offline compaction (`zeros3 compact`)
-//    61660    Pack reclamation and repacking (`zeros3 repack`)
-//    64477    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    64937    Online maintenance: epochs, pins, live GC and repack (B4)
-//    70906    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
-//    71858    Physical tiers: status and pack movement (`zeros3 tier`)
-//    72810    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    74155    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
-//    80492    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    84184    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
-//    85477    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
-//    86128    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    87141    Delta sync client, credentials, and parallel transfer
-//    92118    Bulk logical-chunk transport (v2)
-//    93081    Recursive directory sync
-//    94046    Remote replication (`zeros3 replicate`)
-//    95428    Peer-assisted corruption repair (`zeros3 repair`)
-//    96414    Namespace (prefix/bucket) replication
-//    99346    Copy-on-write namespace fork (`zeros3 fork`)
-//    99554    Snapshots and restore
-//   102385    Structural diff and inspect (introspection)
-//   102953    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
-//   103724    Bundles read in place, tar streams, online export (DF151)
-//   105315    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
-//   109131    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
-//   112208    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
-//   113611    Portable snapshot bundles (`zeros3 bundle`)
-//   115629    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//   116514    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//   136759    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
-//   137633    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   152523    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   161648    Joint edit histories: one block of edits for a family, composed on read (DF138)
-//   162856    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
-//   163971    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   165194    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
-//   165527    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   167098    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   168335    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   169790    Verified decoded-window cache (B9)
-//   172563    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   173908    Windowed and estimated similarity deltas (extracted dcore)
-//   176597    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   184788    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   191060    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
-//   194174    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
-//   196464    Metadata mended in place, and kept beside a store without domains (DF201)
-//   198278    Recovery files: redundancy for archives and other kept files (DF201)
-//   198804    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
-//   199608    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
-//   200808    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
-//   206294    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
-//   208880    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
-//   210345    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
-//   216461    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
-//   218633    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
-//   220572    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
-//   223477    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
-//   225336    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
-//   226492    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
-//   229941    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
-//   233377    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
-//   235411    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
-//   237486    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
-//   240487    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
-//   243131    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
-//   244040    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
-//   246048    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
-//   248162    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
-//   249431    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
-//   251982    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
-//   253354    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
-//   255830    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
-//   258770    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
-//   261969    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
-//   264082    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
-//   267190    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
-//   268260    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
-//   269464    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
-//   271758    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
-//   274915    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
-//   276820    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
-//   277971    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
-//   279828    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
-//   281065    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
-//   283963    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
-//   285255    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
-//   286497    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
-//   288262    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
-//   289191    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
-//   290131    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
-//   290971    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
-//   292800    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
-//   294578    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
-//   295606    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
-//   300529    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
-//   301607    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
-//   304162    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
-//   305690    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
-//   305939    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
-//   307754    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
-//   310079    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
-//   312134    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
-//   313874    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
-//   316035    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
-//   324407    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
-//   329143    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
-//   332326    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
-//   332569    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
-//   336326    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
-//   339170    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
-//   340318    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
-//   343112    Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows, portable files (`zeros3 typed nearest`, DF248)
-//   345890    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
-//   349245    Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)
-//   350209    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
-//   352951    Cells: vector indexes whose pages are read in few steps, for stores larger than memory or far away, reads asked for together (`zeros3 vectors index-build -kind cells`, DF252)
-//   354707    Compact vector indexes: cells of rows, codes of 1 to 8 bits with sure and likely bounds, exact distances from the rows (`zeros3 vectors index-build -kind quant`, DF253)
-//   357265    Vector indexes at scale: builds in parts that go on where they were cut, beside an index that answers; repair of links, packing (DF254)
-//   359182    Vectors in tiers: ways to an answer priced by where the content is, complete answers by codes, budgets of remote reads, vector snapshots (`zeros3 vectors`, DF255)
-//   361388    Relations: typed batches over record collections, tables and Parquet files, expressions, scans (`zeros3 relation`, DF256)
-//   366546    Relations joined, grouped, made distinct and ordered within a budget of memory, spilling (`zeros3 records relate`, DF257)
-//   372022    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
-//   376553    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
-//   383439    CLI dispatch, HTTP server/startup, and main
-//   404215    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//      756    Content-defined chunking (CDC)
+//     1545    Content-addressed chunk storage (CAS)
+//     3741    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    13331    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14656    Static-column codec: LZ77 with per-stream Huffman codes for records and delta programs (DF135)
+//    15866    Constructed pack references: repeats of a pack's records as pages, relative records (DF132)
+//    17700    Numeric records: arrays of integers and floats coded by value (DF139)
+//    18998    Table records: rows of mixed fields, delimited text and logs by column (F54, DF173)
+//    21152    Code records: machine code by the fields of its instructions (DF193)
+//    24560    Small-object segments (inline manifests, store level 11)
+//    26312    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    27142    Manifests (immutable, JSON)
+//    28104    Paged chunk lists: content-defined trees of list nodes, digest resume (DF145)
+//    29677    Visibility journal (append-only, checksummed)
+//    32299    Store: format, namespace, and object CRUD
+//    33314    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    36244    Sealed journal history: compressed segments behind the durable log (DF40)
+//    37784    Folded journal history: runs of what a range still means (DF144)
+//    42128    Version history/restore, history pruning, ListObjectsV2
+//    42980    SigV4 authentication (header and presigned-URL)
+//    44300    Request payload checksums and S3-shaped XML error/response types
+//    45034    HTTP routing and S3 operation handlers
+//    46289    Conditional operations (PUT/GET/HEAD preconditions)
+//    46513    Append to an object: write offset, retry identity, native path, lanes (DF143, DF147)
+//    47691    Durable operation receipts (DF146)
+//    49999    CopyObject
+//    50324    Multipart upload
+//    52469    Stats and reachability scanning
+//    58629    Verify
+//    59515    Store locking and safe offline GC
+//    59867    Offline compaction (`zeros3 compact`)
+//    61664    Pack reclamation and repacking (`zeros3 repack`)
+//    64481    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    64941    Online maintenance: epochs, pins, live GC and repack (B4)
+//    70910    Optimization scheduling: dirty families, bounded slices, progress kept across restarts (DF27, DF171)
+//    71862    Physical tiers: status and pack movement (`zeros3 tier`)
+//    72814    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    74159    Remote pack bodies: index stubs, read indexes, planned ranged GETs, page and disk caches, staged offload/recall/collect (`zeros3 remote`)
+//    80496    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    84188    Planned store handoff: seal, verified move, one-way commit (`zeros3 handoff`, DF142)
+//    85481    Handoff inside the serving process: pinned view, held writes, change of store (`handoff move -endpoint`, DF183)
+//    86132    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    87145    Delta sync client, credentials, and parallel transfer
+//    92124    Bulk logical-chunk transport (v2)
+//    93087    Recursive directory sync
+//    94052    Remote replication (`zeros3 replicate`)
+//    95434    Peer-assisted corruption repair (`zeros3 repair`)
+//    96420    Namespace (prefix/bucket) replication
+//    99352    Copy-on-write namespace fork (`zeros3 fork`)
+//    99560    Snapshots and restore
+//   102391    Structural diff and inspect (introspection)
+//   102959    Pinned file view of a snapshot: ranged reads and directory export (F46, DF140, DF151)
+//   103730    Bundles read in place, tar streams, online export (DF151)
+//   105321    Portable archives: many roots over one record set in a self-describing tar (`zeros3 archive`, DF158)
+//   109149    Scopes in archives: a bucket or prefix with its retained versions, plan and import (DF187)
+//   112226    Media sets: an archive on offline media, a catalog on each, selective and delayed recall (`zeros3 archive media|recall`, DF234)
+//   113629    Portable snapshot bundles (`zeros3 bundle`)
+//   115647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//   116532    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//   136777    Exact DEFLATE matchers and headers: zlib, Chromium, Go, miniz (DF174)
+//   137651    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   152541    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   161666    Joint edit histories: one block of edits for a family, composed on read (DF138)
+//   162874    Edit stacks: long histories of large contents, a segment per version, composed on read (DF154)
+//   163989    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   165212    Nominations: similar contents of other families for a scheduled slice, by stored sketches (DF192)
+//   165545    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   167116    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   168353    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   169808    Verified decoded-window cache (B9)
+//   172581    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   173926    Windowed and estimated similarity deltas (extracted dcore)
+//   176615    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   184806    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   191078    Pack protection sets: Reed-Solomon columns, domains, repair (`zeros3 protect`, DF141)
+//   194192    Metadata generations: a store rebuilt from its domains (`zeros3 protect restore`, DF156)
+//   196482    Metadata mended in place, and kept beside a store without domains (DF201)
+//   198296    Recovery files: redundancy for archives and other kept files (DF201)
+//   198822    Protection classes: what a root asks of the sets of its packs, placement by class, receipts (`zeros3 protect class`, DF232)
+//   199626    Online repair: exact replacement of damaged packs in a serving store, reads decoded from their sets (DF157)
+//   200826    Sparse volumes: typed generation roots, map tree, extents, overlay runs, volume bundles (DF140, DF148)
+//   206313    Online volumes: writer sessions, flush log, checkpoints, native API (DF149)
+//   208899    Volumes for block clients: the NBD protocol over a unix socket, in the server and over its API (DF160)
+//   210364    Native file trees: writable maps of inodes, names and extents, handles, host directories, bundles (`zeros3 tree`, DF150)
+//   216480    Branches of a file tree brought together: common generation, three-way merge, conflicts, working copies (`zeros3 tree merge`, DF208)
+//   218652    Mounts: file trees and snapshots as Linux file systems over FUSE (`zeros3 mount`, DF161)
+//   220591    Woven extents, declared layouts of model files, checkpoint groups (`zeros3 checkpoint`, DF162)
+//   223496    Composed objects and transfer of typed roots between servers (`zeros3 compose|transfer`, DF163)
+//   225355    Views of datasets: Parquet columns, arrays by catalog (`zeros3 dataset`, DF172)
+//   226511    Selections: Parquet files of a view by columns and by facts about row groups, exact bounds, no file written (`zeros3 view open -where`, DF213)
+//   229960    Versions of datasets: change feeds, fetches, Iceberg tables of plain directories (`zeros3 dataset changes|fetch|publish`, DF214)
+//   233396    Build caches as generations of a file tree (`zeros3 gocache`, DF175)
+//   235430    Action caches: Bazel's HTTP remote cache, results with whole closures of blobs (`zeros3 actions`, DF221)
+//   237505    Disk image histories: qcow2 chains and raw images as volume generations (`zeros3 image`, DF176)
+//   240506    Ordered streams: append, block index, selected reads, pins, retention, ranges endpoint (`zeros3 stream`, DF177)
+//   243150    Consumers of streams: receipts proven in any copy, holds with leases, resumption across tiers and restores (`zeros3 stream consume`, DF226)
+//   244059    State of a stream: latest values by key and windows of event time in generations of runs (`zeros3 stream state`, DF225)
+//   246067    Generations read from afar: S3 names, tensors by coordinates, incremental restores (DF178)
+//   248181    Grouped reads: many consumers of one checkpoint generation, each stored byte read once (`zeros3 checkpoint group`, DF216)
+//   249450    Captures: the roots of one application at one instant, moved and restored as a unit (`zeros3 capture`, DF179)
+//   252001    Captures compared, kept under a name of their own, and gone back to as new generations (`zeros3 capture diff|keep|revert`, DF207)
+//   253373    Workspaces: applications forked as a whole, changes as a file, and brought back by one transaction (`zeros3 workspace`, DF211)
+//   255851    Tables that move: Iceberg tables checked, cloned, exported and imported at any location (`zeros3 iceberg`, DF215)
+//   258791    Training corpora: samples with identities, orders, splits and lineage, built by reference from what changed (`zeros3 corpus`, DF218)
+//   261990    Experiments: a run's checkpoint, corpus and arrays as one capsule, by role, kept as long as it is (`zeros3 experiment`, DF219)
+//   264103    Package sets: Go modules and Python distributions by exact identity, locks as closures, offline export and serve (`zeros3 packages`, DF222)
+//   267211    Software in capsules: images, build caches, what was made of what, standard layouts (`zeros3 release`, DF223)
+//   268281    Consumers: a keyed projection of a stream or a change feed, kept with its place as one generation, resumed, checked (`zeros3 consume`, DF227)
+//   269485    Interval collections: BED, GFF/GTF and VCF records on coordinates as tree generations, region reads, exact export (`zeros3 intervals`, DF237)
+//   271779    Pools: several stores, placement by lineage, verified copies, catalog and recovery (`zeros3 pool`, DF180)
+//   274936    Replicas: snapshots as differences, checks of what a root needs, mending (`zeros3 replica`, DF181)
+//   276841    Decisions: one register of committed generations that a majority of fixed members agrees on (`zeros3 decide`, DF228)
+//   277992    Followers: a bucket a second server serves at the source's generations, reads by generation, resync (`zeros3 follow`, DF230)
+//   279849    Scope catalogs: snapshots as committed maps with shared nodes, change logs, transfer by nodes (DF182)
+//   281086    Owners: named holders of roots, one owner's view, checkpoints, detach and attach (`zeros3 owner`, DF184)
+//   283990    Storage accounting: what each owner's roots take (`zeros3 usage`, DF185)
+//   285282    Budgets: limits and upload slots by scope of the namespace (`serve -budgets`, `zeros3 budgets`, DF186)
+//   286524    Transactions: changes of many objects that take effect together (`zeros3 transaction`, `zeros3 rename`, DF188)
+//   288289    Restores into a running server: archives, bundles, histories and owners (`archive import -endpoint`, DF191)
+//   289218    Recovery plans: a store's roots and settings as one file, a restore driven and checked by it (`zeros3 recovery`, DF235)
+//   290158    Object versions for S3 clients: IDs, delete markers, deletion by version, ListObjectVersions (DF196)
+//   290998    Lifecycle rules of buckets: expiration of objects, versions, markers and uploads, plans (`zeros3 lifecycle`, DF203)
+//   292827    Change feeds: committed changes of the namespace in order, cursors, snapshots, resync, mirror (`zeros3 changes`, DF224)
+//   294605    Lifecycle rules of generations: volumes, trees and record collections by age, holds named, plans with released bytes, bounded runs (`zeros3 lifecycle generations`, DF241)
+//   295633    Container images: a registry over generations of a file tree (`zeros3 oci`, DF198)
+//   300556    Composition into trees and volumes: ranges of any root by reference, directories (`zeros3 compose ... tree:|volume:`, DF199)
+//   301634    Derivations: trees made of immutable inputs by declared operators, reused across generations; branch bases kept (`zeros3 derive`, DF238)
+//   304189    File trees on a running server: batches, content by chunks, directory syncs, kept maps (`zeros3 tree -endpoint`, DF197)
+//   305717    Host systems other than Linux: calls by number, whences, times, names (macOS, FreeBSD; DF202)
+//   305966    Transactions that publish generations of trees and volumes: staging, one decision, recovery (DF204)
+//   307799    Views: leased read sessions over one cut of many roots, S3 names, reads across members (`zeros3 view`, DF205)
+//   310124    Stages: transitions prepared, checked, resumed, committed or discarded (`zeros3 stage`, DF206)
+//   312179    Disks kept at a generation, changes between any two, RBD streams, changed blocks over NBD (`zeros3 volume checkout`, DF209)
+//   313919    Patches: differences of contents as VCDIFF files, made from rows, applied to any root (`zeros3 patch`, DF210)
+//   316080    Tables: snapshots of immutable Parquet files in Iceberg's form, manifests, evolution, catalog (`zeros3 table`, DF212)
+//   324452    Arrays: Zarr hierarchies as generations of a file tree, codecs, shards, pyramids (`zeros3 array`, DF217)
+//   329188    Record collections: ordered keys and values in generations, ranges, conditional batches, diff, export (`zeros3 records`, DF236)
+//   332428    Host budgets: cores and memory lent to online exports by S3 activity and the scheduler, streamed patches (DF240)
+//   332671    Typed record collections: schemas with stable field IDs, canonical rows, projection, evolution (`zeros3 typed`, DF244)
+//   336435    Secondary indexes of record collections: generation-bound postings, delta runs, unique batches (`zeros3 records index`, DF245)
+//   339279    Record collections merged by key over a proven base, typed rows, collections and indexes as members of workspaces (`zeros3 records merge`, DF247)
+//   340427    Typed queries: expressions, orders, pages and exact aggregates over rows, records and indexes; typed batches, merges and indexes in transactions (`zeros3 records query`, DF247)
+//   343260    Vectors: dense and sparse fields of typed collections in packed blocks, exact distances, nearest rows, portable files (`zeros3 typed nearest`, DF248)
+//   346038    Vector indexes of record collections: a flat graph on codes bound to one generation, tail, twins, exact distances from the rows (DF249)
+//   349393    Nearest rows that a predicate selects: exact, or a walk through the predicate's part of a graph (`zeros3 records nearest`, DF250)
+//   350357    Vector collections: staged loads, life and measured recall of vector indexes, queries over rows and vectors, generations compared (`zeros3 vectors`, DF251)
+//   353099    Cells: vector indexes whose pages are read in few steps, for stores larger than memory or far away, reads asked for together (`zeros3 vectors index-build -kind cells`, DF252)
+//   354855    Compact vector indexes: cells of rows, codes of 1 to 8 bits with sure and likely bounds, exact distances from the rows (`zeros3 vectors index-build -kind quant`, DF253)
+//   357413    Vector indexes at scale: builds in parts that go on where they were cut, beside an index that answers; repair of links, packing (DF254)
+//   359330    Vectors in tiers: ways to an answer priced by where the content is, complete answers by codes, budgets of remote reads, vector snapshots (`zeros3 vectors`, DF255)
+//   361536    Relations: typed batches over record collections, tables and Parquet files, expressions, scans (`zeros3 relation`, DF256)
+//   366703    Relations joined, grouped, made distinct and ordered within a budget of memory, spilling (`zeros3 records relate`, DF257)
+//   372179    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
+//   376710    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
+//   383744    Property graphs: vertices and edges of their own identity, both directions, keys and labels under one root, loads, checks (`zeros3 graph`, DF260)
+//   389086    Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)
+//   393211    Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)
+//   397101    Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)
+//   403162    CLI dispatch, HTTP server/startup, and main
+//   423942    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -87343,6 +87347,8 @@ type syncDiscoveryResponse struct {
 	Records int `json:"records,omitempty"`
 	// TypedRecords (DF244) is the version of the operations on typed collections below zeros3RecordsPrefix + "typed/" (section 16zz6).
 	TypedRecords int `json:"typed_records,omitempty"`
+	// Graphs (DF260) is the version of the operations on property graphs below zeros3RecordsPrefix + "graph/" (section 16zz22).
+	Graphs int `json:"graphs,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
 	Images int `json:"images,omitempty"`
 	// Actions (DF221) is the version of messages zeros3ActionsPath speaks (section 16zf2).
@@ -88755,7 +88761,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Derive = deriveAPI
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
-	d.Records, d.TypedRecords = recAPIVersion, typedAPIVersion
+	d.Records, d.TypedRecords, d.Graphs = recAPIVersion, typedAPIVersion, gphAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views, d.GenLifecycle = 1, stageVersion, viewSelectVersion, 1
@@ -107093,6 +107099,7 @@ type archiveFile struct {
 
 	mu    sync.Mutex
 	cache []*archiveDecoded // newest last
+	held  int64             // bytes of these blocks, decoded
 	text  []*archiveText
 }
 
@@ -107110,7 +107117,10 @@ type archiveDecoded struct {
 	err   error
 }
 
+// Decoded blocks that are kept: some, and more while they are small together. Maps that changed in many places (graphs, section 16zz22) are read across all blocks of an archive.
 const archiveCacheBlocks = 12
+
+var archiveCacheBytes = int64(128 << 20)
 
 func (a *archiveFile) rec(i int) []byte    { return a.recs[i*archiveRecSize:][:archiveRecSize] }
 func (a *archiveFile) recLen(i int) uint32 { return binary.BigEndian.Uint32(a.rec(i)[32:]) }
@@ -107184,16 +107194,24 @@ func (a *archiveFile) record(i int) ([]byte, error) {
 		d = a.cache[k]
 		a.cache = append(slices.Delete(a.cache, k, k+1), d)
 	} else {
-		if d = (&archiveDecoded{block: b}); len(a.cache) >= archiveCacheBlocks {
+		d = &archiveDecoded{block: b}
+		for held := a.held + int64(a.blocks[b].raw); len(a.cache) >= archiveCacheBlocks && held > archiveCacheBytes; held = a.held + int64(a.blocks[b].raw) {
+			a.held -= int64(a.blocks[a.cache[0].block].raw)
 			a.cache = slices.Delete(a.cache, 0, 1)
 		}
+		a.held += int64(a.blocks[b].raw)
 		a.cache = append(a.cache, d)
 	}
 	a.mu.Unlock()
 	d.once.Do(func() { d.data, d.offs, d.err = a.decode(b) })
 	if d.err != nil {
 		a.mu.Lock()
-		a.cache = slices.DeleteFunc(a.cache, func(x *archiveDecoded) bool { return x == d }) // a later read tries again
+		a.cache = slices.DeleteFunc(a.cache, func(x *archiveDecoded) bool { // a later read tries again
+			if x == d {
+				a.held -= int64(a.blocks[b].raw)
+			}
+			return x == d
+		})
 		a.mu.Unlock()
 		return nil, d.err
 	}
@@ -148476,7 +148494,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature // so do volume, file tree and record roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -159730,7 +159748,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "dd8bbfe88bb775e09c3c10dbadb0bb6fa24e37a7456714a3f6486fd63f04fd69"
+const rgProducerSource = "6c2d64e82d8970c06191b72450de1a14e0dbd451c1e13d39824fc4e18230a97d"
 
 // END rgProducerSource
 
@@ -184591,7 +184609,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature {
 			return x
 		}
 	}
@@ -201726,6 +201744,7 @@ type volState struct {
 	idxKnown atomic.Pointer[idxKnown]
 	ann      annCache  // of vector indexes (section 16zz11)
 	pages    cellCache // pages of cells that were read (section 16zz14)
+	adj      adjCache  // pages of edges and names (section 16zz23)
 	mu       sync.Mutex
 	writers  map[string]*VolumeWriter
 	trees    map[string]*FileTree // open file tree writers (section 16za)
@@ -254345,7 +254364,9 @@ func (s *Store) captureApply(ctx context.Context, req *CaptureRequest, limit int
 		if m.Kind == "volume" {
 			r.Volume = m.ID
 		} else if m.Kind == "records" {
-			r.Records, r.From, r.Bring = m.ID, nil, x.bring
+			if r.Records = m.ID; x.bring != nil { // a graph is taken as it is
+				r.From, r.Bring = nil, x.bring
+			}
 		} else {
 			r.Tree, r.Merge = m.ID, x.mix
 		}
@@ -282960,12 +282981,18 @@ var ownerOps = map[string]bool{
 	"POST " + zeros3RecordsPrefix + "revert":   true, // DF246
 	"DELETE " + zeros3RecordsPrefix + "delete": true, "GET " + zeros3RecordsPrefix + "export": true, "POST " + zeros3RecordsPrefix + "import": true,
 	"POST " + zeros3RecordsPrefix + "merge": true, "POST " + zeros3RecordsPrefix + "query": true, "POST " + zeros3RecordsPrefix + "nearest": true, "POST " + zeros3RecordsPrefix + "sql": true, "POST " + zeros3RecordsPrefix + "relation": true, "POST " + zeros3RecordsPrefix + "relate": true, "POST " + zeros3RecordsPrefix + "plan": true, "POST " + zeros3RecordsPrefix + "analyze": true, // DF247, DF250, DF256-DF259
+	"POST " + zeros3RecordsPrefix + "traverse":  true,                                                                                                        // DF262
 	"GET " + zeros3RecordsPrefix + "index-list": true, "GET " + zeros3RecordsPrefix + "index-show": true, "GET " + zeros3RecordsPrefix + "index-query": true, // DF245
 	"GET " + zeros3RecordsPrefix + "index-verify": true, "POST " + zeros3RecordsPrefix + "index-create": true, "POST " + zeros3RecordsPrefix + "index-refresh": true,
 	"POST " + zeros3RecordsPrefix + "index-commit": true, "POST " + zeros3RecordsPrefix + "index-prune": true,
+	"GET " + zeros3RecordsPrefix + "adjacency/list": true, "GET " + zeros3RecordsPrefix + "adjacency/show": true, "GET " + zeros3RecordsPrefix + "adjacency/edges": true, // DF261
+	"GET " + zeros3RecordsPrefix + "adjacency/degree": true, "GET " + zeros3RecordsPrefix + "adjacency/verify": true, "POST " + zeros3RecordsPrefix + "adjacency/create": true,
+	"POST " + zeros3RecordsPrefix + "adjacency/refresh": true, "POST " + zeros3RecordsPrefix + "adjacency/prune": true,
 	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "POST " + zeros3RecordsPrefix + "typed/nearest": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
+	"POST " + zeros3RecordsPrefix + "graph/create": true, "POST " + zeros3RecordsPrefix + "graph/batch": true, "POST " + zeros3RecordsPrefix + "graph/load": true, "POST " + zeros3RecordsPrefix + "graph/import": true, "GET " + zeros3RecordsPrefix + "graph/show": true, "GET " + zeros3RecordsPrefix + "graph/get": true, "GET " + zeros3RecordsPrefix + "graph/scan": true, "GET " + zeros3RecordsPrefix + "graph/adjacent": true, "GET " + zeros3RecordsPrefix + "graph/diff": true, "GET " + zeros3RecordsPrefix + "graph/check": true, "GET " + zeros3RecordsPrefix + "graph/export": true, // graphs (16zz22, DF260)
+	"POST " + zeros3RecordsPrefix + "graph/fork": true, "POST " + zeros3RecordsPrefix + "graph/merge": true, "POST " + zeros3RecordsPrefix + "graph/build": true, "GET " + zeros3RecordsPrefix + "graph/roots": true, "GET " + zeros3RecordsPrefix + "graph/graphml": true, // 16zz25, DF263
 	"GET " + zeros3RecordsPrefix + "vectors/loads": true, "POST " + zeros3RecordsPrefix + "vectors/load": true, "POST " + zeros3RecordsPrefix + "vectors/part": true, // DF251
 	"POST " + zeros3RecordsPrefix + "vectors/commit": true, "POST " + zeros3RecordsPrefix + "vectors/drop": true, "POST " + zeros3RecordsPrefix + "vectors/query": true,
 	"POST " + zeros3RecordsPrefix + "vectors/keep": true, "GET " + zeros3RecordsPrefix + "vectors/snapshots": true, "GET " + zeros3RecordsPrefix + "vectors/places": true, "GET " + zeros3RecordsPrefix + "vectors/index-status": true, "GET " + zeros3RecordsPrefix + "vectors/index-check": true, "POST " + zeros3RecordsPrefix + "vectors/index-build": true,
@@ -283043,19 +283070,19 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	}
 	q, _ := url.ParseQuery(rawQuery)
 	switch op {
-	case "GET list", "POST create", "POST import", "POST typed/create":
+	case "GET list", "POST create", "POST import", "POST typed/create", "POST graph/create", "POST graph/import":
 		return nil
-	case "GET index-list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
+	case "GET index-list", "GET adjacency/list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
 			return nil
 		}
-	case "GET diff", "GET typed/diff":
+	case "GET diff", "GET typed/diff", "GET graph/diff":
 		if to := q.Get("to_id"); to != "" {
 			if err := s.ownHas(o, "records", to, errNoSuchRecords); err != nil {
 				return err
 			}
 		}
-	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation", "POST relate", "POST plan", "POST analyze": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
+	case "POST query", "POST nearest", "POST typed/nearest", "POST vectors/query", "POST sql", "POST relation", "POST relate", "POST plan", "POST analyze", "POST traverse", "POST graph/build": // all of it is in the body: recordsOp checks it, as what a merge reads besides its own collection
 		return nil
 	}
 	return s.ownHas(o, "records", q.Get("id"), errNoSuchRecords)
@@ -306133,6 +306160,7 @@ type TransactionRoot struct {
 	last func(made []TransactionRooted) ([]FileTreeOp, error)
 	// Of a record collection, instead of from and batch: typed rows, or a merge; and its indexes that go on with it (section 16zz9).
 	Typed   *TypedBatch          `json:"typed,omitempty"`
+	Graph   *GraphBatch          `json:"graph,omitempty"` // or of a graph (section 16zz22)
 	Bring   *RecordsMergeRequest `json:"bring,omitempty"`
 	Indexes []string             `json:"indexes,omitempty"`
 	did     *recDid
@@ -306178,6 +306206,7 @@ type TransactionRooted struct {
 	// Typed and Merged say what typed and bring did.
 	Typed  *TypedBatchResult `json:"typed,omitempty"`
 	Merged *RecordsMerged    `json:"merged,omitempty"`
+	Graph  *GraphResult      `json:"graph,omitempty"`
 
 	root *bundleRoot
 }
@@ -306299,7 +306328,7 @@ func (q *TransactionRequest) checkRoots() error {
 			return bad("a table changes in a transaction, not here")
 		case k == recordKind && r.Expect == 0 && !r.Create && (r.From != nil || r.Commitment != ""):
 			return bad("from and commitment need the generation that is followed (expect)")
-		case k == recordKind && (r.Do != nil || r.Write != nil || r.Size != 0 || r.Merge != nil), k != recordKind && (r.Batch != nil || r.next != nil || r.lastBatch != nil || r.Typed != nil || r.Bring != nil || r.Indexes != nil):
+		case k == recordKind && (r.Do != nil || r.Write != nil || r.Size != 0 || r.Merge != nil), k != recordKind && (r.Batch != nil || r.next != nil || r.lastBatch != nil || r.Typed != nil || r.Graph != nil || r.Bring != nil || r.Indexes != nil):
 			return bad("a record collection has a batch, and nothing else has one")
 		case r.Create == (r.Expect != 0) && (k != recordKind || r.Create) || !rootCommitment(r.Commitment) || r.Commitment != "" && r.Create:
 			return bad("needs the generation it follows (expect), or create")
@@ -306622,7 +306651,11 @@ func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) er
 			return err
 		}
 		next = x.as(next)
-		next.Note = cmp.Or(note, x.Note)
+		if next.Note = cmp.Or(note, x.Note); x.graph() {
+			if next.Note, err = gphNoteFrom(nil, x, note); err != nil {
+				return err
+			}
+		}
 		next.OriginID, next.OriginGen, next.Origin = x.OriginID, x.OriginGen, x.Origin
 	} else if p.rsrc != nil {
 		if p.recs != nil && (p.recs.root.Schema == 0) != (p.rsrc.root.Schema == 0) {
@@ -306631,6 +306664,15 @@ func (p *rootPart) fillRecords(ctx context.Context, made []TransactionRooted) er
 		next = p.rsrc.root.as(next)
 		if idxDerived(p.rsrc.root.Note) && note == "" { // an index is one by its note (section 16zz7)
 			next.Note = p.rsrc.root.Note
+		}
+		if g := p.rsrc.root.graph(); p.recs != nil && g != p.recs.root.graph() {
+			return fmt.Errorf("%w: %s and %s: a collection is a graph from its first generation or never", errGraphRecords, p.id, p.src.id)
+		} else if g { // its counts are the source's, and no ID that this line of the graph used is new again
+			if next.Note, err = gphNoteFrom(head, p.rsrc.root, note); err != nil {
+				return err
+			}
+		} else if gphIs(note) {
+			return fmt.Errorf("%w: a note does not begin with %q", errRecords, gphNote)
 		}
 		if p.src.id != p.id { // not an older state of its own
 			next.OriginID, next.OriginGen, next.Origin = p.src.id, p.src.gen, p.src.commit
@@ -307278,6 +307320,9 @@ func (x *rootTxn) results() (out []TransactionRooted) {
 				}
 				if r.Merged = did.merged; r.Merged != nil {
 					r.Merged.Root = p.next.rec
+				}
+				if r.Graph = did.graph; r.Graph != nil {
+					r.Graph.Root = p.next.rec
 				}
 			}
 		}
@@ -329587,6 +329632,11 @@ func (s *Store) RecordsRootAt(id string, gen uint64) (*RecordsRoot, error) {
 
 // recFeatures records what a root needs of its reader, before anything publishes it: recPublish, and transactions (section 16zx).
 func (s *Store) recFeatures(r *RecordsRoot) error {
+	if r.graph() {
+		if err := s.ensureFeature(gphFeature); err != nil {
+			return err
+		}
+	}
 	if r.Schema > 0 {
 		if err := s.ensureFeature(recTypedFeature); err != nil {
 			return err
@@ -329648,8 +329698,8 @@ func (s *Store) RecordsCreate(note string) (*RecordsRoot, error) {
 
 // recordsCreateAs is RecordsCreate of an ID that the caller made (an owner's row is there first, DF239).
 func (s *Store) recordsCreateAs(id, note string) (*RecordsRoot, error) {
-	if len(note) > recMaxNote {
-		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
+	if len(note) > recMaxNote || gphIs(note) {
+		return nil, fmt.Errorf("%w: a note has at most %d bytes, and does not begin with %q", errRecords, recMaxNote, gphNote)
 	}
 	defer s.beginOp()()
 	r := &RecordsRoot{ID: id, Gen: 1, Created: time.Now().UTC(), Note: note}
@@ -329675,6 +329725,13 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	src := rd.root
 	if idxDerived(src.Note) && note == "" {
 		note = src.Note // a fork of an index is an index of the same source (section 16zz7)
+	}
+	if src.graph() {
+		if note, err = gphNoteFrom(nil, src, note); err != nil {
+			return nil, err
+		}
+	} else if gphIs(note) {
+		return nil, fmt.Errorf("%w: a note does not begin with %q", errRecords, gphNote)
 	}
 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
 		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree,
@@ -330185,8 +330242,8 @@ func (b *RecordBatch) check() error {
 	if len(b.Ops) == 0 || len(b.Ops) > recBatchOps {
 		return fmt.Errorf("%w: a batch has 1 to %d operations", errRecords, recBatchOps)
 	}
-	if len(b.Note) > recMaxNote || !b.index && idxDerived(b.Note) {
-		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q or %q", errRecords, recMaxNote, idxNote, annNote)
+	if len(b.Note) > recMaxNote || !b.index && (idxDerived(b.Note) || gphIs(b.Note)) {
+		return fmt.Errorf("%w: a note has at most %d bytes and does not begin with %q, %q or %q", errRecords, recMaxNote, idxNote, annNote, gphNote)
 	}
 	var total int64
 	seen := make(map[string]struct{}, len(b.Ops))
@@ -330291,6 +330348,9 @@ func (r *RecordsRoot) plain(index bool) error {
 	}
 	if idxDerived(r.Note) && !index {
 		return fmt.Errorf("%w: %s", errIndexRecords, r.ID)
+	}
+	if r.graph() && !index {
+		return fmt.Errorf("%w: %s", errGraphRecords, r.ID)
 	}
 	return nil
 }
@@ -331561,7 +331621,7 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		}
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		kind, none := "tree", errNoSuchFileTree
-		if x.From.Kind == "records" {
+		if x.From.Kind == "records" || x.From.Kind == "graph" {
 			kind, none = "records", errNoSuchRecords
 		}
 		if err := s.ownHas(o, kind, x.From.ID, none); err != nil {
@@ -331706,8 +331766,18 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
 		return s.indexOp(ctx, o, op, rawQuery, body)
 	}
+	if strings.Contains(op, " adjacency/") { // section 16zz23
+		o, _ := ctx.Value(ownScopeKey{}).(*owner)
+		return s.adjOp(ctx, o, op, rawQuery, body)
+	}
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
+	}
+	if strings.Contains(op, " graph/") { // section 16zz22
+		if v, ok, err := s.graphLifeOp(ctx, op, rawQuery, body); ok { // section 16zz25
+			return v, err
+		}
+		return s.graphOp(ctx, op, rawQuery, body)
 	}
 	if strings.Contains(op, " vectors/") { // section 16zz13
 		o, _ := ctx.Value(ownScopeKey{}).(*owner)
@@ -331727,6 +331797,11 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errSQLValue, http.StatusUnprocessableEntity, "NoValue"},
 		{errSQLCut, http.StatusConflict, "CutChanged"},
 		{errSQL, http.StatusBadRequest, "InvalidQuery"},
+		{errTraverseVertex, http.StatusNotFound, "NoSuchVertex"}, // section 16zz24
+		{errTraverseGraph, http.StatusUnprocessableEntity, "GraphNotWhole"},
+		{errTraverseWeight, http.StatusUnprocessableEntity, "InvalidWeight"},
+		{errTraverseBudget, http.StatusBadRequest, "BudgetExhausted"},
+		{errTraverse, http.StatusBadRequest, "InvalidArgument"},
 		{errRecordsBase, http.StatusConflict, "NoMergeBase"},
 		{errRecordsMerge, http.StatusConflict, "RecordsMergeConflict"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
@@ -331748,10 +331823,20 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errBagOverflow, http.StatusUnprocessableEntity, "SumOverflow"},
 		{errRecordsCheck, http.StatusPreconditionFailed, "RecordsConditionFailed"},
 		{errRecordsTyped, http.StatusConflict, "RecordsTyped"},
+		{errGraphOffers, http.StatusNotImplemented, "NotOffered"},
+		{errGraph, http.StatusBadRequest, "InvalidArgument"},
+		{errNoGraph, http.StatusBadRequest, "NotAGraph"},
+		{errGraphRecords, http.StatusConflict, "RecordsAreGraph"},
 		{errRecords, http.StatusBadRequest, "InvalidArgument"},
 		{errNoSuchRecords, http.StatusNotFound, "NoSuchRecords"},
 		{errNoSuchRecord, http.StatusNotFound, "NoSuchKey"},
 		{errIndexStale, http.StatusConflict, "IndexStale"},
+		{errAdjStale, http.StatusConflict, "IndexStale"}, // section 16zz23
+		{errAdjValue, http.StatusUnprocessableEntity, "IndexValueType"},
+		{errAdjToken, http.StatusBadRequest, "InvalidToken"},
+		{errNoAdj, http.StatusBadRequest, "NotAnIndex"},
+		{errAdjCorrupt, http.StatusInternalServerError, "DamagedIndex"},
+		{errAdj, http.StatusBadRequest, "InvalidArgument"},
 		{errAnnStale, http.StatusConflict, "IndexStale"},
 		{errNoAnn, http.StatusBadRequest, "NotAnIndex"},
 		{errAnnVector, http.StatusUnprocessableEntity, "IndexValueType"},
@@ -331809,6 +331894,14 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 		srv.store.RecordsExport(w, id, base, gen) // a failure mid-way leaves the file without its end, which an import refuses
 		return
 	}
+	if op == "GET graph/graphml" {
+		srv.store.serveGraphML(w, r, rawQuery)
+		return
+	}
+	if op == "GET graph/export" {
+		srv.store.serveGraphExport(w, rawQuery)
+		return
+	}
 	if op == "GET typed/field" {
 		b, size, sum, err := srv.store.typedPart(rawQuery)
 		if err != nil {
@@ -331831,6 +331924,10 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 	}
 	if op == "POST relate" {
 		srv.handleBag(w, r, body)
+		return
+	}
+	if op == "POST traverse" { // section 16zz24
+		srv.handleTraverse(w, r, body)
 		return
 	}
 	reply, err := srv.store.recordsOp(r.Context(), op, rawQuery, body)
@@ -331882,6 +331979,7 @@ const recordsUsage = `usage: zeros3 records COMMAND [-store DIR | -endpoint URL]
   export ID -out FILE [-base N] [-gen N]   the generations after N up to -gen as one file
   import FILE [-as-new]             a file that export wrote
   index COMMAND                     secondary indexes by values of the records (records index: its commands)
+  adjacency COMMAND                 indexes of records that are edges of a graph, by their ends (records adjacency: its commands)
 Flags may come anywhere; after -- everything is an argument (a key or value that begins with "-").`
 
 func recordsFail(err error) {
@@ -331902,6 +332000,10 @@ func runRecords(args []string) {
 	cmd := args[0]
 	if cmd == "index" {
 		runIndex(args[1:])
+		return
+	}
+	if cmd == "adjacency" { // section 16zz23
+		runAdjacency(args[1:])
 		return
 	}
 	need := map[string]int{"list": 0, "create": 0, "show": 1, "revert": 1, "put": 2, "delete": 2, "batch": 2, "get": 2, "scan": 1, "diff": 1, "fork": 1, "merge": 2, "query": 2, "nearest": 2, "relate": 1, "plan": 1, "analyze": 1,
@@ -335587,6 +335689,13 @@ func (s *Store) recAdmit(r *RecordsRoot) error {
 	}
 	if base != nil && (base.Schema == 0) != (r.Schema == 0) {
 		return fmt.Errorf("%w: %s: a collection is typed from its first generation or never", errRecordsRoot, volKey(r.ID, r.Gen))
+	}
+	if base != nil && base.graph() != r.graph() {
+		return fmt.Errorf("%w: %s: a collection is a graph from its first generation or never", errRecordsRoot, volKey(r.ID, r.Gen))
+	}
+	if r.graph() {
+		_, err = s.graphAdmit(r, base)
+		return err
 	}
 	if r.Schema == 0 {
 		return nil
@@ -342327,6 +342436,7 @@ type idxKnown struct {
 	of map[string][]string // and back
 	// ann is of for vector indexes (section 16zz11); in has both.
 	ann map[string][]string
+	adj map[string][]string // of those of edges (section 16zz23)
 }
 
 // indexesOf lists the collections whose heads say that they are indexes of a source.
@@ -342351,7 +342461,7 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 	if k := s.vols.idxKnown.Load(); k != nil && k.at == s.vols.idxSeq.Load() {
 		return k, nil
 	}
-	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}, ann: map[string][]string{}}
+	k := &idxKnown{at: s.vols.idxSeq.Load(), in: map[string]string{}, of: map[string][]string{}, ann: map[string][]string{}, adj: map[string][]string{}}
 	ids, err := s.Records()
 	if err != nil {
 		return nil, err
@@ -342367,6 +342477,9 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 		if b, _, ok := idxNoteParse(r.Note); ok {
 			k.in[id] = b.Source
 			k.of[b.Source] = append(k.of[b.Source], id)
+		} else if b, _, ok := adjNoteParse(r.Note); ok {
+			k.in[id] = b.Source
+			k.adj[b.Source] = append(k.adj[b.Source], id)
 		} else if _, _, ok := vectorNoteParse(r.Note); ok { // its note may name a stage or a fork that it was brought to: whose index it is says its definition
 			source, err := s.annSource(r)
 			if err != nil {
@@ -342385,6 +342498,9 @@ func (s *Store) idxKnow() (*idxKnown, error) {
 // idxNamed is told of every generation of a collection that got its name.
 func (s *Store) idxNamed(r *RecordsRoot) {
 	b, _, is := idxNoteParse(r.Note)
+	if !is {
+		b, _, is = adjNoteParse(r.Note)
+	}
 	k := s.vols.idxKnown.Load()
 	if _, _, ann := vectorNoteParse(r.Note); ann {
 		if k == nil || k.in[r.ID] == "" {
@@ -342692,6 +342808,9 @@ func (s *Store) idxTypedDef(d *IndexDef, gen uint64) error {
 	if err != nil {
 		return err
 	}
+	if r.graph() {
+		return s.idxGraphDef(d, r.Gen)
+	}
 	if r.Schema == 0 {
 		if d.Format == "typed" {
 			return fmt.Errorf("%w: the source has no schema", errIndex)
@@ -342751,23 +342870,25 @@ var errRecordsTxn = fmt.Errorf("%w: transaction", errRecords)
 
 // compose makes the next functions of what this section adds to roots, and the roots of indexes that are named.
 func (q *TransactionRequest) compose(s *Store) error {
-	if !slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool { return r.Typed != nil || r.Bring != nil || len(r.Indexes) > 0 }) {
+	if !slices.ContainsFunc(q.Roots, func(r TransactionRoot) bool {
+		return r.Typed != nil || r.Graph != nil || r.Bring != nil || len(r.Indexes) > 0
+	}) {
 		return nil
 	}
 	roots := slices.Clone(q.Roots)
 	for i := range q.Roots {
 		r := roots[i]
-		if r.Typed == nil && r.Bring == nil && len(r.Indexes) == 0 {
+		if r.Typed == nil && r.Graph == nil && r.Bring == nil && len(r.Indexes) == 0 {
 			continue
 		}
 		bad := func(format string, a ...any) error {
 			return fmt.Errorf("%w: root %d: "+format, append([]any{errRecordsTxn, i}, a...)...)
 		}
 		if r.Records == "" || r.Create || r.next != nil {
-			return bad("typed, bring and indexes belong to a record collection that is there")
+			return bad("typed, graph, bring and indexes belong to a record collection that is there")
 		}
-		if b2i(r.Typed != nil)+b2i(r.Bring != nil)+b2i(r.From != nil || r.Batch != nil) > 1 {
-			return bad("one of typed, bring, and from with batch")
+		if b2i(r.Typed != nil)+b2i(r.Graph != nil)+b2i(r.Bring != nil)+b2i(r.From != nil || r.Batch != nil) > 1 {
+			return bad("one of typed, graph, bring, and from with batch")
 		}
 		did := &recDid{}
 		roots[i].did = did
@@ -342777,6 +342898,11 @@ func (q *TransactionRequest) compose(s *Store) error {
 				return fmt.Errorf("root %d: %w", i, err)
 			}
 			roots[i].next = typedNext(s, r.Typed, did)
+		case r.Graph != nil:
+			if r.Graph.Expect != 0 || r.Graph.Note != "" {
+				return bad("expect and note of a graph's batch are the root's")
+			}
+			roots[i].next = graphNext(s, r.Graph, did)
 		case r.Bring != nil:
 			if err := r.Bring.check(); err != nil {
 				return fmt.Errorf("root %d: %w", i, err)
@@ -342801,6 +342927,7 @@ func (q *TransactionRequest) compose(s *Store) error {
 type recDid struct {
 	typed  *TypedBatchResult
 	merged *RecordsMerged
+	graph  *GraphResult
 }
 
 type rootNext = func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error)
@@ -342875,6 +343002,9 @@ func (s *Store) recMergeOf(ours *RecordsReader, q *RecordsMergeRequest) (p *recM
 	if idxDerived(ours.root.Note) {
 		return nil, done, fmt.Errorf("%w: %s", errIndexRecords, ours.root.ID)
 	}
+	if ours.root.graph() {
+		return nil, done, fmt.Errorf("%w: graphs are not merged record by record: %s", errGraphRecords, ours.root.ID)
+	}
 	theirs, err := s.RecordsOpen(q.From.ID, q.From.Generation)
 	if err != nil {
 		return nil, done, fmt.Errorf("from %s: %w", q.From, err)
@@ -342904,6 +343034,13 @@ func indexNext(s *Store, at int, source string) rootNext {
 		}
 		if _, _, is := quantNoteParse(head.root.Note); is { // or one of section 16zz15
 			b, err := s.quantFollow(head, made[at].reader(s), source)
+			if err != nil {
+				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
+			}
+			return s.recPut(head.root, cmp.Or(b.over, head.root), b, sink)
+		}
+		if _, _, is := adjNoteParse(head.root.Note); is { // or one of edges (section 16zz23)
+			b, err := s.adjFollow(head, made[at].reader(s), source)
 			if err != nil {
 				return nil, fmt.Errorf("index %s: %w", head.root.ID, err)
 			}
@@ -343029,6 +343166,17 @@ func (x *captureSide) forkRecords(s *Store, i int, made map[string]int, r *Trans
 func (s *Store) mergeRecords(x *mergedMember, base, ours, theirs *captureSide, b, o, j int, take string, resolve []RecordsResolve, limit int) error {
 	if idxDerived(ours.records(o).Note) {
 		return nil // it follows its source
+	}
+	if ours.records(o).graph() { // no merge of records keeps what a graph promises (section 16zz22): one side's graph is taken whole
+		was, is, new := base.records(b).tree, ours.records(o).tree, theirs.records(j).tree
+		switch {
+		case new == was || new == is || take == "ours" && is != was:
+		case is == was || take == "theirs":
+			x.Status, x.from = "taken", &theirs.members[j]
+		default:
+			x.conflict(MergeConflict{Kind: "graph", Ours: "changed", Theirs: "changed"})
+		}
+		return nil
 	}
 	at := func(c *captureSide, i int) RecordsAt {
 		m := &c.members[i]
@@ -345998,7 +346146,7 @@ var (
 
 // idxDerived reports a note of a collection that is derived from another and changes by refresh only: an index of section 16zz7 or a vector index.
 func idxDerived(note string) bool {
-	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote)
+	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote)
 }
 
 // ---- definition ----------------------------------------------------------------
@@ -364831,11 +364979,11 @@ func (x *relRecords) json(fields []int, b *RelBatch, sel []int32) (int, error) {
 
 // RelFrom names what a relation is. A generation or commitment that is not given is that of the head, and the answer names it.
 type RelFrom struct {
-	Kind       string    `json:"kind"` // records, table or tree
+	Kind       string    `json:"kind"` // records, table, tree or graph
 	ID         string    `json:"id"`
 	Generation uint64    `json:"generation,omitempty"`
 	Commitment string    `json:"commitment,omitempty"`
-	Path       string    `json:"path,omitempty"`     // of a tree: a Parquet file, or a directory whose Parquet files are the rows
+	Path       string    `json:"path,omitempty"`     // of a tree: a Parquet file, or a directory whose Parquet files are the rows; of a graph: vertices or edges
 	Snapshot   int64     `json:"snapshot,omitempty"` // of a table; or
 	Ref        string    `json:"ref,omitempty"`
 	AsOf       string    `json:"as_of,omitempty"`
@@ -364884,6 +365032,7 @@ type Relation struct {
 	rd    *RecordsReader
 	query RecordsQuery
 	typed *TypedReader
+	graph *GraphReader // rd is its reader (section 16zz22)
 
 	tree  *FileTreeReader
 	table *selTable
@@ -364918,8 +365067,8 @@ func (s *Store) RelationOpen(from RelFrom) (t *Relation, err error) {
 	if !validSnapshotUUID(from.ID) || !rootCommitment(from.Commitment) {
 		return nil, relErr("from names a root by its ID")
 	}
-	if from.Kind != "tree" && from.Path != "" || from.Kind != "table" && (from.Snapshot != 0 || from.Ref != "" || from.AsOf != "") || from.Kind != "records" && from.Fields != nil {
-		return nil, relErr("from: path is of a tree, snapshot, ref and as_of are of a table, fields of records")
+	if from.Kind != "tree" && from.Kind != "graph" && from.Path != "" || from.Kind == "graph" && from.Path != "vertices" && from.Path != "edges" || from.Kind != "table" && (from.Snapshot != 0 || from.Ref != "" || from.AsOf != "") || from.Kind != "records" && from.Fields != nil {
+		return nil, relErr("from: path is of a tree, or vertices or edges of a graph; snapshot, ref and as_of are of a table, fields of records")
 	}
 	t = &Relation{s: s, from: from, why: map[string]string{}}
 	switch from.Kind {
@@ -364929,8 +365078,10 @@ func (s *Store) RelationOpen(from RelFrom) (t *Relation, err error) {
 		err = t.openTable()
 	case "tree":
 		err = t.openTree()
+	case "graph":
+		err = t.openGraph()
 	default:
-		err = relErr("from: kind is records, table or tree")
+		err = relErr("from: kind is records, table, tree or graph")
 	}
 	if err == nil && len(t.fields) > relMaxFields {
 		err = fmt.Errorf("%w: more than %d columns", errRelRead, relMaxFields)
@@ -365525,6 +365676,9 @@ func (x *relScan) finish() {
 func (x *relScan) open(q *relPart) (relSrc, error) {
 	t := x.p.t
 	x.st.Parts++
+	if t.graph != nil {
+		return &relGraph{relRecords{t: t, st: &x.st, ranges: slices.Clone(x.p.ranges), states: x.room, most: x.p.o.Bytes}, map[string]*gphSel{}}, nil
+	}
 	if t.rd != nil {
 		src, err := t.s.tqSourceOf(t.rd, &t.query)
 		return &relRecords{t: t, src: src, st: &x.st, ranges: slices.Clone(x.p.ranges), sels: map[string]*typedSel{}, states: x.room, most: x.p.o.Bytes}, err
@@ -365969,6 +366123,9 @@ func relPush(n *relNode, fields []RelField) *selNode {
 
 // keyRanges are the keys that conjuncts leave, in order.
 func (t *Relation) keyRanges(conj []*relNode) []tqRange {
+	if t.graph != nil {
+		return t.gphRanges(conj)
+	}
 	src, err := t.s.tqSourceOf(t.rd, &t.query)
 	if err != nil {
 		return nil
@@ -366366,7 +366523,7 @@ const relationUsage = `usage: zeros3 relation COMMAND [-store DIR | -endpoint UR
   scan ROOT [-columns A,B] [-where CONDITION] [-limit N]   rows as JSON lines, in the order of keys or files
   run FILE                          the rows that a request in FILE (-: standard input) asks for: {"from":{...},"select":[NAME | {"name":..,"expr":{...}}],
                                     "where":{"op":"lt","args":[{"field":"a"},{"value":5}]},"limit":N}
-ROOT is records:ID[@N], table:ID[@N] or tree:ID[@N]/PATH, where PATH is a Parquet file or a directory of them. N is a generation (0: the head).
+ROOT is records:ID[@N], table:ID[@N] or tree:ID[@N]/PATH, where PATH is a Parquet file or a directory of them, or graph:ID[@N]/vertices or /edges. N is a generation (0: the head).
 CONDITION is text as in view open -where: AND, OR, parentheses, comparisons with literals, IN, BETWEEN, IS [NOT] NULL.
 Flags: -ref, -snapshot, -as-of (of a table), -workers N, -batch N, -facts make|statistics|none, -stats (to standard error).`
 
@@ -366388,8 +366545,8 @@ func relRoot(x string) (f RelFrom, err error) {
 			return f, relErr("%q names no generation", x)
 		}
 	}
-	if !slices.Contains([]string{"records", "table", "tree"}, kind) || !validSnapshotUUID(id) || kind != "tree" && at != "" {
-		return f, relErr("%q is not records:ID, table:ID or tree:ID/PATH", x)
+	if !slices.Contains([]string{"records", "table", "tree", "graph"}, kind) || !validSnapshotUUID(id) || kind != "tree" && kind != "graph" && at != "" {
+		return f, relErr("%q is not records:ID, table:ID, tree:ID/PATH, graph:ID/vertices or graph:ID/edges", x)
 	}
 	return f, nil
 }
@@ -377904,6 +378061,7 @@ type sqlRel struct {
 	hop    *gtHop
 	steps  *gtSteps
 	ask    bool // scan: of a few keys, which are its first condition
+	sure   bool // join, semi: nearly all rows have a match; inner: every row has exactly one
 }
 
 // sqlField is a column that a source has.
@@ -380456,6 +380614,9 @@ func (p *sqlPlanner) pruned(r *sqlRel, need map[int]bool) *sqlRel {
 	if r.op == "hop" || r.op == "steps" {
 		return p.pruneGraph(r, need)
 	}
+	if x := p.unmet(r, need); x != nil {
+		return p.pruned(x, need)
+	}
 	below := map[int]bool{}
 	use := func(l ...*sqlExpr) {
 		for _, e := range l {
@@ -380619,7 +380780,9 @@ func sqlRows(r *sqlRel) (rows, whole float64) {
 		b, _ := sqlRows(r.in[1])
 		switch rows, whole = max(rows, b), max(whole, b); r.kind {
 		case "semi", "anti", "antinull":
-			rows, whole = sqlRows(r.in[0])
+			if rows, whole = sqlRows(r.in[0]); r.sure {
+				break
+			}
 			rows *= 0.3
 			if r.kind != "semi" {
 				rows *= 2
@@ -380745,6 +380908,9 @@ func (s *Store) sqlOrder(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel {
 					}
 					x.Key = append(x.Key, f)
 				}
+				if t.graph != nil && len(x.Key) == 0 { // edges
+					x.Key = []int{slices.IndexFunc(t.fields, func(f RelField) bool { return f.Name == gphFieldID })}
+				}
 			}
 		} else {
 			for k, id := range r.out {
@@ -380823,9 +380989,12 @@ func (s *Store) sqlOrder(p *sqlPlanner, l []*sqlRel, conj []*sqlExpr) *sqlRel {
 
 // sqlSample takes a sample of a collection for the columns that link it to others, and tries the conditions of its scan on it. nil: there is none.
 func (s *Store) sqlSample(p *sqlPlanner, r *sqlRel, t *Relation, conj []*sqlExpr) *PlanSample {
-	src, err := s.tqSourceOf(t.rd, &t.query)
-	if err != nil {
-		return nil
+	var src tqSource = &gtRows{t}
+	if t.graph == nil {
+		var err error
+		if src, err = s.tqSourceOf(t.rd, &t.query); err != nil {
+			return nil
+		}
 	}
 	places := map[int]int{}
 	for k, id := range r.out {
@@ -381033,6 +381202,7 @@ type SQLFrom struct {
 	AsOf       string    `json:"as_of,omitempty"`  // RFC 3339
 	Fields     []tqField `json:"fields,omitempty"` // of a collection without a schema (section 16zz9)
 	Graph      *SQLGraph `json:"graph,omitempty"`  // none of these: a graph over other names (section 16zz25)
+	Part       string    `json:"part,omitempty"`   // of a graph (section 16zz22), where it is asked as a table: vertices or edges
 }
 
 // SQLRequest is a query with what its names mean.
@@ -381263,7 +381433,7 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 			fail("there is no source %q: the request says what names mean", f.name.text)
 			return
 		}
-		if (f.op == "graph") != (x.Graph != nil) {
+		if f.op == "graph" && x.Graph == nil && (x.Records == "" || x.Part != "") || f.op != "graph" && x.Graph != nil {
 			fail("%q is %s", f.name.text, map[bool]string{true: "no graph", false: "a graph: GRAPH_TABLE (.. MATCH ..) asks it"}[f.op == "graph"])
 			return
 		}
@@ -381318,13 +381488,16 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 				x.AsOf = time.UnixMicro(us).UTC().Format(time.RFC3339Nano)
 			}
 		}
+		if f.op == "graph" {
+			name += " "
+		}
 		for _, r := range refs {
 			if r.key == name {
 				r.uses = append(r.uses, f)
 				return
 			}
 		}
-		refs = append(refs, &ref{name, name, x, []*sqlFrom{f}})
+		refs = append(refs, &ref{name, strings.TrimSuffix(name, " "), x, []*sqlFrom{f}})
 	}
 	sqlRefs(q, resolve)
 	if err != nil {
@@ -381366,7 +381539,19 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 	fireTestHook(hookSQLCut)
 	sum := sha256.New()
 	for _, r := range refs {
-		src, y, done, err := s.sqlOpen(&r.SQLFrom, r.name, heads)
+		var src *sqlSource
+		var y SQLSource
+		var done func()
+		if r.uses[0].op == "graph" {
+			var g *gtGraph
+			if g, y, done, err = s.gtNativeOpen(ctx, &r.SQLFrom, r.name, heads); err == nil {
+				for _, f := range r.uses {
+					h.graph[f] = g
+				}
+			}
+		} else {
+			src, y, done, err = s.sqlOpen(&r.SQLFrom, r.name, heads)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("source %q: %w", r.name, err)
 		}
@@ -381399,6 +381584,9 @@ func (s *Store) sqlHold(ctx context.Context, req *SQLRequest, text string, q *sq
 
 func (s *Store) sqlOpen(x *SQLFrom, name string, heads map[string]*bundleRoot) (src *sqlSource, y SQLSource, done func(), err error) {
 	from := RelFrom{Kind: "records", ID: x.Records, Generation: x.Generation, Commitment: x.Commitment, Fields: x.Fields}
+	if x.Part != "" {
+		from = RelFrom{Kind: "graph", ID: x.Records, Path: x.Part, Generation: x.Generation, Commitment: x.Commitment}
+	}
 	if x.Table != "" {
 		from = RelFrom{Kind: "table", ID: x.Table, Generation: x.Generation, Commitment: x.Commitment, Snapshot: x.Snapshot, Ref: x.Ref, AsOf: x.AsOf}
 	}
@@ -381420,6 +381608,8 @@ func (s *Store) sqlOpen(x *SQLFrom, name string, heads map[string]*bundleRoot) (
 		if t.typed != nil {
 			z := &t.typed.schema.Fields[i]
 			g.null = z.Nullable || z.Optional
+		} else if t.graph != nil {
+			g.null = !slices.Contains([]string{gphFieldID, "_labels", "_type", "_from", "_to"}, f.Name)
 		} else if t.ice != nil {
 			if z := t.ice.byPath(f.Name); z != nil {
 				g.null = !z.required || strings.Contains(f.Name, ".")
@@ -382291,7 +382481,7 @@ func (x *sqlExec) scan(r *sqlRel) (*sqlFlow, error) {
 	if _, err := x.nodes(r.conj, at); err != nil {
 		return nil, err
 	}
-	if !r.ask || t.fields[at[r.conj[0].kids[0].col]].Key != 1 {
+	if t.graph == nil && (!r.ask || t.fields[at[r.conj[0].kids[0].col]].Key != 1) {
 		if f, err := x.byIndex(r, t, at); f != nil || err != nil {
 			return f, err
 		}
@@ -383204,6 +383394,8 @@ const sqlUsage = `usage: zeros3 sql [-store DIR | -endpoint URL] [flags] QUERY |
   -from NAME=ID[@GENERATION][#SNAPSHOT|:REF]   what a name of the query is: a record collection or an Iceberg table; may be repeated. A quoted UUID
                      in the query is a source without it. Without a generation all sources are read as they are at one instant
   -fields NAME=FILE  the fields of a collection without a schema: JSON, [{"name":"a","type":"int64"},...]
+  -graph FILE        a graph over other names of the query: {"name":"g","graph":{"vertices":[{"from":"a","label":"A"}],"edges":[{"from":"e","label":"E",
+                     "source":{"vertices":"A","fields":["src"]},"target":{"vertices":"A","fields":["dst"]}}]}}. A graph of zeros3 graph is named by -from
   -capture SERIES[@N]   the members of a capture are sources, by their names
   -cut DIGEST        refuse other sources than those of an earlier answer
   -param VALUE       $1, $2, ...: a JSON number, text, true, false or null
@@ -383216,7 +383408,8 @@ const sqlUsage = `usage: zeros3 sql [-store DIR | -endpoint URL] [flags] QUERY |
   -mode replace|put|insert   -expect N   -index ID   of one that is there
   -current           keep it only if no source has changed since
 A query is SELECT [DISTINCT] .. FROM .. [[LEFT|RIGHT] JOIN .. ON|USING] WHERE .. GROUP BY .. HAVING .. [UNION [ALL] ..] ORDER BY .. LIMIT .. OFFSET ..,
-WITH, subqueries, and NAME FOR SYSTEM_VERSION AS OF N. What it does not know it refuses and names.`
+WITH, subqueries, and NAME FOR SYSTEM_VERSION AS OF N; and FROM GRAPH_TABLE (g MATCH [p = [ANY SHORTEST|ALL SHORTEST|TRAIL|ACYCLIC|SIMPLE]] (a IS L WHERE ..)-[e IS T]->{1,3}(b), ..
+WHERE .. [ONE ROW PER STEP (x, e, y)] COLUMNS (a.name, path_length(p) AS n, ..)). What it does not know it refuses and names.`
 
 func sqlParseFrom(x string, kind func(id string) (string, error)) (name string, f SQLFrom, err error) {
 	name, rest, ok := strings.Cut(x, "=")
@@ -383266,9 +383459,10 @@ func sqlCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) (err e
 	f.Usage = func() { fmt.Fprintln(f.Output(), sqlUsage) }
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
 	online := snapshotExportFlags(f)
-	var from, fields, params, indexes idxList
+	var from, fields, params, indexes, graphs idxList
 	f.Var(&from, "from", "NAME=ID[@GENERATION][#SNAPSHOT|:REF]")
 	f.Var(&fields, "fields", "NAME=FILE")
+	f.Var(&graphs, "graph", "FILE")
 	f.Var(&params, "param", "a JSON value")
 	f.Var(&indexes, "index", "with -into ID: an index that goes on with the collection")
 	file, capture, cut, format := f.String("file", "", "the query is in this file (-: standard input)"), f.String("capture", "", "SERIES[@N]"), f.String("cut", "", "refuse any other"), f.String("format", "json", "json, csv or arrays")
@@ -383407,6 +383601,20 @@ func sqlCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) (err e
 			}
 			req.From[name] = f
 		}
+		for _, x := range graphs {
+			b, err := os.ReadFile(x)
+			if err != nil {
+				return nil, err
+			}
+			var d struct {
+				Name  string    `json:"name"`
+				Graph *SQLGraph `json:"graph"`
+			}
+			if err := exactJSON(b, &d); err != nil {
+				return nil, err
+			}
+			req.From[d.Name] = SQLFrom{Graph: d.Graph}
+		}
 		for _, x := range fields {
 			name, file, _ := strings.Cut(x, "=")
 			y, ok := req.From[name]
@@ -383530,6 +383738,19424 @@ func sqlRemote(ctx context.Context, cfg syncClientConfig, req *SQLRequest, head 
 			}
 		}
 	}
+}
+
+// =============================================================================
+// 16zz22. Property graphs: vertices and edges of their own identity under one root (`zeros3 graph`, DF260)
+//
+// A graph is a record collection (section 16zz4) whose records are a schema, vertices, edges and what finds them. One map below one root holds
+// all of it, so the rename that commits a batch commits vertices, edges and both directions of every edge, or nothing, and whatever keeps, moves,
+// checks and deletes generations of collections (forks, archives, captures, retention, gc, transactions) does so with graphs. The root's note says that it is a graph;
+// batches of section 16zz4 on it are refused, since they would not keep what is promised here.
+//
+// Model. A vertex has an ID, any number of labels, and properties; an edge has an ID, one type, a first and a second end (from, to) for good, and properties.
+// Two edges may have the same ends and type, and an edge may begin where it ends; a type can forbid either (unique, no_loops), say that its edges have no direction (undirected:
+// the ends stay in the order they were given in, and the edge is met from both), and name labels that its ends must have one of (from, to). Labels and types can require properties. A property has a
+// type of section 16zz6 (not a vector) and is missing, null if that is allowed, or a value: three different things. Labels, types and properties are named in the schema and go by number in what is stored.
+//
+// Identity. An ID is a number below 2^64-1 that the graph gives out (the least above all it ever had) or the caller chooses; it says nothing of labels, ends or values, and no change of them changes it. An ID that was
+// passed is not given to another element: an insert that names one is refused unless it says that it is the same element again. Vertices and edges may have a key as well, a text that is unique among them
+// and may change; it finds an element and is not its identity.
+//
+// Ends exist. No generation has an edge whose end is not there. Deleting a vertex that has edges is refused (restrict) or takes them with it (cascade), as the operation says.
+//
+// Map. By the first byte of a key; n is an ID or number as a tuple of section 16zz6 has unsigned integers (one byte 20+length, then big-endian without leading zeros), so keys order as numbers:
+//
+//	00 01 | u32    schema of vertex properties, number 1, 2, ..       00 02 | u32    of edge properties       00 03    labels and edge types (JSON)
+//	10 n(vertex)                                        its labels, key and properties
+//	20 u32 property | key of the vertex or edge         the bytes of a large text or binary
+//	30 n(from) n(type) n(to) n(edge)                    the edge: its key and properties
+//	40 n(to) n(type) n(from) n(edge)                    nothing: that the edge comes in
+//	50 n(edge)                                          n(from) n(type) n(to): where the edge is
+//	60 key     61 key                                   n(vertex), n(edge)
+//	70 n(label) n(vertex)                               nothing: that the vertex has the label
+//
+//	vertex: uvarint count of labels | their numbers, ascending, uvarints | key | row         edge: key | row
+//	key: uvarint 0, or 1 + its bytes, and these        row: as of a typed collection, by the schema of its side, whose only key field is _id
+//
+// So the edges of a vertex are neighbours, by type and then other end, and that is the canonical order of edges. There is nothing that says how the graph came to be: the digest of the map (contents)
+// is a function of schema, vertices and edges, in any store, whatever the order and sizes of batches (and of the schema that each row was written by, as in section 16zz6).
+//
+// Note. "zeros3.graph/1 " and, in decimal, the next vertex ID, the next edge ID, the vertices and the edges; then, after a line feed, the user's note. It is a part of the commitment, not of the contents.
+//
+// Batch. Operations take effect in order, each on what those before it left, and see no state in which a promise is broken. All of them become one generation or, if one fails, none.
+// A load is many inserts in any order, checked as a whole: rows go through a sort with a budget of memory, and the same graph has the same contents by either way.
+//
+// Trust. A writer stores only what it checked. A root from elsewhere (imports, archives) is checked before it gets a name, whole or against its parent: rows, both directions, places, keys, labels, ends, rules (graphAdmit).
+//
+// Derived from a graph, and not here: adjacency in another form (DF261), traversals (DF262). GraphReader.Edges, Adjacent and Store.GraphDiff are what they read; RelationOpen has vertices and edges as relations, and indexes of section
+// 16zz7 can be made of properties and go on with the graph in one decision.
+// =============================================================================
+
+const (
+	gphNote       = "zeros3.graph/1 "
+	gphFeature    = "recordsgraph"
+	gphAPIVersion = 1
+
+	gphPartDef    = "\x00"
+	gphDefVertex  = "\x00\x01"
+	gphDefEdge    = "\x00\x02"
+	gphDefNames   = "\x00\x03"
+	gphPartVertex = "\x10"
+	gphPartLarge  = typedPartLarge
+	gphPartEdge   = "\x30"
+	gphPartIn     = "\x40"
+	gphPartPlace  = "\x50"
+	gphPartName   = "\x60" // of vertices; "\x61" of edges
+	gphPartLabel  = "\x70"
+	gphPartPair   = "\x7f" // of a load: pairs of ends to compare, never stored
+
+	gphMaxKey    = 1 << 10
+	gphMaxLabels = 4096 // and types
+	gphMaxOf     = 256  // labels of one vertex
+	gphMaxNote   = recMaxNote - 104
+	gphNoID      = math.MaxUint64
+	gphLineMax   = 256 << 20
+	gphPageBytes = 16 << 20 // of one answer
+
+	gphVertices, gphEdges = 0, 1
+	gphFieldID            = "_id"
+)
+
+// Variables for tests and the lab.
+var (
+	gphBatchOps    = 1 << 17
+	gphCascadeMax  = 1 << 20 // edges that one batch may take with vertices
+	gphLoadRows    = 1 << 17 // records that a load stores at a time
+	gphLoadBytes   = 32 << 20
+	gphLoadDefault = int64(256 << 20)
+)
+
+var (
+	errGraph        = errors.New("graph: invalid argument")
+	errNoGraph      = errors.New("graph: the collection is not a graph")
+	errGraphRecords = errors.New("records: the collection is a graph (zeros3 graph): it changes by batches of vertices and edges only")
+	errGraphOffers  = errors.New("graph: not offered")
+)
+
+func gphErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errGraph}, a...)...)
+}
+
+func gphBad(format string, a ...any) error {
+	return fmt.Errorf("%w: graph: "+format, append([]any{errRecordsNode}, a...)...)
+}
+
+// graph reports a generation of a graph.
+func (r *RecordsRoot) graph() bool { return r.Schema == 0 && gphIs(r.Note) }
+
+// gphIs reports the note of a graph.
+func gphIs(note string) bool { return strings.HasPrefix(note, gphNote) }
+
+// gphState is what the note says.
+type gphState struct {
+	next [2]uint64 // the least ID above all that were used, of vertices and of edges
+	n    [2]uint64
+	user string
+}
+
+func (st *gphState) note() string {
+	s := fmt.Sprintf("%s%d %d %d %d", gphNote, st.next[0], st.next[1], st.n[0], st.n[1])
+	if st.user != "" {
+		s += "\n" + st.user
+	}
+	return s
+}
+
+func gphParseNote(note string) (st gphState, err error) {
+	rest, ok := strings.CutPrefix(note, gphNote)
+	if !ok {
+		return st, errNoGraph
+	}
+	line, user, _ := strings.Cut(rest, "\n")
+	st.user = user
+	l := strings.Split(line, " ")
+	if len(l) != 4 {
+		return st, fmt.Errorf("%w: graph: note", errRecordsRoot)
+	}
+	for i, to := range []*uint64{&st.next[0], &st.next[1], &st.n[0], &st.n[1]} {
+		if *to, err = strconv.ParseUint(l[i], 10, 64); err != nil {
+			return st, fmt.Errorf("%w: graph: note", errRecordsRoot)
+		}
+	}
+	if st.note() != note {
+		return st, fmt.Errorf("%w: graph: note", errRecordsRoot)
+	}
+	return st, nil
+}
+
+func gphUserNote(user string) error {
+	if len(user) > gphMaxNote {
+		return gphErr("a note has at most %d bytes", gphMaxNote)
+	}
+	return nil
+}
+
+// gphNoteFrom is the note of a generation with the content of src: for a graph its own, with user as the user's part, unless that is empty. IDs that head, the
+// generation before it (nil: none), has used stay used.
+func gphNoteFrom(head, src *RecordsRoot, user string) (string, error) {
+	st, err := gphParseNote(src.Note)
+	if err != nil {
+		return "", err
+	}
+	if err := gphUserNote(user); err != nil {
+		return "", err
+	}
+	if user != "" {
+		st.user = user
+	}
+	if head != nil && head.graph() {
+		was, err := gphParseNote(head.Note)
+		if err != nil {
+			return "", err
+		}
+		st.next = [2]uint64{max(st.next[0], was.next[0]), max(st.next[1], was.next[1])}
+	}
+	return st.note(), nil
+}
+
+// ---- keys ------------------------------------------------------------------------------
+
+func gphAppendID(b []byte, x uint64) []byte {
+	n := (bits.Len64(x) + 7) / 8
+	b = append(b, 0x20+byte(n))
+	for n--; n >= 0; n-- {
+		b = append(b, byte(x>>(8*n)))
+	}
+	return b
+}
+
+// gphTakeID reads the ID at the start of s.
+func gphTakeID(s string) (x uint64, rest string, ok bool) {
+	if s == "" || s[0] < 0x20 || s[0] > 0x28 {
+		return 0, "", false
+	}
+	n := int(s[0] - 0x20)
+	if len(s) <= n || n > 0 && s[1] == 0 {
+		return 0, "", false
+	}
+	for i := 1; i <= n; i++ {
+		x = x<<8 | uint64(s[i])
+	}
+	return x, s[1+n:], true
+}
+
+func gphVertexKey(id uint64) string { return string(gphAppendID([]byte(gphPartVertex), id)) }
+func gphPlaceKey(id uint64) string  { return string(gphAppendID([]byte(gphPartPlace), id)) }
+
+func gphNameKey(side int, key string) string {
+	return string(gphPartName[0]+byte(side)) + key
+}
+
+func gphLabelKey(label uint32, vertex uint64) string {
+	return string(gphAppendID(gphAppendID([]byte(gphPartLabel), uint64(label)), vertex))
+}
+
+// gphLink is where an edge is: as its key says, or the key of the other direction.
+type gphLink struct {
+	from, to, id uint64
+	typ          uint32
+}
+
+func (l gphLink) ends() []byte {
+	return gphAppendID(gphAppendID(gphAppendID(make([]byte, 0, 20), l.from), uint64(l.typ)), l.to)
+}
+
+func (l gphLink) key() string {
+	return string(gphAppendID(append([]byte(gphPartEdge), l.ends()...), l.id))
+}
+
+func (l gphLink) in() string {
+	x := gphLink{from: l.to, typ: l.typ, to: l.from, id: l.id}
+	return gphPartIn + x.key()[1:]
+}
+
+// gphEnds reads from, type and to.
+func gphEnds(s string) (l gphLink, rest string, ok bool) {
+	var t uint64
+	if l.from, s, ok = gphTakeID(s); !ok {
+		return l, "", false
+	}
+	if t, s, ok = gphTakeID(s); !ok || t == 0 || t > gphMaxLabels {
+		return l, "", false
+	}
+	l.typ = uint32(t)
+	l.to, s, ok = gphTakeID(s)
+	return l, s, ok
+}
+
+// gphLinkOf reads a key of the edge partition, or of the one of incoming edges, and gives the edge.
+func gphLinkOf(key string) (l gphLink, err error) {
+	l, rest, ok := gphEnds(key[1:])
+	if ok {
+		l.id, rest, ok = gphTakeID(rest)
+	}
+	if !ok || rest != "" {
+		return l, gphBad("edge key %x", key)
+	}
+	if key[:1] == gphPartIn {
+		l.from, l.to = l.to, l.from
+	}
+	return l, nil
+}
+
+// ---- schema ----------------------------------------------------------------------------
+
+// GraphLabel is a label of vertices.
+type GraphLabel struct {
+	Name     string   `json:"name"`
+	Requires []string `json:"requires,omitempty"` // properties that a vertex with it has (null counts)
+}
+
+// GraphType is a type of edges.
+type GraphType struct {
+	Name       string   `json:"name"`
+	Undirected bool     `json:"undirected,omitempty"`
+	Unique     bool     `json:"unique,omitempty"`   // at most one edge of this type from one vertex to another (undirected: between two)
+	NoLoops    bool     `json:"no_loops,omitempty"` // no edge from a vertex to itself
+	From       []string `json:"from,omitempty"`     // the first end has one of these labels
+	To         []string `json:"to,omitempty"`
+	Requires   []string `json:"requires,omitempty"`
+}
+
+// GraphSchema says what vertices and edges may be. Properties are optional all of them; a label or type requires one.
+type GraphSchema struct {
+	VertexProperties []typedFieldJSON `json:"vertex_properties"`
+	Labels           []GraphLabel     `json:"labels"`
+	EdgeProperties   []typedFieldJSON `json:"edge_properties"`
+	Types            []GraphType      `json:"types"`
+}
+
+// GraphEvolve changes a schema. Nothing that is stored is rewritten, so nothing may become narrower. Labels and types are added, or, if there is one of that name, loosened to what is given.
+type GraphEvolve struct {
+	VertexProperties []TypedChange     `json:"vertex_properties,omitempty"`
+	EdgeProperties   []TypedChange     `json:"edge_properties,omitempty"`
+	RenameLabels     map[string]string `json:"rename_labels,omitempty"` // before the others
+	RenameTypes      map[string]string `json:"rename_types,omitempty"`
+	Labels           []GraphLabel      `json:"labels,omitempty"`
+	Types            []GraphType       `json:"types,omitempty"`
+}
+
+// gphLabel and gphType are stored: labels by number (their places, from 1), properties by ID.
+type gphLabel struct {
+	Name     string   `json:"name"`
+	Requires []uint32 `json:"requires,omitempty"`
+}
+
+type gphType struct {
+	Name       string   `json:"name"`
+	Undirected bool     `json:"undirected,omitempty"`
+	Unique     bool     `json:"unique,omitempty"`
+	NoLoops    bool     `json:"no_loops,omitempty"`
+	From       []uint32 `json:"from,omitempty"`
+	To         []uint32 `json:"to,omitempty"`
+	Requires   []uint32 `json:"requires,omitempty"`
+}
+
+type gphDef struct {
+	side [2]*TypedSchema // of vertex and edge properties
+	gphNames
+
+	label, typ map[string]uint32
+	place      [2]map[uint32]int // property: its place among the values of a row
+	ends       bool              // a type says something of the labels of its ends
+	undirected bool              // there is a type that is
+}
+
+type gphNames struct {
+	Vertex uint32     `json:"vertex_schema"` // numbers of the schemas in force
+	Edge   uint32     `json:"edge_schema"`
+	Labels []gphLabel `json:"labels"`
+	Types  []gphType  `json:"types"`
+}
+
+func (d *gphDef) seal() error {
+	d.Vertex, d.Edge = d.side[0].Number, d.side[1].Number
+	d.label, d.typ, d.ends, d.undirected = map[string]uint32{}, map[string]uint32{}, false, false
+	for side, x := range d.side {
+		if len(x.Key) != 1 || x.Key[0] != 1 || len(x.Fields) == 0 || x.Fields[0].Name != gphFieldID || x.Fields[0].Type != (TypedType{Kind: TypedUint64}) {
+			return gphErr("a schema of properties has the key %s, a uint64", gphFieldID)
+		}
+		d.place[side] = make(map[uint32]int, len(x.vals))
+		for j, i := range x.vals {
+			f := &x.Fields[i]
+			if f.Type.vector() || !f.Optional || f.Default != nil || f.Initial != nil || gphReserved(f.Name) {
+				return gphErr("property %q: it is optional, without a default, no vector, and not called as a part of a vertex or edge is (_id, _key, _labels, _type, _from, _to)", f.Name)
+			}
+			d.place[side][f.ID] = j
+		}
+	}
+	name := func(what, s string, to map[string]uint32, n int) error {
+		if _, dup := to[s]; dup || s == "" || len(s) > typedMaxName || !utf8.ValidString(s) || strings.ContainsFunc(s, unicode.IsControl) || what == "label" && strings.Contains(s, ":") {
+			return gphErr("%s %q: names are unique, of 1 to %d bytes of UTF-8 without control characters (and of a label without a colon)", what, s, typedMaxName)
+		}
+		to[s] = uint32(n + 1)
+		return nil
+	}
+	if len(d.Labels) > gphMaxLabels || len(d.Types) > gphMaxLabels {
+		return gphErr("a graph has at most %d labels and as many types", gphMaxLabels)
+	}
+	numbers := func(l []uint32, ok func(uint32) bool) error {
+		for i, n := range l {
+			if !ok(n) || i > 0 && n <= l[i-1] {
+				return gphErr("a label or type names a label or property %d that is not there, or twice", n)
+			}
+		}
+		return nil
+	}
+	isLabel := func(n uint32) bool { return n >= 1 && int(n) <= len(d.Labels) }
+	for i := range d.Labels {
+		l := &d.Labels[i]
+		err := name("label", l.Name, d.label, i)
+		if err == nil {
+			err = numbers(l.Requires, func(n uint32) bool { _, ok := d.place[0][n]; return ok })
+		}
+		if err != nil {
+			return err
+		}
+	}
+	for i := range d.Types {
+		t := &d.Types[i]
+		err := cmp.Or(name("type", t.Name, d.typ, i), numbers(t.Requires, func(n uint32) bool { _, ok := d.place[1][n]; return ok }), numbers(t.From, isLabel), numbers(t.To, isLabel))
+		if err != nil {
+			return err
+		}
+		d.ends = d.ends || len(t.From)+len(t.To) > 0
+		d.undirected = d.undirected || t.Undirected
+	}
+	return nil
+}
+
+func gphReserved(name string) bool {
+	return slices.Contains([]string{gphFieldID, "_key", "_labels", "_type", "_from", "_to"}, name)
+}
+
+func (d *gphDef) names() []byte {
+	b, _ := json.Marshal(&d.gphNames)
+	return b
+}
+
+func (d *gphDef) ops() []RecordOp {
+	return []RecordOp{{Op: "put", Key: gphSchemaKey(gphVertices, d.Vertex), Value: d.side[0].raw}, {Op: "put", Key: gphSchemaKey(gphEdges, d.Edge), Value: d.side[1].raw},
+		{Op: "put", Key: gphDefNames, Value: d.names()}}
+}
+
+func gphSchemaKey(side int, n uint32) string {
+	return string(binary.BigEndian.AppendUint32([]byte(gphPartDef+string(rune(side+1))), n))
+}
+
+// numbersOf turns names into numbers, ascending.
+func gphNumbers(names []string, of func(string) (uint32, bool)) (out []uint32, err error) {
+	for _, n := range names {
+		x, ok := of(n)
+		if !ok || slices.Contains(out, x) {
+			return nil, gphErr("%q is not in the schema, or there twice", n)
+		}
+		out = append(out, x)
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+func (d *gphDef) property(side int) func(string) (uint32, bool) {
+	return func(n string) (uint32, bool) {
+		f, ok := d.side[side].Field(n)
+		if !ok || n == gphFieldID {
+			return 0, false
+		}
+		return f.ID, true
+	}
+}
+
+func (d *gphDef) labelOf(n string) (uint32, bool) { x, ok := d.label[n]; return x, ok }
+
+// add puts labels and types into d: new ones, or looser ones in the place of those of the same name.
+func (d *gphDef) add(labels []GraphLabel, types []GraphType) error {
+	subset := func(a, b []uint32) bool {
+		return !slices.ContainsFunc(a, func(x uint32) bool { return !slices.Contains(b, x) })
+	}
+	looser := func(now, was []uint32) bool { return len(now) == 0 || len(was) > 0 && subset(was, now) } // labels of an end: none says any
+	for _, l := range labels {
+		req, err := gphNumbers(l.Requires, d.property(gphVertices))
+		if err != nil {
+			return fmt.Errorf("label %q: %w", l.Name, err)
+		}
+		x := gphLabel{l.Name, req}
+		if n, ok := d.label[l.Name]; !ok {
+			d.Labels = append(d.Labels, x)
+			d.label[l.Name] = uint32(len(d.Labels))
+		} else if !subset(req, d.Labels[n-1].Requires) {
+			return gphErr("label %q: it is there, and can only require less", l.Name)
+		} else {
+			d.Labels[n-1] = x
+		}
+	}
+	for _, t := range types {
+		x := gphType{Name: t.Name, Undirected: t.Undirected, Unique: t.Unique, NoLoops: t.NoLoops}
+		var errs [3]error
+		x.Requires, errs[0] = gphNumbers(t.Requires, d.property(gphEdges))
+		x.From, errs[1] = gphNumbers(t.From, d.labelOf)
+		x.To, errs[2] = gphNumbers(t.To, d.labelOf)
+		if err := cmp.Or(errs[:]...); err != nil {
+			return fmt.Errorf("type %q: %w", t.Name, err)
+		}
+		if n, ok := d.typ[t.Name]; !ok {
+			d.Types = append(d.Types, x)
+			d.typ[t.Name] = uint32(len(d.Types))
+		} else if was := &d.Types[n-1]; x.Undirected != was.Undirected || x.Unique && !was.Unique || x.NoLoops && !was.NoLoops || !subset(x.Requires, was.Requires) || !looser(x.From, was.From) || !looser(x.To, was.To) {
+			return gphErr("type %q: it is there, and can only allow more", t.Name)
+		} else {
+			*was = x
+		}
+	}
+	return d.seal()
+}
+
+func (x *GraphSchema) def() (*gphDef, error) {
+	d := &gphDef{}
+	d.Labels, d.Types = []gphLabel{}, []gphType{}
+	for side, props := range [][]typedFieldJSON{x.VertexProperties, x.EdgeProperties} {
+		t := &TypedSchema{Number: 1, Next: 2, Key: []uint32{1}, Fields: []TypedField{{ID: 1, Name: gphFieldID, Type: TypedType{Kind: TypedUint64}, Since: 1}}}
+		for i := range props {
+			p := props[i]
+			if gphReserved(p.Name) {
+				return nil, gphErr("property %q is called as a part of a vertex or edge is", p.Name)
+			}
+			if p.ID != 0 && p.ID != t.Next || p.Since > 1 {
+				return nil, gphErr("property %q: properties of a new graph are numbered as they are given, from 2", p.Name)
+			}
+			p.Optional = true
+			f, err := p.field()
+			if err != nil {
+				return nil, err
+			}
+			f.ID, f.Since = t.Next, 1
+			t.Next++
+			t.Fields = append(t.Fields, f)
+		}
+		if err := t.seal(); err != nil {
+			return nil, err
+		}
+		d.side[side] = t
+	}
+	if err := d.seal(); err != nil {
+		return nil, err
+	}
+	err := d.add(x.Labels, x.Types)
+	if err == nil && (len(d.Labels) != len(x.Labels) || len(d.Types) != len(x.Types)) {
+		err = gphErr("a label or type is there twice")
+	}
+	return d, err
+}
+
+// schema is d in names.
+func (d *gphDef) schema() *GraphSchema {
+	x := &GraphSchema{VertexProperties: []typedFieldJSON{}, Labels: []GraphLabel{}, EdgeProperties: []typedFieldJSON{}, Types: []GraphType{}}
+	for side, to := range []*[]typedFieldJSON{&x.VertexProperties, &x.EdgeProperties} {
+		for _, i := range d.side[side].vals {
+			f := &d.side[side].Fields[i]
+			*to = append(*to, typedFieldJSON{Name: f.Name, Type: f.Type, Nullable: f.Nullable})
+		}
+	}
+	props := func(side int, ids []uint32) (out []string) {
+		for _, id := range ids {
+			i, _ := d.side[side].byID(id)
+			out = append(out, d.side[side].Fields[i].Name)
+		}
+		return out
+	}
+	for _, l := range d.Labels {
+		x.Labels = append(x.Labels, GraphLabel{l.Name, props(0, l.Requires)})
+	}
+	for _, t := range d.Types {
+		x.Types = append(x.Types, GraphType{t.Name, t.Undirected, t.Unique, t.NoLoops, d.labels(t.From), d.labels(t.To), props(1, t.Requires)})
+	}
+	return x
+}
+
+func (d *gphDef) labels(l []uint32) (out []string) {
+	for _, n := range l {
+		out = append(out, d.Labels[n-1].Name)
+	}
+	return out
+}
+
+// evolve makes the schema after d, and the records that it adds.
+func (d *gphDef) evolve(e *GraphEvolve) (*gphDef, []RecordOp, error) {
+	n := &gphDef{side: d.side}
+	n.Labels, n.Types = slices.Clone(d.Labels), slices.Clone(d.Types)
+	var ops []RecordOp
+	for side, l := range [][]TypedChange{e.VertexProperties, e.EdgeProperties} {
+		if len(l) == 0 {
+			continue
+		}
+		l = slices.Clone(l)
+		for i := range l {
+			if l[i].Default != nil {
+				return nil, nil, gphErr("a property has no default: what an element was not given is missing")
+			}
+			if l[i].Field != nil {
+				f := *l[i].Field
+				f.Optional = true
+				l[i].Field = &f
+			}
+		}
+		x, err := d.side[side].evolve(l)
+		if err != nil {
+			return nil, nil, err
+		}
+		n.side[side] = x
+		ops = append(ops, RecordOp{Op: "put", Key: gphSchemaKey(side, x.Number), Value: x.raw})
+	}
+	rename := func(what string, m map[string]string, of map[string]uint32, set func(n uint32, to string)) error {
+		for _, from := range slices.Sorted(maps.Keys(m)) {
+			x, ok := of[from]
+			if !ok {
+				return gphErr("no %s %q", what, from)
+			}
+			set(x, m[from])
+		}
+		return nil
+	}
+	err := cmp.Or(rename("label", e.RenameLabels, d.label, func(x uint32, to string) { n.Labels[x-1].Name = to }), rename("type", e.RenameTypes, d.typ, func(x uint32, to string) { n.Types[x-1].Name = to }))
+	if err == nil {
+		err = n.seal()
+	}
+	if err == nil {
+		err = n.add(e.Labels, e.Types)
+	}
+	if err != nil {
+		return nil, nil, err
+	}
+	return n, append(ops, RecordOp{Op: "put", Key: gphDefNames, Value: n.names()}), nil
+}
+
+// follows says why d may not come after old; the schemas of properties are compared apart.
+func (d *gphDef) follows(old *gphDef) error {
+	if len(d.Labels) < len(old.Labels) || len(d.Types) < len(old.Types) {
+		return gphErr("labels and types do not go")
+	}
+	x := &gphDef{side: d.side}
+	x.Labels, x.Types = slices.Clone(old.Labels), slices.Clone(old.Types)
+	for i := range x.Labels {
+		x.Labels[i].Name = d.Labels[i].Name
+	}
+	for i := range x.Types {
+		x.Types[i].Name = d.Types[i].Name
+	}
+	if err := x.seal(); err != nil {
+		return err
+	}
+	now := d.schema()
+	if err := x.add(now.Labels, now.Types); err != nil {
+		return err
+	}
+	if !bytes.Equal(x.names(), d.names()) {
+		return gphErr("labels and types changed their numbers")
+	}
+	return nil
+}
+
+// fits reports whether a vertex with labels may be an end for which a type names want.
+func gphFits(want, labels []uint32) bool {
+	return len(want) == 0 || slices.ContainsFunc(labels, func(l uint32) bool { return slices.Contains(want, l) })
+}
+
+// requires says which property is required and missing ("": none).
+func (d *gphDef) requires(side int, labels []uint32, typ uint32, vals []TypedValue) string {
+	look := func(l []uint32) string {
+		for _, id := range l {
+			if vals[d.place[side][id]].State == TypedMissing {
+				i, _ := d.side[side].byID(id)
+				return d.side[side].Fields[i].Name
+			}
+		}
+		return ""
+	}
+	if side == gphEdges {
+		return look(d.Types[typ-1].Requires)
+	}
+	for _, l := range labels {
+		if s := look(d.Labels[l-1].Requires); s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+// ---- rows ------------------------------------------------------------------------------
+
+func gphAppendHead(b []byte, side int, labels []uint32, key string) []byte {
+	if side == gphVertices {
+		b = binary.AppendUvarint(b, uint64(len(labels)))
+		for _, l := range labels {
+			b = binary.AppendUvarint(b, uint64(l))
+		}
+	}
+	if key == "" {
+		return append(b, 0)
+	}
+	return append(binary.AppendUvarint(b, uint64(len(key))+1), key...)
+}
+
+// gphTakeHead reads what is before the row; labels go to room.
+func gphTakeHead(side int, b []byte, room []uint32) (labels []uint32, key string, row []byte, err error) {
+	r := typedBuf{b: b}
+	if labels = room[:0]; side == gphVertices {
+		n := r.uvarint()
+		if n > gphMaxOf {
+			return nil, "", nil, gphBad("a vertex with %d labels", n)
+		}
+		last := uint64(0)
+		for range n {
+			l := r.uvarint()
+			if l <= last || l > gphMaxLabels {
+				return nil, "", nil, gphBad("the labels of a vertex")
+			}
+			labels, last = append(labels, uint32(l)), l
+		}
+	}
+	if n := r.uvarint(); n > gphMaxKey+1 || n == 1 {
+		return nil, "", nil, gphBad("the key of a vertex or edge")
+	} else if n > 0 {
+		key = string(r.take(int(n - 1)))
+	}
+	if r.bad {
+		return nil, "", nil, gphBad("a vertex or edge that ends early")
+	}
+	return labels, key, r.b, nil
+}
+
+// ---- reading ---------------------------------------------------------------------------
+
+// GraphVertex is a vertex as a read gives it: Values are those of the properties asked for, in that order. What a read gives is lent until its callback returns.
+type GraphVertex struct {
+	ID     uint64
+	Key    string   // "": none
+	Labels []uint32 // numbers, ascending (GraphReader.LabelNames)
+	Values []TypedValue
+}
+
+// GraphEdge is an edge. A bare read gives neither Key nor Values.
+type GraphEdge struct {
+	ID       uint64
+	Type     uint32
+	From, To uint64
+	Key      string
+	Values   []TypedValue
+}
+
+// GraphReader reads one generation of a graph and holds it until Close. Any number of goroutines may read at once.
+type GraphReader struct {
+	rd   *RecordsReader
+	def  *gphDef
+	st   gphState
+	side [2]*TypedReader // rows of vertices and of edges, as of two typed collections
+}
+
+// GraphOpen opens generation gen (0: the head).
+func (s *Store) GraphOpen(id string, gen uint64) (*GraphReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	g, err := gphReaderOf(rd)
+	if err != nil {
+		rd.Close()
+	}
+	return g, err
+}
+
+// gphDefs are the schemas of generations read last, by commitment: reading and parsing one takes longer than a point read does.
+var gphDefs struct {
+	sync.Mutex
+	m     map[[32]byte]gphDefRead
+	order [][32]byte
+}
+
+// gphDefRead is never changed.
+type gphDefRead struct {
+	def     *gphDef
+	schemas [2]map[uint32]*TypedSchema // all there are
+}
+
+func gphReaderOf(rd *RecordsReader) (*GraphReader, error) {
+	commit := rd.root.commit
+	gphDefs.Lock()
+	x, ok := gphDefs.m[commit]
+	gphDefs.Unlock()
+	if ok {
+		st, err := gphParseNote(rd.root.Note)
+		g := &GraphReader{rd: rd, st: st, def: x.def}
+		for side := range g.side {
+			g.side[side] = &TypedReader{rd: rd, schema: x.def.side[side], schemas: x.schemas[side]}
+		}
+		return g, err
+	}
+	g, err := gphRead(rd)
+	if err != nil || commit == [32]byte{} { // without a commitment it has no name yet
+		return g, err
+	}
+	gphDefs.Lock()
+	defer gphDefs.Unlock()
+	if gphDefs.m == nil {
+		gphDefs.m = map[[32]byte]gphDefRead{}
+	}
+	if _, ok := gphDefs.m[commit]; !ok {
+		if gphDefs.order = append(gphDefs.order, commit); len(gphDefs.order) > 64 {
+			delete(gphDefs.m, gphDefs.order[0])
+			gphDefs.order = slices.Delete(gphDefs.order, 0, 1)
+		}
+		gphDefs.m[commit] = gphDefRead{g.def, [2]map[uint32]*TypedSchema{g.side[0].schemas, g.side[1].schemas}}
+	}
+	return g, nil
+}
+
+// gphRead reads what the schema of a generation is.
+func gphRead(rd *RecordsReader) (*GraphReader, error) {
+	defer rd.s.beginRead()()
+	if !rd.root.graph() {
+		return nil, fmt.Errorf("%w: %s", errNoGraph, rd.root.ID)
+	}
+	st, err := gphParseNote(rd.root.Note)
+	if err != nil {
+		return nil, err
+	}
+	g := &GraphReader{rd: rd, st: st, def: &gphDef{}}
+	var n [2]uint32
+	for side := range g.side {
+		g.side[side] = &TypedReader{rd: rd, schemas: map[uint32]*TypedSchema{}}
+	}
+	found := false
+	it := rd.view.iter(gphPartDef)
+	for it.next() && it.key[:1] == gphPartDef {
+		v, err := recDecode(it.val)
+		if err != nil {
+			return nil, err
+		}
+		b, err := rd.s.recValue(&v)
+		if err != nil {
+			return nil, err
+		}
+		if it.key == gphDefNames {
+			if err := exactJSON(b, &g.def.gphNames); err != nil || !bytes.Equal(g.def.names(), b) {
+				return nil, gphBad("its labels and types (%v)", err)
+			}
+			found = true
+			continue
+		}
+		side := int(it.key[min(1, len(it.key)-1)]) - 1
+		if side < 0 || side > 1 || it.key != gphSchemaKey(side, n[side]+1) {
+			return nil, gphBad("record %x is no part of a schema", it.key)
+		}
+		n[side]++
+		x, err := parseTypedSchema(b)
+		if err != nil {
+			return nil, err
+		}
+		if x.Number != n[side] {
+			return nil, gphBad("schema %d says it is %d", n[side], x.Number)
+		}
+		g.side[side].schemas[x.Number], g.side[side].schema, g.def.side[side] = x, x, x
+	}
+	if err := it.err(); err != nil {
+		return nil, err
+	}
+	if !found || n != [2]uint32{g.def.Vertex, g.def.Edge} || n[0] == 0 || n[1] == 0 {
+		return nil, gphBad("its schema is not whole")
+	}
+	if err := g.def.seal(); err != nil {
+		return nil, gphBad("its schema: %v", err)
+	}
+	return g, nil
+}
+
+func (g *GraphReader) Close() error             { return g.rd.Close() }
+func (g *GraphReader) Root() *RecordsRoot       { return g.rd.root }
+func (g *GraphReader) Schema() *GraphSchema     { return g.def.schema() }
+func (g *GraphReader) Counts() (v, e uint64)    { return g.st.n[0], g.st.n[1] }
+func (g *GraphReader) NextIDs() (v, e uint64)   { return g.st.next[0], g.st.next[1] }
+func (g *GraphReader) Note() string             { return g.st.user }
+func (g *GraphReader) Types() int               { return len(g.def.Types) } // their numbers are 1 to this
+func (g *GraphReader) TypeName(t uint32) string { return g.def.Types[t-1].Name }
+
+// Undirected says whether edges of type t have no direction.
+func (g *GraphReader) Undirected(t uint32) bool { return g.def.Types[t-1].Undirected }
+
+// Label is the number of a label.
+func (g *GraphReader) Label(name string) (uint32, bool) { return g.def.labelOf(name) }
+
+// Type is the number of a type.
+func (g *GraphReader) Type(name string) (uint32, bool) { x, ok := g.def.typ[name]; return x, ok }
+
+// LabelNames are the names of a vertex's labels.
+func (g *GraphReader) LabelNames(labels []uint32) []string { return g.def.labels(labels) }
+
+// gphSel reads elements of one side with some of their properties. One goroutine uses it at a time.
+type gphSel struct {
+	g    *GraphReader
+	side int
+	c    *typedSel // nil: bare
+	row  TypedRow
+}
+
+// pick chooses properties by name; nil: all. sizes: large values by size and digest only.
+func (g *GraphReader) pick(side int, fields []string, sizes bool) (*gphSel, error) {
+	t := g.side[side]
+	if fields == nil {
+		fields = []string{}
+		for _, i := range t.schema.vals {
+			fields = append(fields, t.schema.Fields[i].Name)
+		}
+	}
+	if slices.Contains(fields, gphFieldID) {
+		return nil, gphErr("%s is no property", gphFieldID)
+	}
+	c, err := t.pick(fields, sizes)
+	if err != nil {
+		return nil, err
+	}
+	return &gphSel{g: g, side: side, c: c}, nil
+}
+
+// bytes is the value of a row.
+func (g *GraphReader) bytes(raw []byte) ([]byte, error) {
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	return g.rd.s.recValue(&v)
+}
+
+func (c *gphSel) values(key string, row []byte) ([]TypedValue, error) {
+	if c.c == nil {
+		return nil, nil
+	}
+	err := c.c.decode(key, row, &c.row)
+	return c.row.Values, err
+}
+
+func (c *gphSel) vertex(key string, raw []byte, v *GraphVertex) error {
+	id, rest, ok := gphTakeID(key[1:])
+	if !ok || rest != "" {
+		return gphBad("vertex key %x", key)
+	}
+	b, err := c.g.bytes(raw)
+	if err != nil {
+		return err
+	}
+	var row []byte
+	v.ID = id
+	if v.Labels, v.Key, row, err = gphTakeHead(gphVertices, b, v.Labels); err != nil {
+		return err
+	}
+	if n := len(v.Labels); n > 0 && int(v.Labels[n-1]) > len(c.g.def.Labels) {
+		return gphBad("vertex %d has a label that the schema lacks", id)
+	}
+	v.Values, err = c.values(key, row)
+	return err
+}
+
+// link gives e the ends of l, whose type has to be there.
+func (g *GraphReader) link(l gphLink, e *GraphEdge) error {
+	if int(l.typ) > len(g.def.Types) {
+		return gphBad("edge %d has a type that the schema lacks", l.id)
+	}
+	*e = GraphEdge{ID: l.id, Type: l.typ, From: l.from, To: l.to}
+	return nil
+}
+
+func (c *gphSel) edge(key string, raw []byte, e *GraphEdge) error {
+	l, err := gphLinkOf(key)
+	if err == nil {
+		err = c.g.link(l, e)
+	}
+	if err != nil || c.c == nil {
+		return err
+	}
+	b, err := c.g.bytes(raw)
+	if err != nil {
+		return err
+	}
+	var row []byte
+	if _, e.Key, row, err = gphTakeHead(gphEdges, b, nil); err != nil {
+		return err
+	}
+	e.Values, err = c.values(key, row)
+	return err
+}
+
+// Vertex reads one vertex with the properties named (nil: all; empty: none).
+func (g *GraphReader) Vertex(id uint64, fields []string) (v GraphVertex, ok bool, err error) {
+	defer g.rd.s.beginRead()()
+	c, err := g.pick(gphVertices, fields, false)
+	if err != nil {
+		return v, false, err
+	}
+	key := gphVertexKey(id)
+	raw, ok, err := g.rd.view.get(key)
+	if err != nil || !ok {
+		return v, false, err
+	}
+	err = c.vertex(key, raw, &v)
+	return v, err == nil, err
+}
+
+// place finds an edge by its ID.
+func (g *GraphReader) place(id uint64) (l gphLink, ok bool, err error) {
+	raw, ok, err := g.rd.view.get(gphPlaceKey(id))
+	if err != nil || !ok {
+		return l, false, err
+	}
+	b, err := g.bytes(raw)
+	if err != nil {
+		return l, false, err
+	}
+	l, rest, ok := gphEnds(string(b))
+	if l.id = id; !ok || rest != "" {
+		return l, false, gphBad("the place of edge %d", id)
+	}
+	return l, true, nil
+}
+
+// Edge reads one edge.
+func (g *GraphReader) Edge(id uint64, fields []string) (e GraphEdge, ok bool, err error) {
+	defer g.rd.s.beginRead()()
+	c, err := g.pick(gphEdges, fields, false)
+	if err != nil {
+		return e, false, err
+	}
+	l, ok, err := g.place(id)
+	if err != nil || !ok {
+		return e, false, err
+	}
+	err = c.at(l, &e)
+	return e, err == nil, err
+}
+
+// at reads the edge that is at l.
+func (c *gphSel) at(l gphLink, e *GraphEdge) error {
+	key := l.key()
+	raw, ok, err := c.g.rd.view.get(key)
+	if err == nil && !ok {
+		err = gphBad("edge %d is not where its place says", l.id)
+	}
+	if err != nil {
+		return err
+	}
+	return c.edge(key, raw, e)
+}
+
+// VertexByKey and EdgeByKey find an element by its key.
+func (g *GraphReader) VertexByKey(key string) (id uint64, ok bool, err error) {
+	return g.byKey(gphVertices, key)
+}
+func (g *GraphReader) EdgeByKey(key string) (id uint64, ok bool, err error) {
+	return g.byKey(gphEdges, key)
+}
+
+func (g *GraphReader) byKey(side int, key string) (id uint64, ok bool, err error) {
+	if key == "" || len(key) > gphMaxKey {
+		return 0, false, nil
+	}
+	defer g.rd.s.beginRead()()
+	raw, ok, err := g.rd.view.get(gphNameKey(side, key))
+	if err != nil || !ok {
+		return 0, false, err
+	}
+	b, err := g.bytes(raw)
+	if err != nil {
+		return 0, false, err
+	}
+	id, rest, ok := gphTakeID(string(b))
+	if !ok || rest != "" {
+		return 0, false, gphBad("the key %q", key)
+	}
+	return id, true, nil
+}
+
+// GraphScan says what a scan gives: vertices in the order of their IDs, edges in the canonical order, by from, type, to and ID.
+type GraphScan struct {
+	Fields []string // properties; nil: all, empty: none
+	Sizes  bool     // large values by size and digest (State is TypedUnread)
+	Bare   bool     // edges: only ID, type and ends; nothing of the edge's row is decoded
+	After  string   // a Place: go on after it
+	Label  uint32   // vertices: only those that have it (GraphReader.Label); the others are not read
+}
+
+// GraphPlace names an element's place in a scan, for GraphScan.After. It is good for other generations too: what comes after it is what comes after it there.
+func (v *GraphVertex) Place() string { return gphVertexKey(v.ID) }
+func (e *GraphEdge) Place() string   { return gphLink{e.From, e.To, e.ID, e.Type}.key() }
+
+func gphAfter(after, part string) (string, error) {
+	if after == "" {
+		return part, nil
+	}
+	if after[:1] != part {
+		return "", gphErr("after is no place of this scan")
+	}
+	return after + "\x00", nil
+}
+
+var errGraphStop = errors.New("graph: stop") // ends a scan, from its callback, without an error
+
+// GraphStop ends a scan from its callback; the scan returns nil.
+func GraphStop() error { return errGraphStop }
+
+func gphStopped(err error) error {
+	if err == errGraphStop {
+		return nil
+	}
+	return err
+}
+
+// Vertices calls fn for every vertex.
+func (g *GraphReader) Vertices(q GraphScan, fn func(*GraphVertex) error) error {
+	defer g.rd.s.beginRead()()
+	c, err := g.pick(gphVertices, q.Fields, q.Sizes)
+	if err != nil {
+		return err
+	}
+	from, err := gphAfter(q.After, gphPartVertex)
+	if err != nil {
+		return err
+	}
+	var v GraphVertex
+	give := func(k string, raw []byte) error {
+		if err := c.vertex(k, raw, &v); err != nil {
+			return err
+		}
+		return fn(&v)
+	}
+	if q.Label == 0 {
+		return gphStopped(g.each(from, "\x11", give))
+	}
+	if int(q.Label) > len(g.def.Labels) {
+		return gphErr("no label %d", q.Label)
+	}
+	part := string(gphAppendID([]byte(gphPartLabel), uint64(q.Label)))
+	end, _ := recPrefixEnd(part)
+	at := recSeek{v: &g.rd.view}
+	return gphStopped(g.each(part+from[1:], end, func(k string, _ []byte) error {
+		k = gphPartVertex + k[len(part):]
+		raw, ok, err := at.at(k)
+		if err == nil && !ok {
+			err = gphBad("a label is of vertex %x, which is not there", k)
+		}
+		if err != nil {
+			return err
+		}
+		return give(k, raw)
+	}))
+}
+
+func (g *GraphReader) each(from, to string, fn func(k string, raw []byte) error) error {
+	it := g.rd.view.iter(from)
+	for it.next() && it.key < to {
+		if err := fn(it.key, it.val); err != nil {
+			return err
+		}
+	}
+	return it.err()
+}
+
+// Edges calls fn for every edge.
+func (g *GraphReader) Edges(q GraphScan, fn func(*GraphEdge) error) error {
+	defer g.rd.s.beginRead()()
+	c := &gphSel{g: g, side: gphEdges}
+	if !q.Bare {
+		var err error
+		if c, err = g.pick(gphEdges, q.Fields, q.Sizes); err != nil {
+			return err
+		}
+	}
+	from, err := gphAfter(q.After, gphPartEdge)
+	if err != nil {
+		return err
+	}
+	var e GraphEdge
+	return gphStopped(g.each(from, "\x31", func(k string, raw []byte) error {
+		if err := c.edge(k, raw, &e); err != nil {
+			return err
+		}
+		return fn(&e)
+	}))
+}
+
+// GraphDirection is which edges of a vertex are meant. Undirected ones are met in every direction.
+type GraphDirection uint8
+
+const (
+	GraphOut GraphDirection = 1 + iota
+	GraphIn
+	GraphBoth
+)
+
+// GraphAdjacency says which edges of a vertex Adjacent gives: those that go out of it first, by type, other end and ID, then those that come in, likewise.
+type GraphAdjacency struct {
+	Dir   GraphDirection
+	Types []uint32 // nil: all
+	GraphScan
+}
+
+// Adjacent calls fn for the edges at vertex v, each once, a loop too. after of GraphAdjacency.After is what Place of the last call gave. A vertex that is not there has none.
+func (g *GraphReader) Adjacent(v uint64, q GraphAdjacency, fn func(e *GraphEdge, place string) error) error {
+	defer g.rd.s.beginRead()()
+	if q.Dir < GraphOut || q.Dir > GraphBoth {
+		return gphErr("a direction is out, in or both")
+	}
+	c := &gphSel{g: g, side: gphEdges}
+	if !q.Bare {
+		var err error
+		if c, err = g.pick(gphEdges, q.Fields, q.Sizes); err != nil {
+			return err
+		}
+	}
+	var e GraphEdge
+	return gphStopped(g.links(v, q.Dir, q.Types, q.After, func(l gphLink, place string, raw []byte) error {
+		var err error
+		switch {
+		case place[:1] == gphPartEdge:
+			err = c.edge(place, raw, &e)
+		case q.Bare:
+			err = g.link(l, &e)
+		default:
+			err = c.at(l, &e)
+		}
+		if err != nil {
+			return err
+		}
+		return fn(&e, place)
+	}))
+}
+
+// links calls fn for the places of the edges at v.
+func (g *GraphReader) links(v uint64, dir GraphDirection, types []uint32, after string, fn func(l gphLink, place string, raw []byte) error) error {
+	types = slices.Clone(types)
+	slices.Sort(types)
+	types = slices.Compact(types)
+	for _, t := range types {
+		if t == 0 || int(t) > len(g.def.Types) {
+			return gphErr("no type %d", t)
+		}
+	}
+	other := GraphIn
+	for _, part := range []string{gphPartEdge, gphPartIn} {
+		if part == gphPartIn {
+			other = GraphOut
+		}
+		if dir == other && !g.def.undirected {
+			continue
+		}
+		at := string(gphAppendID([]byte(part), v))
+		prefixes := []string{at}
+		if types != nil {
+			prefixes = prefixes[:0]
+			for _, t := range types {
+				if dir != other || g.def.Types[t-1].Undirected {
+					prefixes = append(prefixes, string(gphAppendID([]byte(at), uint64(t))))
+				}
+			}
+		}
+		for _, p := range prefixes {
+			from := p
+			if after >= from {
+				from = after + "\x00"
+			}
+			end, _ := recPrefixEnd(p)
+			err := g.each(from, end, func(k string, raw []byte) error {
+				l, err := gphLinkOf(k)
+				if err != nil {
+					return err
+				}
+				if int(l.typ) > len(g.def.Types) {
+					return gphBad("edge %d has a type that the schema lacks", l.id)
+				}
+				undirected := g.def.Types[l.typ-1].Undirected
+				if dir == other && !undirected || part == gphPartIn && l.from == l.to && (dir != GraphIn || undirected) { // a loop that went out was given
+					return nil
+				}
+				return fn(l, k, raw)
+			})
+			if err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// Degree counts the edges at a vertex, a loop once.
+func (g *GraphReader) Degree(v uint64, dir GraphDirection, types []uint32) (n int64, err error) {
+	defer g.rd.s.beginRead()()
+	err = g.links(v, dir, types, "", func(gphLink, string, []byte) error { n++; return nil })
+	return n, err
+}
+
+// GraphChange is a vertex or an edge that two generations hold differently: From and To say how, nil: not there. An edge whose ID went to other ends is two changes.
+type GraphChange struct {
+	Place      string
+	FromV, ToV *GraphVertex
+	FromE, ToE *GraphEdge
+}
+
+// GraphDiff calls fn for what generation b holds otherwise than a, vertices by ID and then edges in the canonical order, reading only what the two do not share, in the memory of two paths of the map.
+// after goes on after a Place. It is what an adjacency made for a is brought to b with.
+func GraphDiff(a, b *GraphReader, q GraphScan, fn func(*GraphChange) error) error {
+	defer a.rd.s.beginRead()()
+	if a.rd.s != b.rd.s {
+		return gphErr("two generations of one store are compared")
+	}
+	var sel [2][2]*gphSel
+	for i, g := range []*GraphReader{a, b} {
+		for side := range 2 {
+			f := q.Fields
+			if f != nil { // a property of one side, or younger than the first generation
+				f = slices.DeleteFunc(append([]string{}, f...), func(n string) bool { _, ok := g.def.property(side)(n); return !ok })
+			}
+			var err error
+			if sel[i][side], err = g.pick(side, f, q.Sizes); err != nil {
+				return err
+			}
+			if side == gphEdges && q.Bare {
+				sel[i][side].c = nil
+			}
+		}
+	}
+	for side, part := range []string{gphPartVertex, gphPartEdge} {
+		from := part
+		if q.After != "" {
+			if q.After[:1] > part {
+				continue
+			}
+			if q.After[:1] == part {
+				from = q.After + "\x00"
+			}
+		}
+		d := a.rd.s.idxDiffFrom(a.rd.root.tree, b.rd.root.tree, from)
+		for {
+			k, x, y, ok := d.next()
+			if !ok || k[:1] > part {
+				break
+			}
+			if k < from {
+				continue
+			}
+			ch := GraphChange{Place: k}
+			for i, raw := range [][]byte{x, y} {
+				if raw == nil {
+					continue
+				}
+				var err error
+				if side == gphVertices {
+					v := &GraphVertex{}
+					if err = sel[i][side].vertex(k, raw, v); i == 0 {
+						ch.FromV = v
+					} else {
+						ch.ToV = v
+					}
+				} else {
+					e := &GraphEdge{}
+					if err = sel[i][side].edge(k, raw, e); i == 0 {
+						ch.FromE = e
+					} else {
+						ch.ToE = e
+					}
+				}
+				if err != nil {
+					return err
+				}
+			}
+			if err := fn(&ch); err != nil {
+				return gphStopped(err)
+			}
+		}
+		if d.err != nil {
+			return d.err
+		}
+	}
+	return nil
+}
+
+// ---- operations --------------------------------------------------------------------------
+
+// GraphRef names a vertex or an edge: by ID, by key, or as what an earlier insert of the same batch made. In JSON a number, a string, or {"op":N}.
+type GraphRef struct {
+	kind uint8 // 0: none
+	id   uint64
+	key  string
+}
+
+const (
+	gphRefID = 1 + iota
+	gphRefKey
+	gphRefOp
+)
+
+func GraphID(id uint64) GraphRef   { return GraphRef{kind: gphRefID, id: id} }
+func GraphKey(key string) GraphRef { return GraphRef{kind: gphRefKey, key: key} }
+func GraphMade(op int) GraphRef    { return GraphRef{kind: gphRefOp, id: uint64(op)} }
+
+func (r GraphRef) String() string {
+	switch r.kind {
+	case gphRefID:
+		return strconv.FormatUint(r.id, 10)
+	case gphRefKey:
+		return strconv.Quote(r.key)
+	case gphRefOp:
+		return fmt.Sprintf("of operation %d", r.id)
+	}
+	return "none"
+}
+
+func (r GraphRef) MarshalJSON() ([]byte, error) {
+	switch r.kind {
+	case gphRefID:
+		return strconv.AppendUint(nil, r.id, 10), nil
+	case gphRefKey:
+		return json.Marshal(r.key)
+	case gphRefOp:
+		return fmt.Appendf(nil, `{"op":%d}`, r.id), nil
+	}
+	return []byte("null"), nil
+}
+
+func (r *GraphRef) UnmarshalJSON(b []byte) error {
+	switch {
+	case len(b) > 0 && b[0] == '"':
+		r.kind = gphRefKey
+		if err := json.Unmarshal(b, &r.key); err != nil {
+			return err
+		}
+		return nil
+	case len(b) > 0 && b[0] == '{':
+		var x struct {
+			Op *uint32 `json:"op"`
+		}
+		if err := exactJSON(b, &x); err != nil || x.Op == nil {
+			return gphErr("an element is named by its ID, its key, or {\"op\":N}")
+		}
+		*r = GraphMade(int(*x.Op))
+		return nil
+	}
+	n, err := strconv.ParseUint(string(b), 10, 64)
+	if err != nil {
+		return gphErr("an element is named by its ID, its key, or {\"op\":N}, not %.40s", b)
+	}
+	*r = GraphID(n)
+	return nil
+}
+
+// GraphElement is a vertex or an edge in an operation or a line of a load. An insert may give ID and Key; the others say by ID, Key or Of which element is meant.
+type GraphElement struct {
+	ID     *uint64   `json:"id,omitempty"`
+	Key    string    `json:"key,omitempty"`
+	Of     GraphRef  `json:"of,omitzero"`      // what an earlier operation of the batch inserted
+	Labels *[]string `json:"labels,omitempty"` // of a vertex: all of them; update: in the place of those it has; check: it has these
+	Type   string    `json:"type,omitempty"`   // of an edge
+	From   GraphRef  `json:"from,omitzero"`
+	To     GraphRef  `json:"to,omitzero"`
+
+	Properties json.RawMessage `json:"properties,omitempty"` // {"name":value}; check: it has these
+	Unset      []string        `json:"unset,omitempty"`      // update: these go; check: these are missing
+	Rename     *string         `json:"rename,omitempty"`     // update: the key from now on; "": none
+
+	Set []TypedCell `json:"-"` // instead of Properties and Unset
+}
+
+// GraphOp is one step of a batch. Exactly one of Vertex and Edge is set.
+//
+//	insert   a new element                        put      insert, or if there is one of that ID or key give it these labels and properties and no others
+//	update   some properties, labels or the key   delete   a vertex with Cascade takes its edges with it, otherwise it must have none
+//	check    nothing changes, and the batch fails if the element is not as it says
+type GraphOp struct {
+	Op      string        `json:"op"`
+	Vertex  *GraphElement `json:"vertex,omitempty"`
+	Edge    *GraphElement `json:"edge,omitempty"`
+	Cascade bool          `json:"cascade,omitempty"`
+	Again   bool          `json:"again,omitempty"` // insert, put: the ID was used before, and this is that element again
+	If      string        `json:"if,omitempty"`    // delete, check: "absent" (check) or "present" (delete of what is not there fails)
+}
+
+// GraphBatch is one atomic change: of the schema first, then of elements.
+type GraphBatch struct {
+	Expect uint64       `json:"expect,omitempty"` // the head the batch is for (0: whichever)
+	Evolve *GraphEvolve `json:"evolve,omitempty"`
+	Note   string       `json:"note,omitempty"` // "": the graph keeps the one it has
+	Ops    []GraphOp    `json:"ops,omitempty"`
+}
+
+func (b *GraphBatch) UnmarshalJSON(raw []byte) error {
+	type plain GraphBatch
+	return exactJSON(raw, (*plain)(b))
+}
+
+// GraphDid counts what happened to vertices or to edges.
+type GraphDid struct {
+	Inserted  int64 `json:"inserted"`
+	Updated   int64 `json:"updated"`
+	Unchanged int64 `json:"unchanged"`
+	Deleted   int64 `json:"deleted"`
+}
+
+// GraphResult says what a batch or a load did.
+type GraphResult struct {
+	Root      *RecordsRoot `json:"root"`
+	Committed bool         `json:"committed"`
+	Vertices  uint64       `json:"vertices_total"`
+	Edges     uint64       `json:"edges_total"`
+	Vertex    GraphDid     `json:"vertices"`
+	Edge      GraphDid     `json:"edges"`
+	Cascaded  int64        `json:"cascaded"`      // edges that went with their ends; counted among the deleted too
+	IDs       []uint64     `json:"ids,omitempty"` // of a batch: by operation, the ID of the element it was about (2^64-1: of none)
+
+	NodesNew   int64 `json:"nodes_new"`
+	NodeBytes  int64 `json:"node_bytes"`
+	ChunksNew  int64 `json:"chunks_new"`
+	ChunkBytes int64 `json:"chunk_bytes"`
+	Spilled    int64 `json:"spilled_bytes,omitempty"` // of a load
+	Peak       int64 `json:"peak_bytes,omitempty"`    // what it charged to its budget at most
+}
+
+// gphEl is a vertex or an edge as a batch has it so far.
+type gphEl struct {
+	gphLink   // id, and of an edge its type and ends
+	side      int
+	was, live bool // in the head; now
+	dirty     bool // something of it differs from the head
+	used      bool // the batch gave or took it: its ID is not a new one
+	key       string
+	labels    []uint32
+	vals      []TypedValue // nil: as row has them
+	row       []byte       // the head's
+	raw       []byte       // and all of the value that it is in
+	old       gphLink      // where an edge was
+	had       []uint32     // labels in the head
+}
+
+func (e *gphEl) at() string {
+	if e.side == gphVertices {
+		return gphVertexKey(e.id)
+	}
+	return e.gphLink.key()
+}
+
+func (e *gphEl) name() string {
+	return fmt.Sprintf("%s %d", [2]string{"vertex", "edge"}[e.side], e.id)
+}
+
+// gphOwner is who has a key: in the head, and now.
+type gphOwner struct {
+	was, has  bool
+	wasID, id uint64
+}
+
+// gphStage applies operations one after the other to a generation, in memory.
+type gphStage struct {
+	g     *GraphReader
+	def   *gphDef
+	st    gphState
+	els   [2]map[uint64]*gphEl
+	keys  [2]map[string]*gphOwner
+	near  map[uint64][]uint64 // by vertex: edges that the batch put there
+	pairs map[string]int      // edges of unique types that the batch put between two ends
+	sel   [2]*gphSel
+	res   *GraphResult
+	sides []int // of operations: what they are about
+	over  int   // edges taken by cascades
+}
+
+func (g *GraphReader) stage(def *gphDef) *gphStage {
+	x := &gphStage{g: g, def: def, st: g.st, near: map[uint64][]uint64{}, pairs: map[string]int{}, res: &GraphResult{Root: g.rd.root}}
+	for side := range 2 { // rows of the head are read as the new schema's, large values left where they are
+		x.els[side], x.keys[side] = map[uint64]*gphEl{}, map[string]*gphOwner{}
+		t := &TypedReader{rd: g.rd, schema: def.side[side], schemas: g.side[side].schemas}
+		x.sel[side] = &gphSel{g: g, side: side, c: &typedSel{t: t, want: def.side[side].vals, plans: map[uint32]*typedPlan{}, sizes: true}}
+	}
+	return x
+}
+
+// el is the element of an ID, there or not.
+func (x *gphStage) el(side int, id uint64) (*gphEl, error) {
+	if e := x.els[side][id]; e != nil {
+		return e, nil
+	}
+	e := &gphEl{side: side}
+	e.id = id
+	ok := true
+	if side == gphEdges {
+		l, found, err := x.g.place(id)
+		if err != nil {
+			return nil, err
+		}
+		if ok = found; ok {
+			e.gphLink, e.old = l, l
+		}
+	}
+	if ok {
+		raw, found, err := x.g.rd.view.get(e.at())
+		if err != nil {
+			return nil, err
+		}
+		if !found && side == gphEdges {
+			return nil, gphBad("edge %d is not where its place says", id)
+		}
+		if ok = found; ok {
+			b, err := x.g.bytes(raw)
+			if err != nil {
+				return nil, err
+			}
+			e.was, e.live, e.raw = true, true, b
+			if e.labels, e.key, e.row, err = gphTakeHead(side, b, nil); err != nil {
+				return nil, err
+			}
+			e.had = e.labels
+		}
+	}
+	x.els[side][id] = e
+	return e, nil
+}
+
+// values are those of e, in the order of the schema's. They may be set after change.
+func (x *gphStage) values(e *gphEl) ([]TypedValue, error) {
+	if e.vals == nil {
+		v, err := x.sel[e.side].values(e.at(), e.row)
+		if err != nil {
+			return nil, err
+		}
+		e.vals = append(make([]TypedValue, 0, len(v)), v...)
+	}
+	return e.vals, nil
+}
+
+func (x *gphStage) owner(side int, key string) (*gphOwner, error) {
+	if o := x.keys[side][key]; o != nil {
+		return o, nil
+	}
+	id, ok, err := x.g.byKey(side, key)
+	if err != nil {
+		return nil, err
+	}
+	o := &gphOwner{was: ok, has: ok, wasID: id, id: id}
+	x.keys[side][key] = o
+	return o, nil
+}
+
+func (x *gphStage) put(l gphLink, n int) {
+	if !x.def.Types[l.typ-1].Unique {
+		return
+	}
+	x.pairs[string(l.ends())] += n
+}
+
+// between reports an edge like l from its first end to its second.
+func (x *gphStage) between(l gphLink) (bool, error) {
+	if x.pairs[string(l.ends())] > 0 {
+		return true, nil
+	}
+	found := false
+	p := gphPartEdge + string(l.ends())
+	end, _ := recPrefixEnd(p)
+	err := gphStopped(x.g.each(p, end, func(k string, _ []byte) error {
+		h, err := gphLinkOf(k)
+		if err != nil {
+			return err
+		}
+		if e := x.els[gphEdges][h.id]; e == nil || e.live && e.gphLink == h {
+			found = true
+			return errGraphStop
+		}
+		return nil
+	}))
+	return found, err
+}
+
+// edgesAt calls fn for each edge at a vertex, a loop once.
+func (x *gphStage) edgesAt(v uint64, fn func(l gphLink) error) error {
+	err := x.g.links(v, GraphBoth, nil, "", func(l gphLink, _ string, _ []byte) error {
+		if e := x.els[gphEdges][l.id]; e != nil && (!e.live || e.gphLink != l || e.used && !e.was) {
+			return nil // gone, or among near
+		}
+		return fn(l)
+	})
+	if err != nil {
+		return err
+	}
+	for _, id := range x.near[v] {
+		if e := x.els[gphEdges][id]; e.live && (e.from == v || e.to == v) && (!e.was || e.old != e.gphLink) {
+			if err := fn(e.gphLink); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func gphKeyOK(key string) error {
+	if len(key) > gphMaxKey || !utf8.ValidString(key) {
+		return gphErr("a key is a text of at most %d bytes", gphMaxKey)
+	}
+	return nil
+}
+
+// cells are the values that an element of an operation gives.
+func (d *gphDef) cells(side int, e *GraphElement) ([]TypedCell, error) {
+	s := d.side[side]
+	out := e.Set
+	if e.Properties != nil {
+		err := s.cells(e.Properties, func(i int, v TypedValue) error {
+			if i == 0 {
+				return gphErr("%s is no property", gphFieldID)
+			}
+			out = append(out, TypedCell{s.Fields[i].ID, v})
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	for _, n := range e.Unset {
+		id, ok := d.property(side)(n)
+		if !ok {
+			return nil, gphErr("no property %q", n)
+		}
+		out = append(out, TypedCell{ID: id})
+	}
+	return out, nil
+}
+
+// set puts cells into vals, checked.
+func (d *gphDef) set(side int, vals []TypedValue, cells []TypedCell) error {
+	var given [4]uint64
+	more := map[int]bool{}
+	for i := range cells {
+		c := &cells[i]
+		j, ok := d.place[side][c.ID]
+		if ok && j < 256 {
+			ok = given[j/64]>>(j%64)&1 == 0
+			given[j/64] |= 1 << (j % 64)
+		} else if ok {
+			ok = !more[j]
+			more[j] = true
+		}
+		if !ok {
+			return gphErr("property %d is not in the schema, or given twice", c.ID)
+		}
+		f, v := &d.side[side].Fields[d.side[side].vals[j]], &c.TypedValue
+		switch {
+		case v.State == TypedNull && !f.Nullable:
+			return gphErr("property %q may not be null", f.Name)
+		case v.State == TypedUnread:
+			return gphErr("property %q: a value is given by its bytes", f.Name)
+		case v.State == TypedPresent:
+			if err := f.Type.holds(v); err != nil {
+				return fmt.Errorf("property %q: %w", f.Name, err)
+			}
+			v.Size, v.SHA256 = int64(len(v.B)), nil
+		}
+		vals[j] = *v
+	}
+	return nil
+}
+
+func (d *gphDef) labelSet(names []string) ([]uint32, error) {
+	if len(names) > gphMaxOf {
+		return nil, gphErr("a vertex has at most %d labels", gphMaxOf)
+	}
+	return gphNumbers(names, d.labelOf)
+}
+
+// encode is the record of an element, and its large values.
+func (d *gphDef) encode(side int, labels []uint32, key string, vals []TypedValue, load func(id uint32, v *TypedValue) error) ([]byte, []typedLarge, error) {
+	row, large, err := d.side[side].encodeRow(vals, load)
+	if err != nil {
+		return nil, nil, err
+	}
+	b := gphAppendHead(make([]byte, 0, len(row)+len(key)+len(labels)+4), side, labels, key)
+	b = append(b, row...)
+	if len(b) > recMaxValue {
+		return nil, nil, gphErr("a vertex or edge of %d bytes beside its large values", len(b))
+	}
+	return b, large, nil
+}
+
+// find is the element that an operation is about; nil: there is none.
+func (x *gphStage) find(side int, e *GraphElement, n int) (*gphEl, error) {
+	r := e.Of
+	if given := b2i(e.ID != nil) + b2i(e.Key != "") + b2i(r.kind != 0); given != 1 {
+		return nil, gphErr("an element is named by one of id, key and of")
+	}
+	if e.ID != nil {
+		r = GraphID(*e.ID)
+	} else if e.Key != "" {
+		r = GraphKey(e.Key)
+	}
+	return x.ref(side, r, n)
+}
+
+func (x *gphStage) ref(side int, r GraphRef, n int) (*gphEl, error) {
+	switch r.kind {
+	case gphRefKey:
+		if err := gphKeyOK(r.key); err != nil {
+			return nil, err
+		}
+		o, err := x.owner(side, r.key)
+		if err != nil || !o.has {
+			return nil, err
+		}
+		r.id = o.id
+	case gphRefOp:
+		if r.id >= uint64(n) || x.res.IDs[r.id] == gphNoID || x.sides[r.id] != side {
+			return nil, gphErr("operation %d did not make what is named by it", r.id)
+		}
+		r.id = x.res.IDs[r.id]
+	case 0:
+		return nil, gphErr("an end or an element is not named")
+	}
+	e, err := x.el(side, r.id)
+	if err != nil || !e.live {
+		return nil, err
+	}
+	return e, nil
+}
+
+// apply is operation n.
+func (x *gphStage) apply(n int, o *GraphOp) error {
+	side, e := gphVertices, o.Vertex
+	if e == nil {
+		side, e = gphEdges, o.Edge
+	}
+	no := func(what, why string) error { return &RecordsFailed{n, what, why} }
+	edgeOnly := e != nil && (e.Type != "" || e.From.kind != 0 || e.To.kind != 0)
+	switch {
+	case (o.Vertex == nil) == (o.Edge == nil):
+		return gphErr("an operation is about a vertex or an edge")
+	case side == gphVertices && edgeOnly || side == gphEdges && e.Labels != nil:
+		return gphErr("labels are of a vertex; type, from and to of an edge")
+	case o.Cascade && (o.Op != "delete" || side == gphEdges):
+		return gphErr("cascade belongs to the deletion of a vertex")
+	case o.Again && o.Op != "insert" && o.Op != "put":
+		return gphErr("again belongs to insert and put")
+	case e.Rename != nil && o.Op != "update":
+		return gphErr("rename belongs to update")
+	case o.If != "" && !(o.Op == "check" && (o.If == "absent" || o.If == "present") || o.Op == "delete" && o.If == "present"):
+		return gphErr("if is absent or present, of a check, or present, of a deletion")
+	case o.Op == "delete" && (e.Labels != nil || edgeOnly || e.Properties != nil || e.Unset != nil || e.Set != nil):
+		return gphErr("a deletion only names its element")
+	case o.Op == "update" && edgeOnly:
+		return gphErr("the ends and the type of an edge are for good: delete it and insert another")
+	case o.Op == "insert" && (e.Of.kind != 0 || e.Unset != nil):
+		return gphErr("an insert has id, key, or neither, and what the element is")
+	}
+	x.sides[n] = side
+	did := &x.res.Vertex
+	if side == gphEdges {
+		did = &x.res.Edge
+	}
+	cells, err := x.def.cells(side, e)
+	if err != nil {
+		return err
+	}
+	var at *gphEl
+	if o.Op != "insert" && !(o.Op == "put" && e.ID == nil && e.Key == "" && e.Of.kind == 0) {
+		if o.Op == "put" && e.ID != nil && e.Key != "" { // by ID; the key is what it gets
+			at, err = x.ref(side, GraphID(*e.ID), n)
+		} else {
+			at, err = x.find(side, e, n)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	name := func() string {
+		r := e.Of
+		if e.ID != nil {
+			r = GraphID(*e.ID)
+		} else if e.Key != "" {
+			r = GraphKey(e.Key)
+		}
+		return [2]string{"vertex ", "edge "}[side] + r.String()
+	}
+	if at != nil {
+		x.res.IDs[n] = at.id
+	}
+	switch o.Op {
+	case "check":
+		if o.If == "absent" {
+			if len(cells) > 0 || e.Labels != nil || edgeOnly {
+				return gphErr("what is absent has no labels, ends or properties")
+			}
+			if at != nil {
+				return no(name(), "it is there")
+			}
+			return nil
+		}
+		if at == nil {
+			return no(name(), "it is not there")
+		}
+		return x.check(n, at, e, cells)
+	case "delete":
+		if at == nil {
+			if o.If == "present" {
+				return no(name(), "it is not there")
+			}
+			return nil
+		}
+		if side == gphVertices {
+			var with []gphLink
+			if err := x.edgesAt(at.id, func(l gphLink) error {
+				if !o.Cascade {
+					return no(name(), fmt.Sprintf("it has edges (%d is one): delete them first, or with cascade", l.id))
+				}
+				if with = append(with, l); x.over+len(with) > gphCascadeMax {
+					return gphErr("operation %d: a batch takes at most %d edges with vertices: delete edges in batches of their own first", n, gphCascadeMax)
+				}
+				return nil
+			}); err != nil {
+				return err
+			}
+			for _, l := range with {
+				y, err := x.el(gphEdges, l.id)
+				if err != nil {
+					return err
+				}
+				if err := x.remove(y); err != nil {
+					return err
+				}
+				x.res.Edge.Deleted++
+				x.res.Cascaded++
+			}
+			x.over += len(with)
+		}
+		did.Deleted++
+		return x.remove(at)
+	case "update":
+		if at == nil {
+			return no(name(), "it is not there")
+		}
+		var labels []uint32
+		if labels = at.labels; e.Labels != nil {
+			if labels, err = x.def.labelSet(*e.Labels); err != nil {
+				return err
+			}
+		}
+		key := at.key
+		if e.Rename != nil {
+			key = *e.Rename
+		}
+		vals, err := x.values(at)
+		if err != nil {
+			return err
+		}
+		return x.change(n, at, labels, key, slices.Clone(vals), cells, did)
+	case "insert", "put":
+	default:
+		return gphErr("op is insert, put, update, delete or check")
+	}
+	if e.Unset != nil {
+		return gphErr("a put says all that the element has")
+	}
+	var labels []uint32
+	if e.Labels != nil {
+		if labels, err = x.def.labelSet(*e.Labels); err != nil {
+			return err
+		}
+	}
+	var l gphLink
+	if side == gphEdges {
+		t, ok := x.def.typ[e.Type]
+		if !ok {
+			return gphErr("no type %q", e.Type)
+		}
+		l.typ = t
+		for i, r := range []GraphRef{e.From, e.To} {
+			v, err := x.ref(gphVertices, r, n)
+			if err != nil {
+				return err
+			}
+			if v == nil {
+				return no("vertex "+r.String(), "the edge would end at a vertex that is not there")
+			}
+			if i == 0 {
+				l.from = v.id
+			} else {
+				l.to = v.id
+			}
+			if want := [2][]uint32{x.def.Types[t-1].From, x.def.Types[t-1].To}[i]; !gphFits(want, v.labels) {
+				return no("vertex "+r.String(), fmt.Sprintf("edges of type %q have there a vertex with one of the labels %q", e.Type, x.def.labels(want)))
+			}
+		}
+	}
+	if at != nil { // a put of one that is there
+		if l.id = at.id; side == gphEdges && at.gphLink != l {
+			return no(name(), "it has other ends or another type, which are for good")
+		}
+		key := at.key
+		if e.ID != nil && e.Key != "" {
+			key = e.Key
+		}
+		return x.change(n, at, labels, key, make([]TypedValue, len(x.def.side[side].vals)), cells, did)
+	}
+	if e.Of.kind != 0 {
+		return no(name(), "it is not there")
+	}
+	// A new element.
+	next := &x.st.next[side]
+	id := *next
+	if e.ID != nil {
+		id = *e.ID
+	}
+	if id == gphNoID {
+		return gphErr("there is no ID left above the ones that were used: an ID is less than %d", uint64(gphNoID))
+	}
+	if at, err = x.el(side, id); err != nil {
+		return err
+	}
+	if at.live {
+		return no(at.name(), "it is there")
+	}
+	if e.ID != nil && !o.Again && (at.used || id < x.g.st.next[side]) {
+		return no(at.name(), "its ID was passed: with again the operation says that it is the same one again, without id the graph gives a new one")
+	}
+	if side == gphEdges {
+		t := &x.def.Types[l.typ-1]
+		if t.NoLoops && l.from == l.to {
+			return no(fmt.Sprintf("vertex %d", l.from), fmt.Sprintf("no edge of type %q begins where it ends", e.Type))
+		}
+		if t.Unique {
+			had, err := x.between(l)
+			if back := (gphLink{from: l.to, to: l.from, typ: l.typ}); err == nil && !had && t.Undirected && l.from != l.to {
+				had, err = x.between(back)
+			}
+			if err != nil {
+				return err
+			}
+			if had {
+				return no(fmt.Sprintf("vertices %d and %d", l.from, l.to), fmt.Sprintf("there is an edge of type %q, and one is allowed", e.Type))
+			}
+		}
+	}
+	l.id = id
+	vals := make([]TypedValue, len(x.def.side[side].vals))
+	if err := x.def.set(side, vals, cells); err != nil {
+		return err
+	}
+	if p := x.def.requires(side, labels, l.typ, vals); p != "" {
+		return no(at.name(), fmt.Sprintf("it lacks the property %q, which its label or type requires", p))
+	}
+	if err := x.take(n, at, e.Key); err != nil {
+		return err
+	}
+	again := at.used
+	at.gphLink, at.live, at.used, at.dirty, at.labels, at.key, at.vals = l, true, true, true, labels, e.Key, vals
+	*next = max(*next, id+1)
+	x.st.n[side]++
+	if side == gphEdges {
+		for _, v := range []uint64{l.from, l.to} {
+			if v == l.from && len(x.near[v]) > 0 && x.near[v][len(x.near[v])-1] == id || again && slices.Contains(x.near[v], id) {
+				continue // a loop, or there from before
+			}
+			x.near[v] = append(x.near[v], id)
+		}
+		if !at.was || at.old != l {
+			x.put(l, 1)
+		}
+	}
+	did.Inserted++
+	x.res.IDs[n] = id
+	return nil
+}
+
+// take gives a key to e, which does not have one.
+func (x *gphStage) take(n int, e *gphEl, key string) error {
+	if key == "" {
+		return nil
+	}
+	if err := gphKeyOK(key); err != nil {
+		return err
+	}
+	o, err := x.owner(e.side, key)
+	if err != nil {
+		return err
+	}
+	if o.has {
+		return &RecordsFailed{n, e.name(), fmt.Sprintf("the key %q is that of %d", key, o.id)}
+	}
+	o.id, o.has = e.id, true
+	return nil
+}
+
+func (x *gphStage) remove(e *gphEl) error {
+	if e.key != "" {
+		o, err := x.owner(e.side, e.key)
+		if err != nil {
+			return err
+		}
+		o.has = false
+	}
+	if e.side == gphEdges && (!e.was || e.old != e.gphLink) {
+		x.put(e.gphLink, -1)
+	}
+	e.live, e.used, e.dirty = false, true, true
+	x.st.n[e.side]--
+	return nil
+}
+
+// change gives an element that is there other labels, key or values (cells over vals).
+func (x *gphStage) change(n int, e *gphEl, labels []uint32, key string, vals []TypedValue, cells []TypedCell, did *GraphDid) error {
+	was, err := x.values(e)
+	if err != nil {
+		return err
+	}
+	if err := x.def.set(e.side, vals, cells); err != nil {
+		return err
+	}
+	if p := x.def.requires(e.side, labels, e.typ, vals); p != "" {
+		return &RecordsFailed{n, e.name(), fmt.Sprintf("it lacks the property %q, which its label or type requires", p)}
+	}
+	same := key == e.key && slices.Equal(labels, e.labels)
+	s := x.def.side[e.side]
+	for j, i := range s.vals {
+		same = same && s.Fields[i].Type.equal(&was[j], &vals[j])
+	}
+	if same {
+		did.Unchanged++
+		return nil
+	}
+	if x.def.ends && e.side == gphVertices && !slices.Equal(labels, e.labels) { // its edges may want a label that goes
+		if err := x.edgesAt(e.id, func(l gphLink) error {
+			t := &x.def.Types[l.typ-1]
+			if l.from == e.id && !gphFits(t.From, labels) || l.to == e.id && !gphFits(t.To, labels) {
+				return &RecordsFailed{n, e.name(), fmt.Sprintf("edge %d, of type %q, needs a label that it would lose", l.id, t.Name)}
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+	if key != e.key {
+		if err := x.take(n, e, key); err != nil {
+			return err
+		}
+		if e.key != "" {
+			o, err := x.owner(e.side, e.key)
+			if err != nil {
+				return err
+			}
+			o.has = false
+		}
+	}
+	e.labels, e.key, e.vals, e.dirty = labels, key, vals, true
+	did.Updated++
+	return nil
+}
+
+func (x *gphStage) check(n int, at *gphEl, e *GraphElement, cells []TypedCell) error {
+	no := func(format string, a ...any) error { return &RecordsFailed{n, at.name(), fmt.Sprintf(format, a...)} }
+	if e.Labels != nil {
+		l, err := x.def.labelSet(*e.Labels)
+		if err != nil {
+			return err
+		}
+		for _, l := range l {
+			if !slices.Contains(at.labels, l) {
+				return no("it does not have the label %q", x.def.Labels[l-1].Name)
+			}
+		}
+	}
+	if e.Type != "" && x.def.typ[e.Type] != at.typ {
+		return no("it is of type %q", x.def.Types[at.typ-1].Name)
+	}
+	for i, r := range []GraphRef{e.From, e.To} {
+		if r.kind == 0 {
+			continue
+		}
+		v, err := x.ref(gphVertices, r, n)
+		if err != nil {
+			return err
+		}
+		if v == nil || v.id != [2]uint64{at.from, at.to}[i] {
+			return no("it has the ends %d and %d", at.from, at.to)
+		}
+	}
+	vals, err := x.values(at)
+	if err != nil {
+		return err
+	}
+	for i := range cells {
+		c := &cells[i]
+		f := &x.def.side[at.side].Fields[x.def.side[at.side].vals[x.def.place[at.side][c.ID]]]
+		if !f.Type.equal(&c.TypedValue, &vals[x.def.place[at.side][c.ID]]) {
+			return no("property %q has another value", f.Name)
+		}
+	}
+	return nil
+}
+
+// records are the operations on the map that make the head what the stage has.
+func (x *gphStage) records() (ops []RecordOp, size int64, err error) {
+	put := func(key string, val []byte) {
+		ops = append(ops, RecordOp{Op: "put", Key: key, Value: val})
+		size += int64(len(key) + len(val))
+	}
+	drop := func(key string) { ops = append(ops, RecordOp{Op: "delete", Key: key}) }
+	for side, els := range x.els {
+		t := x.sel[side].c.t
+		for _, e := range els {
+			if !e.dirty {
+				continue
+			}
+			moved := e.side == gphEdges && e.was && e.old != e.gphLink
+			key, old := e.at(), e.at()
+			if side == gphEdges {
+				old = e.old.key()
+			}
+			var refs, large []typedLarge
+			var val []byte
+			if e.was {
+				if refs, err = t.larges(e.row); err != nil {
+					return nil, 0, err
+				}
+			}
+			if e.live {
+				vals := e.vals
+				from := old
+				if val, large, err = x.def.encode(side, e.labels, e.key, vals, func(id uint32, v *TypedValue) error { return x.sel[side].c.fetch(id, from, v) }); err != nil {
+					return nil, 0, err
+				}
+			}
+			if e.was && e.live && !moved && bytes.Equal(val, e.raw) {
+				continue // as it was, after all
+			}
+			if e.was && (!e.live || moved) {
+				drop(old)
+				if side == gphEdges {
+					drop(e.old.in())
+					if !e.live {
+						drop(gphPlaceKey(e.id))
+					}
+				}
+			}
+			for _, l := range e.had {
+				if !e.live || !slices.Contains(e.labels, l) {
+					drop(gphLabelKey(l, e.id))
+				}
+			}
+			for _, l := range e.labels {
+				if e.live && !slices.Contains(e.had, l) {
+					put(gphLabelKey(l, e.id), nil)
+				}
+			}
+			if e.live {
+				put(key, val)
+				if side == gphEdges && (!e.was || moved) {
+					put(e.in(), nil)
+					put(gphPlaceKey(e.id), e.ends())
+				}
+			}
+			for _, l := range large {
+				if i := slices.IndexFunc(refs, func(r typedLarge) bool { return r.id == l.id }); !moved && i >= 0 && *refs[i].v.SHA256 == *l.v.SHA256 && refs[i].v.Size == l.v.Size {
+					continue // where it is
+				}
+				if l.v.State == TypedUnread {
+					return nil, 0, gphBad("a large value without its bytes")
+				}
+				put(typedLargeKey(l.id, key), l.v.B)
+			}
+			for _, r := range refs {
+				if moved || !slices.ContainsFunc(large, func(l typedLarge) bool { return l.id == r.id }) {
+					drop(typedLargeKey(r.id, old))
+				}
+			}
+			if size > recBatchBytes {
+				return nil, 0, gphErr("a batch has at most %d bytes of vertices and edges", recBatchBytes)
+			}
+		}
+		for k, o := range x.keys[side] {
+			switch {
+			case o.has && (!o.was || o.id != o.wasID):
+				put(gphNameKey(side, k), gphAppendID(nil, o.id))
+			case !o.has && o.was:
+				drop(gphNameKey(side, k))
+			}
+		}
+	}
+	return ops, size, nil
+}
+
+// staged applies a batch to the reader's generation: the records to put and delete, and the note of the next one. Nothing is written. The caller holds the head.
+func (g *GraphReader) staged(b *GraphBatch) (*RecordBatch, *GraphResult, error) {
+	defer g.rd.s.beginRead()()
+	if len(b.Ops) > gphBatchOps || len(b.Ops) == 0 && b.Evolve == nil {
+		return nil, nil, gphErr("a batch has 1 to %d operations, or changes of the schema", gphBatchOps)
+	}
+	if err := gphUserNote(b.Note); err != nil {
+		return nil, nil, err
+	}
+	if b.Expect != 0 && b.Expect != g.rd.root.Gen {
+		return nil, nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, g.rd.root.Gen, b.Expect)
+	}
+	rb := &RecordBatch{index: true}
+	def := g.def
+	if b.Evolve != nil {
+		var err error
+		if def, rb.Ops, err = g.def.evolve(b.Evolve); err != nil {
+			return nil, nil, err
+		}
+	}
+	x := g.stage(def)
+	x.res.IDs, x.sides = make([]uint64, len(b.Ops)), make([]int, len(b.Ops))
+	for i := range b.Ops {
+		x.res.IDs[i] = gphNoID
+		if err := x.apply(i, &b.Ops[i]); err != nil {
+			var failed *RecordsFailed
+			if !errors.As(err, &failed) {
+				err = fmt.Errorf("operation %d: %w", i, err)
+			}
+			return nil, nil, err
+		}
+	}
+	ops, _, err := x.records()
+	if err != nil {
+		return nil, nil, err
+	}
+	rb.Ops = append(rb.Ops, ops...)
+	st := x.st
+	st.user = cmp.Or(b.Note, st.user)
+	rb.Note = st.note()
+	x.res.Vertices, x.res.Edges = st.n[0], st.n[1]
+	return rb, x.res, nil
+}
+
+// GraphCreate publishes generation 1 of a new graph without vertices.
+func (s *Store) GraphCreate(x *GraphSchema, note string) (*RecordsRoot, error) {
+	return s.graphCreateAs(newUUIDv7(), x, note)
+}
+
+func (s *Store) graphCreateAs(id string, x *GraphSchema, note string) (*RecordsRoot, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	d, err := x.def()
+	if err != nil {
+		return nil, err
+	}
+	if err := gphUserNote(note); err != nil {
+		return nil, err
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	rd := &RecordsReader{s: s, root: &RecordsRoot{ID: id}, view: ftView{s: s, kind: recMap}}
+	res, err := s.recApply(rd, &RecordBatch{Note: (&gphState{user: note}).note(), Ops: d.ops(), index: true}, nil)
+	if err != nil {
+		return nil, err
+	}
+	return res.Root, nil
+}
+
+// GraphCommit applies a batch to the head of a graph as one new generation.
+func (s *Store) GraphCommit(id string, b *GraphBatch) (*GraphResult, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	defer s.recLock(id)()
+	defer s.beginOp()()
+	g, err := s.GraphOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	rb, res, err := g.staged(b)
+	if err != nil || len(rb.Ops) == 0 {
+		return res, err
+	}
+	did, err := s.recApply(g.rd, rb, nil)
+	if err != nil {
+		return nil, err
+	}
+	res.took(did)
+	return res, nil
+}
+
+func (r *GraphResult) took(did *RecordBatchResult) {
+	r.Root, r.Committed = did.Root, did.Committed
+	r.NodesNew, r.NodeBytes, r.ChunksNew, r.ChunkBytes = did.NodesNew, did.NodeBytes, did.ChunksNew, did.ChunkBytes
+}
+
+// graphNext is the generation that a batch makes of the head in a transaction (section 16zx).
+func graphNext(s *Store, q *GraphBatch, to *recDid) rootNext {
+	return func(head *RecordsReader, _ []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
+		g, err := gphReaderOf(head)
+		if err != nil {
+			return nil, err
+		}
+		b, did, err := g.staged(q)
+		if err != nil {
+			return nil, err
+		}
+		to.graph, did.Committed = did, true
+		return s.recPut(head.root, head.root, b, sink)
+	}
+}
+
+// ---- loads -------------------------------------------------------------------------------
+
+// GraphItem is an element that a load brings: an insert. Exactly one of Vertex and Edge is set.
+type GraphItem struct {
+	Vertex, Edge *GraphElement
+	Again        bool
+}
+
+// GraphSource gives the elements of a load, in any order; nil at the end. What it gives is taken before the next call.
+type GraphSource func() (*GraphItem, error)
+
+// GraphLoadOptions of a load.
+type GraphLoadOptions struct {
+	Expect uint64 // the head it is for (0: whichever)
+	Note   string
+	Memory int64 // for sorting (0: 256 MiB); beside it a load keeps 16 bytes for each vertex it brings, and the keys of vertices
+}
+
+// gphNamed is a vertex that a load met by its key.
+type gphNamed struct {
+	id    uint64
+	given bool // it is there: in the head, or as an element
+}
+
+// gphLoad makes records of elements; they come out of it as rows of (key, value) for a sort.
+type gphLoad struct {
+	g     *GraphReader
+	src   GraphSource
+	st    gphState
+	n     [2]int64
+	item  int64
+	named map[string]gphNamed
+	end   bool
+	fs    []tqField
+	b     bagBatch
+	stats BagStats
+}
+
+func (x *gphLoad) fields() []tqField    { return x.fs }
+func (x *gphLoad) ordered() []tqOrdered { return nil }
+func (x *gphLoad) close()               {}
+
+// gphFeed is gphLoad as an operator of section 16zz19.
+type gphFeed struct{ *gphLoad }
+
+func (x gphFeed) stats() *BagStats { return &x.gphLoad.stats }
+
+func (x *gphLoad) row(key string, val []byte) {
+	c := x.b.cols
+	for i, v := range [][]byte{[]byte(key), val} {
+		c[i].state, c[i].b = append(c[i].state, TypedPresent), append(c[i].b, v)
+	}
+	x.b.n++
+}
+
+func (x *gphLoad) next() (*bagBatch, error) {
+	x.b.n = 0
+	for i := range x.b.cols {
+		x.b.cols[i].state, x.b.cols[i].b = x.b.cols[i].state[:0], x.b.cols[i].b[:0]
+	}
+	size := 0
+	for !x.end && x.b.n < bagBatchRows && size < 1<<20 {
+		it, err := x.src()
+		if err != nil {
+			return nil, err
+		}
+		if x.end = it == nil; x.end {
+			for k, v := range x.named {
+				if !v.given {
+					return nil, &RecordsFailed{int(x.item), "vertex " + strconv.Quote(k), "an edge names it, and it is not there"}
+				}
+			}
+			break
+		}
+		at := x.b.n
+		if err := x.add(it); err != nil {
+			var failed *RecordsFailed
+			if !errors.As(err, &failed) {
+				err = fmt.Errorf("element %d: %w", x.item, err)
+			}
+			return nil, err
+		}
+		for _, v := range x.b.cols[1].b[at:] {
+			size += len(v)
+		}
+		x.item++
+	}
+	if x.b.n == 0 {
+		return nil, nil
+	}
+	return &x.b, nil
+}
+
+// id is that of a new element.
+func (x *gphLoad) id(side int, e *GraphElement, again bool) (uint64, error) {
+	id := x.st.next[side]
+	if e.ID != nil {
+		if id = *e.ID; !again && id < x.g.st.next[side] {
+			return 0, &RecordsFailed{int(x.item), fmt.Sprintf("%s %d", [2]string{"vertex", "edge"}[side], id), "its ID was passed before this load"}
+		}
+	}
+	if id == gphNoID {
+		return 0, gphErr("there is no ID left: an ID is less than %d", uint64(gphNoID))
+	}
+	x.st.next[side] = max(x.st.next[side], id+1)
+	return id, nil
+}
+
+// vertex finds or foresees the vertex of a key.
+func (x *gphLoad) vertex(key string) (gphNamed, error) {
+	if v, ok := x.named[key]; ok {
+		return v, nil
+	}
+	id, ok, err := x.g.byKey(gphVertices, key)
+	if err != nil {
+		return gphNamed{}, err
+	}
+	if !ok {
+		if id, err = x.id(gphVertices, &GraphElement{}, false); err != nil {
+			return gphNamed{}, err
+		}
+	}
+	v := gphNamed{id, ok}
+	x.named[strings.Clone(key)] = v
+	return v, nil
+}
+
+func (x *gphLoad) add(it *GraphItem) error {
+	side, e := gphVertices, it.Vertex
+	if e == nil {
+		side, e = gphEdges, it.Edge
+	}
+	if e == nil || it.Vertex != nil && it.Edge != nil || e.Of.kind != 0 || e.Unset != nil || e.Rename != nil ||
+		side == gphVertices && (e.Type != "" || e.From.kind != 0 || e.To.kind != 0) || side == gphEdges && e.Labels != nil {
+		return gphErr("an element of a load is a vertex with id, key, labels and properties, or an edge with id, key, type, from, to and properties")
+	}
+	d := x.g.def
+	if err := gphKeyOK(e.Key); err != nil {
+		return err
+	}
+	cells, err := d.cells(side, e)
+	if err != nil {
+		return err
+	}
+	vals := make([]TypedValue, len(d.side[side].vals))
+	if err := d.set(side, vals, cells); err != nil {
+		return err
+	}
+	var labels []uint32
+	var l gphLink
+	if side == gphVertices {
+		if e.Labels != nil {
+			if labels, err = d.labelSet(*e.Labels); err != nil {
+				return err
+			}
+		}
+		v, known := x.named[e.Key]
+		switch {
+		case e.Key == "" || !known:
+			if l.id, err = x.id(side, e, it.Again); err != nil {
+				return err
+			}
+		case v.given:
+			return &RecordsFailed{int(x.item), "vertex " + strconv.Quote(e.Key), fmt.Sprintf("the key is that of %d", v.id)}
+		case e.ID != nil && *e.ID != v.id:
+			return gphErr("vertex %q has the ID %d, and edges before it took it for a new one: vertices with an ID and a key come before edges that name them by key", e.Key, *e.ID)
+		default:
+			l.id = v.id
+		}
+		if e.Key != "" {
+			x.named[strings.Clone(e.Key)] = gphNamed{l.id, true}
+		}
+	} else {
+		t, ok := d.typ[e.Type]
+		if !ok {
+			return gphErr("no type %q", e.Type)
+		}
+		l.typ = t
+		for i, r := range []GraphRef{e.From, e.To} {
+			id := r.id
+			switch r.kind {
+			case gphRefID:
+			case gphRefKey:
+				if r.key == "" || gphKeyOK(r.key) != nil {
+					return gphErr("an edge has two ends, each an ID or a key")
+				}
+				v, err := x.vertex(r.key)
+				if err != nil {
+					return err
+				}
+				id = v.id
+			default:
+				return gphErr("an edge has two ends, each an ID or a key")
+			}
+			if i == 0 {
+				l.from = id
+			} else {
+				l.to = id
+			}
+		}
+		if d.Types[t-1].NoLoops && l.from == l.to {
+			return &RecordsFailed{int(x.item), fmt.Sprintf("vertex %d", l.from), fmt.Sprintf("no edge of type %q begins where it ends", e.Type)}
+		}
+		if l.id, err = x.id(side, e, it.Again); err != nil {
+			return err
+		}
+	}
+	if p := d.requires(side, labels, l.typ, vals); p != "" {
+		return &RecordsFailed{int(x.item), fmt.Sprintf("%s %d", [2]string{"vertex", "edge"}[side], l.id), fmt.Sprintf("it lacks the property %q, which its label or type requires", p)}
+	}
+	val, large, err := d.encode(side, labels, e.Key, vals, nil)
+	if err != nil {
+		return err
+	}
+	key := gphVertexKey(l.id)
+	if side == gphEdges {
+		key = l.key()
+		x.row(l.in(), nil)
+		x.row(gphPlaceKey(l.id), l.ends())
+		if t := &d.Types[l.typ-1]; t.Unique && t.Undirected { // the two ways round are neighbours here
+			a := l
+			a.from, a.to = min(l.from, l.to), max(l.from, l.to)
+			x.row(gphPartPair+a.key()[1:], nil)
+		}
+	}
+	x.row(key, val)
+	for _, n := range labels {
+		x.row(gphLabelKey(n, l.id), nil)
+	}
+	if e.Key != "" {
+		x.row(gphNameKey(side, e.Key), gphAppendID(nil, l.id))
+	}
+	for _, v := range large {
+		x.row(typedLargeKey(v.id, key), v.v.B)
+	}
+	x.n[side]++
+	return nil
+}
+
+// gphSorted checks records of a load as they come in order, and stores them over the head's.
+type gphSorted struct {
+	g     *GraphReader
+	r     *RecordsRoot
+	verts []gphLoaded // of the load, by ID
+	sets  map[string]uint32
+	lists [][]uint32
+	last  string
+	pair  string
+	at    int // in verts: where edges are
+	head  *recSeeker
+	ends  *recSeeker // for vertices of the head
+	known gphLoaded  // the last of them
+	have  bool
+	rows  []ftRow
+	size  int
+	st    VolumeCommitStats
+}
+
+type gphLoaded struct {
+	id     uint64
+	labels uint32 // a place in lists
+}
+
+func gphFail(what, why string) error { return fmt.Errorf("%w: %s: %s", errRecordsCheck, what, why) }
+
+func (x *gphSorted) list(labels []uint32) uint32 {
+	k := fmt.Sprint(labels)
+	n, ok := x.sets[k]
+	if !ok {
+		n = uint32(len(x.lists))
+		x.sets[k], x.lists = n, append(x.lists, slices.Clone(labels))
+	}
+	return n
+}
+
+// labels are those of vertex id, which has to be there. IDs ascend within a partition.
+func (x *gphSorted) labels(id uint64) ([]uint32, error) {
+	for x.at < len(x.verts) && x.verts[x.at].id < id {
+		x.at++
+	}
+	if x.at < len(x.verts) && x.verts[x.at].id == id {
+		return x.lists[x.verts[x.at].labels], nil
+	}
+	if x.have && x.known.id == id {
+		return x.lists[x.known.labels], nil
+	}
+	raw, err := x.ends.row(gphVertexKey(id))
+	if err != nil {
+		return nil, err
+	}
+	if raw == nil {
+		return nil, gphFail(fmt.Sprintf("vertex %d", id), "an edge names it, and it is not there")
+	}
+	b, err := x.g.bytes(raw)
+	if err != nil {
+		return nil, err
+	}
+	l, _, _, err := gphTakeHead(gphVertices, b, nil)
+	x.known, x.have = gphLoaded{id, x.list(l)}, true
+	return l, err
+}
+
+// near says whether the head has a record whose key begins with p.
+func (x *gphSorted) near(p string) (bool, error) {
+	if x.g.rd.root.tree.n == 0 {
+		return false, nil
+	}
+	it := x.g.rd.view.iter(p)
+	ok := it.next() && strings.HasPrefix(it.key, p)
+	return ok, it.err()
+}
+
+func (x *gphSorted) add(key string, val []byte) error {
+	twice := func() error {
+		what := "the key " + strconv.Quote(key[1:])
+		if part := key[:1]; part == gphPartVertex || part == gphPartPlace {
+			id, _, _ := gphTakeID(key[1:])
+			what = fmt.Sprintf("%s %d", map[string]string{gphPartVertex: "vertex", gphPartPlace: "edge"}[part], id)
+		} else if part == gphPartEdge || part == gphPartIn {
+			l, _ := gphLinkOf(key)
+			what = fmt.Sprintf("edge %d", l.id)
+		}
+		return gphFail(what, "it is there, or comes twice")
+	}
+	part := key[:1]
+	if part != x.last[:min(1, len(x.last))] {
+		x.at, x.have, x.pair, x.ends = 0, false, "", x.g.rd.s.recSeeker(x.g.rd.root.tree)
+	}
+	d := x.g.def
+	switch part {
+	case gphPartVertex:
+		id, _, _ := gphTakeID(key[1:])
+		l, _, _, err := gphTakeHead(gphVertices, val, nil)
+		if err != nil {
+			return err
+		}
+		if key != x.last {
+			x.verts = append(x.verts, gphLoaded{id, x.list(l)})
+		}
+	case gphPartEdge, gphPartIn, gphPartPair:
+		l, err := gphLinkOf(key)
+		if err != nil {
+			return err
+		}
+		t := &d.Types[l.typ-1]
+		one := func(what string) error {
+			return gphFail(fmt.Sprintf("vertices %d and %d", l.from, l.to), fmt.Sprintf("more than one edge of type %q%s", t.Name, what))
+		}
+		if part == gphPartPair {
+			back := gphLink{from: l.to, to: l.from, typ: l.typ}
+			p := string(l.ends())
+			if p == x.pair {
+				return one("")
+			}
+			x.pair, x.last = p, key
+			had, err := x.near(gphPartEdge + p)
+			if err == nil && !had {
+				had, err = x.near(gphPartEdge + string(back.ends()))
+			}
+			if err == nil && had {
+				err = one("")
+			}
+			return err
+		}
+		if part == gphPartEdge && t.Unique && !t.Undirected {
+			p := string(l.ends())
+			if p == x.pair {
+				return one("")
+			}
+			x.pair = p
+			if had, err := x.near(gphPartEdge + p); err != nil || had {
+				return cmp.Or(err, one(""))
+			}
+		}
+		id, want := l.from, t.From
+		if part == gphPartIn {
+			id, want = l.to, t.To
+		}
+		labels, err := x.labels(id)
+		if err != nil {
+			return err
+		}
+		if !gphFits(want, labels) {
+			return gphFail(fmt.Sprintf("vertex %d", id), fmt.Sprintf("edges of type %q have there a vertex with one of the labels %q", t.Name, d.labels(want)))
+		}
+	}
+	if key == x.last {
+		return twice()
+	}
+	x.last = key
+	if x.g.rd.root.tree.n > 0 && part != gphPartEdge && part != gphPartIn && part != gphPartLarge && part != gphPartLabel { // those are where their vertex or place is
+		raw, err := x.head.row(key)
+		if err != nil || raw != nil {
+			return cmp.Or(err, twice())
+		}
+	}
+	x.rows = append(x.rows, ftRow{key: key, val: val})
+	x.size += len(key) + len(val)
+	if len(x.rows) >= gphLoadRows || x.size >= gphLoadBytes {
+		return x.store()
+	}
+	return nil
+}
+
+// store puts the records at hand into the tree, which has no name yet.
+func (x *gphSorted) store() error {
+	if len(x.rows) == 0 {
+		return nil
+	}
+	s := x.g.rd.s
+	k := s.newVolSink(int64(x.size), &x.st)
+	defer k.abort()
+	for i := range x.rows {
+		r := &x.rows[i]
+		v, err := recCut(k, r.val)
+		if err != nil {
+			return err
+		}
+		x.r.Records++
+		x.r.KeyBytes += int64(len(r.key))
+		x.r.ValueBytes += int64(len(r.val))
+		r.val = v.encode()
+	}
+	tree, err := recMap.edit(s, k, x.r.tree, x.rows)
+	if err != nil {
+		return err
+	}
+	if err := k.flush(); err != nil { // the next edit reads nodes of this one
+		return err
+	}
+	x.r.tree = tree
+	clear(x.rows)
+	x.rows, x.size = x.rows[:0], 0
+	return nil
+}
+
+// GraphLoad inserts all elements of a source into the head of a graph as one new generation, or none. The result is that of a batch of inserts, if one could hold them; elements may come in any order, edges before their ends too.
+func (s *Store) GraphLoad(ctx context.Context, id string, src GraphSource, o GraphLoadOptions) (*GraphResult, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	if err := gphUserNote(o.Note); err != nil {
+		return nil, err
+	}
+	if o.Memory < 0 {
+		return nil, gphErr("a negative budget of memory")
+	}
+	unlock, err := s.recLockFor(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	g, err := s.GraphOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	if o.Expect != 0 && o.Expect != g.rd.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the load is for %d", errRecordsConflict, g.rd.root.Gen, o.Expect)
+	}
+	limit, err := bagGrant(cmp.Or(o.Memory, gphLoadDefault))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	m, err := bagMemory(ctx, limit, filepath.Join(s.root, "tmp"), math.MaxInt64/2)
+	if err != nil {
+		return nil, err
+	}
+	defer m.close()
+	in := &gphLoad{g: g, src: src, st: g.st, named: map[string]gphNamed{}, fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "value", Type: TypedType{Kind: TypedBinary}}}}
+	in.stats.Op = "load"
+	for i := range in.fs {
+		in.fs[i].seal()
+	}
+	in.b.cols = make([]tqCol, 2)
+	sorted, err := bagSortBy(m, gphFeed{in}, []bagOrder{{field: 0}}, -1, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer sorted.close()
+	b, err := sorted.next() // the whole source is read here, before anything of the store waits
+	if err != nil {
+		return nil, err
+	}
+	res := &GraphResult{Root: g.rd.root, Vertices: g.st.n[0], Edges: g.st.n[1]}
+	if b == nil {
+		return res, nil
+	}
+	defer s.beginOp()() // nodes without a root are safe from maintenance until it is there
+	r := g.rd.root.succeed("")
+	x := &gphSorted{g: g, r: r, sets: map[string]uint32{}, head: s.recSeeker(g.rd.root.tree)}
+	for ; b != nil && err == nil; b, err = sorted.next() {
+		for i := range b.rows() {
+			r := b.at(i)
+			if err := x.add(string(b.cols[0].b[r]), bytes.Clone(b.cols[1].b[r])); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if err == nil {
+		err = cmp.Or(ctx.Err(), x.store())
+	}
+	if err != nil {
+		return nil, err
+	}
+	st := in.st
+	st.n[0], st.n[1], st.user = st.n[0]+uint64(in.n[0]), st.n[1]+uint64(in.n[1]), cmp.Or(o.Note, st.user)
+	r.Note = st.note()
+	if err := s.recPublish(r); err != nil {
+		return nil, err
+	}
+	res.Root, res.Committed, res.Vertices, res.Edges = r, true, st.n[0], st.n[1]
+	res.Vertex.Inserted, res.Edge.Inserted = in.n[0], in.n[1]
+	res.NodesNew, res.NodeBytes, res.ChunksNew, res.ChunkBytes = x.st.NodesNew, x.st.NodeBytes, x.st.BlocksNew, x.st.BlockBytes
+	res.Spilled, res.Peak = m.written, m.peak
+	return res, nil
+}
+
+// ---- checking ------------------------------------------------------------------------------
+
+// GraphChecked says what a check read.
+type GraphChecked struct {
+	Root       *RecordsRoot `json:"root"`
+	Vertices   uint64       `json:"vertices"`
+	Edges      uint64       `json:"edges"`
+	Keys       uint64       `json:"keys"`
+	Labels     uint64       `json:"labels"` // of all vertices
+	Large      int64        `json:"large_values"`
+	LargeBytes int64        `json:"large_bytes"`
+}
+
+// GraphCheck reads a generation whole and says whether it is what a writer of this section makes.
+func (s *Store) GraphCheck(id string, gen uint64) (*GraphChecked, error) {
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	defer s.beginRead()()
+	return s.graphAdmit(g.rd.root, nil)
+}
+
+// gphCheck checks elements of one generation against everything else in it.
+//
+// A check of the whole goes through the map once. Every element says which ways in, places, keys and labels there have to be for it, and two hashes of each such record, under seeds of this check alone, are
+// added up; the records that are there are taken off. Nothing is left exactly if the two sets are the same, and what does not know the seeds can do no better than guess 128 bits. Random
+// reads say the same and took seven times as long (DF260 raw/lab.txt).
+type gphCheck struct {
+	g    *GraphReader
+	st   *GraphChecked
+	all  bool // of the whole
+	seed [2]maphash.Seed
+	sums [2]uint64
+	at   gphSorted // of vertices: their IDs and labels
+	prev gphLink
+	last struct { // vertex whose labels were read
+		id     uint64
+		ok     bool
+		labels []uint32
+	}
+}
+
+// sum adds a record that has to be there, or takes off one that is.
+func (x *gphCheck) sum(key string, val []byte, is bool) {
+	var room [64]byte
+	b := append(append(append(room[:0], byte(len(key)), byte(len(key)>>8)), key...), val...)
+	for i := range x.sums {
+		if h := maphash.Bytes(x.seed[i], b); is {
+			x.sums[i] -= h
+		} else {
+			x.sums[i] += h
+		}
+	}
+}
+
+func (x *gphCheck) get(key string) ([]byte, bool, error) {
+	raw, ok, err := x.g.rd.view.get(key)
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	b, err := x.g.bytes(raw)
+	return b, err == nil, err
+}
+
+func (x *gphCheck) labels(id uint64) ([]uint32, error) {
+	if x.all {
+		i, ok := slices.BinarySearchFunc(x.at.verts, id, func(v gphLoaded, id uint64) int { return cmp.Compare(v.id, id) })
+		if !ok {
+			return nil, gphBad("an edge ends at vertex %d, which is not there", id)
+		}
+		return x.at.lists[x.at.verts[i].labels], nil
+	}
+	if x.last.ok && x.last.id == id {
+		return x.last.labels, nil
+	}
+	b, ok, err := x.get(gphVertexKey(id))
+	if err == nil && !ok {
+		err = gphBad("an edge ends at vertex %d, which is not there", id)
+	}
+	if err != nil {
+		return nil, err
+	}
+	l, _, _, err := gphTakeHead(gphVertices, b, nil)
+	x.last.id, x.last.ok, x.last.labels = id, err == nil, l
+	return l, err
+}
+
+// key checks that the key of an element leads to it.
+func (x *gphCheck) key(side int, key string, id uint64) error {
+	if key == "" {
+		return nil
+	}
+	if gphKeyOK(key) != nil {
+		return gphBad("the key of %d is no text", id)
+	}
+	x.st.Keys++
+	if x.all {
+		x.sum(gphNameKey(side, key), gphAppendID(nil, id), false)
+		return nil
+	}
+	b, ok, err := x.get(gphNameKey(side, key))
+	if err == nil && (!ok || string(b) != string(gphAppendID(nil, id))) {
+		err = gphBad("the key %q does not lead to %d", key, id)
+	}
+	return err
+}
+
+// element checks a record of a vertex or edge by itself and gives its labels and key.
+func (x *gphCheck) element(side int, at string, typ uint32, b []byte) (labels []uint32, key string, err error) {
+	d := x.g.def
+	labels, key, row, err := gphTakeHead(side, b, nil)
+	if err != nil {
+		return nil, "", err
+	}
+	if n := len(labels); n > 0 && int(labels[n-1]) > len(d.Labels) {
+		return nil, "", gphBad("record %x has a label that the schema lacks", at)
+	}
+	t := x.g.side[side]
+	vals, w, err := t.written(row)
+	if err != nil {
+		return nil, "", err
+	}
+	for j, i := range w.vals {
+		if vals[j].State == TypedPresent {
+			if err := w.Fields[i].Type.holds(&vals[j]); err != nil {
+				return nil, "", err
+			}
+		}
+	}
+	again, large, err := w.encodeRow(vals, func(uint32, *TypedValue) error { return errors.New("a value is large that the row has room for") })
+	if err == nil {
+		again = append(gphAppendHead(nil, side, labels, key), again...)
+	}
+	if err != nil || !bytes.Equal(again, b) {
+		return nil, "", gphBad("record %x is not canonical (%v)", at, err)
+	}
+	for _, l := range large {
+		raw, ok, err := x.g.rd.view.get(typedLargeKey(l.id, at))
+		if err != nil {
+			return nil, "", err
+		}
+		v, err := typedLargeOf(raw, ok, l.id, at, l.v)
+		if err != nil {
+			return nil, "", err
+		}
+		lb, err := x.g.rd.s.recValue(&v)
+		if err != nil {
+			return nil, "", err
+		}
+		i, _ := w.byID(l.id)
+		if sha256.Sum256(lb) != *l.v.SHA256 || w.Fields[i].Type.Kind == TypedText && !utf8.Valid(lb) {
+			return nil, "", gphBad("record %x: the large value of property %d", at, l.id)
+		}
+		x.st.Large++
+		x.st.LargeBytes += int64(len(lb))
+	}
+	if w != t.schema { // as the schema in force reads it
+		var now TypedRow
+		c := &typedSel{t: t, want: d.side[side].vals, plans: map[uint32]*typedPlan{}, sizes: true}
+		if err := c.decode(at, row, &now); err != nil {
+			return nil, "", err
+		}
+		vals = now.Values
+	}
+	if p := d.requires(side, labels, typ, vals); p != "" {
+		return nil, "", gphBad("record %x lacks the property %q", at, p)
+	}
+	return labels, key, nil
+}
+
+func (x *gphCheck) vertex(k string, raw []byte) (labels []uint32, err error) {
+	id, rest, ok := gphTakeID(k[1:])
+	if !ok || rest != "" || id >= x.g.st.next[0] {
+		return nil, gphBad("vertex key %x", k)
+	}
+	b, err := x.g.bytes(raw)
+	if err != nil {
+		return nil, err
+	}
+	labels, key, err := x.element(gphVertices, k, 0, b)
+	for _, l := range labels {
+		if x.st.Labels++; x.all {
+			x.sum(gphLabelKey(l, id), nil, false)
+		} else if b, ok, e := x.get(gphLabelKey(l, id)); err == nil && (e != nil || !ok || len(b) > 0) {
+			err = cmp.Or(e, gphBad("vertex %d is not among those with its label", id))
+		}
+	}
+	if x.all {
+		x.at.verts = append(x.at.verts, gphLoaded{id, x.at.list(labels)})
+	}
+	if err == nil {
+		err = x.key(gphVertices, key, id)
+	}
+	return labels, err
+}
+
+func (x *gphCheck) edge(k string, raw []byte) (l gphLink, err error) {
+	if l, err = gphLinkOf(k); err != nil {
+		return l, err
+	}
+	if int(l.typ) > len(x.g.def.Types) || l.id >= x.g.st.next[1] {
+		return l, gphBad("edge %d has a type that the schema lacks, or an ID that was not given", l.id)
+	}
+	b, err := x.g.bytes(raw)
+	if err != nil {
+		return l, err
+	}
+	_, key, err := x.element(gphEdges, k, l.typ, b)
+	if err == nil {
+		err = x.key(gphEdges, key, l.id)
+	}
+	if err != nil {
+		return l, err
+	}
+	if x.all {
+		x.sum(l.in(), nil, false)
+		x.sum(gphPlaceKey(l.id), l.ends(), false)
+		return l, x.rules(l)
+	}
+	if b, ok, err := x.get(l.in()); err != nil || !ok || len(b) > 0 {
+		return l, cmp.Or(err, gphBad("edge %d is not met from its other end", l.id))
+	}
+	if at, ok, err := x.g.place(l.id); err != nil || !ok || at != l {
+		return l, cmp.Or(err, gphBad("edge %d is not where its place says", l.id))
+	}
+	return l, x.rules(l)
+}
+
+// rules checks the ends of an edge and what its type says.
+func (x *gphCheck) rules(l gphLink) error {
+	t := &x.g.def.Types[l.typ-1]
+	if t.NoLoops && l.from == l.to {
+		return gphBad("edge %d is a loop", l.id)
+	}
+	to, err := x.labels(l.to)
+	if err != nil {
+		return err
+	}
+	from, err := x.labels(l.from)
+	if err != nil {
+		return err
+	}
+	if !gphFits(t.From, from) || !gphFits(t.To, to) {
+		return gphBad("edge %d has an end without the labels of its type", l.id)
+	}
+	if was := x.prev; x.all && t.Unique && !t.Undirected { // its like would be the one before
+		if x.prev = l; l.from == was.from && l.typ == was.typ && l.to == was.to {
+			return gphBad("edge %d is not the only one of type %q between its ends", l.id, t.Name)
+		}
+	} else if t.Unique {
+		n := 0
+		for i, p := range []string{string(l.ends()), string(gphLink{from: l.to, to: l.from, typ: l.typ}.ends())} {
+			if i == 1 && (!t.Undirected || l.from == l.to) {
+				break
+			}
+			p = gphPartEdge + p
+			end, _ := recPrefixEnd(p)
+			if err := gphStopped(x.g.each(p, end, func(string, []byte) error {
+				if n++; n > 1 {
+					return errGraphStop
+				}
+				return nil
+			})); err != nil {
+				return err
+			}
+		}
+		if n != 1 {
+			return gphBad("edge %d is not the only one of type %q between its ends", l.id, t.Name)
+		}
+	}
+	return nil
+}
+
+// graphAdmit checks that a root with the note of a graph is one. With a base that was checked only what differs is read.
+func (s *Store) graphAdmit(r, base *RecordsRoot) (*GraphChecked, error) {
+	bad := func(err error) (*GraphChecked, error) {
+		return nil, fmt.Errorf("graph %s: %w", volKey(r.ID, r.Gen), err)
+	}
+	g, err := gphRead(&RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}}) // from what is there
+	if err != nil {
+		return bad(err)
+	}
+	x := &gphCheck{g: g, st: &GraphChecked{Root: r, Vertices: g.st.n[0], Edges: g.st.n[1]}}
+	for side := range 2 {
+		for n := uint32(2); n <= g.def.side[side].Number; n++ {
+			if err := g.side[side].schemas[n].follows(g.side[side].schemas[n-1]); err != nil {
+				return bad(err)
+			}
+		}
+	}
+	if base != nil {
+		err = x.against(base)
+	} else {
+		err = x.whole()
+	}
+	if err != nil {
+		return bad(err)
+	}
+	return x.st, nil
+}
+
+func (x *gphCheck) whole() error {
+	var n [256]uint64
+	x.all, x.seed, x.at.sets = true, [2]maphash.Seed{maphash.MakeSeed(), maphash.MakeSeed()}, map[string]uint32{}
+	err := x.g.each("\x01", "\xff\xff", func(k string, raw []byte) error {
+		n[k[0]]++
+		switch k[:1] {
+		case gphPartVertex:
+			_, err := x.vertex(k, raw)
+			return err
+		case gphPartEdge:
+			_, err := x.edge(k, raw)
+			return err
+		case gphPartLarge: // as many as elements name are all that they name
+			return nil
+		case gphPartIn, gphPartPlace, gphPartName, "\x61", gphPartLabel:
+			b, err := x.g.bytes(raw)
+			x.sum(k, b, true)
+			return err
+		}
+		return gphBad("record %x is no part of a graph", k)
+	})
+	if err != nil {
+		return err
+	}
+	st := &x.g.st
+	if v, e := n[gphPartVertex[0]], n[gphPartEdge[0]]; v != st.n[0] || e != st.n[1] || n[gphPartIn[0]] != e || n[gphPartPlace[0]] != e || n[gphPartName[0]]+n[0x61] != x.st.Keys || n[gphPartLabel[0]] != x.st.Labels || int64(n[gphPartLarge[0]]) != x.st.Large {
+		return gphBad("%d vertices, %d edges, %d and %d ways to them, %d keys, %d labels, %d large values: its root or its elements say otherwise", v, e, n[gphPartIn[0]], n[gphPartPlace[0]], n[gphPartName[0]]+n[0x61], n[gphPartLabel[0]], n[gphPartLarge[0]])
+	}
+	if x.sums != [2]uint64{} {
+		return gphBad("a way to an element (the other end of an edge, a place, a key or a label) is not what its elements say")
+	}
+	return nil
+}
+
+// against checks what differs from base.
+func (x *gphCheck) against(base *RecordsRoot) error {
+	s := x.g.rd.s
+	o, err := gphReaderOf(&RecordsReader{s: s, root: base, view: ftView{s: s, kind: recMap, tree: base.tree}})
+	if err != nil {
+		return err
+	}
+	if err := x.g.def.follows(o.def); err != nil {
+		return err
+	}
+	if x.g.st.next[0] < o.st.next[0] || x.g.st.next[1] < o.st.next[1] {
+		return gphBad("IDs that the generation before it used are new again")
+	}
+	n := o.st.n
+	larges := func(g *GraphReader, side int, b []byte) ([]typedLarge, string, error) {
+		_, key, row, err := gphTakeHead(side, b, nil)
+		if err != nil {
+			return nil, "", err
+		}
+		l, err := g.side[side].larges(row)
+		return l, key, err
+	}
+	// gone checks that what an old record named, and the new one (nil: none) does not, is not there.
+	gone := func(side int, k string, was, is []byte) error {
+		old, key, err := larges(o, side, was)
+		if err != nil {
+			return err
+		}
+		var now []typedLarge
+		var nowKey string
+		if is != nil {
+			if now, nowKey, err = larges(x.g, side, is); err != nil {
+				return err
+			}
+		}
+		for _, l := range old {
+			if slices.ContainsFunc(now, func(y typedLarge) bool { return y.id == l.id }) {
+				continue
+			}
+			if _, ok, err := x.get(typedLargeKey(l.id, k)); err != nil || ok {
+				return cmp.Or(err, gphBad("record %x: a large value that nothing names", k))
+			}
+		}
+		if key != "" && key != nowKey {
+			id, _, _ := gphTakeID(k[1:])
+			if side == gphEdges {
+				l, _ := gphLinkOf(k)
+				id = l.id
+			}
+			b, ok, err := x.get(gphNameKey(side, key))
+			if err != nil {
+				return err
+			}
+			if ok && string(b) == string(gphAppendID(nil, id)) && !(side == gphEdges && is == nil && x.movedWith(id, key)) {
+				return gphBad("the key %q leads to %d, which does not have it", key, id)
+			}
+		}
+		return nil
+	}
+	value := func(raw []byte) ([]byte, error) {
+		if raw == nil {
+			return nil, nil
+		}
+		b, err := x.g.bytes(raw)
+		if err == nil && b == nil {
+			b = []byte{}
+		}
+		return b, err
+	}
+	d := s.idxDiffFrom(base.tree, x.g.rd.root.tree, "")
+	for {
+		k, a, b, ok := d.next()
+		if !ok {
+			break
+		}
+		was, err := value(a)
+		if err != nil {
+			return err
+		}
+		is, err := value(b)
+		if err != nil {
+			return err
+		}
+		side := gphVertices
+		switch part := k[:1]; part {
+		case gphPartDef:
+			if k != gphDefNames && a != nil {
+				return gphBad("schema %x changed", k)
+			}
+		case gphPartEdge:
+			side = gphEdges
+			fallthrough
+		case gphPartVertex:
+			n[side] += uint64(b2i(b != nil)) - uint64(b2i(a != nil))
+			var labels []uint32
+			if b != nil {
+				if side == gphEdges {
+					_, err = x.edge(k, b)
+				} else {
+					labels, err = x.vertex(k, b)
+				}
+				if err != nil {
+					return err
+				}
+			}
+			if a == nil {
+				continue
+			}
+			if err := gone(side, k, was, is); err != nil {
+				return err
+			}
+			if side == gphEdges {
+				if b == nil {
+					l, err := gphLinkOf(k)
+					if err != nil {
+						return err
+					}
+					if _, ok, err := x.get(l.in()); err != nil || ok {
+						return cmp.Or(err, gphBad("edge %d is gone, and still met from its other end", l.id))
+					}
+					if at, ok, err := x.g.place(l.id); err != nil || ok && at == l {
+						return cmp.Or(err, gphBad("edge %d is gone, and still has its place", l.id))
+					}
+				}
+				continue
+			}
+			old, _, _, err := gphTakeHead(gphVertices, was, nil)
+			if err != nil {
+				return err
+			}
+			id, _, _ := gphTakeID(k[1:])
+			for _, l := range old {
+				if slices.Contains(labels, l) {
+					continue
+				}
+				if _, ok, err := x.get(gphLabelKey(l, id)); err != nil || ok {
+					return cmp.Or(err, gphBad("vertex %d lost a label and is still among those that have it", id))
+				}
+			}
+			if b == nil || x.g.def.ends && !slices.Equal(old, labels) {
+				x.last.ok = false
+				if err := x.g.links(id, GraphBoth, nil, "", func(l gphLink, _ string, _ []byte) error {
+					if b == nil {
+						return gphBad("vertex %d is gone, and edge %d ends there", id, l.id)
+					}
+					return x.rules(l)
+				}); err != nil {
+					return err
+				}
+			}
+		case gphPartIn, gphPartPlace:
+			if b == nil {
+				continue // its edge is gone too, or the edge would differ in nothing else and lack it: seen below
+			}
+			l := gphLink{}
+			if part == gphPartIn {
+				if l, err = gphLinkOf(k); err == nil && len(is) > 0 {
+					err = gphBad("record %x", k)
+				}
+			} else if id, rest, ok := gphTakeID(k[1:]); ok && rest == "" {
+				l, _, err = x.g.place(id)
+			} else {
+				err = gphBad("record %x", k)
+			}
+			if err != nil {
+				return err
+			}
+			if _, ok, err := x.get(l.key()); err != nil || !ok {
+				return cmp.Or(err, gphBad("record %x leads to an edge that is not there", k))
+			}
+		case gphPartLabel:
+			if b == nil {
+				continue
+			}
+			if has, err := x.labelled(k); err != nil || !has || len(is) > 0 {
+				return cmp.Or(err, gphBad("record %x is not a label of a vertex that has it", k))
+			}
+		case gphPartName, "\x61":
+			side = int(part[0] - gphPartName[0])
+			if b == nil {
+				continue
+			}
+			id, rest, ok := gphTakeID(string(is))
+			if !ok || rest != "" {
+				return gphBad("record %x", k)
+			}
+			at := gphVertexKey(id)
+			if side == gphEdges {
+				l, _, err := x.g.place(id)
+				if err != nil {
+					return err
+				}
+				at = l.key()
+			}
+			el, ok, err := x.get(at)
+			if err == nil && ok {
+				_, key, _, e := gphTakeHead(side, el, nil)
+				err, ok = e, key == k[1:]
+			}
+			if err != nil || !ok {
+				return cmp.Or(err, gphBad("the key %q leads to %d, which does not have it", k[1:], id))
+			}
+		case gphPartLarge:
+			if len(k) < 7 || k[5:6] != gphPartVertex && k[5:6] != gphPartEdge {
+				return gphBad("record %x", k)
+			}
+			if side = gphVertices; k[5:6] == gphPartEdge {
+				side = gphEdges
+			}
+			el, ok, err := x.get(k[5:])
+			if err != nil {
+				return err
+			}
+			named := false
+			if ok {
+				l, _, err := larges(x.g, side, el)
+				if err != nil {
+					return err
+				}
+				named = slices.ContainsFunc(l, func(l typedLarge) bool { return l.id == binary.BigEndian.Uint32([]byte(k[1:])) })
+			}
+			if named != (b != nil) {
+				return gphBad("record %x: a large value and its element do not go together", k)
+			}
+			if named {
+				typ := uint32(0)
+				if side == gphEdges {
+					l, err := gphLinkOf(k[5:])
+					if err != nil || int(l.typ) > len(x.g.def.Types) {
+						return cmp.Or(err, gphBad("record %x", k))
+					}
+					typ = l.typ
+				}
+				if _, _, err := x.element(side, k[5:], typ, el); err != nil {
+					return err
+				}
+			}
+		default:
+			return gphBad("record %x is no part of a graph", k)
+		}
+	}
+	if d.err != nil {
+		return d.err
+	}
+	// A way to an element that went while the element stayed.
+	d = s.idxDiffFrom(base.tree, x.g.rd.root.tree, gphPartIn)
+	for {
+		k, a, b, ok := d.next()
+		if !ok {
+			break
+		}
+		if a == nil || k < gphPartIn { // one that leads elsewhere now has left its old element as well
+			continue
+		}
+		was, err := value(a)
+		if err != nil {
+			return err
+		}
+		var l gphLink
+		side, id, fine := gphEdges, uint64(0), true
+		switch k[:1] {
+		case gphPartIn:
+			if l, err = gphLinkOf(k); err != nil {
+				return err
+			}
+		case gphPartPlace:
+			l, _, fine = gphEnds(string(was))
+			l.id, _, _ = gphTakeID(k[1:])
+		case gphPartLabel:
+			if b != nil {
+				continue
+			}
+			if has, err := x.labelled(k); err != nil || has {
+				return cmp.Or(err, gphBad("record %x is gone, and its vertex has the label", k))
+			}
+			continue
+		default:
+			side = int(k[0] - gphPartName[0])
+			if id, _, fine = gphTakeID(string(was)); fine && side == gphEdges {
+				if l, fine, err = x.g.place(id); err != nil {
+					return err
+				}
+				if !fine {
+					continue
+				}
+			}
+		}
+		if !fine {
+			return gphBad("record %x", k)
+		}
+		at := gphVertexKey(id)
+		if side == gphEdges {
+			at = l.key()
+		}
+		el, ok, err := x.get(at)
+		if err == nil && ok && k[:1] >= gphPartName {
+			_, key, _, e := gphTakeHead(side, el, nil)
+			err, ok = e, key == k[1:]
+		}
+		if err != nil || ok {
+			return cmp.Or(err, gphBad("record %x is gone, and its element is there", k))
+		}
+	}
+	if d.err != nil {
+		return d.err
+	}
+	if n != x.g.st.n {
+		return gphBad("%d vertices and %d edges, its root says %d and %d", n[0], n[1], x.g.st.n[0], x.g.st.n[1])
+	}
+	return nil
+}
+
+// labelled says whether the vertex that a record of a label names has it.
+func (x *gphCheck) labelled(k string) (bool, error) {
+	l, rest, ok := gphTakeID(k[1:])
+	id, rest, ok2 := gphTakeID(rest)
+	if !ok || !ok2 || rest != "" {
+		return false, gphBad("record %x", k)
+	}
+	b, ok, err := x.get(gphVertexKey(id))
+	if err != nil || !ok {
+		return false, err
+	}
+	labels, _, _, err := gphTakeHead(gphVertices, b, nil)
+	return err == nil && slices.Contains(labels, uint32(l)), err
+}
+
+// movedWith reports that edge id is at another place now, with this key.
+func (x *gphCheck) movedWith(id uint64, key string) bool {
+	l, ok, err := x.g.place(id)
+	if err != nil || !ok {
+		return false
+	}
+	b, ok, err := x.get(l.key())
+	if err != nil || !ok {
+		return false
+	}
+	_, k, _, err := gphTakeHead(gphEdges, b, nil)
+	return err == nil && k == key
+}
+
+// ---- as text ---------------------------------------------------------------------------------
+
+// The text of a graph is lines of JSON, and the same graph has the same text, whatever its history: the schema with "graph":1, the vertices by ID, the edges in the canonical order, and an end that
+// has the SHA-256 of all bytes before it, without which the text is known not to be whole. A load takes these lines in any order, without an end too.
+
+func (c *gphSel) appendValues(b []byte, vals []TypedValue) []byte {
+	n := 0
+	for k, i := range c.c.want {
+		if vals[k].State == TypedMissing {
+			continue
+		}
+		if n++; n == 1 {
+			b = append(b, `,"properties":{`...)
+		} else {
+			b = append(b, ',')
+		}
+		f := &c.c.t.schema.Fields[i]
+		name, _ := json.Marshal(f.Name)
+		b = f.Type.appendJSON(append(append(b, name...), ':'), &vals[k])
+	}
+	if n > 0 {
+		b = append(b, '}')
+	}
+	return b
+}
+
+func gphAppendKey(b []byte, id uint64, key string) []byte {
+	b = strconv.AppendUint(append(b, `{"id":`...), id, 10)
+	if key != "" {
+		k, _ := json.Marshal(key)
+		b = append(append(b, `,"key":`...), k...)
+	}
+	return b
+}
+
+func (c *gphSel) appendVertex(b []byte, v *GraphVertex) []byte {
+	b = gphAppendKey(b, v.ID, v.Key)
+	if len(v.Labels) > 0 {
+		l, _ := json.Marshal(c.g.def.labels(v.Labels))
+		b = append(append(b, `,"labels":`...), l...)
+	}
+	return append(c.appendValues(b, v.Values), '}')
+}
+
+func (c *gphSel) appendEdge(b []byte, e *GraphEdge) []byte {
+	b = gphAppendKey(b, e.ID, e.Key)
+	t, _ := json.Marshal(c.g.def.Types[e.Type-1].Name)
+	b = append(append(b, `,"type":`...), t...)
+	b = strconv.AppendUint(append(b, `,"from":`...), e.From, 10)
+	b = strconv.AppendUint(append(b, `,"to":`...), e.To, 10)
+	if c.c != nil {
+		b = c.appendValues(b, e.Values)
+	}
+	return append(b, '}')
+}
+
+// GraphExported is the end of a text.
+type GraphExported struct {
+	Vertices uint64 `json:"vertices"`
+	Edges    uint64 `json:"edges"`
+	SHA256   string `json:"sha256"` // of all lines before this one
+}
+
+type gphHeadLine struct {
+	Graph int `json:"graph"`
+	*GraphSchema
+}
+
+// Export writes the generation as text. The digest is one of the graph alone: equal for equal graphs in any store, however their schema came to be.
+func (g *GraphReader) Export(w io.Writer) (*GraphExported, error) {
+	h := sha256.New()
+	out := bufio.NewWriterSize(w, 1<<16)
+	line := func(b []byte) error {
+		h.Write(b)
+		_, err := out.Write(b)
+		return err
+	}
+	head, err := json.Marshal(gphHeadLine{gphAPIVersion, g.def.schema()})
+	if err != nil {
+		return nil, err
+	}
+	if err := line(append(head, '\n')); err != nil {
+		return nil, err
+	}
+	end := &GraphExported{}
+	var sel [2]*gphSel
+	for side := range sel {
+		if sel[side], err = g.pick(side, nil, false); err != nil {
+			return nil, err
+		}
+	}
+	var b []byte
+	if err := g.Vertices(GraphScan{}, func(v *GraphVertex) error {
+		end.Vertices++
+		b = append(sel[0].appendVertex(append(b[:0], `{"vertex":`...), v), '}', '\n')
+		return line(b)
+	}); err != nil {
+		return nil, err
+	}
+	if err := g.Edges(GraphScan{}, func(e *GraphEdge) error {
+		end.Edges++
+		b = append(sel[1].appendEdge(append(b[:0], `{"edge":`...), e), '}', '\n')
+		return line(b)
+	}); err != nil {
+		return nil, err
+	}
+	end.SHA256 = hex.EncodeToString(h.Sum(nil))
+	tail, _ := json.Marshal(map[string]any{"end": end})
+	out.Write(append(tail, '\n'))
+	return end, out.Flush()
+}
+
+// gphLines reads lines of a text.
+type gphLines struct {
+	r    *bufio.Reader
+	buf  []byte
+	n    int
+	h    hash.Hash
+	did  [2]uint64
+	done bool
+}
+
+func gphLinesOf(r io.Reader) *gphLines {
+	return &gphLines{r: bufio.NewReaderSize(r, 1<<16), h: sha256.New()}
+}
+
+// line is the next one that is not empty, lent; nil at the end.
+func (x *gphLines) line() ([]byte, error) {
+	for {
+		x.buf = x.buf[:0]
+		for {
+			part, err := x.r.ReadSlice('\n')
+			if x.buf = append(x.buf, part...); len(x.buf) > gphLineMax {
+				return nil, gphErr("line %d is longer than %d bytes", x.n+1, gphLineMax)
+			}
+			if err == nil || err == io.EOF {
+				break
+			}
+			if err != bufio.ErrBufferFull {
+				return nil, err
+			}
+		}
+		if len(x.buf) == 0 {
+			return nil, nil
+		}
+		if x.n++; len(bytes.TrimSpace(x.buf)) > 0 {
+			return x.buf, nil
+		}
+	}
+}
+
+type gphLine struct {
+	Graph  int            `json:"graph"`
+	Vertex *GraphElement  `json:"vertex"`
+	Edge   *GraphElement  `json:"edge"`
+	Again  bool           `json:"again"`
+	End    *GraphExported `json:"end"`
+
+	VertexProperties json.RawMessage `json:"vertex_properties"` // of the first line: the graph's own schema counts
+	Labels           json.RawMessage `json:"labels"`
+	EdgeProperties   json.RawMessage `json:"edge_properties"`
+	Types            json.RawMessage `json:"types"`
+}
+
+// GraphLines is a source of what Export writes, or of such lines as {"vertex":{...}} and {"edge":{...}} by anybody.
+func GraphLines(r io.Reader) GraphSource {
+	x := gphLinesOf(r)
+	return func() (*GraphItem, error) {
+		for {
+			b, err := x.line()
+			if err != nil || b == nil {
+				return nil, err
+			}
+			bad := func(err error) (*GraphItem, error) { return nil, fmt.Errorf("line %d: %w", x.n, err) }
+			if x.done {
+				return bad(gphErr("it comes after the end"))
+			}
+			var l gphLine
+			if err := exactJSON(b, &l); err != nil {
+				return bad(err)
+			}
+			switch {
+			case l.End != nil:
+				if x.done = true; l.End.Vertices != x.did[0] || l.End.Edges != x.did[1] || l.End.SHA256 != hex.EncodeToString(x.h.Sum(nil)) {
+					return bad(gphErr("the end is not that of the lines before it"))
+				}
+				continue
+			case l.Graph != 0:
+				if l.Graph != gphAPIVersion || x.did != [2]uint64{} {
+					return bad(gphErr("a text of version %d at its beginning", gphAPIVersion))
+				}
+			case (l.Vertex == nil) == (l.Edge == nil):
+				return bad(gphErr("a line has a vertex or an edge"))
+			}
+			if x.h.Write(b); l.Graph != 0 {
+				continue
+			}
+			x.did[b2i(l.Edge != nil)]++
+			return &GraphItem{l.Vertex, l.Edge, l.Again}, nil
+		}
+	}
+}
+
+// GraphPairs is a source of edges from lines of two vertex IDs and the values of props, separated by blanks or commas, as SNAP's edge lists have them. Lines that begin with # are passed over. Each ID that
+// was not met before is a vertex without labels.
+func GraphPairs(r io.Reader, typ string, x *GraphSchema, props []string) (GraphSource, error) {
+	d, err := x.def()
+	if err != nil {
+		return nil, err
+	}
+	var fields []*TypedField
+	for _, n := range props {
+		f, ok := d.side[1].Field(n)
+		if !ok || n == gphFieldID {
+			return nil, gphErr("no property %q of edges", n)
+		}
+		fields = append(fields, f)
+	}
+	in, seen := gphLinesOf(r), map[uint64]struct{}{}
+	var v, e GraphElement
+	var id uint64
+	edge := false
+	var wait []uint64
+	return func() (*GraphItem, error) {
+		if len(wait) > 0 {
+			id, wait = wait[0], wait[1:]
+			v = GraphElement{ID: &id}
+			return &GraphItem{Vertex: &v}, nil
+		}
+		if edge {
+			edge = false
+			return &GraphItem{Edge: &e}, nil
+		}
+		for {
+			b, err := in.line()
+			if err != nil || b == nil {
+				return nil, err
+			}
+			if b[0] == '#' {
+				continue
+			}
+			l := strings.FieldsFunc(string(b), func(c rune) bool { return c == ',' || unicode.IsSpace(c) })
+			if len(l) != 2+len(fields) {
+				return nil, gphErr("line %d: two IDs and %d values", in.n, len(fields))
+			}
+			var ends [2]uint64
+			for i := range ends {
+				if ends[i], err = strconv.ParseUint(l[i], 10, 64); err != nil {
+					return nil, gphErr("line %d: %q is no ID", in.n, l[i])
+				}
+				if _, ok := seen[ends[i]]; !ok {
+					seen[ends[i]] = struct{}{}
+					wait = append(wait, ends[i])
+				}
+			}
+			e = GraphElement{Type: typ, From: GraphID(ends[0]), To: GraphID(ends[1])}
+			for i, f := range fields {
+				c, err := f.Type.text(l[2+i])
+				if err != nil {
+					return nil, fmt.Errorf("line %d: %w", in.n, err)
+				}
+				e.Set = append(e.Set, TypedCell{f.ID, c})
+			}
+			if edge = true; len(wait) == 0 {
+				edge = false
+				return &GraphItem{Edge: &e}, nil
+			}
+			id, wait = wait[0], wait[1:]
+			v = GraphElement{ID: &id}
+			return &GraphItem{Vertex: &v}, nil
+		}
+	}, nil
+}
+
+// ---- GraphML -----------------------------------------------------------------------------------
+
+// GraphML (graphdrawing.org) has one graph of nodes and edges with an id, and typed attributes that keys declare. Nodes' ids become keys of vertices, edges' ids keys of edges. A document has no labels or types of its
+// own; attributes may hold them, as other programs write them (labelV, labelE). Edges whose direction is not that of the graph have a type of their own, the name with " (directed)" or " (undirected)". An attribute's
+// default is given to each element that does not have the attribute, which is what it means. Not offered, by name: graphs in nodes, hyperedges, ports, attributes of other XML. Attributes of the graph itself are counted and left.
+
+// GraphMLOptions say which attributes are labels and types.
+type GraphMLOptions struct {
+	LabelKey string // of nodes: labels, separated by ":"
+	TypeKey  string // of edges
+	Type     string // of edges without one ("": edge)
+}
+
+type gmlKey struct {
+	id, name, domain string
+	typ              TypedType
+	def              *string
+	at               [2]uint32 // the property, of vertices and edges
+}
+
+// gmlDoc reads a document one element after the other.
+type gmlDoc struct {
+	d        *xml.Decoder
+	o        GraphMLOptions
+	keys     map[string]*gmlKey
+	order    []*gmlKey
+	directed bool
+	in, seen bool // in the graph; there was one
+	left     int  // attributes of the graph
+}
+
+type gmlElement struct {
+	side         int
+	id, from, to string
+	directed     bool
+	label        string // labels or type, if the document says
+	data         map[string]string
+}
+
+func gmlBad(format string, a ...any) error { return gphErr("GraphML: "+format, a...) }
+
+func gmlAttr(e xml.StartElement, name string) (string, bool) {
+	for _, a := range e.Attr {
+		if a.Name.Local == name && a.Name.Space == "" {
+			return a.Value, true
+		}
+	}
+	return "", false
+}
+
+func gmlOpen(r io.Reader, o GraphMLOptions) *gmlDoc {
+	o.Type = cmp.Or(o.Type, "edge")
+	return &gmlDoc{d: xml.NewDecoder(r), o: o, keys: map[string]*gmlKey{}}
+}
+
+// next is the next node or edge; nil at the end.
+func (x *gmlDoc) next() (*gmlElement, error) {
+	for {
+		t, err := x.d.Token()
+		if err == io.EOF && !x.in {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, gmlBad("%v", err)
+		}
+		if e, ok := t.(xml.EndElement); ok && e.Name.Local == "graph" {
+			x.in = false
+		}
+		e, ok := t.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		switch e.Name.Local {
+		case "graphml":
+		case "desc":
+			err = x.d.Skip()
+		case "key":
+			err = x.key(e)
+		case "graph":
+			if x.seen {
+				return nil, fmt.Errorf("%w: GraphML with more than one graph", errGraphOffers)
+			}
+			x.in, x.seen = true, true
+			v, _ := gmlAttr(e, "edgedefault")
+			if v != "directed" && v != "undirected" {
+				return nil, gmlBad("a graph says edgedefault directed or undirected")
+			}
+			x.directed = v == "directed"
+		case "data":
+			x.left++
+			err = x.d.Skip()
+		case "node", "edge":
+			if !x.in {
+				return nil, gmlBad("a %s outside of the graph", e.Name.Local)
+			}
+			return x.element(e)
+		default:
+			return nil, fmt.Errorf("%w: GraphML with %s", errGraphOffers, e.Name.Local)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+}
+
+func (x *gmlDoc) key(e xml.StartElement) error {
+	k := &gmlKey{domain: "all"}
+	k.id, _ = gmlAttr(e, "id")
+	if v, ok := gmlAttr(e, "for"); ok {
+		k.domain = v
+	}
+	if k.name, _ = gmlAttr(e, "attr.name"); k.name == "" {
+		k.name = k.id
+	}
+	typ, _ := gmlAttr(e, "attr.type")
+	var ok bool
+	if k.typ, ok = map[string]TypedType{"boolean": {Kind: TypedBool}, "int": {Kind: TypedInt32}, "long": {Kind: TypedInt64}, "float": {Kind: TypedFloat32}, "double": {Kind: TypedFloat64}, "string": {Kind: TypedText}, "": {Kind: TypedText}}[typ]; !ok {
+		return gmlBad("key %q has the type %q", k.id, typ)
+	}
+	if x.keys[k.id] != nil || k.id == "" {
+		return gmlBad("key %q is there twice, or has no id", k.id)
+	}
+	for {
+		t, err := x.d.Token()
+		if err != nil {
+			return gmlBad("%v", err)
+		}
+		switch t := t.(type) {
+		case xml.EndElement:
+			x.keys[k.id], x.order = k, append(x.order, k)
+			return nil
+		case xml.StartElement:
+			if t.Name.Local != "default" {
+				if err := x.d.Skip(); err != nil {
+					return gmlBad("%v", err)
+				}
+				continue
+			}
+			s, err := x.text(t)
+			if err != nil {
+				return err
+			}
+			k.def = &s
+		}
+	}
+}
+
+// text is the content of an element that has only text.
+func (x *gmlDoc) text(e xml.StartElement) (string, error) {
+	var b strings.Builder
+	for {
+		t, err := x.d.Token()
+		if err != nil {
+			return "", gmlBad("%v", err)
+		}
+		switch t := t.(type) {
+		case xml.CharData:
+			b.Write(t)
+		case xml.EndElement:
+			return b.String(), nil
+		case xml.StartElement:
+			return "", fmt.Errorf("%w: GraphML with %s in %s", errGraphOffers, t.Name.Local, e.Name.Local)
+		}
+	}
+}
+
+func (x *gmlDoc) element(e xml.StartElement) (*gmlElement, error) {
+	el := &gmlElement{side: b2i(e.Name.Local == "edge"), directed: x.directed, data: map[string]string{}}
+	el.id, _ = gmlAttr(e, "id")
+	if el.side == gphEdges {
+		el.from, _ = gmlAttr(e, "source")
+		el.to, _ = gmlAttr(e, "target")
+		if v, ok := gmlAttr(e, "directed"); ok {
+			if el.directed = v == "true" || v == "1"; !el.directed && v != "false" && v != "0" {
+				return nil, gmlBad("an edge with directed %q", v)
+			}
+		}
+		if el.from == "" || el.to == "" {
+			return nil, gmlBad("edge %q lacks an end", el.id)
+		}
+	} else if el.id == "" {
+		return nil, gmlBad("a node has no id")
+	}
+	for {
+		t, err := x.d.Token()
+		if err != nil {
+			return nil, gmlBad("%v", err)
+		}
+		if _, ok := t.(xml.EndElement); ok {
+			break
+		}
+		c, ok := t.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		switch c.Name.Local {
+		case "desc":
+			if err := x.d.Skip(); err != nil {
+				return nil, gmlBad("%v", err)
+			}
+		case "data":
+			id, _ := gmlAttr(c, "key")
+			k := x.keys[id]
+			if k == nil || k.domain != "all" && k.domain != e.Name.Local {
+				return nil, gmlBad("%s %q has data of key %q, which is none for it", e.Name.Local, el.id, id)
+			}
+			s, err := x.text(c)
+			if err != nil {
+				return nil, err
+			}
+			if _, twice := el.data[id]; twice {
+				return nil, gmlBad("%s %q has data of key %q twice", e.Name.Local, el.id, id)
+			}
+			el.data[id] = s
+		default:
+			return nil, fmt.Errorf("%w: GraphML with %s in %s", errGraphOffers, c.Name.Local, e.Name.Local)
+		}
+	}
+	of := [2]string{x.o.LabelKey, x.o.TypeKey}[el.side]
+	for _, k := range x.order {
+		if k.domain != "all" && k.domain != e.Name.Local {
+			continue
+		}
+		s, has := el.data[k.id]
+		if !has && k.def != nil {
+			s, has = *k.def, true
+			el.data[k.id] = s
+		}
+		if of != "" && k.name == of {
+			if delete(el.data, k.id); has {
+				el.label = s
+			}
+		}
+	}
+	if el.side == gphEdges {
+		if el.label = cmp.Or(el.label, x.o.Type); el.directed != x.directed {
+			el.label += map[bool]string{true: " (directed)", false: " (undirected)"}[el.directed]
+		}
+	}
+	return el, nil
+}
+
+// GraphMLSchema reads a document through and says what schema a graph of it has.
+func GraphMLSchema(r io.Reader, o GraphMLOptions) (*GraphSchema, error) {
+	x := gmlOpen(r, o)
+	s := &GraphSchema{}
+	labels, types := map[string]bool{}, map[string]bool{}
+	for {
+		e, err := x.next()
+		if err != nil {
+			return nil, err
+		}
+		if e == nil {
+			break
+		}
+		if e.side == gphEdges && !types[e.label] {
+			types[e.label] = true
+			s.Types = append(s.Types, GraphType{Name: e.label, Undirected: !e.directed})
+		}
+		if e.side == gphVertices && e.label != "" {
+			for _, l := range strings.Split(e.label, ":") {
+				if !labels[l] {
+					labels[l] = true
+					s.Labels = append(s.Labels, GraphLabel{Name: l})
+				}
+			}
+		}
+	}
+	for side, of := range []string{x.o.LabelKey, x.o.TypeKey} {
+		to := &s.VertexProperties
+		if side == gphEdges {
+			to = &s.EdgeProperties
+		}
+		for _, k := range x.order {
+			if k.domain != "all" && k.domain != [2]string{"node", "edge"}[side] || of != "" && k.name == of || k.name == gmlOwnKey {
+				continue
+			}
+			if i := slices.IndexFunc(*to, func(f typedFieldJSON) bool { return f.Name == k.name }); i >= 0 {
+				return nil, gmlBad("two attributes of a %s are called %q", [2]string{"node", "edge"}[side], k.name)
+			}
+			*to = append(*to, typedFieldJSON{Name: k.name, Type: k.typ})
+		}
+	}
+	return s, nil
+}
+
+// GraphMLItems is a source of the nodes and edges of a document, for a graph with the schema that GraphMLSchema gave.
+func GraphMLItems(r io.Reader, o GraphMLOptions, s *GraphSchema) (GraphSource, error) {
+	d, err := s.def()
+	if err != nil {
+		return nil, err
+	}
+	x := gmlOpen(r, o)
+	return func() (*GraphItem, error) {
+		e, err := x.next()
+		if err != nil || e == nil {
+			return nil, err
+		}
+		el := &GraphElement{Key: e.id}
+		own := slices.ContainsFunc(x.order, func(k *gmlKey) bool { return k.name == gmlOwnKey })
+		ref := func(id string) GraphRef { return GraphKey(id) }
+		if own { // GraphReader.GraphML wrote it (section 16zz25): IDs are IDs, and keys have a place of their own
+			num := func(s string) uint64 {
+				n, e := strconv.ParseUint(s, 10, 64)
+				if e != nil && err == nil {
+					err = gmlBad("%q is no ID, in a document with %s", s, gmlOwnKey)
+				}
+				return n
+			}
+			id := num(e.id)
+			el.ID, el.Key = &id, ""
+			ref = func(id string) GraphRef { return GraphID(num(id)) }
+		}
+		for _, k := range x.order {
+			v, ok := e.data[k.id]
+			if !ok {
+				continue
+			}
+			if own && k.name == gmlOwnKey {
+				el.Key = v
+				continue
+			}
+			f, ok := d.side[e.side].Field(k.name)
+			if !ok {
+				return nil, gmlBad("the graph has no property %q", k.name)
+			}
+			c, err := gmlValue(f.Type, v)
+			if err != nil {
+				return nil, fmt.Errorf("GraphML: %q of %q: %w", k.name, e.id, err)
+			}
+			el.Set = append(el.Set, TypedCell{f.ID, c})
+		}
+		if e.side == gphVertices {
+			if e.label != "" {
+				l := strings.Split(e.label, ":")
+				el.Labels = &l
+			}
+			return &GraphItem{Vertex: el}, err
+		}
+		el.Type, el.From, el.To = e.label, ref(e.from), ref(e.to)
+		return &GraphItem{Edge: el}, err
+	}, nil
+}
+
+const gmlOwnKey = "_key"
+
+// gmlValue reads a value as XML Schema writes it.
+func gmlValue(t TypedType, s string) (TypedValue, error) {
+	if t.Kind == TypedText {
+		return t.text(s)
+	}
+	s = strings.TrimPrefix(strings.TrimSpace(s), "+")
+	switch {
+	case s == "":
+		return TypedValue{}, gmlBad("an empty text is no %s", t)
+	case t.Kind == TypedBool && (s == "1" || s == "0"):
+		s = map[string]string{"1": "true", "0": "false"}[s]
+	case t.Kind == TypedBool:
+		s = strings.ToLower(s) // other programs write True
+	case s == "INF" || s == "-INF":
+		s = strings.Replace(s, "INF", "Infinity", 1)
+	}
+	return t.text(s)
+}
+
+// ---- as relations ------------------------------------------------------------------------------
+
+// Vertices and edges are relations of section 16zz18: RelFrom with the kind graph and the path vertices or edges. Columns: of vertices _id, _key, _labels (names, separated by ":", in the order of their numbers; "" without any), of
+// edges _from, _type (a name), _to, _id, _key, and then the properties. Rows come in the order of the map. What a condition says of _id (=, and of vertices <, >, in), or _from and _type (=) bounds what is read.
+
+func (t *Relation) openGraph() (err error) {
+	if t.graph, err = t.s.GraphOpen(t.from.ID, t.from.Generation); err != nil {
+		return err
+	}
+	g := t.graph
+	t.rd = g.rd
+	if err := t.pinned(g.rd.root.Gen, g.rd.root.commit); err != nil {
+		return err
+	}
+	u, x := TypedType{Kind: TypedUint64}, TypedType{Kind: TypedText}
+	if t.from.Path == "vertices" {
+		t.fields = []RelField{{Name: gphFieldID, Type: u, Key: 1}, {Name: "_key", Type: x}, {Name: "_labels", Type: x}}
+	} else {
+		t.fields = []RelField{{Name: "_from", Type: u}, {Name: "_type", Type: x}, {Name: "_to", Type: u}, {Name: gphFieldID, Type: u}, {Name: "_key", Type: x}}
+	}
+	side := b2i(t.from.Path == "edges")
+	t.rows = int64(g.st.n[side])
+	for _, i := range g.def.side[side].vals {
+		f := &g.def.side[side].Fields[i]
+		t.fields = append(t.fields, RelField{Name: f.Name, Type: f.Type, ID: int64(f.ID)})
+	}
+	return nil
+}
+
+// gphRanges are the keys that rows can have for which conj is true, as far as it says.
+func (t *Relation) gphRanges(conj []*relNode) []tqRange {
+	side := b2i(t.from.Path == "edges")
+	part := []string{gphPartVertex, gphPartEdge}[side]
+	end, _ := recPrefixEnd(part)
+	lo, hi := part, end
+	// is gives the one value that field f must have.
+	is := func(name string) (v *TypedValue) {
+		for _, n := range conj {
+			if n.op == "eq" && n.kids[0].op == "field" && t.fields[n.kids[0].field].Name == name && n.kids[1].op == "value" && n.kids[1].val.State == TypedPresent && (n.kids[1].typ.relInteger() || n.kids[1].typ.Kind == TypedText) {
+				return &n.kids[1].val
+			}
+		}
+		return nil
+	}
+	none := []tqRange{{lo: part, hi: part}}
+	point := func(k string) []tqRange { return []tqRange{{lo: k, hi: k + "\x00"}} }
+	if v := is(gphFieldID); v != nil {
+		if v.Num.hi != 0 {
+			return none
+		}
+		if side == gphVertices {
+			return point(gphVertexKey(v.Num.lo))
+		}
+		if l, ok, err := t.graph.place(v.Num.lo); err == nil && ok {
+			return point(l.key())
+		} else if err == nil {
+			return none
+		}
+	}
+	for _, n := range conj { // some vertices or edges, or where edges begin (section 16zz25)
+		if n.op != "in" || n.kids[0].op != "field" || n.kids[0].field != 0 && (side == gphVertices || n.kids[0].field != 2 && n.kids[0].field != 3) {
+			continue
+		}
+		if n.kids[0].field == 2 {
+			if l := t.gphInto(n.vals); l != nil {
+				return l
+			}
+			continue
+		}
+		var out []tqRange
+		for i := range n.vals {
+			if v := &n.vals[i]; v.State == TypedPresent && v.Num.hi == 0 {
+				if n.kids[0].field == 3 {
+					l, ok, err := t.graph.place(v.Num.lo)
+					if err != nil {
+						return []tqRange{{lo: lo, hi: hi}}
+					}
+					if ok {
+						out = append(out, point(l.key())...)
+					}
+					continue
+				}
+				k := string(gphAppendID([]byte(part), v.Num.lo))
+				end, _ := recPrefixEnd(k)
+				if side == gphVertices {
+					end = k + "\x00"
+				}
+				out = append(out, tqRange{lo: k, hi: end})
+			}
+		}
+		slices.SortFunc(out, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+		if out = slices.CompactFunc(out, func(a, b tqRange) bool { return a.lo == b.lo }); len(out) == 0 {
+			return none
+		}
+		return out
+	}
+	if v := is("_key"); v != nil { // a key finds its element
+		if id, ok, err := t.graph.byKey(side, string(v.B)); err == nil && !ok {
+			return none
+		} else if err == nil && side == gphVertices {
+			return point(gphVertexKey(id))
+		} else if l, ok, err := t.graph.place(id); err == nil && ok {
+			return point(l.key())
+		}
+	}
+	if v := is("_to"); v != nil {
+		if l := t.gphInto([]TypedValue{*v}); l != nil {
+			return l
+		}
+	}
+	if side == gphVertices {
+		for _, n := range conj {
+			if len(n.kids) != 2 || n.kids[0].op != "field" || n.kids[0].field != 0 || n.kids[1].op != "value" || n.kids[1].val.State != TypedPresent || !n.kids[1].typ.relInteger() || n.kids[1].val.Num.hi != 0 {
+				continue
+			}
+			k := gphVertexKey(n.kids[1].val.Num.lo)
+			switch n.op {
+			case "lt":
+				hi = min(hi, k)
+			case "le":
+				hi = min(hi, k+"\x00")
+			case "gt":
+				lo = max(lo, k+"\x00")
+			case "ge":
+				lo = max(lo, k)
+			}
+		}
+		return []tqRange{{lo: lo, hi: hi}}
+	}
+	if v := is("_from"); v != nil {
+		if v.Num.hi != 0 {
+			return none
+		}
+		b := gphAppendID([]byte(part), v.Num.lo)
+		if v := is("_type"); v != nil {
+			n, ok := t.graph.def.typ[string(v.B)]
+			if !ok {
+				return none
+			}
+			b = gphAppendID(b, uint64(n))
+		}
+		end, _ := recPrefixEnd(string(b))
+		return []tqRange{{lo: string(b), hi: end}}
+	}
+	return []tqRange{{lo: lo, hi: hi}}
+}
+
+// gphInto are the places of the edges that end at some vertices. nil: there are too many to name.
+func (t *Relation) gphInto(vals []TypedValue) []tqRange {
+	out := []tqRange{}
+	for i := range vals {
+		if v := &vals[i]; v.State == TypedPresent && v.Num.hi == 0 {
+			p := string(gphAppendID([]byte(gphPartIn), v.Num.lo))
+			end, _ := recPrefixEnd(p)
+			err := t.graph.each(p, end, func(k string, _ []byte) error {
+				l, err := gphLinkOf(k)
+				if err != nil || len(out) == 1<<14 {
+					return cmp.Or(err, errRelToken)
+				}
+				out = append(out, tqRange{lo: l.key(), hi: l.key() + "\x00"})
+				return nil
+			})
+			if err != nil { // damage is found by who reads
+				return nil
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b tqRange) int { return strings.Compare(a.lo, b.lo) })
+	if out = slices.CompactFunc(out, func(a, b tqRange) bool { return a.lo == b.lo }); len(out) == 0 {
+		out = append(out, tqRange{lo: gphPartEdge, hi: gphPartEdge})
+	}
+	return out
+}
+
+// relGraph reads vertices or edges for a scan.
+type relGraph struct {
+	relRecords
+	picks map[string]*gphSel
+}
+
+func (x *relGraph) load(fields []int, b *RelBatch, sel []int32) (int, error) {
+	defer x.t.s.beginRead()()
+	side := b2i(x.t.from.Path == "edges")
+	own := [2]int{3, 5}[side]
+	id := fmt.Sprint(fields)
+	c := x.picks[id]
+	if c == nil {
+		names := []string{}
+		for _, f := range fields {
+			if f >= own {
+				names = append(names, x.t.fields[f].Name)
+			}
+		}
+		var err error
+		if c, err = x.t.graph.pick(side, names, false); err != nil {
+			return 0, err
+		}
+		if side == gphEdges && len(names) == 0 && !slices.Contains(fields, 4) {
+			c.c = nil
+		}
+		x.picks[id] = c
+	}
+	forms := make([]byte, len(fields))
+	for i, f := range fields {
+		forms[i] = relForm(x.t.fields[f].Type)
+		b.Cols[f].reset(forms[i], b.N)
+	}
+	var v GraphVertex
+	var e GraphEdge
+	text := func(s string) TypedValue { return TypedBytes(s) }
+	key := func(s string) TypedValue {
+		if s == "" {
+			return TypedValue{State: TypedMissing}
+		}
+		return text(s)
+	}
+	left := x.most
+	for k, r := range sel {
+		size := int64(len(x.rows[r]))
+		x.st.BytesRead += size
+		var own [5]TypedValue
+		var vals []TypedValue
+		var err error
+		if side == gphVertices {
+			err = c.vertex(x.keys[r], x.rows[r], &v)
+			if err == nil {
+				own, vals = [5]TypedValue{TypedUint(v.ID), key(v.Key), text(strings.Join(x.t.graph.def.labels(v.Labels), ":"))}, v.Values
+			}
+		} else if err = c.edge(x.keys[r], x.rows[r], &e); err == nil {
+			own, vals = [5]TypedValue{TypedUint(e.From), text(x.t.graph.def.Types[e.Type-1].Name), TypedUint(e.To), TypedUint(e.ID), key(e.Key)}, e.Values
+		}
+		if err != nil {
+			return 0, err
+		}
+		for i := range vals {
+			size += vals[i].Size
+		}
+		if left -= size; left < 0 && k > 0 {
+			return k, nil
+		}
+		x.st.Values += int64(len(fields))
+		j := 0
+		for i, f := range fields {
+			y := &own[min(f, 4)]
+			if f >= [2]int{3, 5}[side] {
+				y = &vals[j]
+				j++
+			}
+			x.put(f, &b.Cols[f], forms[i], r, b.N, y)
+		}
+	}
+	return len(sel), nil
+}
+
+// ---- properties in indexes -----------------------------------------------------------------------
+
+// Formats "graph.vertices" and "graph.edges" of indexes (section 16zz7): properties by ID, under the schema of their side that the definition names, and the element's own _key. The records are vertices or edges; what an index gives
+// as a record's key is what follows the first byte of the element's (GraphElementOf).
+func init() {
+	idxFormats["graph.vertices"] = func(d *IndexDef) (*idxFormat, error) { return gphIndexFormat(d, gphVertices) }
+	idxFormats["graph.edges"] = func(d *IndexDef) (*idxFormat, error) { return gphIndexFormat(d, gphEdges) }
+}
+
+// GraphElementOf is the ID of the vertex, or of the edge, whose record an index of a graph names by key.
+func GraphElementOf(format, key string) (uint64, error) {
+	if format == "graph.edges" {
+		l, err := gphLinkOf(gphPartEdge + key)
+		return l.id, err
+	}
+	id, rest, ok := gphTakeID(key)
+	if !ok || rest != "" {
+		return 0, gphBad("vertex key %x", key)
+	}
+	return id, nil
+}
+
+func gphIndexFormat(d *IndexDef, side int) (*idxFormat, error) {
+	fields := slices.Concat(d.Fields, d.Include)
+	for i, f := range fields {
+		if d.Schema == "" || f.ID == 0 && (f.Path != "_key" || f.Type != "text") {
+			return nil, fmt.Errorf("%w: field %d: an index of a graph names the schema of its side, and properties by ID, or _key as text", errIndex, i)
+		}
+	}
+	type view struct {
+		src *RecordsReader
+		sel *gphSel
+		at  []int
+	}
+	var mu sync.Mutex
+	var views []*view
+	of := func(src *RecordsReader) (*view, error) {
+		for _, v := range views {
+			if v.src == src {
+				return v, nil
+			}
+		}
+		g, err := gphReaderOf(src)
+		if err != nil {
+			return nil, err
+		}
+		var def *TypedSchema
+		for _, x := range g.side[side].schemas {
+			if hex.EncodeToString(x.hash[:]) == d.Schema {
+				def = x
+			}
+		}
+		if def == nil {
+			return nil, fmt.Errorf("%w: the graph has never had the schema %.16s of the definition", errIndex, d.Schema)
+		}
+		t := &TypedReader{rd: src, schema: def, schemas: g.side[side].schemas}
+		v := &view{src: src, sel: &gphSel{g: g, side: side, c: &typedSel{t: t, plans: map[uint32]*typedPlan{}}}}
+		for i, f := range fields {
+			if f.ID == 0 {
+				v.at = append(v.at, -1)
+				continue
+			}
+			at, ok := def.byID(f.ID)
+			if !ok || at == 0 || idxKindOf(def.Fields[at].Type) != f.Type {
+				return nil, fmt.Errorf("%w: field %d: schema %d has no property %d of type %s", errIndex, i, def.Number, f.ID, f.Type)
+			}
+			k := slices.Index(v.sel.c.want, at)
+			if k < 0 {
+				k, v.sel.c.want = len(v.sel.c.want), append(v.sel.c.want, at)
+			}
+			v.at = append(v.at, k)
+		}
+		if views = append(views, v); len(views) > 2 { // a refresh reads two generations
+			views = views[1:]
+		}
+		return v, nil
+	}
+	part := []string{gphPartVertex, gphPartEdge}[side]
+	return &idxFormat{part: part, val: true, count: func(r *RecordsRoot) int64 {
+		st, _ := gphParseNote(r.Note)
+		return int64(st.n[side])
+	}, extract: func(src *RecordsReader, key string, val []byte, out []IndexValue) error {
+		mu.Lock()
+		defer mu.Unlock()
+		v, err := of(src)
+		if err != nil {
+			return err
+		}
+		_, own, row, err := gphTakeHead(side, val, nil)
+		if err != nil {
+			return err
+		}
+		vals, err := v.sel.values(part+key, row)
+		if err != nil {
+			return err
+		}
+		for i := range fields {
+			if v.at[i] < 0 {
+				if out[i] = IndexText(own); own == "" {
+					out[i] = IndexMissing
+				}
+				continue
+			}
+			t := v.sel.c.t.schema.Fields[v.sel.c.want[v.at[i]]].Type
+			x := &vals[v.at[i]]
+			if t.Kind == TypedFloat32 && x.State == TypedPresent && x.F == x.F && float64(float32(x.F)) != x.F {
+				return errors.New("a value is no float32, as the index has it")
+			}
+			out[i] = IndexValue(TypedAppendOrder(nil, t, x))
+		}
+		return nil
+	}}, nil
+}
+
+// idxGraphDef completes a definition on a graph: properties may be given by name.
+func (s *Store) idxGraphDef(d *IndexDef, gen uint64) error {
+	side := slices.Index([]string{"graph.vertices", "graph.edges"}, d.Format)
+	if side < 0 {
+		return fmt.Errorf("%w: the source is a graph: format is graph.vertices or graph.edges", errIndex)
+	}
+	g, err := s.GraphOpen(d.Source, gen)
+	if err != nil {
+		return err
+	}
+	defer g.Close()
+	x := g.def.side[side]
+	if d.Schema != "" && d.Schema != hex.EncodeToString(x.hash[:]) {
+		return fmt.Errorf("%w: the schema of these properties is %x", errIndex, x.hash)
+	}
+	d.Schema = hex.EncodeToString(x.hash[:])
+	d.Fields, d.Include = slices.Clone(d.Fields), slices.Clone(d.Include)
+	for _, l := range [][]IndexField{d.Fields, d.Include} {
+		for i := range l {
+			f := &l[i]
+			if f.ID == 0 && f.Path == "_key" {
+				f.Type = "text"
+				continue
+			}
+			at, ok := 0, false
+			if f.ID != 0 {
+				at, ok = x.byID(f.ID)
+			} else {
+				at, ok = x.names[f.Path]
+			}
+			if !ok || at == 0 {
+				return fmt.Errorf("%w: no property %q (%d)", errIndex, f.Path, f.ID)
+			}
+			h := &x.Fields[at]
+			if kind := idxKindOf(h.Type); cmp.Or(f.Type, kind) != kind {
+				return fmt.Errorf("%w: property %q is %s", errIndex, h.Name, kind)
+			} else {
+				f.ID, f.Path, f.Type = h.ID, h.Name, kind
+			}
+		}
+	}
+	return nil
+}
+
+// ---- the API -------------------------------------------------------------------------------------
+
+// graphQuery is what reads below zeros3RecordsPrefix + "graph/" ask for, in JSON as the parameter q.
+type graphQuery struct {
+	Vertices []GraphRef `json:"vertices,omitempty"` // get
+	Edges    []GraphRef `json:"edges,omitempty"`
+	Of       string     `json:"of,omitempty"`     // scan: vertices or edges
+	Label    string     `json:"label,omitempty"`  // scan: only vertices that have it
+	Vertex   GraphRef   `json:"vertex,omitzero"`  // adjacent
+	Dir      string     `json:"dir,omitempty"`    // out (the default), in, both
+	Types    []string   `json:"types,omitempty"`  // adjacent: names; none: all
+	Count    bool       `json:"count,omitempty"`  // adjacent: only how many
+	Fields   []string   `json:"fields,omitempty"` // properties; null: all, []: none
+	Sizes    bool       `json:"sizes,omitempty"`
+	Bare     bool       `json:"bare,omitempty"` // edges: ID, type and ends
+	Limit    int        `json:"limit,omitempty"`
+	After    string     `json:"after,omitempty"`
+}
+
+// GraphShow is what a generation is.
+type GraphShow struct {
+	Root       *RecordsRoot `json:"root"`
+	Schema     *GraphSchema `json:"schema"`
+	Vertices   uint64       `json:"vertices"`
+	Edges      uint64       `json:"edges"`
+	NextVertex uint64       `json:"next_vertex"`
+	NextEdge   uint64       `json:"next_edge"`
+	Note       string       `json:"note,omitempty"`
+}
+
+// GraphReply answers reads. What get did not find is null.
+type GraphReply struct {
+	Generation uint64            `json:"generation"`
+	Commitment string            `json:"commitment"`
+	Vertices   []json.RawMessage `json:"vertices,omitempty"`
+	Edges      []json.RawMessage `json:"edges,omitempty"`
+	Count      *int64            `json:"count,omitempty"`
+	Next       string            `json:"next,omitempty"`
+}
+
+// GraphDiffReply lists elements that differ: {"vertex" or "edge": {"from":..,"to":..}}.
+type GraphDiffReply struct {
+	From    *RecordsRoot      `json:"from"`
+	To      *RecordsRoot      `json:"to"`
+	Changes []json.RawMessage `json:"changes"`
+}
+
+func (g *GraphReader) show() *GraphShow {
+	return &GraphShow{g.rd.root, g.def.schema(), g.st.n[0], g.st.n[1], g.st.next[0], g.st.next[1], g.st.user}
+}
+
+// graphOp carries out one operation below "graph/" for recordsOp.
+func (s *Store) graphOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	claim := func() (string, error) { // the row first, as for any new root of an owner (DF239)
+		id := newUUIDv7()
+		if o == nil {
+			return id, nil
+		}
+		return id, s.ownClaims([]ownClaim{{o, ownKey{"records", id}}})
+	}
+	switch op {
+	case "POST graph/create":
+		q := parseVolQuery(rawQuery, "note")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var x GraphSchema
+		if err := exactJSON(body, &x); err != nil {
+			return nil, err
+		}
+		id, err := claim()
+		if err != nil {
+			return nil, err
+		}
+		return s.graphCreateAs(id, &x, q.q.Get("note"))
+	case "POST graph/batch":
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var b GraphBatch
+		if err := volJSON(body, &b); err != nil {
+			return nil, err
+		}
+		return s.GraphCommit(q.q.Get("id"), &b)
+	case "POST graph/load", "POST graph/import":
+		q := parseVolQuery(rawQuery, "id", "format", "type", "props", "label_key", "type_key", "expect", "note")
+		f := graphFile{Format: q.q.Get("format"), Type: q.q.Get("type"), ML: GraphMLOptions{q.q.Get("label_key"), q.q.Get("type_key"), q.q.Get("type")}, Load: GraphLoadOptions{Expect: uint64(q.num("expect", false)), Note: q.q.Get("note")}}
+		if p := q.q.Get("props"); p != "" {
+			f.Props = strings.Split(p, ",")
+		}
+		if q.err != nil {
+			return nil, q.err
+		}
+		open := func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(body)), nil }
+		if op == "POST graph/import" {
+			id, err := claim()
+			if err != nil {
+				return nil, err
+			}
+			return s.graphImportAs(ctx, id, open, f)
+		}
+		return s.graphLoadFile(ctx, q.q.Get("id"), open, f)
+	}
+	more := map[string][]string{"GET graph/diff": {"to_id", "to", "q"}, "GET graph/get": {"q"}, "GET graph/scan": {"q"}, "GET graph/adjacent": {"q"}}[op]
+	v, id, gen := recordsQuery(rawQuery, more...)
+	to := uint64(v.num("to", false))
+	if v.err != nil {
+		return nil, v.err
+	}
+	var q graphQuery
+	if raw := v.q.Get("q"); raw != "" {
+		if err := exactJSON([]byte(raw), &q); err != nil {
+			return nil, err
+		}
+	}
+	if op == "GET graph/check" {
+		return s.GraphCheck(id, gen)
+	}
+	var after typedCursor
+	if q.After != "" { // the generation that the scan began on, whatever the head is by now
+		var err error
+		if after, err = parseTypedCursor(q.After); err != nil {
+			return nil, err
+		}
+		if gen = cmp.Or(gen, after.gen); gen != after.gen {
+			return nil, gphErr("after belongs to generation %d", after.gen)
+		}
+	}
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	out := &GraphReply{Generation: g.rd.root.Gen, Commitment: hex.EncodeToString(g.rd.root.commit[:])}
+	scan := GraphScan{Fields: q.Fields, Sizes: q.Sizes, Bare: q.Bare}
+	if op == "GET graph/show" {
+		return g.show(), nil
+	}
+	if op == "GET graph/diff" {
+		b, err := s.GraphOpen(cmp.Or(v.q.Get("to_id"), id), to)
+		if err != nil {
+			return nil, err
+		}
+		defer b.Close()
+		return graphDiffReply(ctx, g, b, scan)
+	}
+	if q.Label != "" {
+		var ok bool
+		if scan.Label, ok = g.def.labelOf(q.Label); !ok || q.Of != "vertices" {
+			return nil, gphErr("no label %q, or not a scan of vertices", q.Label)
+		}
+	}
+	plain := q
+	plain.After, plain.Limit = "", 0
+	text, err := json.Marshal(&plain)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(append(text, op...))
+	cur := typedCursor{gen: g.rd.root.Gen, commit: g.rd.root.commit, query: [8]byte(sum[:8])}
+	if q.After != "" {
+		if after.commit != cur.commit || after.query != cur.query || after.tuple == "" {
+			return nil, gphErr("after belongs to another question")
+		}
+		scan.After = after.tuple
+	}
+	limit := cmp.Or(q.Limit, recScanMax)
+	if limit < 0 || limit > recScanMax {
+		return nil, gphErr("an answer has at most %d elements", recScanMax)
+	}
+	var sel [2]*gphSel
+	for side := range sel {
+		f := q.Fields
+		if op == "GET graph/get" && f != nil { // one list for both
+			f = slices.DeleteFunc(append([]string{}, f...), func(n string) bool { _, ok := g.def.property(side)(n); return !ok })
+		} else if op != "GET graph/get" && (side == gphVertices) != (op == "GET graph/scan" && q.Of == "vertices") { // the side that this is not about
+			f = []string{}
+		}
+		if sel[side], err = g.pick(side, f, q.Sizes); err != nil {
+			return nil, err
+		}
+	}
+	if q.Bare {
+		sel[gphEdges].c = nil
+	}
+	size, n := 0, 0
+	full := func() bool { return n == limit || size >= gphPageBytes }
+	take := func(to *[]json.RawMessage, b []byte, place string) error {
+		if full() {
+			out.Next = cur.String()
+			return errGraphStop
+		}
+		*to = append(*to, b)
+		n, size, cur.tuple = n+1, size+len(b), place
+		return ctx.Err()
+	}
+	switch op {
+	case "GET graph/get":
+		if k := len(q.Vertices) + len(q.Edges); k == 0 || k > recScanMax {
+			return nil, gphErr("get has 1 to %d vertices and edges", recScanMax)
+		}
+		for side, refs := range [][]GraphRef{q.Vertices, q.Edges} {
+			for _, r := range refs {
+				id, ok := r.id, r.kind == gphRefID
+				if r.kind == gphRefKey {
+					if id, ok, err = g.byKey(side, r.key); err != nil {
+						return nil, err
+					}
+				} else if !ok {
+					return nil, gphErr("an element is named by its ID or its key")
+				}
+				b := []byte("null")
+				if side == gphVertices {
+					var v GraphVertex
+					if ok {
+						v, ok, err = g.Vertex(id, sel[side].names())
+					}
+					if ok {
+						b = sel[side].appendVertex(nil, &v)
+					}
+					out.Vertices = append(out.Vertices, b)
+				} else {
+					var e GraphEdge
+					if ok {
+						e, ok, err = g.Edge(id, sel[side].names())
+					}
+					if ok {
+						b = sel[side].appendEdge(nil, &e)
+					}
+					out.Edges = append(out.Edges, b)
+				}
+				if err != nil {
+					return nil, err
+				}
+				if size += len(b); size > 4*gphPageBytes {
+					return nil, gphErr("more than one answer holds: ask for less at once")
+				}
+			}
+		}
+		return out, nil
+	case "GET graph/scan":
+		switch q.Of {
+		case "vertices":
+			out.Vertices = []json.RawMessage{}
+			err = g.Vertices(scan, func(v *GraphVertex) error { return take(&out.Vertices, sel[0].appendVertex(nil, v), v.Place()) })
+		case "edges":
+			out.Edges = []json.RawMessage{}
+			err = g.Edges(scan, func(e *GraphEdge) error { return take(&out.Edges, sel[1].appendEdge(nil, e), e.Place()) })
+		default:
+			err = gphErr("a scan is of vertices or of edges")
+		}
+		return out, err
+	case "GET graph/adjacent":
+		a := GraphAdjacency{Dir: map[string]GraphDirection{"": GraphOut, "out": GraphOut, "in": GraphIn, "both": GraphBoth}[q.Dir], GraphScan: scan}
+		if a.Types, err = gphNumbers(q.Types, func(n string) (uint32, bool) { x, ok := g.def.typ[n]; return x, ok }); err != nil {
+			return nil, err
+		}
+		id, ok := q.Vertex.id, q.Vertex.kind == gphRefID
+		if q.Vertex.kind == gphRefKey {
+			if id, ok, err = g.byKey(gphVertices, q.Vertex.key); err != nil {
+				return nil, err
+			}
+		} else if ok {
+			if _, ok, err = g.Vertex(id, []string{}); err != nil {
+				return nil, err
+			}
+		}
+		if !ok {
+			return nil, fmt.Errorf("%w: vertex %s", errNoSuchRecord, q.Vertex)
+		}
+		if q.Count {
+			n, err := g.Degree(id, a.Dir, a.Types)
+			out.Count = &n
+			return out, err
+		}
+		out.Edges = []json.RawMessage{}
+		err = g.Adjacent(id, a, func(e *GraphEdge, place string) error { return take(&out.Edges, sel[1].appendEdge(nil, e), place) })
+		return out, err
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+// names are the properties that c reads.
+func (c *gphSel) names() []string {
+	out := []string{}
+	if c.c != nil {
+		for _, i := range c.c.want {
+			out = append(out, c.c.t.schema.Fields[i].Name)
+		}
+	}
+	return out
+}
+
+func graphDiffReply(ctx context.Context, a, b *GraphReader, q GraphScan) (*GraphDiffReply, error) {
+	out := &GraphDiffReply{From: a.rd.root, To: b.rd.root, Changes: []json.RawMessage{}}
+	var sel [2][2]*gphSel
+	for i, g := range []*GraphReader{a, b} {
+		for side := range 2 {
+			f := q.Fields
+			if f != nil {
+				f = slices.DeleteFunc(append([]string{}, f...), func(n string) bool { _, ok := g.def.property(side)(n); return !ok })
+			}
+			var err error
+			if sel[i][side], err = g.pick(side, f, q.Sizes); err != nil {
+				return nil, err
+			}
+			if side == gphEdges && q.Bare {
+				sel[i][side].c = nil
+			}
+		}
+	}
+	size := 0
+	err := GraphDiff(a, b, q, func(c *GraphChange) error {
+		l := []byte(`{"vertex":{`)
+		if c.FromV == nil && c.ToV == nil {
+			l = []byte(`{"edge":{`)
+		}
+		start := len(l)
+		for i, v := range []*GraphVertex{c.FromV, c.ToV} {
+			if v != nil {
+				if len(l) > start {
+					l = append(l, ',')
+				}
+				l = sel[i][0].appendVertex(append(l, [2]string{`"from":`, `"to":`}[i]...), v)
+			}
+		}
+		for i, e := range []*GraphEdge{c.FromE, c.ToE} {
+			if e != nil {
+				if len(l) > start {
+					l = append(l, ',')
+				}
+				l = sel[i][1].appendEdge(append(l, [2]string{`"from":`, `"to":`}[i]...), e)
+			}
+		}
+		out.Changes = append(out.Changes, append(l, "}}"...))
+		if size += len(l); len(out.Changes) > recDiffMax || size > 4*typedScanBytes {
+			return gphErr("more differences than one answer holds: export both")
+		}
+		return ctx.Err()
+	})
+	return out, err
+}
+
+// graphFile says how a file of a graph is read.
+type graphFile struct {
+	Format string // lines (the default), pairs, graphml
+	Type   string // pairs: of the edges
+	Props  []string
+	ML     GraphMLOptions
+	Load   GraphLoadOptions
+}
+
+func (f *graphFile) source(r io.Reader, x *GraphSchema) (GraphSource, error) {
+	switch f.Format {
+	case "", "lines":
+		return GraphLines(r), nil
+	case "pairs":
+		return GraphPairs(r, f.Type, x, f.Props)
+	case "graphml":
+		return GraphMLItems(r, f.ML, x)
+	}
+	return nil, gphErr("a file is lines, pairs or graphml")
+}
+
+func (s *Store) graphLoadFile(ctx context.Context, id string, open func() (io.ReadCloser, error), f graphFile) (*GraphResult, error) {
+	g, err := s.GraphOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	x := g.Schema()
+	f.Load.Expect = cmp.Or(f.Load.Expect, g.rd.root.Gen)
+	g.Close()
+	r, err := open()
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	src, err := f.source(r, x)
+	if err != nil {
+		return nil, err
+	}
+	return s.GraphLoad(ctx, id, src, f.Load)
+}
+
+// graphImportAs makes a new graph of a file that says what its schema is: a text, or GraphML. Generation 1 has the schema, 2 what is in the file; if the file is refused nothing is left.
+func (s *Store) graphImportAs(ctx context.Context, id string, open func() (io.ReadCloser, error), f graphFile) (*GraphResult, error) {
+	r, err := open()
+	if err != nil {
+		return nil, err
+	}
+	var x *GraphSchema
+	switch f.Format {
+	case "graphml":
+		x, err = GraphMLSchema(r, f.ML)
+	case "", "lines":
+		var b []byte
+		var l gphLine
+		if b, err = gphLinesOf(r).line(); err == nil {
+			if err = exactJSON(b, &l); err == nil && l.Graph != gphAPIVersion {
+				err = gphErr("the first line says what the schema is, with \"graph\":%d", gphAPIVersion)
+			}
+		}
+		if x = (&GraphSchema{}); err == nil {
+			for _, p := range []struct {
+				raw json.RawMessage
+				to  any
+			}{{l.VertexProperties, &x.VertexProperties}, {l.Labels, &x.Labels}, {l.EdgeProperties, &x.EdgeProperties}, {l.Types, &x.Types}} {
+				if p.raw != nil && err == nil {
+					err = exactJSON(p.raw, p.to)
+				}
+			}
+		}
+	default:
+		err = gphErr("a graph is made of lines or graphml; pairs have no schema: create a graph and load them")
+	}
+	if err = errors.Join(err, r.Close()); err != nil {
+		return nil, err
+	}
+	first, err := s.graphCreateAs(id, x, f.Load.Note)
+	if err != nil {
+		return nil, err
+	}
+	f.Load.Expect = first.Gen
+	res, err := s.graphLoadFile(ctx, id, open, f)
+	if err != nil {
+		return nil, errors.Join(err, s.RecordsDelete(id))
+	}
+	return res, nil
+}
+
+// serveGraphExport answers "GET graph/export". A text that lacks its end is not whole.
+func (s *Store) serveGraphExport(w http.ResponseWriter, rawQuery string) {
+	q, id, gen := recordsQuery(rawQuery)
+	if q.err != nil {
+		writeRecordsError(w, q.err)
+		return
+	}
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		writeRecordsError(w, err)
+		return
+	}
+	defer g.Close()
+	w.Header().Set("Content-Type", "application/x-ndjson")
+	g.Export(w)
+}
+
+// ---- the command ---------------------------------------------------------------------------------
+
+const graphUsage = `usage: zeros3 graph COMMAND [-store DIR | -endpoint URL] ...
+  create SCHEMA [-note TEXT]        a new graph; SCHEMA is a file: {"vertex_properties":[{"name":"n","type":"text","nullable":true}],"labels":[{"name":"L",
+                                    "requires":["n"]}],"edge_properties":[...],"types":[{"name":"T","undirected":false,"unique":false,"no_loops":false,
+                                    "from":["L"],"to":["L"],"requires":[]}]}. Properties are optional unless a label or type requires them
+  import FILE [-format lines|graphml] [-label-key NAME] [-type-key NAME]   a new graph of what export wrote, or of a GraphML document
+  show ID [-gen N]                  root, schema, counts
+  batch ID FILE [-expect N] [-note TEXT]   operations as JSON lines, all or none: {"op":"insert","vertex":{"key":"a","labels":["L"],"properties":{"n":"x"}}},
+                                    {"op":"insert","edge":{"type":"T","from":"a","to":7}}, {"op":"update","vertex":{"id":7,"properties":{"n":null},"unset":["m"]}},
+                                    {"op":"delete","vertex":{"id":7},"cascade":true}, put, check. An end is an ID, a key, or {"op":N}: what operation N made
+  evolve ID FILE [-expect N]        {"vertex_properties":[{"op":"add","field":{...}}],"labels":[...],"types":[...],"rename_labels":{"old":"new"}}
+  load ID FILE [-format lines|pairs|graphml] [-type T] [-props A,B] [-memory BYTES] [-expect N] [-note TEXT]
+                                    many elements as one generation: lines of {"vertex":{..}} and {"edge":{..}} in any order, or pairs of vertex IDs (SNAP)
+  vertex ID REF | edge ID REF       one element; REF is an ID, or a key in quotes of JSON or with -key
+  vertices ID [-label L] | edges ID [-limit N] [-after TOKEN]   elements as JSON lines
+  adjacent ID REF [-dir out|in|both] [-types T,U] [-count] [-limit N]   edges of a vertex
+  diff ID -gen N [-to N] [-to-id ID2]   what changed, as JSON lines
+  check ID [-gen N]                 read all of it and prove that it is a graph
+  export ID [-gen N] [-out FILE]    the graph as text, the same for the same graph; its last line has counts and SHA-256
+Flags: -fields A,B (properties; "-": none), -sizes (large values by size and digest), -gen N (0: the head). Forks, retention, exports with history and deletion are those of "zeros3 records".
+` + graphLifeUsage
+
+func runGraph(args []string) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: graph: %s\n", strings.TrimPrefix(strings.TrimPrefix(err.Error(), "records: "), "graph: "))
+			os.Exit(1)
+		}
+	}
+	usage := func() {
+		fmt.Fprintln(os.Stderr, graphUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	if ok, err := graphLife(cmd, args[1:], os.Stdout, os.Stderr); ok { // section 16zz25
+		if errors.Is(err, flag.ErrHelp) {
+			os.Exit(2)
+		}
+		fail(err)
+		return
+	}
+	n, known := map[string]int{"create": 1, "import": 1, "show": 1, "batch": 2, "evolve": 2, "load": 2, "vertex": 2, "edge": 2, "vertices": 1, "edges": 1, "adjacent": 2, "diff": 1, "check": 1, "export": 1}[cmd]
+	if !known {
+		usage()
+	}
+	f := flag.NewFlagSet("graph "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), graphUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen, to, expect := f.Uint64("gen", 0, "generation (0: the head)"), f.Uint64("to", 0, "diff: the second generation"), f.Uint64("expect", 0, "refuse unless the head is this generation")
+	toID, note := f.String("to-id", "", "diff: of this graph"), f.String("note", "", "a note kept with the new generation")
+	var file graphFile
+	f.StringVar(&file.Format, "format", "lines", "load, import: lines, pairs or graphml")
+	f.StringVar(&file.Type, "type", "", "load, pairs: the type of the edges; GraphML: of those without one")
+	f.StringVar(&file.ML.LabelKey, "label-key", "", "GraphML: the attribute of nodes that has their labels")
+	f.StringVar(&file.ML.TypeKey, "type-key", "", "GraphML: the attribute of edges that has their type")
+	f.Int64Var(&file.Load.Memory, "memory", 0, "load: bytes for sorting")
+	props, fields, types := f.String("props", "", "load, pairs: properties of edges, in the order of the columns"), f.String("fields", "", "only these properties"), f.String("types", "", "adjacent: only edges of these types")
+	isKey, sizes, count := f.Bool("key", false, "REF is a key"), f.Bool("sizes", false, "large values by size and digest"), f.Bool("count", false, "adjacent: only how many")
+	dirn, limit, after := f.String("dir", "out", "adjacent: out, in or both"), f.Int("limit", 0, "at most so many elements (0: all)"), f.String("after", "", "go on with what was given as next")
+	out, label := f.String("out", "", "export: to this file"), f.String("label", "", "vertices: only those that have it")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) != n {
+		usage()
+	}
+	list := func(s string) (l []string) {
+		if s != "" {
+			l = strings.Split(s, ",")
+		}
+		return l
+	}
+	file.Props, file.Load.Expect, file.Load.Note, file.ML.Type = list(*props), *expect, *note, file.Type
+	q := url.Values{}
+	set := func(k, v string) {
+		if v != "" && v != "0" {
+			q.Set(k, v)
+		}
+	}
+	if cmd != "create" && cmd != "import" {
+		q.Set("id", arg[0])
+	}
+	set("gen", strconv.FormatUint(*gen, 10))
+	ask := graphQuery{Sizes: *sizes, Limit: *limit, After: *after}
+	if *fields == "-" {
+		ask.Fields = []string{}
+	} else {
+		ask.Fields = list(*fields)
+	}
+	ref := func(s string) (r GraphRef) {
+		if *isKey {
+			return GraphKey(s)
+		}
+		fail(r.UnmarshalJSON([]byte(s)))
+		return r
+	}
+	op, body := "GET graph/"+cmd, []byte(nil)
+	read := func(name string) []byte {
+		if name == "-" {
+			b, err := io.ReadAll(os.Stdin)
+			fail(err)
+			return b
+		}
+		b, err := os.ReadFile(name)
+		fail(err)
+		return b
+	}
+	_, served := online()
+	switch cmd {
+	case "create":
+		op, body = "POST graph/create", read(arg[0])
+		set("note", *note)
+	case "import", "load":
+		op = "POST graph/" + cmd
+		for k, v := range map[string]string{"format": file.Format, "type": file.Type, "props": *props, "label_key": file.ML.LabelKey, "type_key": file.ML.TypeKey, "expect": strconv.FormatUint(*expect, 10), "note": *note} {
+			set(k, v)
+		}
+		if served {
+			body = read(arg[n-1])
+		}
+	case "batch":
+		op = "POST graph/batch"
+		b := GraphBatch{Expect: *expect, Note: *note}
+		in := gphLinesOf(bytes.NewReader(read(arg[1])))
+		for {
+			l, err := in.line()
+			fail(err)
+			if l == nil {
+				break
+			}
+			var x GraphOp
+			if err := exactJSON(l, &x); err != nil {
+				fail(fmt.Errorf("%s:%d: %w", arg[1], in.n, err))
+			}
+			b.Ops = append(b.Ops, x)
+		}
+		var err error
+		body, err = json.Marshal(&b)
+		fail(err)
+	case "evolve":
+		op = "POST graph/batch"
+		b := GraphBatch{Expect: *expect, Note: *note, Evolve: &GraphEvolve{}}
+		fail(exactJSON(read(arg[1]), b.Evolve))
+		var err error
+		body, err = json.Marshal(&b)
+		fail(err)
+	case "vertex":
+		op, ask.Vertices = "GET graph/get", []GraphRef{ref(arg[1])}
+	case "edge":
+		op, ask.Edges = "GET graph/get", []GraphRef{ref(arg[1])}
+	case "vertices", "edges":
+		op, ask.Of, ask.Label = "GET graph/scan", cmd, *label
+	case "adjacent":
+		ask.Vertex, ask.Dir, ask.Types, ask.Count = ref(arg[1]), *dirn, list(*types), *count
+	case "diff":
+		set("to", strconv.FormatUint(*to, 10))
+		set("to_id", *toID)
+	}
+	call, s, done, err := recordsCaller(cmd, op, q, &body, *dir, online, cmd == "create" || cmd == "import")
+	fail(err)
+	stop := func(err error) {
+		if err != nil {
+			done()
+			fail(err)
+		}
+	}
+	show := func(v any) {
+		b, err := json.MarshalIndent(v, "", "  ")
+		stop(err)
+		os.Stdout.Write(append(b, '\n'))
+	}
+	switch cmd {
+	case "import", "load":
+		if s == nil {
+			data, err := call()
+			stop(err)
+			show(data)
+			break
+		}
+		open := func() (io.ReadCloser, error) { return os.Open(arg[n-1]) }
+		if arg[n-1] == "-" {
+			if file.Format == "graphml" || cmd == "import" { // read twice
+				b := read("-")
+				open = func() (io.ReadCloser, error) { return io.NopCloser(bytes.NewReader(b)), nil }
+			} else {
+				open = func() (io.ReadCloser, error) { return io.NopCloser(os.Stdin), nil }
+			}
+		}
+		var res *GraphResult
+		if cmd == "import" {
+			res, err = s.graphImportAs(context.Background(), newUUIDv7(), open, file)
+		} else {
+			res, err = s.graphLoadFile(context.Background(), arg[0], open, file)
+		}
+		stop(err)
+		show(res)
+	case "export":
+		w := io.Writer(os.Stdout)
+		var to *os.File
+		if *out != "" {
+			to, err = os.Create(*out)
+			stop(err)
+			w = to
+		}
+		if s == nil {
+			var data json.RawMessage
+			if data, err = call(); err == nil {
+				if _, err = w.Write(data); err == nil && !bytes.HasPrefix(data[bytes.LastIndexByte(data[:max(len(data)-1, 0)], '\n')+1:], []byte(`{"end":`)) {
+					err = errors.New("the answer lacks its end")
+				}
+			}
+		} else {
+			var g *GraphReader
+			if g, err = s.GraphOpen(arg[0], *gen); err == nil {
+				_, err = g.Export(w)
+				g.Close()
+			}
+		}
+		if to != nil {
+			if err == nil {
+				err = to.Sync()
+			}
+			err = errors.Join(err, to.Close())
+		}
+		stop(err)
+	case "vertex", "edge", "vertices", "edges", "adjacent", "diff":
+		w := bufio.NewWriter(os.Stdout)
+		if *limit > recScanMax || *limit == 0 {
+			ask.Limit = recScanMax
+		}
+		for left := *limit; ; {
+			if left > 0 {
+				ask.Limit = min(left, recScanMax)
+			}
+			b, err := json.Marshal(&ask)
+			stop(err)
+			q.Set("q", string(b))
+			if s == nil { // the request is made of q
+				if call, _, _, err = recordsCaller(cmd, op, q, &body, *dir, online, false); err != nil {
+					stop(err)
+				}
+			}
+			data, err := call()
+			stop(err)
+			var r struct {
+				GraphReply
+				Changes []json.RawMessage `json:"changes"`
+			}
+			stop(json.Unmarshal(data, &r))
+			rows := slices.Concat(r.Vertices, r.Edges, r.Changes)
+			for _, x := range rows {
+				if string(x) == "null" {
+					w.Flush()
+					stop(fmt.Errorf("%w: %s", errNoSuchRecord, arg[1]))
+				}
+				w.Write(append(x, '\n'))
+			}
+			if r.Count != nil {
+				fmt.Fprintln(w, *r.Count)
+			}
+			left -= len(rows)
+			if ask.After = r.Next; r.Next == "" {
+				break
+			}
+			if *limit > 0 && left <= 0 {
+				w.Flush()
+				fmt.Fprintln(os.Stderr, r.Next)
+				break
+			}
+		}
+		stop(w.Flush())
+	default:
+		data, err := call()
+		stop(err)
+		show(data)
+	}
+	fail(done())
+}
+
+// =============================================================================
+// 16zz23. Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)
+//
+// The records of a collection are the edges of a directed graph: each has two ends, if wanted a label, and an identity, its key. Which edges leave or enter
+// a vertex is then a question over all records. An adjacency index answers it from a page or two. It is derived: the records are the authority for
+// every edge, the index can always be made again, and it answers for exactly one state of them.
+//
+// Definition. AdjacencyDef: the source, the format and schema that say how a record is read (as in section 16zz7), the fields of both ends, which are int, uint, text or
+// binary and in every record, a field for the label, which may be missing or null, and fields whose values the index carries (include). Its SHA-256 over canonical JSON is its identity. Edges
+// with the same ends and label are different edges (a multigraph), and an edge may end where it begins.
+//
+// Numbers. Pages name vertices and labels by numbers. Ends that are small integers are their own numbers (form "number"). Others get numbers in the order of their
+// values when the index is built, and the next ones after that (form "name"): a name is then stored once and not with each edge. A number means a vertex in one generation of the index only.
+//
+// Order. For either direction all edges are in the order of (vertex, label, other end, key), by numbers. The edges of a vertex follow each other; those with one label
+// do, too, so a label is found without reading the others.
+//
+// Form. An index is a record collection, as those of section 16zz7 are, and everything that keeps, moves, checks and deletes collections does so with it.
+// Its keys (u32, u64 big-endian; an ordered number is one byte n and n bytes, big-endian):
+//
+//	00 'd' definition    00 's' state (JSON)
+//	01 first name            a page of names: uvarint the first one's number | uvarint how many | texts. Numbers and names ascend together
+//	02 u64 first number      the first name of the page that begins with this number
+//	03 name                  uvarint number of a vertex that came after the build       04 u64 number   its name
+//	05 label                 uvarint number
+//	06 u32 run | direction (0 out, 1 in) | place     a page of edges from this place on, up to that of the next page. Run 0 is the base
+//
+// A place is ordered numbers of vertex, label and other end, and the bytes of a key, as many of them as tell the page's first edge from the one before.
+//
+//	page   flags (1: edits, 2: keys) | uvarint edges | uvarint lists | lists | neighbours | 2 bits an edge: what the edit does | keys | each included field
+//	list   uvarint 2*(vertex - the one before) + 1 if a label follows | uvarint label, less the one before of the same vertex | uvarint edges-1 | uvarint bytes of neighbours
+//	neighbours   zigzag uvarint (the first - vertex), then uvarint differences; 0 is a parallel edge
+//	texts  uvarint bytes of all | uvarint bytes coded | per text a byte (shared with the one before, others; 4 bits each, 15: and a uvarint) | the others
+//
+// A page is a value of the map, so it is a chunk with a name by its digest, read and checked as any other. It needs no other page: lists that are coded as differences
+// from lists elsewhere (WebGraph) would make one page's reading, keeping and rewriting depend on others, and save nothing where numbers have no locality (DF261 raw/model.txt).
+// Where a record's key begins with its ends and label (a typed collection with such a primary key), key_parts says so and pages leave that part out. A field may also be an element of the
+// key itself, by the path "$key/N"; if all are and nothing is included, no record's value is read.
+//
+// Changes. The difference of two source generations gives edits: an edge is there, is gone, or has other included values. They are sorted for both directions and written as a run, in pages of the same form.
+// A reader merges the base and the runs, the newest first. A new run takes in the newest ones while they are at most adjTier times as large, so there are few. Edits go into the base
+// where that costs little, and all of them when they are a part of adjFoldShare of it. A fold goes page by page and may take several generations; the state says how far it
+// came, and runs that are folded count from there on. So every generation that says "ready" answers, also in the middle of a fold.
+//
+// Building is the same thing from nothing, in steps of adjStepEdges. A generation that has not seen all records says "partial" and answers nothing; an interrupted build goes on after
+// the last record that it saw. What is kept in memory is one step, and while names get their numbers all distinct ones.
+//
+// Binding. As in section 16zz7: note and state name the source generation, its commitment and its contents, and an index answers only where the contents are equal. Another generation
+// can be answered for by a bridge: what the source changed since is read from both generations and laid over the index in memory, up to a limit. Beyond it an answer
+// is an error, or if the question allows it, a scan of the source with the same edges. A transaction can take the index along with its source (section 16zx).
+//
+// What an index says of a vertex without edges is that it has none, be there such a vertex or not: it knows edges alone.
+// =============================================================================
+
+const (
+	adjVersion   = 1
+	adjNote      = "zeros3.adjacency/1 "
+	adjKeyDef    = "\x00d"
+	adjKeyState  = "\x00s"
+	adjNameKey   = "\x01"
+	adjFirstKey  = "\x02"
+	adjNewKey    = "\x03"
+	adjNewNumKey = "\x04"
+	adjLabelKey  = "\x05"
+	adjRunKey    = "\x06"
+	adjNumberMax = 1 << 62 // numbers are less
+	adjNameMax   = 1 << 10 // bytes of an end or a label, coded
+	adjLabelMax  = 1 << 16 // labels
+	adjPlaceMax  = 1 << 10 // bytes of an edge's key in a place
+
+	adjGraph                  = "graph.edges" // the format of graphs that are one root (section 16zz22): $key/1 to $key/3 are from, type and to, and the definition may leave them out
+	adjNumbers, adjNames      = "number", "name"
+	adjGone, adjAdded, adjSet = 0, 1, 2 // what an edit does: the edge goes, it was not there, it has other included values
+)
+
+// Variables for tests and the lab; none is a part of the format.
+var (
+	adjPageBytes  = 8 << 10  // of a page, about
+	adjNamesBytes = 4 << 10  // of a page of names
+	adjStepEdges  = 1 << 19  // edits of one generation
+	adjStepBytes  = 64 << 20 // and the bytes of their keys and values
+	adjTier       = int64(3)
+	adjFoldShare  = int64(5)
+	adjFoldBytes  = int64(512) // of base pages rewritten for an edit that goes into the base at once
+	adjRunsMax    = 10
+	adjBridge     = 1 << 16 // edits that an answer lays over an index
+	adjCacheBytes = int64(64 << 20)
+	adjAhead      = 256 // pages asked for together
+)
+
+var (
+	errAdj        = errors.New("adjacency: invalid argument")
+	errNoAdj      = errors.New("adjacency: the collection is not an adjacency index")
+	errAdjStale   = errors.New("adjacency: no generation of the index answers for this generation of its source")
+	errAdjCorrupt = errors.New("adjacency: corrupt")
+	errAdjValue   = errors.New("adjacency: a record is not an edge of the definition")
+	errAdjToken   = errors.New("adjacency: the token is of another question or state")
+	errAdjPaused  = errors.New("adjacency: stopped after the given steps; another refresh goes on")
+
+	errAdjNames = errors.New("adjacency: an end is no small number") // the index is built again with names
+	errAdjDense = errors.New("adjacency: the difference is a large part of the source")
+)
+
+func adjBad(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errAdjCorrupt}, a...)...)
+}
+
+// ---- definition ----------------------------------------------------------------
+
+// AdjacencyDef defines an adjacency index.
+type AdjacencyDef struct {
+	Version  int          `json:"version"`
+	Source   string       `json:"source"`
+	Format   string       `json:"format"` // as in IndexDef
+	Schema   string       `json:"schema,omitempty"`
+	From     IndexField   `json:"from"`
+	To       IndexField   `json:"to"`
+	Label    *IndexField  `json:"label,omitempty"`
+	Include  []IndexField `json:"include,omitempty"`
+	KeyParts []string     `json:"key_parts,omitempty"` // "from", "to", "label": the values that every key begins with, coded as an index has them
+}
+
+// Hash is the definition's identity.
+func (d *AdjacencyDef) Hash() [32]byte {
+	b, _ := json.Marshal(d)
+	return sha256.Sum256(b)
+}
+
+// adjElement is the place in a record's key, from 1, that a field names by the path "$key/N": the key begins with a tuple, as section 16zz7 codes values, and the field is
+// its Nth element. 0: it is no such field.
+func adjElement(f *IndexField) int {
+	n, ok := strings.CutPrefix(f.Path, idxKeyField+"/")
+	if i, err := strconv.Atoi(n); ok && err == nil && i > 0 && i <= idxFieldsMax && f.ID == 0 && strconv.Itoa(i) == n {
+		return i
+	}
+	return 0
+}
+
+// own are the fields of the ends and the label.
+func (d *AdjacencyDef) own() []*IndexField {
+	l := []*IndexField{&d.From, &d.To}
+	if d.Label != nil {
+		l = append(l, d.Label)
+	}
+	return l
+}
+
+// index is the definition as one of section 16zz7, which says how records are read; of are the fields that are not elements of the key. If there are none, and nothing is included, no value is read.
+func (d *AdjacencyDef) index() (x IndexDef, of []*IndexField) {
+	x = IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Include: d.Include}
+	for _, f := range d.own() {
+		if adjElement(f) == 0 {
+			x.Fields, of = append(x.Fields, *f), append(of, f)
+		}
+	}
+	if of == nil { // an index has a field
+		x.Fields = []IndexField{{Path: idxKeyField, Type: "binary"}}
+		if d.Format == adjGraph {
+			x.Fields = []IndexField{{Path: "_key", Type: "text"}}
+		}
+	}
+	return x, of
+}
+
+// adjPlan is a definition made ready.
+type adjPlan struct {
+	def  AdjacencyDef
+	hash [32]byte
+	rows *idxPlan
+	at   [3]int // of from, to and label: the element of the key, or less 1 the field of rows
+	most int    // elements of a key that are read
+	read bool   // rows are read
+}
+
+func (d AdjacencyDef) plan() (*adjPlan, error) {
+	bad := func(f string, a ...any) error { return fmt.Errorf("%w: %s", errAdj, fmt.Sprintf(f, a...)) }
+	d.Version = cmp.Or(d.Version, adjVersion)
+	if d.Version != adjVersion {
+		return nil, bad("definition of version %d (this build speaks %d)", d.Version, adjVersion)
+	}
+	x, of := d.index()
+	rows, err := x.plan()
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", errAdj, err)
+	}
+	d.Format = rows.def.Format
+	for _, f := range rows.def.Fields {
+		if f.Desc {
+			return nil, bad("fields have no direction here")
+		}
+	}
+	for _, f := range []IndexField{d.From, d.To} {
+		if f.Type != d.From.Type || f.Type != "int" && f.Type != "uint" && f.Type != "text" && f.Type != "binary" {
+			return nil, bad("both ends are int, uint, text or binary, and of one type")
+		}
+	}
+	names := map[string]bool{"from": true, "to": true, "label": true, "edge": true}
+	for _, f := range d.Include {
+		if f.Type == "decimal" {
+			return nil, bad("a decimal is not carried: the definition does not know its scale")
+		}
+		if names[f.Path] {
+			return nil, bad("the included field %q is there twice, or has the name of an end, the label or the edge", f.Path)
+		}
+		names[f.Path] = true
+	}
+	for i, k := range d.KeyParts {
+		if k != "from" && k != "to" && (k != "label" || d.Label == nil) || slices.Contains(d.KeyParts[:i], k) {
+			return nil, bad("key_parts are from, to and label, each once")
+		}
+	}
+	p := &adjPlan{def: d, hash: d.Hash(), rows: rows, read: len(of)+len(d.Include) > 0}
+	from := 0
+	for i, f := range d.own() {
+		if p.at[i] = adjElement(f); p.at[i] == 0 {
+			p.at[i] = -1 - from
+			from++
+		} else if _, ok := idxTypes[f.Type]; !ok {
+			return nil, bad("an element of the key has a type")
+		}
+		p.most = max(p.most, p.at[i])
+	}
+	return p, nil
+}
+
+func (p *adjPlan) binding(r *RecordsRoot) IndexBinding { return p.rows.binding(r) }
+
+// adjDefOf completes a definition by a generation of its source: fields of a typed collection may go by name, and its primary key says what keys begin with.
+func (s *Store) adjDefOf(d AdjacencyDef, gen uint64) (AdjacencyDef, error) {
+	if r, err := s.RecordsRootAt(d.Source, gen); err == nil && r.graph() {
+		d.Format = cmp.Or(d.Format, adjGraph)
+	}
+	if d.Label != nil {
+		l := *d.Label
+		d.Label = &l
+	}
+	if d.Format == adjGraph && d.From == (IndexField{}) && d.To == (IndexField{}) && d.Label == nil {
+		d.From, d.Label, d.To = IndexField{Path: "$key/1", Type: "uint"}, &IndexField{Path: "$key/2", Type: "uint"}, IndexField{Path: "$key/3", Type: "uint"}
+	}
+	x, of := d.index()
+	if err := s.idxTypedDef(&x, gen); err != nil {
+		return d, err
+	}
+	d.Format, d.Schema, d.Include = x.Format, x.Schema, x.Include
+	for i, f := range of {
+		*f = x.Fields[i]
+	}
+	if d.KeyParts != nil {
+		return d, nil
+	}
+	for n := 1; n <= 3; n++ {
+		for i, f := range d.own() {
+			if adjElement(f) == n && len(d.KeyParts) == n-1 {
+				d.KeyParts = append(d.KeyParts, []string{"from", "to", "label"}[i])
+			}
+		}
+	}
+	if d.Format != "typed" || d.KeyParts != nil {
+		return d, nil
+	}
+	t, err := s.TypedOpen(d.Source, gen)
+	if err != nil {
+		return d, err
+	}
+	defer t.Close()
+	for _, id := range t.schema.Key {
+		switch {
+		case id == d.From.ID && !slices.Contains(d.KeyParts, "from"):
+			d.KeyParts = append(d.KeyParts, "from")
+		case id == d.To.ID && !slices.Contains(d.KeyParts, "to"):
+			d.KeyParts = append(d.KeyParts, "to")
+		case d.Label != nil && id == d.Label.ID && !slices.Contains(d.KeyParts, "label"):
+			d.KeyParts = append(d.KeyParts, "label")
+		default:
+			return d, nil
+		}
+	}
+	return d, nil
+}
+
+// adjRaw is an edge as a record says it.
+type adjRaw struct {
+	from, to, label IndexValue
+	key             string // what KeyParts do not say
+	inc             string // the included values, one after the other
+	op              uint8
+}
+
+// raw reads an edge from a row of src.
+func (p *adjPlan) raw(src *RecordsReader, key string, row []byte) (r adjRaw, err error) {
+	bad := func(f string, a ...any) (adjRaw, error) {
+		return r, fmt.Errorf("%w: record %q: %s", errAdjValue, key, fmt.Sprintf(f, a...))
+	}
+	var val []byte
+	if p.read && p.rows.val {
+		v, err := recDecode(row)
+		if err == nil {
+			val, err = src.s.recValue(&v)
+		}
+		if err != nil {
+			return r, err
+		}
+	}
+	var buf [idxFieldsMax]IndexValue
+	vs := buf[:len(p.rows.types)]
+	size := 0
+	if p.read {
+		if err := p.rows.extract(src, key, val, vs); err != nil {
+			return bad("%v", err)
+		}
+		for i, v := range vs {
+			if !v.is(p.rows.types[i]) {
+				return bad("field %d is not a canonical value of its type", i)
+			}
+			size += len(v)
+		}
+	}
+	var el [idxFieldsMax]IndexValue
+	for i, at := 0, 0; i < p.most; i++ {
+		n := idxLen(key[at:], 0)
+		if n == 0 {
+			return bad("its key has no element %d", i+1)
+		}
+		el[i] = IndexValue(key[at : at+n])
+		at += n
+	}
+	r.label = IndexMissing
+	for i, to := range []*IndexValue{&r.from, &r.to, &r.label}[:len(p.def.own())] {
+		if n := p.at[i]; n < 0 {
+			*to = vs[-1-n]
+		} else if *to = el[n-1]; !to.is(p.def.own()[i].Type) {
+			return bad("element %d of its key is no %s", n, p.def.own()[i].Type)
+		}
+	}
+	if r.from.Absent() || r.to.Absent() {
+		return bad("an end is missing or null")
+	}
+	if max(len(r.from), len(r.to), len(r.label)) > adjNameMax {
+		return bad("an end or the label has more than %d bytes", adjNameMax)
+	}
+	b := make([]byte, 0, size)
+	for _, v := range vs[len(p.rows.desc):] {
+		b = append(b, v...)
+	}
+	r.key, r.inc = key, string(b)
+	for _, part := range p.def.KeyParts {
+		var ok bool
+		if r.key, ok = strings.CutPrefix(r.key, string(r.part(part))); !ok {
+			return bad("its key does not begin with %s", strings.Join(p.def.KeyParts, ", "))
+		}
+	}
+	return r, nil
+}
+
+func (r *adjRaw) part(name string) IndexValue {
+	switch name {
+	case "from":
+		return r.from
+	case "to":
+		return r.to
+	}
+	return r.label
+}
+
+// ---- edges in pages --------------------------------------------------------------
+
+// adjEnt is an edge as the lists of one direction have it: a is the vertex whose list it is in, b the other end.
+type adjEnt struct {
+	a, b  uint64
+	label uint32
+	op    uint8
+	key   string
+	inc   string
+}
+
+func adjCmp(x, y *adjEnt) int {
+	return cmp.Or(cmp.Compare(x.a, y.a), cmp.Compare(x.label, y.label), cmp.Compare(x.b, y.b), strings.Compare(x.key, y.key))
+}
+
+func adjPutNumber(b []byte, x uint64) []byte {
+	n := (bits.Len64(x) + 7) / 8
+	return append(append(b, byte(n)), binary.BigEndian.AppendUint64(nil, x)[8-n:]...)
+}
+
+// adjPlace is the place of the first edge that has e's first parts: vertex, label, other end.
+func adjPlace(e *adjEnt, parts int) string {
+	b := adjPutNumber(make([]byte, 0, 16), e.a)
+	if parts > 1 {
+		b = adjPutNumber(b, uint64(e.label))
+	}
+	if parts > 2 {
+		b = adjPutNumber(b, e.b)
+	}
+	return string(b)
+}
+
+// adjPlaceOf reads a place: what it leaves out is the least.
+func adjPlaceOf(s string) (e adjEnt, ok bool) {
+	var x [3]uint64
+	for i := range x {
+		if s == "" {
+			break
+		}
+		n := int(s[0])
+		if n > 8 || len(s) <= n || n > 0 && s[1] == 0 {
+			return e, false
+		}
+		for _, c := range []byte(s[1 : 1+n]) {
+			x[i] = x[i]<<8 | uint64(c)
+		}
+		s = s[1+n:]
+	}
+	e.a, e.label, e.b, e.key = x[0], uint32(x[1]), x[2], s
+	return e, x[1] <= math.MaxUint32
+}
+
+// adjBetween is the shortest place after p and not after e; ok is false if it would be too long.
+func adjBetween(p, e *adjEnt) (string, bool) {
+	switch {
+	case p.a != e.a:
+		return adjPlace(e, 1), true
+	case p.label != e.label:
+		return adjPlace(e, 2), true
+	case p.b != e.b:
+		return adjPlace(e, 3), true
+	}
+	n := 0
+	for n < len(p.key) && n < len(e.key) && p.key[n] == e.key[n] {
+		n++
+	}
+	n = min(n+1, len(e.key))
+	return adjPlace(e, 3) + e.key[:n], n <= adjPlaceMax
+}
+
+// adjPutTexts writes n texts, each after what it shares with the one before.
+func adjPutTexts(b []byte, n int, at func(i int) string) []byte {
+	var code []byte
+	total, last := 0, ""
+	for i := range n {
+		t := at(i)
+		s := 0
+		for s < len(t) && s < len(last) && t[s] == last[s] {
+			s++
+		}
+		more := len(t) - s
+		code = append(code, byte(min(s, 15)<<4|min(more, 15)))
+		if s >= 15 {
+			code = binary.AppendUvarint(code, uint64(s-15))
+		}
+		if more >= 15 {
+			code = binary.AppendUvarint(code, uint64(more-15))
+		}
+		code = append(code, t[s:]...)
+		total += len(t)
+		last = t
+	}
+	if total == 0 {
+		code = nil
+	}
+	b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(total)), uint64(len(code)))
+	return append(b, code...)
+}
+
+// adjTexts are the texts of a page, decoded when one is asked for.
+type adjTexts struct {
+	n, total int
+	code     []byte
+	once     sync.Once
+	off      []uint32
+	all      string
+	err      error
+}
+
+func adjTakeTexts(r *ftReader, n int) (*adjTexts, bool) {
+	t := &adjTexts{n: n, total: int(r.uint(recMaxValue))}
+	t.code = r.take(int(r.uint(recMaxValue)))
+	return t, !r.bad && (t.total > 0) == (len(t.code) > 0)
+}
+
+func (t *adjTexts) at(i int) (string, error) {
+	t.once.Do(t.decode)
+	if t.err != nil {
+		return "", t.err
+	}
+	if t.total == 0 {
+		return "", nil
+	}
+	return t.all[t.off[i]:t.off[i+1]], nil
+}
+
+func (t *adjTexts) decode() {
+	if t.total == 0 {
+		return
+	}
+	r := ftReader{b: t.code}
+	out := make([]byte, 0, t.total)
+	t.off = make([]uint32, t.n+1)
+	from := 0
+	for i := range t.n {
+		c := r.take(1)
+		if r.bad {
+			break
+		}
+		s, more := int(c[0]>>4), int(c[0]&15)
+		if s == 15 {
+			s += int(r.uint(recMaxValue))
+		}
+		if more == 15 {
+			more += int(r.uint(recMaxValue))
+		}
+		rest := r.take(more)
+		if r.bad || s > len(out)-from || len(out)+s+more > t.total {
+			r.bad = true
+			break
+		}
+		at := len(out)
+		out = append(append(out, out[from:from+s]...), rest...)
+		from = at
+		t.off[i+1] = uint32(len(out))
+	}
+	if r.bad || len(r.b) != 0 || len(out) != t.total {
+		t.err, t.off = adjBad("the texts of a page"), nil
+	}
+	t.all = string(out)
+}
+
+// adjList is the edges of one vertex with one label in a page.
+type adjList struct {
+	a     uint64
+	label uint32
+	n     uint32 // edges
+	row   uint32 // the first
+	at    uint32 // where its neighbours begin
+}
+
+// adjPage is a page of edges. It does not change.
+type adjPage struct {
+	rows  int
+	lists []adjList
+	near  []byte
+	ops   []byte      // nil: a page of the base
+	texts []*adjTexts // keys, then each included field
+	cost  int64
+}
+
+func adjZig(a, b uint64) uint64 { d := int64(b - a); return uint64(d<<1) ^ uint64(d>>63) }
+
+// adjEncode makes a page of edges in order, for a definition with incs included fields.
+func adjEncode(l []adjEnt, edits bool, incs int) []byte {
+	type span struct{ from, to, size int }
+	var spans []span
+	near := make([]byte, 0, 2*len(l))
+	keys := false
+	for i := 0; i < len(l); {
+		j, at := i, len(near)
+		for ; j < len(l) && l[j].a == l[i].a && l[j].label == l[i].label; j++ {
+			if j == i {
+				near = binary.AppendUvarint(near, adjZig(l[j].a, l[j].b))
+			} else {
+				near = binary.AppendUvarint(near, l[j].b-l[j-1].b)
+			}
+			keys = keys || l[j].key != ""
+		}
+		spans = append(spans, span{i, j, len(near) - at})
+		i = j
+	}
+	b := make([]byte, 0, 5*len(spans)+len(near)+len(l)/4+32)
+	b = append(b, byte(b2i(edits)|2*b2i(keys)))
+	b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(len(l))), uint64(len(spans)))
+	last := adjEnt{}
+	for i, x := range spans {
+		e := &l[x.from]
+		label := e.label
+		if i > 0 && e.a == last.a {
+			label -= last.label
+		}
+		if b = binary.AppendUvarint(b, (e.a-last.a)<<1|uint64(b2i(label != 0))); label != 0 {
+			b = binary.AppendUvarint(b, uint64(label))
+		}
+		b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(x.to-x.from-1)), uint64(x.size))
+		last = *e
+	}
+	b = append(b, near...)
+	if edits {
+		ops := make([]byte, (len(l)+3)/4)
+		for i := range l {
+			ops[i/4] |= l[i].op << (2 * (i % 4))
+		}
+		b = append(b, ops...)
+	}
+	if keys {
+		b = adjPutTexts(b, len(l), func(i int) string { return l[i].key })
+	}
+	if incs > 0 {
+		at := make([]int, len(l))
+		for range incs {
+			b = adjPutTexts(b, len(l), func(i int) string {
+				from := at[i]
+				at[i] += idxLen(l[i].inc[from:], 0) // an edge that goes has none
+				return l[i].inc[from:at[i]]
+			})
+		}
+	}
+	return b
+}
+
+// adjPageOf reads a page and checks its form, but for the texts, which are checked when they are read.
+func adjPageOf(b []byte, edits bool, incs int) (*adjPage, error) {
+	bad := func(why string) (*adjPage, error) { return nil, adjBad("a page of edges: %s", why) }
+	if len(b) < 2 || b[0] > 3 || (b[0]&1 != 0) != edits {
+		return bad("flags")
+	}
+	r := ftReader{b: b[1:]}
+	p := &adjPage{rows: int(r.uint(uint64(len(b))))}
+	n := int(r.uint(uint64(p.rows)))
+	if r.bad || n == 0 || n > len(r.b)/3 {
+		return bad("counts")
+	}
+	p.lists = make([]adjList, n)
+	var row, at uint64
+	for i := range p.lists {
+		l := &p.lists[i]
+		x := r.uint(2*adjNumberMax - 1)
+		var label uint64
+		if x&1 != 0 {
+			if label = r.uint(math.MaxUint32); label == 0 {
+				return bad("a label")
+			}
+		}
+		if l.a = x >> 1; i > 0 {
+			before := &p.lists[i-1]
+			if l.a == 0 {
+				if label == 0 {
+					return bad("the order of lists")
+				}
+				label += uint64(before.label)
+			}
+			l.a += before.a
+		}
+		more, size := r.uint(uint64(p.rows)), r.uint(uint64(len(b)))
+		if r.bad || label > math.MaxUint32 || l.a >= adjNumberMax || more >= size {
+			return bad("a list")
+		}
+		l.label, l.n, l.row, l.at = uint32(label), uint32(more+1), uint32(row), uint32(at)
+		if row, at = row+more+1, at+size; row > uint64(p.rows) || at > uint64(len(b)) {
+			return bad("a list")
+		}
+	}
+	p.near = r.take(int(at))
+	if r.bad || row != uint64(p.rows) {
+		return bad("the edges of its lists")
+	}
+	for i := range p.lists {
+		l := &p.lists[i]
+		end := uint64(len(p.near))
+		if i+1 < n {
+			end = uint64(p.lists[i+1].at)
+		}
+		x := ftReader{b: p.near[l.at:end]}
+		z := x.uint(math.MaxUint64)
+		to := l.a + uint64(int64(z>>1)^-int64(z&1))
+		for range l.n - 1 {
+			if to >= adjNumberMax {
+				break
+			}
+			to += x.uint(adjNumberMax)
+		}
+		if x.bad || len(x.b) != 0 || to >= adjNumberMax {
+			return bad("neighbours")
+		}
+	}
+	if edits {
+		if p.ops = r.take((p.rows + 3) / 4); r.bad {
+			return bad("edits")
+		}
+		for i := range 4 * len(p.ops) {
+			if op := p.ops[i/4] >> (2 * (i % 4)) & 3; op == 3 || i >= p.rows && op != 0 {
+				return bad("edits")
+			}
+		}
+	}
+	p.texts = make([]*adjTexts, 1+incs)
+	p.cost = int64(256 + len(b) + 32*n)
+	for i := range p.texts {
+		if i == 0 && b[0]&2 == 0 {
+			p.texts[i] = &adjTexts{}
+			continue
+		}
+		t, ok := adjTakeTexts(&r, p.rows)
+		if !ok {
+			return bad("texts")
+		}
+		p.texts[i] = t
+		p.cost += int64(64 + t.total + 4*b2i(t.total > 0)*(p.rows+1))
+	}
+	if r.bad || len(r.b) != 0 {
+		return bad("trailing bytes")
+	}
+	return p, nil
+}
+
+// adjNamePage is a page of names.
+type adjNamePage struct {
+	first uint64
+	names *adjTexts
+}
+
+func adjNamesOf(b []byte) (*adjNamePage, error) {
+	r := ftReader{b: b}
+	p := &adjNamePage{first: r.uint(adjNumberMax)}
+	n := int(r.uint(uint64(len(b))))
+	var ok bool
+	if p.names, ok = adjTakeTexts(&r, n); !ok || n == 0 || len(r.b) != 0 {
+		return nil, adjBad("a page of names")
+	}
+	last := ""
+	for i := range n {
+		x, err := p.names.at(i)
+		if err != nil || x <= last {
+			return nil, adjBad("the order of a page of names")
+		}
+		last = x
+	}
+	return p, nil
+}
+
+// ---- cache ---------------------------------------------------------------------
+
+// adjCache keeps the pages used last, by digest, for all indexes of a store: generations share those that are equal.
+type adjCache struct {
+	mu    sync.Mutex
+	m     map[adjCacheKey]*list.Element
+	lru   list.List // of *adjKept, the latest used first
+	bytes int64
+}
+
+type adjCacheKey struct {
+	sum  [32]byte
+	kind byte // how it was read: 255 names, else the included fields, and 128 for edits
+}
+
+type adjKept struct {
+	key  adjCacheKey
+	v    any
+	cost int64
+}
+
+func (c *adjCache) get(k adjCacheKey) any {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if e := c.m[k]; e != nil {
+		c.lru.MoveToFront(e)
+		return e.Value.(*adjKept).v
+	}
+	return nil
+}
+
+func (c *adjCache) put(k adjCacheKey, v any, cost int64) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.m == nil {
+		c.m = map[adjCacheKey]*list.Element{}
+	}
+	if c.m[k] != nil || cost > adjCacheBytes/4 {
+		return
+	}
+	c.m[k] = c.lru.PushFront(&adjKept{k, v, cost})
+	for c.bytes += cost; c.bytes > adjCacheBytes; {
+		e := c.lru.Remove(c.lru.Back()).(*adjKept)
+		delete(c.m, e.key)
+		c.bytes -= e.cost
+	}
+}
+
+// ---- state ---------------------------------------------------------------------
+
+// AdjRun is a run of edits over the base.
+type AdjRun struct {
+	N     uint32 `json:"n"`
+	Rows  int64  `json:"rows"`
+	Added int64  `json:"added"`
+	Gone  int64  `json:"gone"`
+}
+
+// AdjFold is how far runs went into the base: the base has their edits before the place.
+type AdjFold struct {
+	Runs  []uint32 `json:"runs"`
+	Dir   int      `json:"direction"`
+	Place []byte   `json:"place,omitempty"`
+}
+
+// AdjState is the state of a generation of an index.
+type AdjState struct {
+	IndexBinding
+	Complete bool          `json:"complete"`
+	From     *IndexBinding `json:"from,omitempty"`    // partial: the state the edits since then start from (none: empty)
+	Covered  []byte        `json:"covered,omitempty"` // partial: edits of source keys up to this one are in
+	Form     string        `json:"form,omitempty"`
+	Named    int64         `json:"named,omitempty"` // vertices that the build named
+	New      int64         `json:"new,omitempty"`   // and those named since
+	Labels   int           `json:"labels"`
+	Base     int64         `json:"base"` // edges of the base, as if a fold that goes on were done
+	Next     uint32        `json:"next_run"`
+	Runs     []AdjRun      `json:"runs,omitempty"` // oldest first
+	Fold     *AdjFold      `json:"fold,omitempty"`
+}
+
+func (st *AdjState) clone() AdjState {
+	x := *st
+	x.Runs = slices.Clone(st.Runs)
+	return x
+}
+
+// edges is how many edges base and runs make.
+func (st *AdjState) edges() int64 {
+	n := st.Base
+	for _, r := range st.Runs {
+		if st.Fold == nil || !slices.Contains(st.Fold.Runs, r.N) {
+			n += r.Added - r.Gone
+		}
+	}
+	return n
+}
+
+func (st *AdjState) runRows() (n int64) {
+	for _, r := range st.Runs {
+		n += r.Rows
+	}
+	return n
+}
+
+func (st *AdjState) ok() bool {
+	if st.Complete && st.edges() != st.Records || st.Named < 0 || st.New < 0 || st.Labels < 0 || st.Labels > adjLabelMax || st.Form != adjNames && st.Named+st.New > 0 ||
+		st.Form != adjNames && st.Form != adjNumbers && (st.Form != "" || st.Complete && st.Records > 0) {
+		return false
+	}
+	for i, r := range st.Runs {
+		if r.N == 0 || r.N >= max(st.Next, 1) || i > 0 && r.N <= st.Runs[i-1].N || r.Rows < 0 || r.Added < 0 || r.Gone < 0 || r.Added+r.Gone > r.Rows {
+			return false
+		}
+	}
+	if f := st.Fold; f != nil {
+		if _, ok := adjPlaceOf(string(f.Place)); !ok || f.Dir != 0 && f.Dir != 1 || len(f.Runs) == 0 || len(f.Runs) > len(st.Runs) {
+			return false
+		}
+		for i, n := range f.Runs { // the oldest
+			if st.Runs[i].N != n {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func adjNoteOf(hash [32]byte, st *AdjState) string {
+	return fmt.Sprintf("%s%s def=%x source=%s@%d contents=%s", adjNote, map[bool]string{true: "ready", false: "partial"}[st.Complete],
+		hash[:8], st.Source, st.Gen, st.Contents)
+}
+
+// adjNoteParse reads such a note, as idxNoteParse those of section 16zz7.
+func adjNoteParse(note string) (b IndexBinding, ready, ok bool) {
+	rest, ok := strings.CutPrefix(note, adjNote)
+	if !ok {
+		return b, false, false
+	}
+	return idxNoteParse(idxNote + rest)
+}
+
+// ---- opening -------------------------------------------------------------------
+
+// AdjReader reads one generation of an index, and if it was bridged the edits up to another generation of the source, until Close.
+// Several goroutines may use one; an iterator is for one.
+type AdjReader struct {
+	*adjPlan
+	s       *Store
+	rd      *RecordsReader
+	st      AdjState
+	labels  []IndexValue
+	labelAt map[IndexValue]uint32
+	runs    []*adjRunOf           // the newest first, the base last
+	names   map[IndexValue]uint64 // of a bridge
+	added   []IndexValue
+	bridged *IndexBinding
+	edits   int // of the bridge
+
+	Pages, Bytes atomic.Int64 // pages that were not in memory
+}
+
+// adjRunOf is a run as a reader has it.
+type adjRunOf struct {
+	n    uint32
+	mem  [2][]adjMemPage // of a bridge
+	from [2]adjEnt       // edges before this one are in the base already
+	over [2]bool         // ... all of them
+	part [2]bool         // from counts
+}
+
+type adjMemPage struct {
+	place string
+	p     *adjPage
+}
+
+func adjPrefix(run uint32, dir int) string {
+	return string(append(binary.BigEndian.AppendUint32([]byte(adjRunKey), run), byte(dir)))
+}
+
+// AdjOpen opens generation gen (0: the head) of an index, complete or not.
+func (s *Store) AdjOpen(id string, gen uint64) (*AdjReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	x, err := adjRead(rd)
+	if err != nil {
+		rd.Close()
+		return nil, fmt.Errorf("%w (%s)", err, volKey(id, rd.root.Gen))
+	}
+	return x, nil
+}
+
+func adjRead(rd *RecordsReader) (*AdjReader, error) {
+	b, ready, ok := adjNoteParse(rd.root.Note)
+	if !ok {
+		return nil, errNoAdj
+	}
+	x := &AdjReader{s: rd.s, rd: rd}
+	var def AdjacencyDef
+	for _, y := range []struct {
+		key string
+		to  any
+	}{{adjKeyDef, &def}, {adjKeyState, &x.st}} {
+		raw, ok, err := rd.Get(y.key)
+		if err != nil {
+			return nil, err
+		}
+		if !ok || volJSON(raw, y.to) != nil {
+			return nil, adjBad("its definition or state")
+		}
+	}
+	var err error
+	if x.adjPlan, err = def.plan(); err != nil {
+		return nil, err
+	}
+	st := &x.st
+	if adjNoteOf(x.hash, st) != rd.root.Note || ready != st.Complete || b.Source != def.Source || st.Source != def.Source || !st.ok() {
+		return nil, adjBad("its note and state differ, or the state is none")
+	}
+	if err := x.readLabels(); err != nil {
+		return nil, err
+	}
+	x.open()
+	return x, nil
+}
+
+// readLabels reads the labels and their numbers.
+func (x *AdjReader) readLabels() error {
+	defer x.s.beginRead()()
+	x.labels, x.labelAt = make([]IndexValue, x.st.Labels), make(map[IndexValue]uint32, x.st.Labels)
+	it := x.rd.view.iter(adjLabelKey)
+	for it.next() && strings.HasPrefix(it.key, adjLabelKey) {
+		n, err := x.number(it.val)
+		if err != nil {
+			return err
+		}
+		name := IndexValue(it.key[1:])
+		if n >= uint64(len(x.labels)) || x.labels[n] != "" || idxLen(string(name), 0) != len(name) {
+			return adjBad("a label")
+		}
+		x.labels[n], x.labelAt[name] = name, uint32(n)
+	}
+	if it.err() == nil && len(x.labelAt) != len(x.labels) {
+		return adjBad("%d labels of %d", len(x.labelAt), len(x.labels))
+	}
+	return it.err()
+}
+
+// number reads a row that is one.
+func (x *AdjReader) number(raw []byte) (uint64, error) {
+	v, err := recDecode(raw)
+	if err != nil {
+		return 0, err
+	}
+	r := ftReader{b: v.inline}
+	n := r.uint(adjNumberMax)
+	if r.bad || len(r.b) != 0 || v.chunked() {
+		return 0, adjBad("a number")
+	}
+	return n, nil
+}
+
+// open lists the runs that the state has.
+func (x *AdjReader) open() {
+	x.runs = nil
+	for _, r := range slices.Backward(x.st.Runs) {
+		o := &adjRunOf{n: r.N}
+		if f := x.st.Fold; f != nil && slices.Contains(f.Runs, r.N) {
+			o.from[f.Dir], _ = adjPlaceOf(string(f.Place))
+			o.part[f.Dir] = true
+			o.over[0] = f.Dir == 1
+		}
+		x.runs = append(x.runs, o)
+	}
+	x.runs = append(x.runs, &adjRunOf{})
+}
+
+func (x *AdjReader) Close() error       { return x.rd.Close() }
+func (x *AdjReader) Root() *RecordsRoot { return x.rd.root }
+func (x *AdjReader) Def() AdjacencyDef  { return x.def }
+func (x *AdjReader) State() AdjState    { return x.st.clone() }
+
+// Source is the generation of the source that the reader answers for.
+func (x *AdjReader) Source() IndexBinding {
+	if x.bridged != nil {
+		return *x.bridged
+	}
+	return x.st.IndexBinding
+}
+
+// Answers says whether the index answers for a source generation: "generation" when it is the one it was made from, "contents" when it holds the same records,
+// "bridge" when edits in memory lead to it, "" when it does not answer for it.
+func (x *AdjReader) Answers(src *RecordsRoot) string {
+	b, have := x.binding(src), x.Source()
+	switch {
+	case !x.st.Complete || b.Contents != have.Contents || b.Records != have.Records:
+		return ""
+	case x.bridged != nil:
+		return "bridge"
+	case b == have:
+		return "generation"
+	}
+	return "contents"
+}
+
+// AdjFor opens the newest generation of an index that answers for a source generation. If there is none and bridge is not 0, its newest complete generation whose source generation is
+// still there is opened with what differs, at most bridge edits (less than 0: adjBridge), laid over it.
+func (s *Store) AdjFor(ctx context.Context, id string, src *RecordsRoot, bridge int) (*AdjReader, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	want := hex.EncodeToString(src.tree.sum[:])
+	any := false
+	for _, same := range []bool{true, false} {
+		if !same && bridge == 0 {
+			break
+		}
+		for _, gen := range slices.Backward(gens) {
+			r, err := s.RecordsRootAt(id, gen)
+			if errors.Is(err, errNoSuchRecords) {
+				continue // deleted since
+			}
+			if err != nil {
+				return nil, err
+			}
+			b, ready, ok := adjNoteParse(r.Note)
+			if any = any || ok; !ok || !ready || same && b.Contents != want {
+				continue
+			}
+			x, err := s.AdjOpen(id, gen)
+			if errors.Is(err, errNoSuchRecords) {
+				continue
+			}
+			if err != nil {
+				return nil, err
+			}
+			if x.Answers(src) != "" {
+				return x, nil
+			}
+			if !same {
+				if bridge < 0 {
+					bridge = adjBridge
+				}
+				ok, err := x.bridge(ctx, src, bridge)
+				if ok && err == nil {
+					return x, nil
+				}
+				if err != nil && !errors.Is(err, errAdjDense) && !errors.Is(err, errAdjNames) {
+					x.Close()
+					return nil, err
+				}
+			}
+			x.Close()
+			if !same {
+				break // older ones are farther away
+			}
+		}
+	}
+	if !any {
+		return nil, errNoAdj
+	}
+	return nil, fmt.Errorf("%w: %s, index %s", errAdjStale, volKey(src.ID, src.Gen), id)
+}
+
+// ---- names and numbers -----------------------------------------------------------
+
+// adjOwn is the number that an end is by itself.
+func adjOwn(v IndexValue) (uint64, bool) {
+	if v[0] < 0x20 || v[0] > 0x28 {
+		return 0, false
+	}
+	n := uint64(0)
+	for i := 1; i < len(v); i++ {
+		n = n<<8 | uint64(v[i])
+	}
+	return n, n < adjNumberMax
+}
+
+// floor is the last row of the index at or before key.
+func (x *AdjReader) floor(key string) (ftCursor, error) {
+	c := ftCursor{s: x.s, kind: recMap, root: x.rd.root.tree}
+	for ref := c.root; ref.n > 0; {
+		n, err := x.s.mapNode(recMap, ref)
+		if err != nil {
+			return c, err
+		}
+		i := n.at(key)
+		c.stack = append(c.stack, ftFrame{n, i})
+		if n.kids == nil {
+			break
+		}
+		ref = n.kids[i]
+	}
+	return c, nil
+}
+
+// value reads a row's value as of makes it, or gives it from the cache.
+func (x *AdjReader) value(raw []byte, kind byte, of func([]byte) (any, int64, error)) (any, error) {
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	k := adjCacheKey{v.sum(), kind}
+	if p := x.s.vols.adj.get(k); p != nil {
+		return p, nil
+	}
+	b, err := x.s.recValue(&v)
+	if err != nil {
+		return nil, err
+	}
+	p, cost, err := of(b)
+	if err != nil {
+		return nil, err
+	}
+	x.Pages.Add(1)
+	x.Bytes.Add(int64(len(b)))
+	x.s.vols.adj.put(k, p, cost)
+	return p, nil
+}
+
+func adjNamesValue(b []byte) (any, int64, error) {
+	p, err := adjNamesOf(b)
+	if err != nil {
+		return nil, 0, err
+	}
+	return p, int64(160 + len(b) + p.names.total + 4*p.names.n), nil
+}
+
+func (x *AdjReader) namePage(raw []byte) (*adjNamePage, error) {
+	p, err := x.value(raw, 255, adjNamesValue)
+	if err != nil {
+		return nil, err
+	}
+	return p.(*adjNamePage), nil
+}
+
+// pageKind is how pages of a run are kept.
+func (x *AdjReader) pageKind(run uint32) byte { return byte(len(x.def.Include) | 128*b2i(run > 0)) }
+
+func (x *AdjReader) pageValue(run uint32) func([]byte) (any, int64, error) {
+	return func(b []byte) (any, int64, error) {
+		p, err := adjPageOf(b, run > 0, len(x.def.Include))
+		if err != nil {
+			return nil, 0, err
+		}
+		return p, p.cost, nil
+	}
+}
+
+func (x *AdjReader) page(run uint32, raw []byte) (*adjPage, error) {
+	p, err := x.value(raw, x.pageKind(run), x.pageValue(run))
+	if err != nil {
+		return nil, err
+	}
+	return p.(*adjPage), nil
+}
+
+// Vertex is the number of a vertex; ok is false if the index has never seen it, so that it has no edges.
+func (x *AdjReader) Vertex(id IndexValue) (n uint64, ok bool, err error) {
+	if id.Absent() || !id.is(x.def.From.Type) {
+		return 0, false, fmt.Errorf("%w: a vertex is a value of type %s", errAdj, x.def.From.Type)
+	}
+	if x.st.Form != adjNames {
+		n, ok = adjOwn(id)
+		return n, ok, nil
+	}
+	if n, ok = x.names[id]; ok || len(id) > adjNameMax {
+		return n, ok, nil
+	}
+	defer x.s.beginRead()()
+	if x.st.Named > 0 {
+		c, err := x.floor(adjNameKey + string(id))
+		if err != nil {
+			return 0, false, err
+		}
+		if c.valid() && c.key()[0] == adjNameKey[0] {
+			p, err := x.namePage(c.val())
+			if err != nil {
+				return 0, false, err
+			}
+			i, ok := 0, false
+			for j := p.names.n; i < j; {
+				m := (i + j) / 2
+				t, _ := p.names.at(m)
+				if t == string(id) {
+					i, ok = m, true
+					break
+				}
+				if t < string(id) {
+					i = m + 1
+				} else {
+					j = m
+				}
+			}
+			if ok {
+				return p.first + uint64(i), true, nil
+			}
+		}
+	}
+	if x.st.New == 0 {
+		return 0, false, nil
+	}
+	raw, ok, err := x.rd.view.get(adjNewKey + string(id))
+	if err != nil || !ok {
+		return 0, false, err
+	}
+	n, err = x.number(raw)
+	return n, err == nil, err
+}
+
+// Name is the vertex of a number.
+func (x *AdjReader) Name(n uint64) (IndexValue, error) { return x.name(n, new(*adjNamePage)) }
+
+// name is Name; near is the page of names that was read last, and the next number is often in it.
+func (x *AdjReader) name(n uint64, near **adjNamePage) (IndexValue, error) {
+	bad := func() (IndexValue, error) { return "", adjBad("no vertex %d", n) }
+	if x.st.Form != adjNames {
+		if n >= adjNumberMax {
+			return bad()
+		}
+		return IndexInt(false, n), nil
+	}
+	if at := n - uint64(x.st.Named+x.st.New); n >= uint64(x.st.Named+x.st.New) {
+		if at >= uint64(len(x.added)) {
+			return bad()
+		}
+		return x.added[at], nil
+	}
+	p := *near
+	if p == nil || n < p.first || n-p.first >= uint64(p.names.n) {
+		defer x.s.beginRead()()
+		key := string(binary.BigEndian.AppendUint64(nil, n))
+		if n >= uint64(x.st.Named) {
+			raw, ok, err := x.rd.view.get(adjNewNumKey + key)
+			if err != nil {
+				return "", err
+			}
+			v, derr := recDecode(raw)
+			if !ok || derr != nil || v.chunked() || !IndexValue(v.inline).is(x.def.From.Type) {
+				return bad()
+			}
+			return IndexValue(v.inline), nil
+		}
+		c, err := x.floor(adjFirstKey + key)
+		if err != nil {
+			return "", err
+		}
+		if !c.valid() || c.key()[0] != adjFirstKey[0] {
+			return bad()
+		}
+		v, err := recDecode(c.val())
+		if err != nil || v.chunked() {
+			return bad()
+		}
+		raw, ok, err := x.rd.view.get(adjNameKey + string(v.inline))
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return bad()
+		}
+		if p, err = x.namePage(raw); err != nil {
+			return "", err
+		}
+		if n < p.first || n-p.first >= uint64(p.names.n) {
+			return bad()
+		}
+		*near = p
+	}
+	t, _ := p.names.at(int(n - p.first))
+	if !IndexValue(t).is(x.def.From.Type) {
+		return bad()
+	}
+	return IndexValue(t), nil
+}
+
+// Label is the label of a number.
+func (x *AdjReader) Label(n uint32) (IndexValue, error) {
+	if int(n) >= len(x.labels) {
+		return "", adjBad("no label %d", n)
+	}
+	return x.labels[n], nil
+}
+
+// Labels are the numbers of labels, ascending; those that no edge has are left out. nil stays nil: all labels.
+func (x *AdjReader) Labels(l []IndexValue) (out []uint32) {
+	if l == nil {
+		return nil
+	}
+	out = []uint32{}
+	for _, v := range l {
+		if n, ok := x.labelAt[v]; ok {
+			out = append(out, n)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out)
+}
+
+// ---- reading lists -----------------------------------------------------------------
+
+// adjCursor goes through the edges of one run in one direction.
+type adjCursor struct {
+	x      *AdjReader
+	run    *adjRunOf
+	dir    int
+	prefix string
+	c      ftCursor // at the page p, unless the run is in memory: then mi is
+	mi     int
+	p      *adjPage
+	li     int    // list
+	left   uint32 // edges of it after this one
+	at     uint32 // in p.near
+	row    uint32
+	a, b   uint64
+	label  uint32
+	ok     bool
+	err    error
+}
+
+func (x *AdjReader) cursor(run *adjRunOf, dir int) *adjCursor {
+	c := &adjCursor{x: x, run: run, dir: dir}
+	if run.mem[0] == nil {
+		c.prefix = adjPrefix(run.n, dir)
+	}
+	return c
+}
+
+func (c *adjCursor) fail(err error) { c.ok, c.p, c.err = false, nil, err }
+
+// place is that of the page.
+func (c *adjCursor) place() string {
+	if c.run.mem[0] != nil {
+		return c.run.mem[c.dir][c.mi].place
+	}
+	return c.c.key()[len(c.prefix):]
+}
+
+// here reads the page that the cursor is at; false: there is none.
+func (c *adjCursor) here() bool {
+	c.p = nil
+	if c.run.mem[0] != nil {
+		if c.mi < len(c.run.mem[c.dir]) {
+			c.p = c.run.mem[c.dir][c.mi].p
+		}
+		return c.p != nil
+	}
+	if c.c.err != nil {
+		c.fail(c.c.err)
+		return false
+	}
+	if !c.c.valid() || !strings.HasPrefix(c.c.key(), c.prefix) {
+		return false
+	}
+	p, err := c.x.page(c.run.n, c.c.val())
+	if err != nil {
+		c.fail(err)
+		return false
+	}
+	first, ok := adjPlaceOf(c.place())
+	if l := &p.lists[0]; !ok || l.a < first.a || l.a == first.a && l.label < first.label {
+		c.fail(adjBad("a page begins before its place"))
+		return false
+	}
+	c.p = p
+	return true
+}
+
+func (c *adjCursor) nextPage() bool {
+	var was adjList
+	if c.p != nil {
+		was = c.p.lists[len(c.p.lists)-1]
+	}
+	if c.run.mem[0] != nil {
+		c.mi++
+	} else if c.c.valid() {
+		c.c.next()
+	}
+	if !c.here() {
+		return false
+	}
+	if l := &c.p.lists[0]; l.a < was.a || l.a == was.a && l.label < was.label {
+		c.fail(adjBad("the order of pages"))
+		return false
+	}
+	return true
+}
+
+// list goes to the first edge of list i of the page, or of a page after it.
+func (c *adjCursor) list(i int) {
+	for c.ok = false; i >= len(c.p.lists); i = 0 {
+		if !c.nextPage() {
+			return
+		}
+	}
+	l := &c.p.lists[i]
+	c.li, c.left, c.at, c.row, c.a, c.label = i, l.n-1, l.at, l.row, l.a, l.label
+	z, n := binary.Uvarint(c.p.near[c.at:])
+	c.at += uint32(n)
+	c.b = c.a + uint64(int64(z>>1)^-int64(z&1))
+	c.ok = true
+}
+
+func (c *adjCursor) next() {
+	if c.left == 0 {
+		c.list(c.li + 1)
+		return
+	}
+	c.left--
+	c.row++
+	d := uint64(c.p.near[c.at])
+	if c.at++; d >= 0x80 {
+		v, n := binary.Uvarint(c.p.near[c.at-1:])
+		c.at += uint32(n - 1)
+		d = v
+	}
+	c.b += d
+}
+
+// seek goes to the first edge at a place or after it; past: after it.
+func (c *adjCursor) seek(to adjEnt, past bool) {
+	if c.err != nil {
+		return
+	}
+	if c.ok = false; c.run.over[c.dir] {
+		return
+	}
+	if from := &c.run.from[c.dir]; c.run.part[c.dir] && adjCmp(&to, from) < 0 {
+		to, past = *from, false
+	}
+	find := func(l adjList, _ int) int { return cmp.Or(cmp.Compare(l.a, to.a), cmp.Compare(l.label, to.label)) }
+	if p := c.p; p == nil || find(p.lists[0], 0) >= 0 || find(p.lists[len(p.lists)-1], 0) < 0 {
+		key := adjPlace(&to, 3) + to.key
+		if c.run.mem[0] != nil {
+			i, ok := slices.BinarySearchFunc(c.run.mem[c.dir], key, func(m adjMemPage, k string) int { return strings.Compare(m.place, k) })
+			if c.mi = i; !ok && i > 0 {
+				c.mi--
+			}
+		} else {
+			if c.c, c.err = c.x.floor(c.prefix + key); c.err != nil {
+				c.fail(c.err)
+				return
+			}
+			if c.c.valid() && c.c.key() < c.prefix {
+				c.c.next()
+			}
+		}
+		if !c.here() {
+			return
+		}
+	}
+	i, _ := slices.BinarySearchFunc(c.p.lists, 0, find)
+	if c.list(i); to.b == 0 && to.key == "" && !past {
+		return
+	}
+	for ; c.ok; c.next() {
+		e := adjEnt{a: c.a, label: c.label, b: c.b}
+		if to.a == e.a && to.label == e.label && to.b == e.b {
+			if e.key, c.err = c.text(0); c.err != nil {
+				c.fail(c.err)
+				return
+			}
+		}
+		if d := adjCmp(&e, &to); d > 0 || d == 0 && !past {
+			return
+		}
+	}
+}
+
+func (c *adjCursor) op() uint8 {
+	if c.p.ops == nil {
+		return adjAdded
+	}
+	return c.p.ops[c.row/4] >> (2 * (c.row % 4)) & 3
+}
+
+// text is the key (0) or the included value i-1 of the edge.
+func (c *adjCursor) text(i int) (string, error) { return c.p.texts[i].at(int(c.row)) }
+
+// ent is the edge with all that the page says of it.
+func (c *adjCursor) ent() (e adjEnt, err error) {
+	e = adjEnt{a: c.a, b: c.b, label: c.label, op: c.op()}
+	if e.key, err = c.text(0); err != nil || len(c.p.texts) == 1 || e.op == adjGone {
+		return e, err
+	}
+	if len(c.p.texts) == 2 {
+		e.inc, err = c.text(1)
+		return e, err
+	}
+	var b []byte
+	for i := 1; i < len(c.p.texts) && err == nil; i++ {
+		var t string
+		t, err = c.text(i)
+		b = append(b, t...)
+	}
+	e.inc = string(b)
+	return e, err
+}
+
+// cmpTo compares the edges of two cursors. Keys are read only where all else is equal.
+func (c *adjCursor) cmpTo(o *adjCursor) int {
+	if c.a != o.a || c.label != o.label || c.b != o.b {
+		return cmp.Or(cmp.Compare(c.a, o.a), cmp.Compare(c.label, o.label), cmp.Compare(c.b, o.b))
+	}
+	x, err := c.text(0)
+	y, err2 := o.text(0)
+	if err = cmp.Or(err, err2); err != nil {
+		c.err = err
+	}
+	return strings.Compare(x, y)
+}
+
+// AdjIter goes through edges of a vertex: for bool; it.Next(); {}, then Err.
+type AdjIter struct {
+	x      *AdjReader
+	cs     []*adjCursor // the newest run first
+	cur    *adjCursor
+	a      uint64
+	labels []uint32 // those wanted; nil: all
+	li     int
+	alone  bool
+	began  bool
+	past   *adjEnt    // where it goes on behind, if it does
+	me     IndexValue // the vertex, when a key needed it
+	near   *adjNamePage
+	err    error
+}
+
+// Iter makes an iterator for the lists of one direction; Seek begins one.
+func (x *AdjReader) Iter(in bool) *AdjIter {
+	it := &AdjIter{x: x}
+	for _, r := range x.runs {
+		it.cs = append(it.cs, x.cursor(r, b2i(in)))
+	}
+	return it
+}
+
+// Seek begins the edges of a vertex, by its number; labels are ascending numbers of those wanted, nil: all.
+func (it *AdjIter) Seek(vertex uint64, labels []uint32) {
+	it.a, it.labels, it.li, it.cur, it.began, it.past, it.me = vertex, labels, 0, nil, false, nil, ""
+}
+
+// begin puts the cursors where the list, or that of the next wanted label, begins.
+func (it *AdjIter) begin() {
+	to, past := adjEnt{a: it.a}, false
+	if it.labels != nil {
+		to.label = it.labels[it.li]
+	}
+	if p := it.past; p != nil && (it.labels == nil || p.label == to.label) {
+		to, past = *p, true
+	}
+	n := 0
+	it.cur, it.past = nil, nil
+	for _, c := range it.cs {
+		if c.seek(to, past); c.err != nil {
+			it.err = c.err
+		}
+		if it.in(c) {
+			it.cur = c
+			n++
+		}
+	}
+	it.alone = n == 1
+	it.began = true
+}
+
+func (it *AdjIter) in(c *adjCursor) bool {
+	return c.ok && c.a == it.a && (it.labels == nil || c.label == it.labels[it.li])
+}
+
+// Next goes to the next edge; false at the end, or after an error, which Err gives.
+func (it *AdjIter) Next() bool {
+	for it.err == nil && (it.labels == nil || it.li < len(it.labels)) {
+		fresh := !it.began
+		if fresh {
+			it.begin()
+		}
+		if it.alone {
+			c := it.cur
+			if !fresh {
+				c.next()
+			}
+			if it.in(c) {
+				if c.p.ops != nil && c.op() == adjGone {
+					it.err = adjBad("an edge is gone that was not there")
+					return false
+				}
+				return true
+			}
+			if it.err = c.err; it.err != nil {
+				return false
+			}
+		} else if it.cur != nil {
+			if it.merge(fresh) {
+				return true
+			}
+			if it.err != nil {
+				return false
+			}
+		}
+		if it.labels == nil {
+			return false
+		}
+		it.li++
+		it.began = false
+	}
+	return false
+}
+
+// merge is Next where several runs have edges of the list.
+func (it *AdjIter) merge(fresh bool) bool {
+	for {
+		if !fresh { // past the edge given last, in all runs
+			cur := it.cur
+			for _, c := range it.cs {
+				if c != cur && it.in(c) && c.cmpTo(cur) == 0 {
+					c.next()
+				}
+				it.err = cmp.Or(it.err, c.err)
+			}
+			if cur.next(); it.err != nil || cur.err != nil {
+				it.err = cmp.Or(it.err, cur.err)
+				return false
+			}
+		}
+		fresh = false
+		var best *adjCursor
+		for _, c := range it.cs {
+			if it.in(c) && (best == nil || c.cmpTo(best) < 0) {
+				best = c
+			}
+			if it.err = c.err; it.err != nil {
+				return false
+			}
+		}
+		if it.cur = best; best == nil {
+			return false
+		}
+		if best.op() != adjGone {
+			return true
+		}
+	}
+}
+
+func (it *AdjIter) Err() error       { return it.err }
+func (it *AdjIter) Neighbor() uint64 { return it.cur.b }
+func (it *AdjIter) Label() uint32    { return it.cur.label }
+
+// Include is the value of included field i.
+func (it *AdjIter) Include(i int) (IndexValue, error) {
+	t, err := it.cur.text(1 + i)
+	if err == nil && !IndexValue(t).is(it.x.def.Include[i].Type) {
+		err = adjBad("an included value")
+	}
+	return IndexValue(t), err
+}
+
+// Edge is the edge's key in the source.
+func (it *AdjIter) Edge() (string, error) {
+	rest, err := it.cur.text(0)
+	if err != nil || len(it.x.def.KeyParts) == 0 {
+		return rest, err
+	}
+	if it.me == "" {
+		if it.me, err = it.x.Name(it.a); err != nil {
+			return "", err
+		}
+	}
+	var far IndexValue
+	if slices.Contains(it.x.def.KeyParts, "to") || it.cur.dir == 1 {
+		if far, err = it.x.name(it.cur.b, &it.near); err != nil {
+			return "", err
+		}
+	}
+	from, to := it.me, far
+	if it.cur.dir == 1 {
+		from, to = far, it.me
+	}
+	var b []byte
+	for _, part := range it.x.def.KeyParts {
+		var v IndexValue
+		switch part {
+		case "from":
+			v = from
+		case "to":
+			v = to
+		default:
+			v, err = it.x.Label(it.cur.label)
+		}
+		if err != nil {
+			return "", err
+		}
+		b = append(b, v...)
+	}
+	return string(append(b, rest...)), nil
+}
+
+// place is that of the edge, in full.
+func (it *AdjIter) place() (string, error) {
+	c := it.cur
+	k, err := c.text(0)
+	return adjPlace(&adjEnt{a: c.a, label: c.label, b: c.b}, 3) + k, err
+}
+
+// Degree is how many edges of a direction a vertex has, with the labels wanted (nil: all). Neighbours are not decoded for it.
+func (x *AdjReader) Degree(in bool, vertex uint64, labels []uint32) (n int64, err error) {
+	defer x.s.beginRead()()
+	for _, r := range x.runs {
+		c := x.cursor(r, b2i(in))
+		for i := 0; i == 0 || i < len(labels); i++ {
+			label := uint32(0)
+			if labels != nil {
+				if len(labels) == 0 {
+					return 0, nil
+				}
+				label = labels[i]
+			}
+			for c.seek(adjEnt{a: vertex, label: label}, false); c.ok && c.a == vertex && (labels == nil || c.label == label); {
+				if c.p.ops == nil {
+					n += int64(c.left) + 1
+					c.list(c.li + 1)
+					continue
+				}
+				switch c.op() {
+				case adjAdded:
+					n++
+				case adjGone:
+					n--
+				}
+				c.next()
+			}
+			if c.err != nil {
+				return 0, c.err
+			}
+		}
+	}
+	return n, nil
+}
+
+// Expand calls fn for each of the vertices, in the order of their numbers, with the edges of one direction; i is the vertex's place in the list, and it is to be used within fn only. Pages
+// are read side by side, and where packs are remote those of many vertices are asked for together.
+func (x *AdjReader) Expand(ctx context.Context, in bool, vertices []uint64, labels []uint32, fn func(i int, it *AdjIter) error) error {
+	defer x.s.beginRead()()
+	order := make([]int, len(vertices))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(vertices[a], vertices[b]) })
+	reads := x.s.cellReads()
+	defer reads.close()
+	it := x.Iter(in)
+	for len(order) > 0 {
+		n := min(len(order), adjAhead)
+		if err := x.ahead(ctx, in, vertices, order[:n], labels, reads); err != nil {
+			return err
+		}
+		for _, i := range order[:n] {
+			if it.Seek(vertices[i], labels); ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if err := cmp.Or(fn(i, it), it.err); err != nil {
+				return err
+			}
+		}
+		order = order[n:]
+	}
+	return nil
+}
+
+// ahead reads the pages that the lists of some vertices begin in, and for long lists some after them.
+func (x *AdjReader) ahead(ctx context.Context, in bool, vertices []uint64, order []int, labels []uint32, reads *vecReads) error {
+	if len(order) == 1 && !reads.on() {
+		return nil
+	}
+	label := uint32(0)
+	if len(labels) > 0 {
+		label = labels[0]
+	}
+	type want struct {
+		v    recVal
+		kind byte
+		run  uint32
+	}
+	var l []want
+	seen := map[[32]byte]bool{}
+	for _, r := range x.runs {
+		if r.mem[0] != nil || r.over[b2i(in)] {
+			continue
+		}
+		prefix := adjPrefix(r.n, b2i(in))
+		keys := make([]string, len(order))
+		for i, at := range order {
+			keys[i] = prefix + adjPlace(&adjEnt{a: vertices[at], label: label}, 2)
+		}
+		leaves, err := x.rd.view.leaves(ctx, keys, reads)
+		if err != nil {
+			return err
+		}
+		for i, n := range leaves {
+			if n == nil {
+				continue
+			}
+			end := prefix + adjPlace(&adjEnt{a: vertices[order[i]] + 1}, 1)
+			for j, k := n.at(keys[i]), 0; j < len(n.keys) && n.keys[j] < end && k < 16 && len(l) < 2*adjAhead; j, k = j+1, k+1 {
+				if !strings.HasPrefix(n.keys[j], prefix) {
+					continue
+				}
+				v, err := recDecode(n.vals[j])
+				if err != nil {
+					return err
+				}
+				if !v.chunked() || seen[v.sha] || x.s.vols.adj.get(adjCacheKey{v.sha, x.pageKind(r.n)}) != nil {
+					continue
+				}
+				seen[v.sha] = true
+				l = append(l, want{v, x.pageKind(r.n), r.n})
+			}
+		}
+	}
+	if len(l) == 0 {
+		return nil
+	}
+	return x.s.recLoadBy(ctx, reads, len(l), func(i int) *recVal { return &l[i].v }, func(i int, b []byte) error {
+		p, cost, err := x.pageValue(l[i].run)(b)
+		if err == nil {
+			x.Pages.Add(1)
+			x.Bytes.Add(int64(len(b)))
+			x.s.vols.adj.put(adjCacheKey{l[i].v.sha, l[i].kind}, p, cost)
+		}
+		return err
+	})
+}
+
+// ---- merging runs --------------------------------------------------------------------
+
+// adjFeed gives edges in order.
+type adjFeed func() (e adjEnt, ok bool, err error)
+
+func adjOf(l []adjEnt) adjFeed {
+	return func() (e adjEnt, ok bool, err error) {
+		if len(l) == 0 {
+			return e, false, nil
+		}
+		e, l = l[0], l[1:]
+		return e, true, nil
+	}
+}
+
+// feed gives the edits of a run from where they count.
+func (x *AdjReader) feed(r *adjRunOf, dir int) adjFeed {
+	c := x.cursor(r, dir)
+	began := false
+	return func() (e adjEnt, ok bool, err error) {
+		if !began {
+			began = true
+			c.seek(adjEnt{}, false)
+		} else if c.ok {
+			c.next()
+		}
+		if !c.ok {
+			return e, false, c.err
+		}
+		e, err = c.ent()
+		return e, err == nil, err
+	}
+}
+
+// adjMerge makes one of feeds, the newest first: what all edits of an edge do together.
+func adjMerge(feeds []adjFeed) adjFeed {
+	if len(feeds) == 1 {
+		return feeds[0]
+	}
+	heads := make([]adjEnt, len(feeds))
+	have := make([]bool, len(feeds))
+	pull := func(i int) (err error) {
+		heads[i], have[i], err = feeds[i]()
+		return err
+	}
+	began := false
+	return func() (e adjEnt, ok bool, err error) {
+		if !began {
+			began = true
+			for i := range feeds {
+				if err := pull(i); err != nil {
+					return e, false, err
+				}
+			}
+		}
+		for {
+			best := -1
+			for i := range heads {
+				if have[i] && (best < 0 || adjCmp(&heads[i], &heads[best]) < 0) {
+					best = i
+				}
+			}
+			if best < 0 {
+				return e, false, nil
+			}
+			e = heads[best]
+			before := e.op != adjAdded // was it there before the oldest of them?
+			for i := best; i < len(heads); i++ {
+				if have[i] && adjCmp(&heads[i], &e) == 0 {
+					before = heads[i].op != adjAdded
+					if err := pull(i); err != nil {
+						return e, false, err
+					}
+				}
+			}
+			switch {
+			case e.op == adjGone && !before:
+				continue // it came and went
+			case e.op != adjGone && before:
+				e.op = adjSet
+			case e.op != adjGone:
+				e.op = adjAdded
+			}
+			return e, true, nil
+		}
+	}
+}
+
+// adjPacker cuts edges into pages.
+type adjPacker struct {
+	edits bool
+	incs  int
+	out   func(place string, page []byte) error
+	l     []adjEnt
+	size  int
+	first string // the place of the page
+	own   int    // where the edges of the last vertex begin in l
+	under int    // and the size before them
+}
+
+func (w *adjPacker) cost(e *adjEnt) int {
+	n := 1 + len(e.key) + len(e.inc)
+	if k := len(w.l); k == 0 || w.l[k-1].a != e.a || w.l[k-1].label != e.label {
+		return n + 4 + uvarintLen(adjZig(e.a, e.b))
+	}
+	return n + uvarintLen(e.b-w.l[len(w.l)-1].b)
+}
+
+func (w *adjPacker) add(e adjEnt) error {
+	if k := len(w.l); k > 0 {
+		next := w.l[k-1].a != e.a
+		switch {
+		case next && w.size >= adjPageBytes:
+			if err := w.cut(k, &e); err != nil {
+				return err
+			}
+		case w.size >= adjPageBytes*3/2 && w.own > 0 && w.under >= adjPageBytes/2: // a vertex that would be cut in two goes into the next page
+			if err := w.cut(w.own, &w.l[w.own]); err != nil {
+				return err
+			}
+		case w.size >= adjPageBytes*3/2:
+			if err := w.cut(k, &e); err != nil {
+				return err
+			}
+		}
+		if next {
+			w.own, w.under = len(w.l), w.size
+		}
+	}
+	w.size += w.cost(&e)
+	w.l = append(w.l, e)
+	return nil
+}
+
+// cut writes the first n edges as a page; next is the edge after them.
+func (w *adjPacker) cut(n int, next *adjEnt) error {
+	place, ok := adjBetween(&w.l[n-1], next)
+	if !ok { // the page grows
+		return nil
+	}
+	if err := w.out(w.first, adjEncode(w.l[:n], w.edits, w.incs)); err != nil {
+		return err
+	}
+	w.first = place
+	rest := w.l[n:]
+	w.l, w.size, w.own, w.under = append(w.l[:0], rest...), 0, 0, 0
+	for i := range w.l {
+		e := &w.l[i]
+		w.size += 2 + len(e.key) + len(e.inc)
+	}
+	return nil
+}
+
+// end writes what is left.
+func (w *adjPacker) end() error {
+	if len(w.l) == 0 {
+		return nil
+	}
+	err := w.out(w.first, adjEncode(w.l, w.edits, w.incs))
+	w.l, w.size, w.own, w.under = w.l[:0], 0, 0, 0
+	return err
+}
+
+// adjPack packs a feed that begins where nothing is before it.
+func adjPack(f adjFeed, edits bool, incs int, out func(place string, page []byte) error) (run AdjRun, err error) {
+	w := &adjPacker{edits: edits, incs: incs, out: out}
+	for {
+		e, ok, err := f()
+		if err != nil {
+			return run, err
+		}
+		if !ok {
+			return run, w.end()
+		}
+		run.Rows++
+		run.Added += int64(b2i(e.op == adjAdded))
+		run.Gone += int64(b2i(e.op == adjGone))
+		if err := w.add(e); err != nil {
+			return run, err
+		}
+	}
+}
+
+// ---- making and maintaining ------------------------------------------------------------
+
+// AdjRefreshOptions says what a refresh is to do.
+type AdjRefreshOptions struct {
+	Gen     uint64 // the source generation (0: the head)
+	Rebuild bool   // from the records alone, whatever the index holds
+	Steps   int    // stop after so many generations of the index (0: when done), with errAdjPaused when there is more to do
+}
+
+// AdjResult says what making or refreshing an index did.
+type AdjResult struct {
+	ID        string       `json:"id"`
+	Root      *RecordsRoot `json:"root"`
+	State     AdjState     `json:"state"`
+	How       string       `json:"how"`     // current, resumed, built, refreshed or rebuilt
+	Changes   int64        `json:"changes"` // source records that differed
+	Edits     int64        `json:"edits"`
+	Steps     int          `json:"steps"`  // generations written
+	Folded    int64        `json:"folded"` // edges of base pages that were written again
+	NodesRead int          `json:"source_nodes_read"`
+	Shared    int          `json:"source_subtrees_shared"`
+	Written   int64        `json:"bytes_written"` // new nodes and pages, before compression
+}
+
+// adjWork makes the next generation of an index.
+type adjWork struct {
+	x    *AdjReader
+	st   AdjState
+	over bool
+	one  bool              // somebody else commits it
+	ops  map[string][]byte // nil: delete
+	size int
+	res  *AdjResult
+
+	names  map[IndexValue]uint64 // that a build gave in this generation
+	labels map[IndexValue]uint32 // and labels
+}
+
+func (w *adjWork) put(key string, v []byte) {
+	w.size += len(key) + len(v) - len(w.ops[key])
+	w.ops[key] = v
+}
+
+func (w *adjWork) del(key string) {
+	if w.ops[key] == nil {
+		w.ops[key] = nil
+	}
+}
+
+func (w *adjWork) batch() *RecordBatch {
+	b := &RecordBatch{Note: adjNoteOf(w.x.hash, &w.st), Expect: w.x.rd.root.Gen, index: true}
+	if w.over {
+		b.over = &RecordsRoot{}
+		def, _ := json.Marshal(w.x.def)
+		w.put(adjKeyDef, def)
+	}
+	st, _ := json.Marshal(&w.st)
+	w.put(adjKeyState, st)
+	for k, v := range w.ops {
+		if v == nil {
+			b.Ops = append(b.Ops, RecordOp{Op: "delete", Key: k})
+		} else {
+			b.Ops = append(b.Ops, RecordOp{Op: "put", Key: k, Value: v})
+		}
+	}
+	return b
+}
+
+func (x *AdjReader) work(res *AdjResult) *adjWork {
+	return &adjWork{x: x, st: x.st.clone(), ops: map[string][]byte{}, res: res}
+}
+
+// empty is the index before there was anything in it.
+func (x *AdjReader) empty() *AdjReader {
+	rd := &RecordsReader{s: x.s, root: &RecordsRoot{ID: x.rd.root.ID, Gen: x.rd.root.Gen}, view: ftView{s: x.s, kind: recMap}, closed: true}
+	e := &AdjReader{adjPlan: x.adjPlan, s: x.s, rd: rd, labelAt: map[IndexValue]uint32{}, st: AdjState{Next: 1}}
+	e.open()
+	return e
+}
+
+// AdjCreate makes an index of generation gen (0: the head) of the definition's source, as a new collection.
+func (s *Store) AdjCreate(def AdjacencyDef, o AdjRefreshOptions) (*AdjResult, error) {
+	return s.adjCreateAs(newUUIDv7(), def, o)
+}
+
+func (s *Store) adjCreateAs(id string, def AdjacencyDef, o AdjRefreshOptions) (*AdjResult, error) {
+	def, err := s.adjDefOf(def, o.Gen)
+	if err != nil {
+		return nil, err
+	}
+	p, err := def.plan()
+	if err != nil {
+		return nil, err
+	}
+	src, err := s.RecordsOpen(def.Source, o.Gen) // and it stays while the index is made
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	if idxDerived(src.root.Note) {
+		return nil, fmt.Errorf("%w: the source is an index", errAdj)
+	}
+	if err := s.ownDerived("records", def.Source, "records", id); err != nil { // an owner's index is the owner's
+		return nil, err
+	}
+	root, err := s.recordsCreateAs(id, "")
+	if err != nil {
+		return nil, err
+	}
+	none := (&AdjReader{adjPlan: p, s: s, rd: &RecordsReader{s: s, root: root}}).empty()
+	w := none.work(nil)
+	w.over, w.st = true, AdjState{IndexBinding: p.binding(src.root), Next: 1}
+	if _, err := s.RecordsCommit(id, w.batch()); err != nil {
+		return nil, err
+	}
+	o.Gen = src.root.Gen
+	res, err := s.AdjRefresh(id, o)
+	if err != nil && !errors.Is(err, errAdjPaused) {
+		return nil, errors.Join(err, s.RecordsDelete(id))
+	}
+	if err == nil {
+		err = s.idxTidyBy(id, 1, adjNoteParse) // the empty generation too
+	}
+	return res, err
+}
+
+// adjUpdate is a refresh that goes on.
+type adjUpdate struct {
+	s     *Store
+	id    string
+	steps int
+	x     *AdjReader // the head
+	res   *AdjResult
+}
+
+// commit publishes one generation and opens the index there.
+func (u *adjUpdate) commit(w *adjWork) error {
+	r, err := u.s.RecordsCommit(u.id, w.batch())
+	if err != nil {
+		return err
+	}
+	u.res.Steps++
+	u.res.Written += r.NodeBytes + r.ChunkBytes
+	next, err := u.s.AdjOpen(u.id, r.Root.Gen)
+	if err != nil {
+		return err
+	}
+	u.x.Close()
+	u.x = next
+	fireTestHook(hookIndexStep)
+	if u.steps > 0 && u.res.Steps >= u.steps && (!next.st.Complete || next.st.Fold != nil) {
+		return errAdjPaused
+	}
+	return nil
+}
+
+// pass makes generations until the index is at one of its source. over: from nothing.
+func (u *adjUpdate) pass(to *RecordsReader, how string, over bool) error {
+	u.res.How = how
+	form := ""
+	for over || !u.x.st.Complete || u.x.st.IndexBinding != u.x.binding(to.root) {
+		w, err := u.step(to, over, form)
+		if errors.Is(err, errAdjNames) && form == "" { // form "number" does not do any more
+			form, over = adjNames, true
+			if how != "built" {
+				u.res.How = "rebuilt"
+			}
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if over = false; w == nil {
+			continue
+		}
+		if err := u.commit(w); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fold writes the base with all runs, if that is due or was begun.
+func (u *adjUpdate) fold() error {
+	for u.x.st.Complete && (u.x.st.Fold != nil || u.x.due()) {
+		w := u.x.work(u.res)
+		if w.st.Fold == nil {
+			w.st.Fold = &AdjFold{}
+			for _, r := range w.st.Runs {
+				w.st.Fold.Runs = append(w.st.Fold.Runs, r.N)
+				w.st.Base += r.Added - r.Gone
+			}
+		}
+		if err := w.fold([2][]adjEnt{}, true); err != nil {
+			return err
+		}
+		if err := u.commit(w); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// AdjRefresh brings an index to a generation of its source.
+func (s *Store) AdjRefresh(id string, o AdjRefreshOptions) (res *AdjResult, err error) {
+	x, err := s.AdjOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	res = &AdjResult{ID: id, How: "current"}
+	u := &adjUpdate{s: s, id: id, steps: o.Steps, x: x, res: res}
+	defer func() { u.x.Close() }()
+	src, err := s.RecordsOpen(x.def.Source, o.Gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	first := x.rd.root.Gen
+	defer func() {
+		if err == nil || errors.Is(err, errAdjPaused) {
+			res.Root, res.State = u.x.rd.root, u.x.State()
+			if err == nil {
+				err = s.idxTidyBy(id, first, adjNoteParse)
+			}
+		}
+	}()
+	if !x.st.Complete && !o.Rebuild { // go on with what was interrupted, if the generations are still there
+		if to := x.bound(&x.st.IndexBinding); to != nil {
+			var base *RecordsReader
+			if x.st.From != nil {
+				base = x.bound(x.st.From)
+			}
+			if x.st.From == nil || base != nil {
+				err = u.pass(to, "resumed", false)
+			}
+			to.Close()
+			if base != nil {
+				base.Close()
+			}
+			if err != nil {
+				return res, err
+			}
+		}
+	}
+	switch st, b := &u.x.st, u.x.binding(src.root); {
+	case o.Rebuild || !st.Complete:
+		err = u.pass(src, map[bool]string{true: "built", false: "rebuilt"}[!st.Complete && st.From == nil], true)
+	case b == st.IndexBinding:
+	case b.Contents == st.Contents && b.Records == st.Records: // the same records: only the binding moves
+		w := u.x.work(res)
+		w.st.IndexBinding = b
+		res.How = "refreshed"
+		err = u.commit(w)
+	default:
+		from := u.x.bound(&st.IndexBinding)
+		if from == nil || st.New > st.Named+4096 { // what the edges were read from is gone, so what went cannot be known; or most names came one by one
+			err = u.pass(src, "rebuilt", true)
+		} else if st.Fold != nil { // one that was interrupted comes first
+			err = u.fold()
+		}
+		if err == nil && res.How != "rebuilt" {
+			if err = u.pass(src, "refreshed", false); errors.Is(err, errAdjDense) {
+				err = u.pass(src, "rebuilt", true)
+			}
+		}
+		if from != nil {
+			from.Close()
+		}
+	}
+	if err == nil {
+		err = u.fold()
+	}
+	return res, err
+}
+
+// adjFollow is the batch that takes an index, head being its newest generation, to a generation of its source that may not have its name
+// yet, as idxFollow in section 16zz7: for a transaction over both roots.
+func (s *Store) adjFollow(head, to *RecordsReader, source string) (*RecordBatch, error) {
+	x, err := adjRead(head)
+	if err != nil {
+		return nil, err
+	}
+	if x.def.Source != source {
+		return nil, fmt.Errorf("%w: %s is an index of %s", errAdj, head.root.ID, x.def.Source)
+	}
+	was, err := s.RecordsOpen(source, 0) // what the transaction makes has no name yet, and the lock of the source is held
+	if err != nil {
+		return nil, err
+	}
+	defer was.Close()
+	if x.Answers(was.root) == "contents" { // the same records under another number, as after going back: from there, not from a generation that may be gone
+		x.st.IndexBinding = x.binding(was.root)
+	}
+	from := x.bound(&x.st.IndexBinding)
+	if !x.st.Complete || from == nil {
+		return nil, errAdjStale
+	}
+	defer from.Close()
+	w, err := (&adjUpdate{s: s, x: x, res: &AdjResult{}}).step(to, false, "")
+	if err == nil && !w.st.Complete {
+		err = fmt.Errorf("%w: more than %d changes of edges at once", errAdj, adjStepEdges)
+	}
+	if err != nil {
+		return nil, err
+	}
+	return w.batch(), nil
+}
+
+// due: the runs are so many, or so large, that the base is written again.
+func (x *AdjReader) due() bool {
+	return len(x.st.Runs) > adjRunsMax || len(x.st.Runs) > 0 && x.st.runRows()*adjFoldShare >= x.st.Base
+}
+
+// bound opens the generation that a binding names, nil when it is gone or another one.
+func (x *AdjReader) bound(b *IndexBinding) *RecordsReader {
+	rd, err := x.s.RecordsOpen(b.Source, b.Gen)
+	if err != nil {
+		return nil
+	}
+	if x.binding(rd.root) != *b {
+		rd.Close()
+		return nil
+	}
+	return rd
+}
+
+// collect reads what differs between two generations of the source, from a key on, as edits: at most so many, and then more is true.
+func (p *adjPlan) collect(from, to *RecordsReader, covered []byte, limit int, res *AdjResult) (out []adjRaw, last string, more bool, err error) {
+	at := p.rows.part
+	if covered != nil {
+		at += string(covered) + "\x00"
+	}
+	var old volRef
+	if from != nil {
+		old = from.root.tree
+	}
+	d := to.s.idxDiffFrom(old, to.root.tree, at)
+	size := 0
+	for {
+		key, a, b, ok := d.next()
+		if ok {
+			key, ok = strings.CutPrefix(key, p.rows.part)
+		}
+		if !ok {
+			break
+		}
+		if len(out) >= limit || size >= adjStepBytes {
+			more = true
+			break
+		}
+		res.Changes++
+		var was, is adjRaw
+		if a != nil {
+			if was, err = p.raw(from, key, a); err != nil {
+				return nil, "", false, err
+			}
+		}
+		if b != nil {
+			if is, err = p.raw(to, key, b); err != nil {
+				return nil, "", false, err
+			}
+		}
+		last = key
+		size += 2*len(key) + len(is.inc)
+		same := a != nil && b != nil && was.from == is.from && was.to == is.to && was.label == is.label
+		if a != nil && !same {
+			was.op, was.inc = adjGone, ""
+			out = append(out, was)
+		}
+		if b != nil && !(same && was.inc == is.inc) {
+			if is.op = adjAdded; same {
+				is.op = adjSet
+			}
+			out = append(out, is)
+		}
+	}
+	res.NodesRead += d.read
+	res.Shared += d.skip
+	return out, last, more, d.err
+}
+
+// step makes the next generation on the way to a source generation. over: from nothing. form: "", or the one that is to be.
+func (u *adjUpdate) step(to *RecordsReader, over bool, form string) (*adjWork, error) {
+	s, x, res := u.s, u.x, u.res
+	defer s.beginRead()()
+	if over {
+		x = x.empty()
+		res.Edits = 0
+	}
+	w := x.work(res)
+	w.over, w.one = over, u.id == ""
+	st := &w.st
+	if st.Complete {
+		was := st.IndexBinding
+		st.From, st.Covered = &was, nil
+	}
+	st.IndexBinding, st.Complete = x.binding(to.root), false
+	var old *RecordsReader
+	if st.From != nil {
+		var err error
+		if old, err = s.RecordsOpen(st.From.Source, st.From.Gen); err != nil {
+			return nil, err
+		}
+		defer old.Close()
+	}
+	if st.Form == "" && st.Records > int64(adjStepEdges) { // names come first, in generations of their own
+		return w, w.number(u, to, form)
+	}
+	raws, last, more, err := x.collect(old, to, st.Covered, adjStepEdges, res)
+	if err != nil {
+		return nil, err
+	}
+	if st.From != nil && res.How == "refreshed" && (res.Edits+int64(len(raws)))*2 > st.Records+128 {
+		return nil, errAdjDense
+	}
+	if st.Form == "" {
+		if more {
+			return w, w.number(u, to, form)
+		}
+		if err := w.number(u, nil, form, raws...); err != nil {
+			return nil, err
+		}
+	}
+	ents, err := x.resolve(raws, st.Form, w.names, w.labels, w.vertex, w.label)
+	if err != nil {
+		return nil, err
+	}
+	res.Edits += int64(len(ents))
+	if more {
+		st.Covered = []byte(last)
+		return w, w.run(adjBoth(ents), 0)
+	}
+	st.Complete, st.From, st.Covered = true, nil, nil
+	if err := w.finish(adjBoth(ents)); err != nil {
+		return nil, err
+	}
+	if !st.ok() {
+		return nil, adjBad("%d edges for %d records: build it again", st.edges(), st.Records)
+	}
+	return w, nil
+}
+
+// number names the vertices and labels of a source (to), or of all its edges, and chooses the form.
+func (w *adjWork) number(u *adjUpdate, to *RecordsReader, form string, raws ...adjRaw) error {
+	ends, labels := map[IndexValue]struct{}{}, map[IndexValue]struct{}{}
+	rows := 0
+	take := func(r *adjRaw) {
+		ends[r.from], ends[r.to], labels[r.label] = struct{}{}, struct{}{}, struct{}{}
+		rows++
+	}
+	for i := range raws {
+		take(&raws[i])
+	}
+	if to != nil {
+		part := w.x.rows.part
+		it := to.view.iter(part)
+		for it.next() && strings.HasPrefix(it.key, part) {
+			r, err := w.x.raw(to, it.key[len(part):], it.val)
+			if err != nil {
+				return err
+			}
+			take(&r)
+		}
+		if err := it.err(); err != nil {
+			return err
+		}
+	}
+	if len(labels) > adjLabelMax {
+		return fmt.Errorf("%w: %d labels; an index has at most %d", errAdj, len(labels), adjLabelMax)
+	}
+	if w.x.def.Label == nil { // all edges have the label 0
+		clear(labels)
+		labels[IndexMissing] = struct{}{}
+	}
+	w.names = map[IndexValue]uint64{}
+	sorted := func(m map[IndexValue]struct{}) []IndexValue {
+		l := make([]IndexValue, 0, len(m))
+		for v := range m {
+			l = append(l, v)
+		}
+		slices.Sort(l)
+		return l
+	}
+	for _, v := range sorted(labels) {
+		w.label(v)
+	}
+	l := sorted(ends)
+	if form != adjNames && w.x.def.From.Type != "text" && w.x.def.From.Type != "binary" {
+		own, most := true, uint64(0)
+		for _, v := range l {
+			n, ok := adjOwn(v)
+			own, most = own && ok, max(most, n)
+		}
+		// Numbers that are far apart make differences long, in both directions; names are stored once, and found again.
+		if n := float64(max(len(l), 1)); own && (float64(most) <= 4*n || 2*float64(rows)*math.Log2(float64(most+1)/n)/8 <= 12*n) {
+			w.st.Form = adjNumbers
+			return nil
+		}
+	}
+	var page []IndexValue
+	first, size := uint64(0), 0
+	flush := func() error {
+		if len(page) == 0 {
+			return nil
+		}
+		b := binary.AppendUvarint(binary.AppendUvarint(nil, first), uint64(len(page)))
+		w.put(adjNameKey+string(page[0]), adjPutTexts(b, len(page), func(i int) string { return string(page[i]) }))
+		w.put(adjFirstKey+string(binary.BigEndian.AppendUint64(nil, first)), []byte(page[0]))
+		first += uint64(len(page))
+		page, size = page[:0], 0
+		if w.size < adjStepBytes || u.id == "" {
+			return nil
+		}
+		st := w.st // more than a generation takes: what is there is written again if the build is interrupted before the last of them
+		w.st.Labels, w.st.Named = 0, 0
+		ops := w.ops
+		for k := range ops {
+			if k[:1] == adjLabelKey {
+				delete(ops, k)
+			}
+		}
+		if err := u.commit(w); err != nil && !errors.Is(err, errAdjPaused) {
+			return err
+		}
+		w.x, w.st, w.ops, w.size, w.over = u.x, st, map[string][]byte{}, 0, false
+		for v, n := range w.labels {
+			w.put(adjLabelKey+string(v), binary.AppendUvarint(nil, uint64(n)))
+		}
+		return nil
+	}
+	for i, v := range l {
+		w.names[v] = uint64(i)
+		if page = append(page, v); i > 0 {
+			size += 2 + len(v)
+			for j := 0; j < len(v) && j < len(l[i-1]) && v[j] == l[i-1][j]; j++ {
+				size--
+			}
+		}
+		if size >= adjNamesBytes {
+			if err := flush(); err != nil {
+				return err
+			}
+		}
+	}
+	w.st.Form, w.st.Named = adjNames, int64(len(l))
+	return flush()
+}
+
+// vertex gives a new vertex its number.
+func (w *adjWork) vertex(v IndexValue) uint64 {
+	n := uint64(w.st.Named + w.st.New)
+	w.st.New++
+	w.put(adjNewKey+string(v), binary.AppendUvarint(nil, n))
+	w.put(adjNewNumKey+string(binary.BigEndian.AppendUint64(nil, n)), []byte(v))
+	return n
+}
+
+func (w *adjWork) label(v IndexValue) uint32 {
+	n := uint32(w.st.Labels)
+	w.st.Labels++
+	w.put(adjLabelKey+string(v), binary.AppendUvarint(nil, uint64(n)))
+	if w.labels == nil {
+		w.labels = map[IndexValue]uint32{}
+	}
+	w.labels[v] = n
+	return n
+}
+
+// resolve gives the edges of a step their numbers; known and given are names and labels that the index does not have yet, and vertex and label name those that are new.
+func (x *AdjReader) resolve(raws []adjRaw, form string, known map[IndexValue]uint64, given map[IndexValue]uint32, vertex func(IndexValue) uint64, label func(IndexValue) uint32) ([]adjEnt, error) {
+	names := map[IndexValue]uint64{}
+	labels := map[IndexValue]uint32{}
+	var l, ls []IndexValue
+	for i := range raws {
+		r := &raws[i]
+		if form == adjNames {
+			for _, v := range []IndexValue{r.from, r.to} {
+				if _, ok := names[v]; !ok {
+					names[v] = 0
+					l = append(l, v)
+				}
+			}
+		}
+		if _, ok := labels[r.label]; !ok {
+			labels[r.label] = 0
+			ls = append(ls, r.label)
+		}
+	}
+	slices.Sort(l)
+	for _, v := range l {
+		n, ok := known[v]
+		if !ok {
+			var err error
+			if n, ok, err = x.Vertex(v); err != nil {
+				return nil, err
+			}
+		}
+		if !ok {
+			n = vertex(v)
+		}
+		names[v] = n
+	}
+	slices.Sort(ls)
+	for _, v := range ls {
+		n, ok := x.labelAt[v]
+		if !ok {
+			n, ok = given[v]
+		}
+		if !ok {
+			n = label(v)
+		}
+		if n >= adjLabelMax {
+			return nil, fmt.Errorf("%w: more than %d labels", errAdj, adjLabelMax)
+		}
+		labels[v] = n
+	}
+	out := make([]adjEnt, len(raws))
+	for i := range raws {
+		r, e := &raws[i], &out[i]
+		*e = adjEnt{label: labels[r.label], op: r.op, key: r.key, inc: r.inc}
+		if form == adjNames {
+			e.a, e.b = names[r.from], names[r.to]
+			continue
+		}
+		var ok, ok2 bool
+		e.a, ok = adjOwn(r.from)
+		if e.b, ok2 = adjOwn(r.to); !ok || !ok2 {
+			return nil, errAdjNames
+		}
+	}
+	return out, nil
+}
+
+// adjBoth gives edges in the order of either direction.
+func adjBoth(l []adjEnt) (both [2][]adjEnt) {
+	in := make([]adjEnt, len(l))
+	for i, e := range l {
+		e.a, e.b = e.b, e.a
+		in[i] = e
+	}
+	both = [2][]adjEnt{l, in}
+	parallelForState(2, 2, 1, func() struct{} { return struct{}{} }, func(struct{}) {}, func(_ struct{}, i int) {
+		slices.SortFunc(both[i], func(a, b adjEnt) int { return adjCmp(&a, &b) })
+	})
+	return both
+}
+
+// run writes edits as a run, with the take newest runs in it.
+func (w *adjWork) run(edits [2][]adjEnt, take int) error {
+	st := &w.st
+	n := st.Next
+	var run [2]AdjRun
+	for dir := range run {
+		feeds := []adjFeed{adjOf(edits[dir])}
+		for _, r := range w.x.runs[:take] {
+			feeds = append(feeds, w.x.feed(r, dir))
+		}
+		prefix := adjPrefix(n, dir)
+		var err error
+		if run[dir], err = adjPack(adjMerge(feeds), true, len(w.x.def.Include), func(place string, page []byte) error {
+			w.put(prefix+place, page)
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+	if run[0] != run[1] {
+		return adjBad("the directions have different edits: build it again")
+	}
+	for _, r := range w.x.runs[:take] {
+		if err := w.drop(r.n); err != nil {
+			return err
+		}
+	}
+	st.Runs = st.Runs[:len(st.Runs)-take]
+	if run[0].Rows > 0 {
+		run[0].N = n
+		st.Runs = append(st.Runs, run[0])
+		st.Next++
+	}
+	return nil
+}
+
+// drop takes the pages of a run away.
+func (w *adjWork) drop(run uint32) error {
+	prefix := adjPrefix(run, 0)[:5]
+	it := w.x.rd.view.iter(prefix)
+	for it.next() && strings.HasPrefix(it.key, prefix) {
+		w.del(it.key)
+	}
+	return it.err()
+}
+
+// finish takes the last edits of a refresh in: into the base if that costs little, else as a run.
+func (w *adjWork) finish(edits [2][]adjEnt) error {
+	st := &w.st
+	rows := int64(len(edits[0]))
+	if all := rows + st.runRows(); st.Fold == nil && all <= int64(adjStepEdges) {
+		// A run that would be folded at once is not written; a transaction, which others wait for, leaves that to the next refresh.
+		direct := st.Base <= 4096 || !w.one && all*adjFoldShare >= st.Base && st.Base <= 4*int64(adjStepEdges)
+		if !direct && all <= 4096 {
+			n, err := w.x.touched(edits, all*adjFoldBytes)
+			if err != nil {
+				return err
+			}
+			direct = n <= all*adjFoldBytes
+		}
+		if direct {
+			for _, r := range st.Runs {
+				st.Base += r.Added - r.Gone
+			}
+			for i := range edits[0] {
+				st.Base += int64(b2i(edits[0][i].op == adjAdded) - b2i(edits[0][i].op == adjGone))
+			}
+			return w.fold(edits, false)
+		}
+	}
+	if rows == 0 {
+		return nil
+	}
+	take := 0
+	for i := len(st.Runs) - 1; i >= 0 && st.Runs[i].Rows <= adjTier*rows && rows+st.Runs[i].Rows <= int64(adjStepEdges); i-- {
+		if st.Fold != nil && slices.Contains(st.Fold.Runs, st.Runs[i].N) {
+			break
+		}
+		rows += st.Runs[i].Rows
+		take++
+	}
+	return w.run(edits, take)
+}
+
+// touched is how many bytes the pages of the base have that edits and runs fall in; it stops past limit.
+func (x *AdjReader) touched(edits [2][]adjEnt, limit int64) (total int64, err error) {
+	for dir := range edits {
+		feeds := []adjFeed{adjOf(edits[dir])}
+		for _, r := range x.runs[:len(x.runs)-1] {
+			feeds = append(feeds, x.feed(r, dir))
+		}
+		f := adjMerge(feeds)
+		prefix, end := adjPrefix(0, dir), ""
+		for total <= limit {
+			e, ok, err := f()
+			if err != nil {
+				return 0, err
+			}
+			if !ok {
+				break
+			}
+			key := prefix + adjPlace(&e, 3) + e.key
+			if end != "" && key < end {
+				continue
+			}
+			c, err := x.floor(key)
+			if err != nil {
+				return 0, err
+			}
+			if c.valid() && strings.HasPrefix(c.key(), prefix) {
+				v, err := recDecode(c.val())
+				if err != nil {
+					return 0, err
+				}
+				total += v.length()
+			}
+			if c.valid() {
+				c.next()
+			}
+			if c.err != nil {
+				return 0, c.err
+			}
+			if end = prefix + "\xff"; c.valid() {
+				end = c.key()
+			}
+		}
+	}
+	return total, nil
+}
+
+// ents are the edges of a page.
+func (x *AdjReader) ents(p *adjPage) ([]adjEnt, error) {
+	r := &adjRunOf{}
+	r.mem[0] = []adjMemPage{{p: p}}
+	c := x.cursor(r, 0)
+	c.p = p
+	out := make([]adjEnt, 0, p.rows)
+	for c.list(0); c.ok; c.next() {
+		e, err := c.ent()
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, e)
+	}
+	return out, c.err
+}
+
+// fold writes the base again with edits and runs in it, page by page where they fall: all runs, or those of the state's fold from where it is. bounded: as
+// much as one generation takes, and the state says how far it came.
+func (w *adjWork) fold(edits [2][]adjEnt, bounded bool) error {
+	x, st := w.x, &w.st
+	runs := x.runs[:len(x.runs)-1]
+	dir := 0
+	if st.Fold != nil {
+		runs = runs[len(runs)-len(st.Fold.Runs):]
+		dir = st.Fold.Dir
+	}
+	for ; dir < 2; dir++ {
+		feeds := []adjFeed{adjOf(edits[dir])}
+		for _, r := range runs {
+			feeds = append(feeds, x.feed(r, dir))
+		}
+		next := adjMerge(feeds)
+		prefix := adjPrefix(0, dir)
+		place := func(e *adjEnt) string { return adjPlace(e, 3) + e.key }
+		pk := &adjPacker{incs: len(x.def.Include), out: func(at string, page []byte) error { w.put(prefix+at, page); return nil }}
+		e, ok, err := next()
+		for ok && err == nil {
+			if bounded && w.size >= adjStepBytes { // the base has every edit before this one
+				st.Fold.Dir, st.Fold.Place = dir, []byte(place(&e))
+				return nil
+			}
+			c, err := x.floor(prefix + place(&e)) // the page that the edit falls in
+			if err != nil {
+				return err
+			}
+			in := c.valid() && strings.HasPrefix(c.key(), prefix)
+			if pk.first = ""; in {
+				pk.first = c.key()[len(prefix):]
+			} else if c.valid() && c.key() < prefix { // none: it comes before the first one
+				c.next()
+			}
+			for {
+				var base []adjEnt
+				if in {
+					p, err := x.page(0, c.val())
+					if err != nil {
+						return err
+					}
+					if base, err = x.ents(p); err != nil {
+						return err
+					}
+					w.res.Folded += int64(len(base))
+					w.del(c.key())
+					c.next()
+				}
+				var end adjEnt // where the next page begins
+				in = c.valid() && strings.HasPrefix(c.key(), prefix)
+				if in {
+					var good bool
+					if end, good = adjPlaceOf(c.key()[len(prefix):]); !good {
+						return adjBad("a place")
+					}
+				}
+				if c.err != nil {
+					return c.err
+				}
+				for ok && (!in || adjCmp(&e, &end) < 0) && !(len(base) == 0 && bounded && w.size >= adjStepBytes) {
+					for len(base) > 0 && adjCmp(&base[0], &e) < 0 {
+						if err := pk.add(base[0]); err != nil {
+							return err
+						}
+						base = base[1:]
+					}
+					there := len(base) > 0 && adjCmp(&base[0], &e) == 0
+					if there {
+						base = base[1:]
+					}
+					if there != (e.op != adjAdded) {
+						return adjBad("an edit does not fit the edges that there are: build the index again")
+					}
+					if e.op != adjGone {
+						e.op = adjAdded
+						if err := pk.add(e); err != nil {
+							return err
+						}
+					}
+					if e, ok, err = next(); err != nil {
+						return err
+					}
+				}
+				for i := range base {
+					if err := pk.add(base[i]); err != nil {
+						return err
+					}
+				}
+				if !in || len(pk.l) == 0 || bounded && w.size >= adjStepBytes {
+					break
+				}
+				if pk.size >= adjPageBytes/4 { // else the next page is written together with this one, which would be small; and so it is if an edit falls in it, too
+					if !ok {
+						break
+					}
+					at, err := x.floor(prefix + place(&e))
+					if err != nil {
+						return err
+					}
+					if at.key() != c.key() {
+						break
+					}
+				}
+			}
+			if err := pk.end(); err != nil {
+				return err
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	if st.Fold == nil {
+		st.Runs = nil
+	} else {
+		st.Runs = st.Runs[len(st.Fold.Runs):]
+	}
+	st.Fold = nil
+	for _, r := range runs {
+		if err := w.drop(r.n); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// bridge lays what src has differently over the index, in memory; false: it is too much, or cannot be known.
+func (x *AdjReader) bridge(ctx context.Context, src *RecordsRoot, limit int) (bool, error) {
+	from := x.bound(&x.st.IndexBinding)
+	if from == nil {
+		return false, nil
+	}
+	defer from.Close()
+	defer x.s.beginRead()()
+	to := &RecordsReader{s: x.s, root: src, view: ftView{s: x.s, kind: recMap, tree: src.tree}, closed: true}
+	raws, _, more, err := x.collect(from, to, nil, limit, &AdjResult{})
+	if more || err != nil {
+		return false, err
+	}
+	if x.st.Form == "" && len(raws) > 0 {
+		return false, nil
+	}
+	x.names = map[IndexValue]uint64{}
+	ents, err := x.resolve(raws, x.st.Form, nil, nil, func(v IndexValue) uint64 {
+		n := uint64(x.st.Named+x.st.New) + uint64(len(x.added))
+		x.names[v], x.added = n, append(x.added, v)
+		return n
+	}, func(v IndexValue) uint32 {
+		n := uint32(len(x.labels))
+		x.labels, x.labelAt[v] = append(x.labels, v), n
+		return n
+	})
+	if err != nil {
+		return false, err
+	}
+	run := &adjRunOf{n: math.MaxUint32}
+	for dir, l := range adjBoth(ents) {
+		run.mem[dir] = []adjMemPage{}
+		if _, err := adjPack(adjOf(l), true, len(x.def.Include), func(place string, page []byte) error {
+			p, err := adjPageOf(page, true, len(x.def.Include))
+			run.mem[dir] = append(run.mem[dir], adjMemPage{place, p})
+			return err
+		}); err != nil {
+			return false, err
+		}
+	}
+	b := x.binding(src)
+	x.bridged, x.edits, x.runs = &b, len(ents), slices.Insert(x.runs, 0, run)
+	return true, ctx.Err()
+}
+
+// ---- edges as a relation -----------------------------------------------------------------
+
+// AdjFields are the columns of edges: from, label (if the definition has one), to, edge (the key), then the included fields.
+func (d *AdjacencyDef) fields() []RelField {
+	typ := func(f *IndexField) (t TypedType) {
+		switch f.Type {
+		case "int":
+			return TypedType{Kind: TypedInt64}
+		case "uint":
+			return TypedType{Kind: TypedUint64}
+		}
+		t.UnmarshalText([]byte(f.Type))
+		return t
+	}
+	l := []RelField{{Name: "from", Type: typ(&d.From)}, {Name: "to", Type: typ(&d.To)}, {Name: "edge", Type: TypedType{Kind: TypedBinary}}}
+	if d.Label != nil {
+		l = append(l, RelField{Name: "label", Type: typ(d.Label)})
+	}
+	for i := range d.Include {
+		l = append(l, RelField{Name: d.Include[i].Path, Type: typ(&d.Include[i])})
+	}
+	return l
+}
+
+// adjRow is an edge with values.
+type adjRow struct {
+	adjRaw
+	edge  string
+	place string // in the order of the answer
+}
+
+// adjEdges is a RelOp over edges that next gives: batches have them in rows, by place.
+type adjEdges struct {
+	def    *AdjacencyDef
+	fields []RelField
+	next   func(ctx context.Context) (*adjRow, error) // nil: the end
+	size   int
+	rows   []*adjRow
+	b      RelBatch
+	done   func() error
+}
+
+func (o *adjEdges) Fields() []RelField { return o.fields }
+
+func (o *adjEdges) Close() error {
+	done := o.done
+	if o.done = nil; done == nil {
+		return nil
+	}
+	return done()
+}
+
+func (o *adjEdges) Next(ctx context.Context) (*RelBatch, error) {
+	o.rows = o.rows[:0]
+	for len(o.rows) < o.size {
+		r, err := o.next(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if r == nil {
+			break
+		}
+		o.rows = append(o.rows, r)
+	}
+	n := len(o.rows)
+	if n == 0 {
+		return nil, ctx.Err()
+	}
+	if o.b.Cols == nil {
+		o.b.Cols = make([]RelCol, len(o.fields))
+	}
+	o.b.N, o.b.keys = n, o.b.keys[:0]
+	for i, f := range o.fields {
+		o.b.Cols[i].reset(relForm(f.Type), n)
+	}
+	for k, r := range o.rows {
+		o.b.keys = append(o.b.keys, r.edge)
+		rest := []byte(r.inc)
+		for i, f := range o.fields {
+			var v TypedValue
+			ok := true
+			switch {
+			case i == 0:
+				v, _, ok = typedReadOrder([]byte(r.from), f.Type)
+			case i == 1:
+				v, _, ok = typedReadOrder([]byte(r.to), f.Type)
+			case i == 2:
+				v = TypedValue{State: TypedPresent, B: []byte(r.edge), Size: int64(len(r.edge))}
+			case i == 3 && o.def.Label != nil:
+				v, _, ok = typedReadOrder([]byte(r.label), f.Type)
+			default:
+				v, rest, ok = typedReadOrder(rest, f.Type)
+			}
+			if !ok {
+				return nil, adjBad("a value of edge %q", r.edge)
+			}
+			o.b.Cols[i].put(relForm(f.Type), int32(k), n, &v)
+		}
+	}
+	return &o.b, nil
+}
+
+// Edges gives the edges of one direction of vertices, in the order of their numbers, as batches for the operators of section 16zz18; the columns are from, to, edge, label if there is one, and the
+// included fields. labels: those wanted (nil: all). The reader is to stay open until the operator is closed.
+func (x *AdjReader) Edges(ctx context.Context, in bool, vertices []uint64, labels []uint32) RelOp {
+	o := &adjEdges{def: &x.def, fields: x.def.fields(), size: RelBatchRows}
+	next, stop := iter.Pull2(func(yield func(*adjRow, error) bool) {
+		err := x.Expand(ctx, in, vertices, labels, func(i int, it *AdjIter) error {
+			me, err := x.Name(vertices[i])
+			if err != nil {
+				return err
+			}
+			return it.rows(ctx, me, func(r *adjRow) bool { return yield(r, nil) })
+		})
+		if err != nil && err != errAdjEnough {
+			yield(nil, err)
+		}
+	})
+	o.next = func(context.Context) (*adjRow, error) { r, err, _ := next(); return r, err }
+	o.done = func() error { stop(); return nil }
+	return o
+}
+
+var errAdjEnough = errors.New("enough")
+
+// rows calls yield with what is left of the iterator, whose vertex is me; ends that come together are looked up together.
+func (it *AdjIter) rows(ctx context.Context, me IndexValue, yield func(*adjRow) bool) error {
+	x, in := it.x, it.cs[0].dir == 1
+	const most = 256
+	var l []*adjRow
+	var far []uint64
+	more := true
+	for more {
+		l, far = l[:0], far[:0]
+		for len(l) < most {
+			if more = it.Next(); !more {
+				break
+			}
+			e, err := it.cur.ent()
+			if err != nil {
+				return err
+			}
+			r := &adjRow{adjRaw: adjRaw{from: me, to: me, label: IndexMissing, key: e.key, inc: e.inc}}
+			if x.def.Label != nil {
+				if r.label, err = x.Label(e.label); err != nil {
+					return err
+				}
+			}
+			r.place = adjPlace(&e, 3) + e.key
+			l, far = append(l, r), append(far, e.b)
+		}
+		if it.err != nil {
+			return it.err
+		}
+		names, err := x.Names(ctx, far)
+		if err != nil {
+			return err
+		}
+		for i, r := range l {
+			if in {
+				r.from = names[i]
+			} else {
+				r.to = names[i]
+			}
+			if r.edge = r.key; len(x.def.KeyParts) > 0 {
+				var b strings.Builder
+				for _, part := range x.def.KeyParts {
+					b.WriteString(string(r.part(part)))
+				}
+				r.edge = b.String() + r.key
+			}
+			if !yield(r) {
+				return errAdjEnough
+			}
+		}
+	}
+	return ctx.Err()
+}
+
+// Names are the vertices of numbers. Where packs are remote the pages are asked for together.
+func (x *AdjReader) Names(ctx context.Context, l []uint64) ([]IndexValue, error) {
+	out := make([]IndexValue, len(l))
+	if x.st.Form != adjNames {
+		for i, n := range l {
+			var err error
+			if out[i], err = x.Name(n); err != nil {
+				return nil, err
+			}
+		}
+		return out, nil
+	}
+	order := make([]int, len(l))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortFunc(order, func(a, b int) int { return cmp.Compare(l[a], l[b]) })
+	if err := x.aheadNames(ctx, l, order); err != nil {
+		return nil, err
+	}
+	var near *adjNamePage
+	for k, i := range order {
+		if k > 0 && l[order[k-1]] == l[i] {
+			out[i] = out[order[k-1]]
+			continue
+		}
+		var err error
+		if out[i], err = x.name(l[i], &near); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// aheadNames reads the pages of the names of numbers, in order, side by side.
+func (x *AdjReader) aheadNames(ctx context.Context, l []uint64, order []int) error {
+	reads := x.s.cellReads()
+	defer reads.close()
+	if len(order) < 2 || !reads.on() {
+		return nil
+	}
+	defer x.s.beginRead()()
+	var keys []string
+	for _, i := range order {
+		if l[i] < uint64(x.st.Named) {
+			keys = append(keys, adjFirstKey+string(binary.BigEndian.AppendUint64(nil, l[i])))
+		}
+	}
+	leaves, err := x.rd.view.leaves(ctx, keys, reads)
+	if err != nil {
+		return err
+	}
+	var pages []string
+	for i, n := range leaves {
+		at := n.at(keys[i])
+		v, err := recDecode(n.vals[at])
+		if err != nil {
+			return err
+		}
+		if k := adjNameKey + string(v.inline); n.keys[at][:1] == adjFirstKey && (len(pages) == 0 || pages[len(pages)-1] != k) {
+			pages = append(pages, k)
+		}
+	}
+	if leaves, err = x.rd.view.leaves(ctx, pages, reads); err != nil {
+		return err
+	}
+	var want []recVal
+	for i, n := range leaves {
+		at, ok := slices.BinarySearch(n.keys, pages[i])
+		if !ok {
+			continue // Name says so
+		}
+		v, err := recDecode(n.vals[at])
+		if err != nil {
+			return err
+		}
+		if v.chunked() && x.s.vols.adj.get(adjCacheKey{v.sha, 255}) == nil {
+			want = append(want, v)
+		}
+	}
+	return x.s.recLoadBy(ctx, reads, len(want), func(i int) *recVal { return &want[i] }, func(i int, b []byte) error {
+		p, cost, err := adjNamesValue(b)
+		if err == nil {
+			x.Pages.Add(1)
+			x.Bytes.Add(int64(len(b)))
+			x.s.vols.adj.put(adjCacheKey{want[i].sha, 255}, p, cost)
+		}
+		return err
+	})
+}
+
+// ---- questions ------------------------------------------------------------------------------
+
+// AdjQuery asks for the edges of a vertex.
+type AdjQuery struct {
+	Vertex   IndexValue
+	In       bool         // those that enter it
+	Labels   []IndexValue // nil: all; IndexMissing and IndexNull are labels, too
+	Where    *RelExpr     // over the columns of AdjReader.Edges
+	Limit    int          // 0: recScanMax
+	After    string       // the token of the page before
+	Values   bool         // with the records, each compared with what the index says of it
+	Plan     string       // "index", "scan", or "": the index if it can
+	Bridge   int          // edits that may be laid over the index in memory (0: adjBridge; less: none)
+	Fallback bool         // scan the source if no generation of the index can answer
+}
+
+// AdjAnswer says how a question was answered.
+type AdjAnswer struct {
+	Source   IndexBinding `json:"source"`
+	Plan     string       `json:"plan"` // index or scan
+	IndexGen uint64       `json:"index_generation,omitempty"`
+	Match    string       `json:"match,omitempty"`          // as AdjReader.Answers
+	Bridged  int          `json:"bridged,omitempty"`        // edits laid over the index
+	Rows     int          `json:"rows"`                     // edges of the answer
+	Seen     int64        `json:"seen"`                     // edges read for it
+	Pages    int64        `json:"index_pages,omitempty"`    // of the index, that were not in memory
+	Records  int64        `json:"source_records,omitempty"` // read
+	Next     string       `json:"next,omitempty"`           // the token of the next page
+}
+
+// AdjEdge is an edge of an answer.
+type AdjEdge struct {
+	Key             string
+	From, To, Label IndexValue
+	Include         []IndexValue
+	Record          *Record // with Values
+
+	def *AdjacencyDef
+}
+
+func (e AdjEdge) MarshalJSON() ([]byte, error) {
+	v := struct {
+		Edge    string                     `json:"edge,omitempty"`
+		Edge64  []byte                     `json:"edge_base64,omitempty"`
+		From    json.RawMessage            `json:"from"`
+		To      json.RawMessage            `json:"to"`
+		Label   json.RawMessage            `json:"label,omitempty"`
+		Include map[string]json.RawMessage `json:"include,omitempty"`
+		Record  *Record                    `json:"record,omitempty"`
+	}{From: idxToJSON(e.From, e.def.From.Type), To: idxToJSON(e.To, e.def.To.Type), Record: e.Record}
+	if e.def.Label != nil {
+		v.Label = idxToJSON(e.Label, e.def.Label.Type)
+	}
+	for i, x := range e.Include {
+		if v.Include == nil {
+			v.Include = map[string]json.RawMessage{}
+		}
+		v.Include[e.def.Include[i].Path] = idxToJSON(x, e.def.Include[i].Type)
+	}
+	if printable := utf8.ValidString(e.Key) && !strings.ContainsFunc(e.Key, func(r rune) bool { return r < ' ' }); printable {
+		v.Edge = e.Key
+	} else {
+		v.Edge64 = []byte(e.Key)
+	}
+	return json.Marshal(v)
+}
+
+func (r *adjRow) out(d *AdjacencyDef) (AdjEdge, error) {
+	e := AdjEdge{Key: r.edge, From: r.from, To: r.to, Label: r.label, def: d}
+	rest := r.inc
+	for range d.Include {
+		n := idxLen(rest, 0)
+		if n == 0 {
+			return e, adjBad("included values of edge %q", r.edge)
+		}
+		e.Include, rest = append(e.Include, IndexValue(rest[:n])), rest[n:]
+	}
+	return e, nil
+}
+
+// AdjSelect answers a question on generation gen (0: the head) of an index's source. The edges of an answer are the same whatever the plan; their order is the index's, or that of label, other end and key for a scan.
+// A token is of one index generation, or of the source's contents for a scan.
+func (s *Store) AdjSelect(ctx context.Context, id string, gen uint64, q AdjQuery, fn func(AdjEdge) error) (*AdjAnswer, error) {
+	bad := func(f string, a ...any) (*AdjAnswer, error) {
+		return nil, fmt.Errorf("%w: %s", errAdj, fmt.Sprintf(f, a...))
+	}
+	x, err := s.AdjOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { x.Close() }()
+	src, err := s.RecordsOpen(x.def.Source, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	if q.Limit < 0 || q.Limit > recScanMax || q.Plan != "" && q.Plan != "index" && q.Plan != "scan" {
+		return bad("an answer has at most %d edges, and the plan is index or scan", recScanMax)
+	}
+	if q.Vertex == "" || q.Vertex.Absent() || !q.Vertex.is(x.def.From.Type) {
+		return bad("a vertex is a value of type %s", x.def.From.Type)
+	}
+	for _, l := range q.Labels {
+		if x.def.Label == nil || !l.is(x.def.Label.Type) {
+			return bad("a label is a value of the definition's field for it")
+		}
+	}
+	limit := cmp.Or(q.Limit, recScanMax)
+	ans := &AdjAnswer{Source: x.binding(src.root), Plan: "index"}
+	if q.Plan == "scan" {
+		ans.Plan = "scan"
+	} else if x.Answers(src.root) == "" {
+		bridge := cmp.Or(q.Bridge, -1)
+		if q.Bridge < 0 {
+			bridge = 0
+		}
+		y, err := s.AdjFor(ctx, id, src.root, bridge)
+		switch {
+		case err == nil:
+			x.Close()
+			x = y
+		case errors.Is(err, errAdjStale) && q.Fallback && q.Plan == "":
+			ans.Plan = "scan"
+		default:
+			return nil, err
+		}
+	}
+	defer s.beginRead()()
+	state := "scan " + ans.Source.Contents
+	if ans.Plan == "index" {
+		ans.IndexGen, ans.Match, ans.Bridged = x.rd.root.Gen, x.Answers(src.root), x.edits
+		state = fmt.Sprintf("index %x %s", x.rd.root.commit, ans.Source.Contents)
+	}
+	b, _ := json.Marshal([]any{state, hex.EncodeToString(x.hash[:]), []byte(q.Vertex), q.In, q.Labels, q.Where})
+	head := sha256.Sum256(b)
+	after := ""
+	if q.After != "" {
+		t, err := base64.RawURLEncoding.DecodeString(q.After)
+		if err != nil || len(t) <= 8 || !bytes.Equal(t[:8], head[:8]) {
+			return nil, errAdjToken
+		}
+		after = string(t[8:])
+	}
+	o := &adjEdges{def: &x.def, fields: x.def.fields(), size: min(RelBatchRows, limit+1)}
+	if ans.Plan == "index" {
+		v, known, err := x.Vertex(q.Vertex)
+		if err != nil {
+			return nil, err
+		}
+		next, stop := iter.Pull2(func(yield func(*adjRow, error) bool) {
+			if !known {
+				return
+			}
+			it := x.Iter(q.In)
+			it.Seek(v, x.Labels(q.Labels))
+			if after != "" {
+				e, ok := adjPlaceOf(after)
+				if !ok || e.a != v {
+					yield(nil, errAdjToken)
+					return
+				}
+				it.after(&e)
+			}
+			if err := it.rows(ctx, q.Vertex, func(r *adjRow) bool { return yield(r, nil) }); err != nil && err != errAdjEnough {
+				yield(nil, err)
+			}
+		})
+		defer stop()
+		o.next = func(context.Context) (*adjRow, error) { r, err, _ := next(); return r, err }
+	} else {
+		l, err := x.scan(ctx, src, &q, after, ans)
+		if err != nil {
+			return nil, err
+		}
+		o.next = func(context.Context) (*adjRow, error) {
+			if len(l) == 0 {
+				return nil, nil
+			}
+			r := l[0]
+			l = l[1:]
+			return r, nil
+		}
+	}
+	var op RelOp = o
+	if q.Where != nil {
+		if op, err = RelWhere(o, *q.Where); err != nil {
+			return nil, err
+		}
+	}
+	last := ""
+	for {
+		b, err := op.Next(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if b == nil {
+			break
+		}
+		ans.Seen += int64(len(o.rows))
+		for _, k := range b.Places() {
+			r := o.rows[k]
+			if ans.Rows == limit {
+				ans.Next = base64.RawURLEncoding.EncodeToString(append(head[:8:8], last...))
+				ans.Pages = x.Pages.Load()
+				return ans, nil
+			}
+			e, err := r.out(&x.def)
+			if err != nil {
+				return nil, err
+			}
+			if q.Values {
+				if e.Record, err = x.witness(src, r); err != nil {
+					return nil, err
+				}
+				ans.Records++
+			}
+			if err := cmp.Or(ctx.Err(), fn(e)); err != nil {
+				return nil, err
+			}
+			ans.Rows++
+			last = r.place
+		}
+	}
+	ans.Pages = x.Pages.Load()
+	return ans, nil
+}
+
+// witness is the record of an edge, which says the same of it as the index.
+func (x *AdjReader) witness(src *RecordsReader, r *adjRow) (*Record, error) {
+	raw, ok, err := src.view.get(x.rows.part + r.edge)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, adjBad("the source has no record %q", r.edge)
+	}
+	is, err := x.raw(src, r.edge, raw)
+	if err != nil {
+		return nil, err
+	}
+	if is.from != r.from || is.to != r.to || is.label != r.label || is.key != r.key || is.inc != r.inc {
+		return nil, adjBad("record %q is not the edge that the index has", r.edge)
+	}
+	v, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	b, err := src.s.recValue(&v)
+	if err != nil {
+		return nil, err
+	}
+	return &Record{Key: r.edge, Value: append([]byte{}, b...), Size: v.length(), SHA256: v.sum()}, nil
+}
+
+// after goes on behind a place in the vertex's edges.
+func (it *AdjIter) after(e *adjEnt) {
+	if it.labels != nil {
+		for it.li < len(it.labels) && it.labels[it.li] < e.label {
+			it.li++
+		}
+	}
+	it.past = e
+}
+
+// scan finds the edges of a vertex in the source itself, in order. Of more than an answer needs it keeps the first, unless a condition may pass them over.
+func (x *AdjReader) scan(ctx context.Context, src *RecordsReader, q *AdjQuery, after string, ans *AdjAnswer) (l []*adjRow, err error) {
+	want := map[IndexValue]bool{}
+	for _, v := range q.Labels {
+		want[v] = true
+	}
+	keep := func(n int) {
+		slices.SortFunc(l, func(a, b *adjRow) int { return strings.Compare(a.place, b.place) })
+		if q.Where == nil && len(l) > n {
+			clear(l[n:])
+			l = l[:n]
+		}
+	}
+	limit := cmp.Or(q.Limit, recScanMax) + 1
+	full := 2*limit + 1024
+	it := src.view.iter(x.rows.part)
+	for it.next() && strings.HasPrefix(it.key, x.rows.part) {
+		if ans.Records++; ans.Records%1024 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		r := &adjRow{edge: it.key[len(x.rows.part):]}
+		if r.adjRaw, err = x.raw(src, r.edge, it.val); err != nil {
+			return nil, err
+		}
+		me, far := r.from, r.to
+		if q.In {
+			me, far = far, me
+		}
+		if me != q.Vertex || q.Labels != nil && !want[r.label] {
+			continue
+		}
+		if r.place = string(r.label) + string(far) + r.key; r.place <= after {
+			continue
+		}
+		if l = append(l, r); len(l) >= full {
+			keep(limit)
+		}
+	}
+	keep(limit)
+	return l, it.err()
+}
+
+// ---- proof -----------------------------------------------------------------------------------
+
+// AdjCheck is what AdjVerify found.
+type AdjCheck struct {
+	Root  *RecordsRoot `json:"root"`
+	State AdjState     `json:"state"`
+	Edges int64        `json:"edges"`      // of the source, each there once in both directions
+	Bytes int64        `json:"page_bytes"` // of the pages that are not in memory
+}
+
+// adjSum adds digests up: equal sums for the same edges in any order.
+type adjSum [4]uint64
+
+func (t *adjSum) add(r *adjRaw) {
+	b := make([]byte, 0, 256)
+	for _, f := range []string{string(r.from), string(r.to), string(r.label), r.key, r.inc} {
+		b = append(binary.AppendUvarint(b, uint64(len(f))), f...)
+	}
+	h := sha256.Sum256(b)
+	c := uint64(0)
+	for i := range t {
+		t[i], c = bits.Add64(t[i], binary.LittleEndian.Uint64(h[8*i:]), c)
+	}
+}
+
+// AdjVerify proves generation gen (0: the head) of an index against the source generation that it names: every record is an edge in both directions, with its label, key and included
+// values, nothing else is, and the order is strict.
+func (s *Store) AdjVerify(ctx context.Context, id string, gen uint64) (*AdjCheck, error) {
+	x, err := s.AdjOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer x.Close()
+	if !x.st.Complete {
+		return nil, fmt.Errorf("%w: generation %d is partial", errAdjStale, x.rd.root.Gen)
+	}
+	src := x.bound(&x.st.IndexBinding)
+	if src == nil {
+		return nil, fmt.Errorf("%w: the source generation %d is gone", errAdjStale, x.st.Gen)
+	}
+	defer src.Close()
+	n, err := x.proof(ctx, src)
+	if err != nil {
+		return nil, err
+	}
+	return &AdjCheck{x.rd.root, x.State(), n, x.Bytes.Load()}, nil
+}
+
+func (x *AdjReader) proof(ctx context.Context, src *RecordsReader) (int64, error) {
+	defer x.s.beginRead()()
+	var want adjSum
+	records := int64(0)
+	it := src.view.iter(x.rows.part)
+	for it.next() && strings.HasPrefix(it.key, x.rows.part) {
+		r, err := x.raw(src, it.key[len(x.rows.part):], it.val)
+		if err != nil {
+			return 0, err
+		}
+		if want.add(&r); records%1024 == 0 && ctx.Err() != nil {
+			return 0, ctx.Err()
+		}
+		records++
+	}
+	if err := it.err(); err != nil {
+		return 0, err
+	}
+	if err := x.proveNames(ctx); err != nil {
+		return 0, err
+	}
+	it = x.rd.view.iter(adjRunKey)
+	for it.next() {
+		if k := it.key; len(k) < 6 || k[5] > 1 || !slices.ContainsFunc(x.runs, func(r *adjRunOf) bool { return r.mem[0] == nil && strings.HasPrefix(k, adjPrefix(r.n, int(k[5]))) }) {
+			return 0, adjBad("a row that is of no run")
+		}
+	}
+	if err := it.err(); err != nil {
+		return 0, err
+	}
+	name := map[uint64]IndexValue{}
+	named := func(n uint64) (v IndexValue, err error) {
+		v, ok := name[n]
+		if !ok {
+			if len(name) > 1<<20 {
+				clear(name)
+			}
+			v, err = x.Name(n)
+			name[n] = v
+		}
+		return v, err
+	}
+	for dir := range 2 {
+		var feeds []adjFeed
+		for _, r := range x.runs {
+			feeds = append(feeds, x.feed(r, dir))
+		}
+		f := adjMerge(feeds)
+		var have adjSum
+		var last adjEnt
+		n := int64(0)
+		for {
+			e, ok, err := f()
+			if err != nil {
+				return 0, err
+			}
+			if !ok {
+				break
+			}
+			if n > 0 && adjCmp(&last, &e) >= 0 {
+				return 0, adjBad("the order of edges")
+			}
+			if last = e; e.op != adjAdded {
+				return 0, adjBad("an edit of an edge that is not there")
+			}
+			r := adjRaw{label: IndexMissing, key: e.key, inc: e.inc}
+			if x.def.Label != nil {
+				if r.label, err = x.Label(e.label); err != nil {
+					return 0, err
+				}
+			}
+			if dir == 1 {
+				e.a, e.b = e.b, e.a
+			}
+			if r.from, err = named(e.a); err != nil {
+				return 0, err
+			}
+			if r.to, err = named(e.b); err != nil {
+				return 0, err
+			}
+			if have.add(&r); n%1024 == 0 && ctx.Err() != nil {
+				return 0, ctx.Err()
+			}
+			n++
+		}
+		if n != records || have != want {
+			return 0, adjBad("%s: %d edges, and the source has %d records, or others", [2]string{"out", "in"}[dir], n, records)
+		}
+	}
+	return records, nil
+}
+
+// proveNames proves that numbers and names lead to each other, and that there are no others.
+func (x *AdjReader) proveNames(ctx context.Context) error {
+	for n := range uint64(x.st.Named + x.st.New) {
+		v, err := x.Name(n)
+		if err != nil {
+			return err
+		}
+		if m, ok, err := x.Vertex(v); err != nil {
+			return err
+		} else if !ok || m != n {
+			return adjBad("vertex %d has the name of another", n)
+		}
+		if n%1024 == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+	}
+	rows := [3]int64{}
+	it := x.rd.view.iter(adjNameKey)
+	for it.next() && it.key < adjLabelKey {
+		switch it.key[:1] {
+		case adjNameKey:
+			p, err := x.namePage(it.val)
+			if err != nil {
+				return err
+			}
+			if t, _ := p.names.at(0); adjNameKey+t != it.key {
+				return adjBad("a page of names that begins with another")
+			}
+			rows[0] += int64(p.names.n)
+		case adjNewKey:
+			rows[1]++
+		case adjNewNumKey:
+			rows[2]++
+		}
+	}
+	if it.err() == nil && rows != [3]int64{x.st.Named, x.st.New, x.st.New} {
+		return adjBad("%d names for %d and %d vertices", rows, x.st.Named, x.st.New)
+	}
+	return it.err()
+}
+
+// AdjInfo is one index in a list.
+type AdjInfo struct {
+	ID    string       `json:"id"`
+	Root  *RecordsRoot `json:"root"`
+	Def   AdjacencyDef `json:"definition"`
+	State AdjState     `json:"state"`
+}
+
+// AdjList lists the indexes of a collection ("": of all) by their heads.
+func (s *Store) AdjList(source string) ([]AdjInfo, error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	out := []AdjInfo{}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if b, _, ok := adjNoteParse(r.Note); !ok || source != "" && b.Source != source {
+			continue
+		}
+		x, err := s.AdjOpen(id, r.Gen)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, AdjInfo{id, r, x.def, x.State()})
+		x.Close()
+	}
+	return out, nil
+}
+
+// AdjPrune deletes the generations of an index that answer for no generation its source still has, never the head; n is how many.
+func (s *Store) AdjPrune(id string) (n int, err error) {
+	x, err := s.AdjOpen(id, 0)
+	if err != nil {
+		return 0, err
+	}
+	src := x.def.Source
+	x.Close()
+	return s.idxPrune(id, src, adjNoteParse)
+}
+
+// ---- the API ---------------------------------------------------------------------------------
+
+// adjQueryJSON is a question as clients write it: values as records have them, a missing label as {"missing":true}.
+type adjQueryJSON struct {
+	Vertex   json.RawMessage   `json:"vertex"`
+	In       bool              `json:"in,omitempty"`
+	Labels   []json.RawMessage `json:"labels,omitempty"`
+	Where    *RelExpr          `json:"where,omitempty"`
+	Limit    int               `json:"limit,omitempty"`
+	After    string            `json:"after,omitempty"`
+	Values   bool              `json:"values,omitempty"`
+	Plan     string            `json:"plan,omitempty"`
+	Bridge   int               `json:"bridge,omitempty"`
+	Fallback bool              `json:"fallback,omitempty"`
+}
+
+func (j *adjQueryJSON) query(d *AdjacencyDef) (q AdjQuery, err error) {
+	q = AdjQuery{In: j.In, Where: j.Where, Limit: j.Limit, After: j.After, Values: j.Values, Plan: j.Plan, Bridge: j.Bridge, Fallback: j.Fallback}
+	value := func(raw json.RawMessage, typ string) (IndexValue, error) {
+		raw = bytes.TrimSpace(raw)
+		if len(raw) > 0 && raw[0] == '{' && string(idxMember(raw, "missing")) == "true" {
+			return IndexMissing, nil
+		}
+		v, err := idxJSONValue(raw, typ)
+		if err != nil {
+			err = fmt.Errorf("%w: %v", errAdj, err)
+		}
+		return v, err
+	}
+	if j.Vertex == nil {
+		return q, fmt.Errorf("%w: which vertex?", errAdj)
+	}
+	if q.Vertex, err = value(j.Vertex, d.From.Type); err != nil {
+		return q, err
+	}
+	if j.Labels != nil {
+		q.Labels = []IndexValue{}
+	}
+	for _, raw := range j.Labels {
+		if d.Label == nil {
+			return q, fmt.Errorf("%w: the definition has no label", errAdj)
+		}
+		v, err := value(raw, d.Label.Type)
+		if err != nil {
+			return q, err
+		}
+		q.Labels = append(q.Labels, v)
+	}
+	return q, nil
+}
+
+// AdjEdges is a page of an answer.
+type AdjEdges struct {
+	*AdjAnswer
+	Edges []AdjEdge `json:"edges"`
+}
+
+// adjOp carries out the operations of records adjacency ("POST adjacency/create" and the like). o is the owner whose prefix the request is below, or nil, as for
+// indexOp: what an index names besides is checked here.
+func (s *Store) adjOp(ctx context.Context, o *owner, op, rawQuery string, body []byte) (any, error) {
+	q := parseVolQuery(rawQuery, "id", "gen", "rebuild", "steps", "q")
+	id, gen := q.q.Get("id"), uint64(q.num("gen", false))
+	opt := AdjRefreshOptions{Gen: gen, Rebuild: q.flag("rebuild"), Steps: int(q.num("steps", false))}
+	if q.err != nil {
+		return nil, q.err
+	}
+	mine := func(index string) error {
+		if err := s.ownHas(o, "records", index, errNoSuchRecords); err != nil || o == nil {
+			return err
+		}
+		x, err := s.AdjOpen(index, 0)
+		if err != nil {
+			return err
+		}
+		defer x.Close()
+		return s.ownHas(o, "records", x.def.Source, errNoSuchRecords)
+	}
+	paused := func(r *AdjResult, err error) (any, error) {
+		if errors.Is(err, errAdjPaused) { // its state says so
+			err = nil
+		}
+		return r, err
+	}
+	_, name, _ := strings.Cut(op, " adjacency/")
+	if name != "list" && name != "create" {
+		if err := mine(id); err != nil {
+			return nil, err
+		}
+	}
+	switch op {
+	case "GET adjacency/list":
+		all, err := s.AdjList(id)
+		if err != nil {
+			return nil, err
+		}
+		return slices.DeleteFunc(all, func(x AdjInfo) bool { return mine(x.ID) != nil }), nil
+	case "POST adjacency/create":
+		var d AdjacencyDef
+		if err := volJSON(body, &d); err != nil {
+			return nil, err
+		}
+		if d.Source = cmp.Or(d.Source, id); d.Source != id {
+			return nil, fmt.Errorf("%w: the definition is of another source than the request", errAdj)
+		}
+		return paused(s.AdjCreate(d, opt))
+	case "POST adjacency/refresh":
+		return paused(s.AdjRefresh(id, opt))
+	case "POST adjacency/prune":
+		n, err := s.AdjPrune(id)
+		return map[string]int{"deleted": n}, err
+	case "GET adjacency/verify":
+		return s.AdjVerify(ctx, id, gen)
+	case "GET adjacency/show":
+		x, err := s.AdjOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer x.Close()
+		return AdjInfo{id, x.rd.root, x.def, x.State()}, nil
+	case "GET adjacency/edges", "GET adjacency/degree":
+		x, err := s.AdjOpen(id, 0)
+		if err != nil {
+			return nil, err
+		}
+		def := x.def
+		x.Close()
+		var j adjQueryJSON
+		if err := volJSON([]byte(cmp.Or(q.q.Get("q"), "{}")), &j); err != nil {
+			return nil, err
+		}
+		ask, err := j.query(&def)
+		if err != nil {
+			return nil, err
+		}
+		if name == "degree" {
+			return s.adjDegree(ctx, id, def.Source, gen, &ask)
+		}
+		page := &AdjEdges{Edges: []AdjEdge{}}
+		page.AdjAnswer, err = s.AdjSelect(ctx, id, gen, ask, func(e AdjEdge) error { page.Edges = append(page.Edges, e); return nil })
+		return page, err
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+// AdjDegree is how many edges a vertex has.
+type AdjDegree struct {
+	Source IndexBinding `json:"source"`
+	Out    int64        `json:"out"`
+	In     int64        `json:"in"`
+}
+
+func (s *Store) adjDegree(ctx context.Context, id, source string, gen uint64, q *AdjQuery) (*AdjDegree, error) {
+	src, err := s.RecordsOpen(source, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	x, err := s.AdjFor(ctx, id, src.root, -1)
+	if err != nil {
+		return nil, err
+	}
+	defer x.Close()
+	d := &AdjDegree{Source: x.Source()}
+	v, ok, err := x.Vertex(q.Vertex)
+	if err != nil || !ok {
+		return d, err
+	}
+	labels := x.Labels(q.Labels)
+	if d.Out, err = x.Degree(false, v, labels); err == nil {
+		d.In, err = x.Degree(true, v, labels)
+	}
+	return d, err
+}
+
+// ---- the command -------------------------------------------------------------------------------
+
+const adjUsage = `usage: zeros3 records adjacency COMMAND [-store DIR | -endpoint URL] ...
+  create SOURCE -from SPEC -to SPEC [-label SPEC] [-include SPEC ...] [-gen N] [-steps N]   an index of the edges that the records of SOURCE are
+  create GRAPH -format graph.edges [-include SPEC ...]   of the edges of a graph (zeros3 graph): ends are vertex IDs, labels the numbers of types
+  refresh INDEX [-gen N] [-rebuild] [-steps N]   bring it to a generation of its source, or go on with what was stopped
+  list [SOURCE]                     indexes and what they answer for
+  show INDEX [-gen N]               a generation of the index
+  edges INDEX VERTEX [-in] [-label V ...] [-where JSON] [-gen N] [-limit N] [-after TOKEN] [-values] [-plan index|scan] [-bridge N] [-fallback]
+                                    the edges that leave (-in: enter) a vertex at generation N of the source, as JSON lines; how they were found
+                                    goes to standard error
+  degree INDEX VERTEX [-label V ...] [-gen N]   how many there are, both ways
+  verify INDEX [-gen N]             prove it against its source, edge by edge
+  prune INDEX                       delete its generations whose source generations are gone
+Of a graph (zeros3 graph) -from, -to and -label may be left out: its edges as they are. SPEC is PATH:TYPE, as for records index, or of a typed collection a field's name, or $key/N:TYPE, element N of the record's key. VERTEX and V are JSON: 5, "x", null, {"missing":true}; a VERTEX that is
+none is text. A condition (-where) is as those of zeros3 relation, over from, to, label, edge and the included fields.`
+
+func runAdjacency(args []string) {
+	usage := func() {
+		fmt.Fprintln(os.Stderr, adjUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	need, known := map[string]int{"create": 1, "refresh": 1, "list": 0, "show": 1, "edges": 2, "degree": 2, "verify": 1, "prune": 1}[cmd]
+	if !known {
+		fmt.Fprintf(os.Stderr, "zeros3: records adjacency: unknown command %q\n", cmd)
+		usage()
+	}
+	f := flag.NewFlagSet("records adjacency "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), adjUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen := f.Uint64("gen", 0, "generation (0: the head)")
+	from, to := f.String("from", "", "create: the field with the vertex that an edge leaves"), f.String("to", "", "create: the field with the one that it enters")
+	format := f.String("format", "", "create: how records are read (json, typed, graph.edges; none: as the source says)")
+	var labels, include idxList
+	f.Var(&labels, "label", "create: the field with the label; edges, degree: a label")
+	f.Var(&include, "include", "create: a field whose value the index carries")
+	rebuild, steps := f.Bool("rebuild", false, "refresh: from the records alone"), f.Int("steps", 0, "create, refresh: stop after so many generations of the index")
+	in, where := f.Bool("in", false, "edges: those that enter the vertex"), f.String("where", "", "edges: a condition")
+	limit, after := f.Int("limit", 0, "edges: at most so many"), f.String("after", "", "edges: the token that the page before ended with")
+	values, plan := f.Bool("values", false, "edges: with the records"), f.String("plan", "", "edges: index or scan (none: the index if it can)")
+	bridge, fallback := f.Int("bridge", 0, "edges: at most so many edits are laid over an older generation of the index (-1: none)"), f.Bool("fallback", false, "edges: scan the source when the index cannot answer")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) < need || cmd == "create" && ((*from == "") != (*to == "") || len(labels) > 1) {
+		usage()
+	}
+	q := url.Values{}
+	if len(arg) > 0 {
+		q.Set("id", arg[0])
+	}
+	if *gen > 0 {
+		q.Set("gen", strconv.FormatUint(*gen, 10))
+	}
+	if *steps > 0 {
+		q.Set("steps", strconv.Itoa(*steps))
+	}
+	method := "GET"
+	var body []byte
+	switch cmd {
+	case "create":
+		d := AdjacencyDef{Version: adjVersion, Source: arg[0], Format: *format}
+		spec := func(s string) (x IndexField) {
+			if s != "" {
+				var err error
+				x, err = idxSpec(s)
+				recordsFail(err)
+			}
+			return x
+		}
+		d.From, d.To = spec(*from), spec(*to)
+		if len(labels) > 0 {
+			l := spec(labels[0])
+			d.Label = &l
+		}
+		for _, x := range include {
+			d.Include = append(d.Include, spec(x))
+		}
+		method = "POST"
+		body, _ = json.Marshal(d)
+	case "refresh", "prune":
+		if method = "POST"; *rebuild {
+			q.Set("rebuild", "1")
+		}
+	case "edges", "degree":
+		v := json.RawMessage(arg[1])
+		if !json.Valid(v) {
+			v, _ = json.Marshal(arg[1])
+		}
+		j := adjQueryJSON{Vertex: v, In: *in, Limit: *limit, After: *after, Values: *values, Plan: *plan, Bridge: *bridge, Fallback: *fallback}
+		for _, x := range labels {
+			j.Labels = append(j.Labels, json.RawMessage(x))
+		}
+		if *where != "" {
+			j.Where = &RelExpr{}
+			recordsFail(json.Unmarshal([]byte(*where), j.Where))
+		}
+		b, err := json.Marshal(j)
+		recordsFail(err)
+		q.Set("q", string(b))
+	}
+	call, _, closeStore, err := recordsCaller("adjacency "+cmd, method+" adjacency/"+cmd, q, &body, *dir, online, false)
+	recordsFail(err)
+	data, err := call()
+	if cerr := closeStore(); err == nil {
+		err = cerr
+	}
+	recordsFail(err)
+	if cmd != "edges" {
+		var out bytes.Buffer
+		recordsFail(json.Indent(&out, data, "", "  "))
+		fmt.Println(out.String())
+		return
+	}
+	var page struct {
+		Edges []json.RawMessage `json:"edges"`
+	}
+	var rest map[string]json.RawMessage
+	recordsFail(cmp.Or(json.Unmarshal(data, &page), json.Unmarshal(data, &rest)))
+	w := bufio.NewWriter(os.Stdout)
+	for _, e := range page.Edges {
+		w.Write(append(e, '\n'))
+	}
+	recordsFail(w.Flush())
+	delete(rest, "edges")
+	b, _ := json.Marshal(rest)
+	fmt.Fprintln(os.Stderr, string(b))
+}
+
+// =============================================================================
+// 16zz24. Traversals: what edges lead to, shortest paths, and walks that a pattern describes, over one generation of a graph (`zeros3 traverse`, DF262)
+//
+// A graph is a directed multigraph. Its edges are the rows of a relation (section 16zz18): some fields say where an edge begins (source), as many where it
+// ends (target), one may be its label, and all of them are its properties. Two edges between the same two vertices are two edges, and an edge may
+// begin where it ends. Vertices may be a typed collection whose key they are; without one a vertex is what edges name. Everything is read at the generations that
+// were pinned when the graph was opened, and the answer names them.
+//
+// IDs. A vertex is the values of its fields, coded as in keys (TypedAppendOrder), so integers of every width name the same vertex. An edge is its row: the primary key of
+// a typed collection, the key of another one, file and position in tables and trees. IDs order as their bytes, and all that is said about order below goes by them.
+//
+// Seam. TraverseSource is what a traversal needs of a graph: numbers for vertices, edges of a set of vertices on one side as batches, properties of both. Here edges are
+// read by the key of their collection if that begins with the vertex, by an index (section 16zz7) that answers for just these records, or from memory after
+// one scan of them all ("load"), which is the only way for tables, files and sides without an index. Which of them it is changes no answer.
+//
+// Steps (TraverseStep). direction: out goes from source to target, in from target to source, both either way (an edge that begins where it ends counts once, and is never against its direction). labels and where choose
+// edges, vertex the vertices that a step enters: by expressions of section 16zz18, of which only what is true counts, so null and missing fail a comparison. Where a search begins
+// is not entered, and so not judged. An expression that has no value for an edge that was looked at, an edge without an end, and a vertex that has edges and no row are errors, never left out.
+//
+//	reach   every vertex that steps lead to, once, with the least number of steps (depth), or with weight the least cost. By depth (cost, then steps), then ID.
+//	path    the shortest path from one of some vertices to one of others: the fewest edges, or the least cost and then the fewest edges. Of equal ones that
+//	        whose first vertex, then first edge, then second edge .. has the least ID; all: every path of the fewest edges in this order, and how many there are.
+//	walks   every walk that a list of steps describes, each repeated min to max times (1 to 1). A walk is its vertices and edges: one that fits in two ways is one
+//	        answer, two parallel edges make two. unique: "edge" (no edge twice, as in Cypher, the default), "vertex" (no vertex twice, so no cycle) or "none". In the order of
+//	        first vertices and then edges, a walk before those that go on from it.
+//
+// End. Every answer ends with why it ended: "exhausted": there is no more, "found", or "limit", "max_depth", "max_cost": more was not looked for, whether there is any or not. What a budget (edges looked
+// at, memory) or a cancelled request stops is an error and has no end. An answer without an end is not whole.
+//
+// Weights are numbers that are not negative, or the search fails when it meets one. It cannot know of one that it did not meet; check_weights looks at all edges first. Costs are
+// exact: integers and decimals as they are, floats as the binary fractions that they are (127 bits between the greatest sum and the smallest part, or an error), so a cost does not depend on the order of
+// its sum, nor on the side from which a path was found. Edges of weight 0 are edges like others, and cycles of them end since fewer edges win.
+//
+// Ways. A search by depth reads the edges of a whole frontier in the order of keys, each node once. A path is sought from both ends where both sides can be read, each time
+// from that which looks cheaper; the witness is the same as from one end (raw/ of DF262 compares them).
+//
+// HTTP: POST /_zeros3/v1/records/traverse, a TraverseRequest. The answer is lines of JSON: {"head":..}, a row each, and {"end":..} or {"error":..}.
+// =============================================================================
+
+const (
+	trvVersion       = 1
+	trvPlaces        = 64      // of a pattern: repetitions that are told apart
+	trvParts         = 8       // fields of a vertex's ID
+	trvRoots         = 1 << 16 // vertices that a request names
+	trvDefaultMemory = 256 << 20
+	trvNone          = math.MaxUint32
+)
+
+var (
+	errTraverse       = errors.New("traverse: invalid argument")
+	errTraverseVertex = errors.New("traverse: no such vertex")
+	errTraverseGraph  = errors.New("traverse: the graph is not whole")
+	errTraverseWeight = errors.New("traverse: a weight that is none")
+	errTraverseBudget = errors.New("traverse: the budget is used up, and the answer is not whole")
+)
+
+func trvErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errTraverse}, a...)...)
+}
+
+// ---- graphs ----------------------------------------------------------------------------------------------
+
+// TraverseGraph says what is a graph.
+type TraverseGraph struct {
+	Edges    RelFrom  `json:"edges"`
+	Source   []string `json:"source"` // fields of edges
+	Target   []string `json:"target"`
+	Label    string   `json:"label,omitempty"`
+	Vertices *RelFrom `json:"vertices,omitempty"` // a typed collection
+}
+
+// TraverseEdges are edges that a reader gives: a batch of the relation with the columns that were asked for, and where each row leads from and to, by numbers of vertices.
+// From is the vertex whose edges were asked for, To the other end, whatever the direction. All is lent until the function that got it returns.
+type TraverseEdges struct {
+	RelBatch
+	From, To []uint32
+	ID       func(r int32) []byte
+}
+
+// TraverseReader reads the edges of vertices on one side: of each one all, in any order, except that it may leave out those without one of the labels it was made for.
+type TraverseReader interface {
+	Read(ctx context.Context, from []uint32, emit func(*TraverseEdges) error) error
+}
+
+// TraverseSource is a graph at one state. Vertices have numbers, given as they are met and the same until Close. One goroutine uses it at a time.
+type TraverseSource interface {
+	Graph() TraverseGraph // with what was pinned
+	EdgeFields() []RelField
+	VertexFields() []RelField // nil: vertices have no rows
+	VertexID() []RelField
+	Vertex(id []byte) (uint32, error)
+	ID(v uint32) []byte
+	Size() int64           // of what it holds in memory
+	Access(in bool) string // keys, index, memory, or load: one scan of all edges, and then memory
+	// Edges makes a reader of the edges that begin (in: end) at the vertices it is asked for.
+	Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error)
+	// Vertices gives fields of vertices, in any order: of[r] is the vertex of row r, for those rows that count. One without a row is an error.
+	Vertices(ctx context.Context, l []uint32, fields []int, emit func(b *RelBatch, of []uint32) error) error
+	// EdgeValues are fields of edges by their IDs.
+	EdgeValues(ctx context.Context, ids [][]byte, fields []int) ([][]TypedValue, error)
+	AppendEdge(b, id []byte) []byte // an edge's ID as JSON
+	Close() error
+}
+
+// trvIDs numbers byte strings in the order in which they come.
+type trvIDs struct {
+	seed  maphash.Seed
+	arena []byte
+	end   []uint32
+	slots []uint32 // number+1; a power of 2
+}
+
+func (t *trvIDs) id(v uint32) []byte {
+	from := uint32(0)
+	if v > 0 {
+		from = t.end[v-1]
+	}
+	return t.arena[from:t.end[v]:t.end[v]]
+}
+
+func (t *trvIDs) size() int64 { return int64(cap(t.arena) + 4*cap(t.end) + 4*len(t.slots)) }
+
+func (t *trvIDs) add(id []byte) (uint32, error) {
+	if 2*len(t.end) >= len(t.slots) {
+		if t.slots == nil {
+			t.seed = maphash.MakeSeed()
+		}
+		t.slots = make([]uint32, max(64, 2*len(t.slots)))
+		for v := range t.end {
+			i := t.slot(t.id(uint32(v)))
+			t.slots[i] = uint32(v) + 1
+		}
+	}
+	i := t.slot(id)
+	if n := t.slots[i]; n > 0 {
+		return n - 1, nil
+	}
+	if len(t.arena)+len(id) > math.MaxUint32 {
+		return 0, fmt.Errorf("%w: 4 GiB of IDs", errTraverseBudget)
+	}
+	t.arena = append(t.arena, id...)
+	t.end = append(t.end, uint32(len(t.arena)))
+	t.slots[i] = uint32(len(t.end))
+	return t.slots[i] - 1, nil
+}
+
+// slot is where id is, or would be.
+func (t *trvIDs) slot(id []byte) int {
+	for i := int(maphash.Bytes(t.seed, id)) & (len(t.slots) - 1); ; i = (i + 1) & (len(t.slots) - 1) {
+		if n := t.slots[i]; n == 0 || bytes.Equal(t.id(n-1), id) {
+			return i
+		}
+	}
+}
+
+// sorted is l by ID.
+func (t *trvIDs) sorted(l []uint32) []uint32 {
+	type at struct {
+		head uint64
+		v    uint32
+	}
+	if len(l) < 2 {
+		return l
+	}
+	x := make([]at, len(l))
+	for i, v := range l {
+		var b [8]byte
+		copy(b[:], t.id(v))
+		x[i] = at{binary.BigEndian.Uint64(b[:]), v}
+	}
+	slices.SortFunc(x, func(a, b at) int {
+		if a.head != b.head {
+			return cmp.Compare(a.head, b.head)
+		}
+		return bytes.Compare(t.id(a.v), t.id(b.v))
+	})
+	out := make([]uint32, len(l))
+	for i := range x {
+		out[i] = x[i].v
+	}
+	return out
+}
+
+// trvBits is a set of numbers.
+type trvBits []uint64
+
+func (b trvBits) has(v uint32) bool { return int(v>>6) < len(b) && b[v>>6]>>(v&63)&1 == 1 }
+
+func (b *trvBits) set(v uint32) {
+	for int(v>>6) >= len(*b) {
+		*b = append(*b, 0)
+	}
+	(*b)[v>>6] |= 1 << (v & 63)
+}
+
+// trvRecords is a graph whose edges are a relation of this store.
+type trvRecords struct {
+	s     *Store
+	from  TraverseGraph
+	edges *Relation
+	verts *Relation
+	parts []RelField // of a vertex's ID
+	ends  [2][]int   // the fields of source and target
+	label int        // or -1
+	pk    []int      // the fields of the key of typed edges
+	ids   trvIDs
+	ix    [2]*IndexReader // by source, by target
+	way   [2]string
+	all   *trvLoaded
+}
+
+// trvPartType is the type that stands for the values of a part of an ID: what two fields have equal codes for.
+func trvPartType(a, b TypedType) (TypedType, bool) {
+	switch {
+	case a.vector() || b.vector() || a.relFloat() || b.relFloat():
+		return a, false
+	case a.relInteger() && b.relInteger():
+		signed := func(t TypedType) bool { return t.Kind == TypedInt32 || t.Kind == TypedInt64 }
+		if a.Kind == TypedUint64 || b.Kind == TypedUint64 {
+			return TypedType{Kind: TypedUint64}, !signed(a) && !signed(b)
+		}
+		return TypedType{Kind: TypedInt64}, true
+	case a.Kind == TypedDecimal && b.Kind == TypedDecimal:
+		return TypedType{Kind: TypedDecimal, Precision: max(a.Precision, b.Precision), Scale: a.Scale}, a.Scale == b.Scale
+	}
+	return a, a == b
+}
+
+// TraverseOpen opens a graph at the generations that it names, or at the heads.
+func (s *Store) TraverseOpen(from TraverseGraph) (_ TraverseSource, err error) {
+	if from.Edges.Kind == "graph" {
+		return s.gtTraverseOpen(from)
+	}
+	g := &trvRecords{s: s, from: from, label: -1}
+	defer func() {
+		if err != nil {
+			g.Close()
+		}
+	}()
+	if len(from.Source) == 0 || len(from.Source) > trvParts || len(from.Source) != len(from.Target) {
+		return nil, trvErr("source and target are 1 to %d fields of the edges each, as many as the other", trvParts)
+	}
+	if g.edges, err = s.RelationOpen(from.Edges); err != nil {
+		return nil, err
+	}
+	g.from.Edges = g.edges.Pin()
+	field := func(name string) (int, error) {
+		i := slices.IndexFunc(g.edges.fields, func(f RelField) bool { return f.Name == name })
+		if i < 0 {
+			return 0, trvErr("the edges have no field %q", name)
+		}
+		return i, nil
+	}
+	for i, name := range slices.Concat(from.Source, from.Target) {
+		f, err := field(name)
+		if err != nil {
+			return nil, err
+		}
+		g.ends[i/len(from.Source)] = append(g.ends[i/len(from.Source)], f)
+	}
+	if from.Label != "" {
+		if g.label, err = field(from.Label); err != nil {
+			return nil, err
+		}
+	}
+	for i := range from.Source {
+		a, b := g.edges.fields[g.ends[0][i]], g.edges.fields[g.ends[1][i]]
+		t, ok := trvPartType(a.Type, b.Type)
+		if !ok {
+			return nil, trvErr("%s is %s and %s is %s: both name vertices, by integers of one kind, text, binary, times, booleans or decimals of one scale", a.Name, a.Type, b.Name, b.Type)
+		}
+		g.parts = append(g.parts, RelField{Name: a.Name, Type: t, Key: i + 1})
+	}
+	if from.Vertices != nil {
+		if g.verts, err = s.RelationOpen(*from.Vertices); err != nil {
+			return nil, err
+		}
+		pin := g.verts.Pin()
+		g.from.Vertices = &pin
+		if g.verts.typed == nil {
+			return nil, trvErr("vertices are a typed collection")
+		}
+		keys := 0
+		for _, f := range g.verts.fields {
+			if keys += b2i(f.Key > 0); f.Key == 0 || f.Key > len(g.parts) {
+				continue
+			}
+			p := &g.parts[f.Key-1]
+			t, ok := trvPartType(p.Type, f.Type)
+			if !ok {
+				return nil, trvErr("the key of the vertices has %s %s where edges have %s", f.Name, f.Type, p.Type)
+			}
+			p.Name, p.Type = f.Name, t
+		}
+		if keys != len(g.parts) {
+			return nil, trvErr("the key of the vertices has %d fields, and source has %d", keys, len(g.parts))
+		}
+	}
+	if g.edges.typed != nil {
+		for k := 1; ; k++ {
+			i := slices.IndexFunc(g.edges.fields, func(f RelField) bool { return f.Key == k })
+			if i < 0 {
+				break
+			}
+			g.pk = append(g.pk, i)
+		}
+	}
+	for side := range g.ends {
+		if err := g.access(side); err != nil {
+			return nil, err
+		}
+	}
+	return g.adjacent()
+}
+
+// access finds how the edges of a side are read.
+func (g *trvRecords) access(side int) error {
+	own := g.ends[side]
+	g.way[side] = "load"
+	if g.edges.typed == nil {
+		return nil
+	}
+	if len(g.pk) >= len(own) && slices.Equal(g.pk[:len(own)], own) {
+		g.way[side] = "keys"
+		return nil
+	}
+	ids, err := g.s.indexesOf(g.from.Edges.ID)
+	if err != nil {
+		return err
+	}
+	best := 0
+	for _, id := range ids {
+		ix, err := g.s.IndexFor(id, g.edges.rd.root)
+		if errors.Is(err, errIndexStale) || errors.Is(err, errNoIndex) || errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		n := 0
+		for n < len(own) && g.posted(ix, n) == own[n] {
+			n++
+		}
+		if n == len(own) { // one that has the label next is better, then one that has more
+			n = 1 + len(ix.def.Include)
+			if g.label >= 0 && g.posted(ix, len(own)) == g.label {
+				n += idxFieldsMax
+			}
+		} else {
+			n = 0
+		}
+		if n <= best {
+			ix.Close()
+			continue
+		}
+		if best = n; g.ix[side] != nil {
+			g.ix[side].Close()
+		}
+		g.ix[side], g.way[side] = ix, "index"
+	}
+	return nil
+}
+
+// posted is the field of the edges that element i of an index's postings (then of its included values) has, in the code that keys have; -1: none.
+func (g *trvRecords) posted(ix *IndexReader, i int) int {
+	l := ix.def.Fields
+	if i >= len(l) {
+		if i -= len(l); i >= len(ix.def.Include) {
+			return -1
+		}
+		l = ix.def.Include
+	}
+	f := &l[i]
+	if ix.def.Format != "typed" || f.Desc {
+		return -1
+	}
+	return slices.IndexFunc(g.edges.fields, func(x RelField) bool { return x.ID == int64(f.ID) && idxKindOf(x.Type) == f.Type })
+}
+
+func (g *trvRecords) Graph() TraverseGraph   { return g.from }
+func (g *trvRecords) EdgeFields() []RelField { return g.edges.fields }
+func (g *trvRecords) VertexID() []RelField   { return g.parts }
+func (g *trvRecords) ID(v uint32) []byte     { return g.ids.id(v) }
+
+func (g *trvRecords) Access(in bool) string {
+	if way := g.way[b2i(in)]; way != "load" || g.all == nil || g.all.list[0] == nil {
+		return way
+	}
+	return "memory"
+}
+
+// Need says before a search which fields of edges it will ask for, and how much memory the edges may take.
+func (g *trvRecords) Need(fields []int, memory int64) {
+	if g.all == nil {
+		g.all = &trvLoaded{g: g}
+	}
+	g.all.limit = memory
+	g.all.need(fields)
+}
+
+func (g *trvRecords) VertexFields() []RelField {
+	if g.verts == nil {
+		return nil
+	}
+	return g.verts.fields
+}
+
+func (g *trvRecords) Size() int64 {
+	n := g.ids.size()
+	if g.all != nil {
+		n += g.all.size
+	}
+	return n
+}
+
+func (g *trvRecords) Close() (err error) {
+	for _, r := range []*Relation{g.edges, g.verts} {
+		if r != nil {
+			err = errors.Join(err, r.Close())
+		}
+	}
+	for _, ix := range g.ix {
+		if ix != nil {
+			err = errors.Join(err, ix.Close())
+		}
+	}
+	return err
+}
+
+// Vertex is the number of a vertex, which has a row if vertices have any.
+func (g *trvRecords) Vertex(id []byte) (uint32, error) {
+	if g.verts != nil {
+		defer g.s.beginRead()()
+		if _, ok, err := g.verts.rd.row(typedPartRow + string(id)); err != nil || !ok {
+			return 0, cmp.Or(err, fmt.Errorf("%w: %s", errTraverseVertex, trvAppendID(nil, g.parts, id)))
+		}
+	}
+	return g.ids.add(id)
+}
+
+// trvAppendID is a vertex as JSON: its value, or an array of them.
+func trvAppendID(b []byte, parts []RelField, id []byte) []byte {
+	if len(parts) > 1 {
+		b = append(b, '[')
+	}
+	for i := range parts {
+		if i > 0 {
+			b = append(b, ',')
+		}
+		v, rest, ok := typedReadOrder(id, parts[i].Type)
+		if !ok {
+			return fmt.Appendf(b, `"%x"`, id)
+		}
+		b, id = parts[i].Type.appendJSON(b, &v), rest
+	}
+	if len(parts) > 1 {
+		b = append(b, ']')
+	}
+	return b
+}
+
+// trvParseID is the ID of a vertex that a request names as trvAppendID writes it.
+func trvParseID(parts []RelField, raw json.RawMessage) (id []byte, err error) {
+	l := []json.RawMessage{raw}
+	if len(parts) > 1 {
+		if err := json.Unmarshal(raw, &l); err != nil || len(l) != len(parts) {
+			return nil, trvErr("%.80s is no vertex: an array of %d values", raw, len(parts))
+		}
+	}
+	for i, x := range l {
+		v, err := parts[i].Type.parse(x)
+		if err != nil || v.State != TypedPresent {
+			return nil, trvErr("%.80s is no vertex: %s is %s", raw, parts[i].Name, parts[i].Type)
+		}
+		id = TypedAppendOrder(id, parts[i].Type, &v)
+	}
+	return id, nil
+}
+
+// AppendEdge writes the key of a typed edge as a value or an array of them, other keys as text or base64, and a row of a file as "file:position".
+func (g *trvRecords) AppendEdge(b, id []byte) []byte {
+	if g.pk != nil {
+		parts := make([]RelField, len(g.pk))
+		for i, f := range g.pk {
+			parts[i] = g.edges.fields[f]
+		}
+		return trvAppendID(b, parts, id)
+	}
+	if g.edges.rd == nil {
+		return fmt.Appendf(b, `"%d:%d"`, binary.BigEndian.Uint32(id), binary.BigEndian.Uint64(id[4:]))
+	}
+	t, v := TypedType{Kind: TypedText}, TypedBytes(id)
+	if !utf8.Valid(id) {
+		t.Kind = TypedBinary
+	}
+	return t.appendJSON(b, &v)
+}
+
+// ---- edges by ordered keys ---------------------------------------------------------------------------------
+
+// forward goes to the first row at or after key, which is not before the row that the cursor is at. Nodes that lie between are not read.
+func (c *ftCursor) forward(key string) {
+	if len(c.stack) == 0 || c.err != nil {
+		return
+	}
+	f := c.top()
+	if n := len(f.n.keys); f.n.keys[n-1] >= key {
+		i, step := f.i, 1
+		if f.n.keys[i] >= key {
+			return
+		}
+		for i+step < n && f.n.keys[i+step] < key {
+			i, step = i+step, 2*step
+		}
+		j, _ := slices.BinarySearch(f.n.keys[i+1:min(i+step+1, n)], key)
+		f.i = i + 1 + j
+		return
+	}
+	for len(c.stack) > 1 {
+		c.stack = c.stack[:len(c.stack)-1]
+		if f = c.top(); f.n.keys[len(f.n.keys)-1] > key {
+			break
+		}
+	}
+	if f.n.level == 0 { // the map is one leaf
+		c.stack = c.stack[:0]
+		return
+	}
+	for f.i = max(f.i, f.n.at(key)); ; {
+		c.ahead.touch(c.kid())
+		n, err := c.s.mapNode(cmp.Or(c.kind, ftTreeMap), c.kid())
+		if err != nil {
+			c.err = err
+			return
+		}
+		if n.level == 0 {
+			i, _ := slices.BinarySearch(n.keys, key)
+			if c.stack = append(c.stack, ftFrame{n, i}); i == len(n.keys) {
+				c.settle()
+			}
+			return
+		}
+		c.stack = append(c.stack, ftFrame{n, n.at(key)})
+	}
+}
+
+// trvLoc is where a field of an edge is.
+type trvLoc struct {
+	in uint8
+	at int // which element
+}
+
+const (
+	trvInKey     = iota // of the row
+	trvInPosting        // before it in an index
+	trvInValue          // included in the index
+	trvInRow            // only there
+)
+
+// trvKeyed reads edges by ranges of keys, of the collection or of an index.
+type trvKeyed struct {
+	g      *trvRecords
+	side   int
+	ix     *IndexReader
+	fields []int
+	locs   []trvLoc
+	to     []trvLoc
+	labels [][]byte // the element after the vertex; nil: any
+	rows   bool     // the row is needed
+	load   relRecords
+
+	e    TraverseEdges
+	tup  []string // the edge's ID
+	post []string // what stands before it in an index
+	val  [][]byte
+	lens [3][]int32
+	buf  []byte
+	id   []byte
+	raw  []byte
+	cur  ftCursor // stays where the last read ended: a search often goes on nearby
+	last string
+}
+
+func (g *trvRecords) Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error) {
+	side := b2i(in)
+	if g.way[side] == "load" {
+		if g.all == nil {
+			g.Need(nil, 0)
+		}
+		g.all.need(fields)
+		return &trvLoadedSide{l: g.all, side: side, fields: fields}, nil
+	}
+	x := &trvKeyed{g: g, side: side, ix: g.ix[side], fields: fields}
+	loc := func(f int) trvLoc {
+		if k := slices.Index(g.pk, f); k >= 0 {
+			return trvLoc{trvInKey, k}
+		}
+		if x.ix != nil {
+			for i := range len(x.ix.def.Fields) + len(x.ix.def.Include) {
+				if g.posted(x.ix, i) == f {
+					if i < len(x.ix.def.Fields) {
+						return trvLoc{trvInPosting, i}
+					}
+					return trvLoc{trvInValue, i - len(x.ix.def.Fields)}
+				}
+			}
+		}
+		x.rows = true
+		return trvLoc{trvInRow, 0}
+	}
+	for _, f := range fields {
+		x.locs = append(x.locs, loc(f))
+	}
+	for _, f := range g.ends[1-side] {
+		if x.to = append(x.to, loc(f)); x.to[len(x.to)-1].in == trvInRow && !slices.Contains(x.fields, f) {
+			x.fields = append(slices.Clip(x.fields), f)
+		}
+	}
+	n := len(g.ends[side])
+	next := -1
+	if x.ix != nil {
+		if n < len(x.ix.def.Fields) {
+			next = g.posted(x.ix, n)
+		}
+	} else if n < len(g.pk) {
+		next = g.pk[n]
+	}
+	if len(labels) > 0 && g.label >= 0 && next == g.label && !g.edges.fields[g.label].Type.relFloat() {
+		for i := range labels {
+			x.labels = append(x.labels, TypedAppendOrder(nil, g.edges.fields[g.label].Type, &labels[i]))
+		}
+		slices.SortFunc(x.labels, bytes.Compare)
+		x.labels = slices.CompactFunc(x.labels, bytes.Equal)
+	}
+	x.load = relRecords{t: g.edges, st: &RelStats{}, sels: map[string]*typedSel{}, states: make([][]TypedState, len(g.edges.fields)), most: relBytes}
+	x.e.Cols = make([]RelCol, len(g.edges.fields))
+	x.e.ID = func(r int32) []byte { return []byte(x.tup[r]) }
+	return x, nil
+}
+
+func (x *trvKeyed) Read(ctx context.Context, from []uint32, emit func(*TraverseEdges) error) error {
+	g := x.g
+	if len(from) > 1 {
+		from = g.ids.sorted(from)
+	}
+	tree, part := g.edges.rd.root.tree, typedPartRow
+	if x.ix != nil {
+		tree, part = x.ix.rd.root.tree, idxBase
+	}
+	end := g.s.beginRead()
+	defer func() { end() }()
+	flush := func() error {
+		if len(x.tup) == 0 {
+			return nil
+		}
+		err := x.fill()
+		end()
+		if err == nil {
+			err = x.give(emit)
+		}
+		end = g.s.beginRead()
+		x.tup, x.post, x.val, x.load.keys, x.load.rows, x.e.From = x.tup[:0], x.post[:0], x.val[:0], x.load.keys[:0], x.load.rows[:0], x.e.From[:0]
+		return cmp.Or(err, ctx.Err())
+	}
+	add := func(v uint32, key string, raw []byte) error { // key without its part
+		if x.e.From = append(x.e.From, v); x.ix == nil {
+			x.tup = append(x.tup, key)
+		} else {
+			at, _, err := x.ix.split(key, nil)
+			if err != nil {
+				return err
+			}
+			x.tup, x.post, x.val = append(x.tup, key[at+1:]), append(x.post, key[:at]), append(x.val, raw)
+		}
+		if x.rows {
+			if x.ix == nil {
+				x.load.rows = append(x.load.rows, raw)
+			}
+			x.load.keys = append(x.load.keys, typedPartRow+x.tup[len(x.tup)-1])
+		}
+		if len(x.tup) >= RelBatchRows {
+			return flush()
+		}
+		return nil
+	}
+	any := [][]byte{nil}
+	if x.labels != nil {
+		any = x.labels
+	}
+	merged := x.ix != nil && (len(x.ix.st.Runs) > 0 || len(x.ix.long) > 0)
+	c := &x.cur
+	if c.s == nil {
+		*c = ftCursor{s: g.s, kind: recMap, root: tree}
+	}
+	for _, v := range from {
+		for _, label := range any {
+			x.buf = append(append(append(x.buf[:0], part...), g.ids.id(v)...), label...)
+			if merged { // newer postings lie over the base
+				lo := string(x.buf[len(part):])
+				for m := x.ix.merge(nil, lo, lo+"\xff", false); ; {
+					e, ok := m.live()
+					if !ok {
+						if m.err != nil {
+							return m.err
+						}
+						break
+					}
+					if err := add(v, e.key, e.val); err != nil {
+						return err
+					}
+				}
+				continue
+			}
+			lo := string(x.buf)
+			if len(c.stack) == 0 || lo <= x.last {
+				c.seek(lo)
+			} else {
+				c.forward(lo)
+			}
+			x.last = lo + "\xff"
+			for ; c.valid(); c.next() {
+				k := c.key()
+				if !strings.HasPrefix(k, lo) || len(k) > len(lo) && k[len(lo)] == 0xff {
+					break
+				}
+				raw := c.val()
+				if x.ix != nil {
+					var err error
+					if raw, err = g.s.idxRowValue(raw); err != nil {
+						return err
+					}
+				}
+				if err := add(v, k[len(part):], raw); err != nil {
+					return err
+				}
+			}
+			if c.err != nil {
+				return c.err
+			}
+		}
+	}
+	return flush()
+}
+
+// trvElements says where the first n elements of a coded tuple end.
+func trvElements(b string, n int, out []int32) ([]int32, bool) {
+	out = out[:0]
+	for at := 0; len(out) < n; {
+		k := idxLen(b[at:], 0)
+		if k == 0 {
+			return out, false
+		}
+		at += k
+		out = append(out, int32(at))
+	}
+	return out, true
+}
+
+// fill brings the rows that the batch needs.
+func (x *trvKeyed) fill() error {
+	if !x.rows || x.ix == nil {
+		return nil
+	}
+	order := make([]int, len(x.tup))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortFunc(order, func(i, j int) int { return strings.Compare(x.tup[i], x.tup[j]) })
+	x.load.rows = relGrow(x.load.rows, len(order))
+	at := x.g.s.recSeeker(x.g.edges.rd.root.tree)
+	for _, i := range order {
+		raw, err := at.row(x.load.keys[i])
+		if err != nil {
+			return err
+		}
+		if raw == nil {
+			return fmt.Errorf("%w: a posting names edge %s, which is not there", errIndexCorrupt, x.g.AppendEdge(nil, []byte(x.tup[i])))
+		}
+		x.load.rows[i] = raw
+	}
+	return nil
+}
+
+// give decodes the batch and hands it on, in parts if its values are long.
+func (x *trvKeyed) give(emit func(*TraverseEdges) error) error {
+	g, e, n := x.g, &x.e, len(x.tup)
+	e.N, e.Sel, e.keys = n, nil, x.tup
+	e.To = relGrow(e.To, n)
+	var most [4]int
+	for _, l := range [][]trvLoc{x.locs, x.to} {
+		for _, l := range l {
+			most[l.in] = max(most[l.in], l.at+1)
+		}
+	}
+	for sel := relAll(n); len(sel) > 0; {
+		now := sel
+		if x.rows {
+			k, err := x.load.load(x.fields, &e.RelBatch, sel)
+			if err != nil {
+				return err
+			}
+			now = sel[:k]
+		} else {
+			for _, f := range x.fields {
+				e.Cols[f].reset(relForm(g.edges.fields[f].Type), n)
+			}
+		}
+		sel = sel[len(now):]
+		for _, r := range now {
+			src := [3]string{trvInKey: x.tup[r]}
+			if x.ix != nil {
+				src[trvInPosting] = x.post[r]
+				if most[trvInValue] > 0 {
+					src[trvInValue] = string(x.val[r][1:])
+				}
+			}
+			for in, m := range most[:3] {
+				if m > 0 {
+					var ok bool
+					if x.lens[in], ok = trvElements(src[in], m, x.lens[in]); !ok {
+						return fmt.Errorf("%w: edge %x", errRecordsNode, x.tup[r])
+					}
+				}
+			}
+			element := func(l trvLoc) string {
+				from := int32(0)
+				if l.at > 0 {
+					from = x.lens[l.in][l.at-1]
+				}
+				return src[l.in][from:x.lens[l.in][l.at]]
+			}
+			if !x.rows {
+				for i, f := range x.fields {
+					t := g.edges.fields[f].Type
+					x.raw = append(x.raw[:0], element(x.locs[i])...)
+					raw := x.raw
+					if t.bytes() { // the value lies in them
+						raw = slices.Clone(raw)
+					}
+					v, _, ok := typedReadOrder(raw, t)
+					if !ok {
+						return fmt.Errorf("%w: edge %x: field %q", errRecordsNode, x.tup[r], g.edges.fields[f].Name)
+					}
+					e.Cols[f].put(relForm(t), r, n, &v)
+				}
+			}
+			x.id = x.id[:0]
+			for i, l := range x.to {
+				if l.in != trvInRow {
+					at := len(x.id)
+					if x.id = append(x.id, element(l)...); x.id[at] > 2 {
+						continue
+					}
+				} else {
+					f := g.ends[1-x.side][i]
+					if v := e.Cols[f].Value(g.edges.fields[f].Type, r); v.State == TypedPresent {
+						x.id = TypedAppendOrder(x.id, g.edges.fields[f].Type, &v)
+						continue
+					}
+				}
+				return g.endless(e.ID(r), g.ends[1-x.side][i])
+			}
+			var err error
+			if e.To[r], err = g.ids.add(x.id); err != nil {
+				return err
+			}
+		}
+		if e.Sel = now; len(now) == n {
+			e.Sel = nil
+		}
+		if err := emit(e); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (g *trvRecords) endless(id []byte, field int) error {
+	return fmt.Errorf("%w: edge %s has no %s", errTraverseGraph, g.AppendEdge(nil, id), g.edges.fields[field].Name)
+}
+
+// Vertices reads rows of vertices.
+func (g *trvRecords) Vertices(ctx context.Context, l []uint32, fields []int, emit func(b *RelBatch, of []uint32) error) error {
+	l = g.ids.sorted(l)
+	x := relRecords{t: g.verts, st: &RelStats{}, sels: map[string]*typedSel{}, states: make([][]TypedState, len(g.verts.fields)), most: relBytes}
+	b := RelBatch{Cols: make([]RelCol, len(g.verts.fields))}
+	at := g.s.recSeeker(g.verts.rd.root.tree)
+	for len(l) > 0 && ctx.Err() == nil {
+		now := l[:min(len(l), RelBatchRows)]
+		x.keys, x.rows = x.keys[:0], x.rows[:0]
+		end := g.s.beginRead()
+		for _, v := range now {
+			key := typedPartRow + string(g.ids.id(v))
+			raw, err := at.row(key)
+			if err == nil && raw == nil {
+				err = fmt.Errorf("%w: edges lead to vertex %s, which has no row", errTraverseGraph, trvAppendID(nil, g.parts, g.ids.id(v)))
+			}
+			if err != nil {
+				end()
+				return err
+			}
+			x.keys, x.rows = append(x.keys, key), append(x.rows, raw)
+		}
+		end()
+		b.N, b.keys = len(now), x.keys
+		for sel := relAll(len(now)); len(sel) > 0; { // in parts if values are long
+			k := len(sel)
+			if len(fields) > 0 {
+				var err error
+				if k, err = x.load(fields, &b, sel); err != nil {
+					return err
+				}
+			}
+			b.Sel, sel = sel[:k], sel[k:]
+			if err := emit(&b, now); err != nil {
+				return err
+			}
+		}
+		l = l[len(now):]
+	}
+	return ctx.Err()
+}
+
+func trvValues(b *RelBatch, r int32, all []RelField, fields []int) []TypedValue {
+	out := make([]TypedValue, len(fields))
+	for i, f := range fields {
+		out[i] = b.Cols[f].Value(all[f].Type, r)
+		out[i].B = bytes.Clone(out[i].B)
+	}
+	return out
+}
+
+func (g *trvRecords) EdgeValues(ctx context.Context, ids [][]byte, fields []int) ([][]TypedValue, error) {
+	if g.all != nil && g.all.has(fields) {
+		return g.all.values(ids, fields), nil
+	}
+	if g.edges.rd == nil {
+		return nil, trvErr("fields of edges in files are asked for before the search")
+	}
+	out := make([][]TypedValue, len(ids))
+	order := make([]int, len(ids))
+	for i := range order {
+		order[i] = i
+	}
+	slices.SortFunc(order, func(i, j int) int { return bytes.Compare(ids[i], ids[j]) })
+	part := ""
+	if g.pk != nil {
+		part = typedPartRow
+	}
+	from, err := g.s.tqSourceOf(g.edges.rd, &g.edges.query)
+	if err != nil {
+		return nil, err
+	}
+	x := relRecords{t: g.edges, src: from, st: &RelStats{}, sels: map[string]*typedSel{}, states: make([][]TypedState, len(g.edges.fields)), most: math.MaxInt64}
+	b := RelBatch{Cols: make([]RelCol, len(g.edges.fields))}
+	at := g.s.recSeeker(g.edges.rd.root.tree)
+	for len(order) > 0 && ctx.Err() == nil {
+		now := order[:min(len(order), 128)]
+		x.keys, x.rows = x.keys[:0], x.rows[:0]
+		end := g.s.beginRead()
+		for _, i := range now {
+			key := part + string(ids[i])
+			if n := len(x.keys); n > 0 && x.keys[n-1] == key { // a path may have an edge twice
+				x.keys, x.rows = append(x.keys, key), append(x.rows, x.rows[n-1])
+				continue
+			}
+			raw, err := at.row(key)
+			if err != nil || raw == nil {
+				end()
+				return nil, cmp.Or(err, fmt.Errorf("%w: edge %x is gone", errRecordsNode, key))
+			}
+			x.keys, x.rows = append(x.keys, key), append(x.rows, raw)
+		}
+		end()
+		b.N, b.keys = len(now), x.keys
+		if _, err := x.load(fields, &b, relAll(len(now))); err != nil {
+			return nil, err
+		}
+		for r, i := range now {
+			out[i] = trvValues(&b, int32(r), g.edges.fields, fields)
+		}
+		order = order[len(now):]
+	}
+	return out, ctx.Err()
+}
+
+// ---- edges in memory ------------------------------------------------------------------------------------------
+
+// trvLoaded are all edges, read in one scan when the first of them is wanted, with the fields that were asked for until then.
+type trvLoaded struct {
+	g      *trvRecords
+	fields []int // wanted
+	done   []int // read
+	n      int
+	ends   [2][]uint32
+	ids    trvIDs // of edges that have keys; the number of an edge is its place
+	rows   []RelRow
+	cols   []RelCol // by field
+	first  [2][]uint32
+	list   [2][]uint32 // edges by the vertex of a side, ascending
+	size   int64
+	limit  int64
+}
+
+func (l *trvLoaded) need(fields []int) {
+	for _, f := range fields {
+		if !slices.Contains(l.fields, f) {
+			l.fields = append(l.fields, f)
+		}
+	}
+}
+
+func (l *trvLoaded) has(fields []int) bool {
+	return l.list[0] != nil && !slices.ContainsFunc(fields, func(f int) bool { return !slices.Contains(l.done, f) })
+}
+
+func (l *trvLoaded) read(ctx context.Context) (err error) {
+	if l.has(l.fields) {
+		return nil
+	}
+	g := l.g
+	*l = trvLoaded{g: g, fields: l.fields, limit: l.limit, cols: make([]RelCol, len(g.edges.fields))}
+	all := slices.Clone(l.fields)
+	for _, f := range slices.Concat(g.ends[0], g.ends[1]) {
+		if !slices.Contains(all, f) {
+			all = append(all, f)
+		}
+	}
+	names := make([]string, len(all))
+	place := map[int]int{}
+	for i, f := range all {
+		names[i], place[f] = g.edges.fields[f].Name, i
+	}
+	op, err := g.edges.Scan(RelScanOptions{Columns: names, Workers: min(4, runtime.GOMAXPROCS(0))})
+	if err != nil {
+		return err
+	}
+	defer op.Close()
+	var id []byte
+	for {
+		b, err := op.Next(ctx)
+		if err != nil {
+			return err
+		}
+		if b == nil {
+			break
+		}
+		for _, r := range b.Places() {
+			row := b.Row(r)
+			if row.Key != "" {
+				if g.pk != nil {
+					row.Key = row.Key[1:]
+				}
+				id = append(id[:0], row.Key...)
+			} else {
+				id = binary.BigEndian.AppendUint64(binary.BigEndian.AppendUint32(id[:0], uint32(row.Part)), uint64(row.Pos))
+			}
+			if _, err := l.ids.add(id); err != nil {
+				return err
+			}
+			own := id
+			for side := range g.ends {
+				var to []byte
+				for _, f := range g.ends[side] {
+					t := g.edges.fields[f].Type
+					v := b.Cols[place[f]].Value(t, r)
+					if v.State != TypedPresent {
+						return g.endless(own, f)
+					}
+					to = TypedAppendOrder(to, t, &v)
+				}
+				v, err := g.ids.add(to)
+				if err != nil {
+					return err
+				}
+				l.ends[side] = append(l.ends[side], v)
+			}
+			for _, f := range l.fields {
+				c, d, form := &l.cols[f], &b.Cols[place[f]], relForm(g.edges.fields[f].Type)
+				v := d.Value(g.edges.fields[f].Type, r)
+				if v.State != TypedPresent && c.State == nil {
+					c.State = make([]TypedState, l.n, l.n+1)
+					for i := range c.State {
+						c.State[i] = TypedPresent
+					}
+				}
+				if c.State != nil {
+					c.State = append(c.State, v.State)
+				}
+				switch form {
+				case 'i':
+					c.I = append(c.I, int64(v.Num.lo))
+				case 'w':
+					c.W = append(c.W, v.Num)
+				case 'f':
+					c.F = append(c.F, v.F)
+				default:
+					c.B = append(c.B, bytes.Clone(v.B))
+					l.size += int64(len(v.B))
+				}
+			}
+			l.n++
+		}
+		n := l.size + l.ids.size() + g.ids.size() + int64(l.n)*int64(16+16*len(l.fields))
+		if l.limit > 0 && n > l.limit {
+			return fmt.Errorf("%w: memory: %d edges of %d take %d bytes, and there is neither a key nor an index by %s", errTraverseBudget, l.n, g.edges.Rows(), n, strings.Join(g.from.Target, ", "))
+		}
+	}
+	for side := range l.list {
+		first := make([]uint32, len(g.ids.end)+1)
+		for _, v := range l.ends[side] {
+			first[v+1]++
+		}
+		for v := range g.ids.end {
+			first[v+1] += first[v]
+		}
+		at, list := slices.Clone(first), make([]uint32, l.n)
+		for e, v := range l.ends[side] {
+			list[at[v]] = uint32(e)
+			at[v]++
+		}
+		l.first[side], l.list[side] = first, list
+	}
+	l.done = slices.Clone(l.fields)
+	l.size += l.ids.size() + int64(l.n)*int64(16+16*len(l.fields)) + 8*int64(len(g.ids.end))
+	return nil
+}
+
+func (l *trvLoaded) values(ids [][]byte, fields []int) [][]TypedValue {
+	out := make([][]TypedValue, len(ids))
+	b := RelBatch{Cols: l.cols}
+	for i, id := range ids {
+		out[i] = trvValues(&b, int32(l.ids.slots[l.ids.slot(id)]-1), l.g.edges.fields, fields)
+	}
+	return out
+}
+
+type trvLoadedSide struct {
+	l      *trvLoaded
+	side   int
+	fields []int
+	e      TraverseEdges
+	at     []uint32
+	states [][]TypedState
+}
+
+func (x *trvLoadedSide) Read(ctx context.Context, from []uint32, emit func(*TraverseEdges) error) error {
+	l := x.l
+	if err := l.read(ctx); err != nil {
+		return err
+	}
+	e := &x.e
+	if e.Cols == nil {
+		e.Cols, x.states = make([]RelCol, len(l.cols)), make([][]TypedState, len(l.cols))
+		e.ID = func(r int32) []byte { return l.ids.id(x.at[r]) }
+	}
+	flush := func() error {
+		n := len(x.at)
+		if n == 0 {
+			return nil
+		}
+		e.N = n
+		for _, f := range x.fields {
+			c, d, form := &l.cols[f], &e.Cols[f], relForm(l.g.edges.fields[f].Type)
+			d.reset(form, n)
+			for i, at := range x.at {
+				switch form {
+				case 'i':
+					d.I[i] = c.I[at]
+				case 'w':
+					d.W[i] = c.W[at]
+				case 'f':
+					d.F[i] = c.F[at]
+				default:
+					d.B[i] = c.B[at]
+				}
+			}
+			if c.State != nil {
+				x.states[f] = relGrow(x.states[f], n)
+				d.State = x.states[f]
+				for i, at := range x.at {
+					d.State[i] = c.State[at]
+				}
+			}
+		}
+		err := emit(e)
+		x.at, e.From, e.To = x.at[:0], e.From[:0], e.To[:0]
+		return cmp.Or(err, ctx.Err())
+	}
+	for _, v := range from {
+		if int(v)+1 >= len(l.first[x.side]) {
+			continue // named since, and by no edge
+		}
+		list := l.list[x.side][l.first[x.side][v]:l.first[x.side][v+1]]
+		for len(list) > 0 {
+			now := list[:min(len(list), RelBatchRows-len(x.at))]
+			list = list[len(now):]
+			for _, at := range now {
+				x.at, e.From, e.To = append(x.at, at), append(e.From, v), append(e.To, l.ends[1-x.side][at])
+			}
+			if len(x.at) == RelBatchRows {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return flush()
+}
+
+// ---- steps ------------------------------------------------------------------------------------------------------
+
+// TraverseStep says which edges a step may take, and how often in a row (of a pattern).
+type TraverseStep struct {
+	Direction string            `json:"direction,omitempty"` // out (default), in or both
+	Labels    []json.RawMessage `json:"labels,omitempty"`    // one of these
+	Where     *RelExpr          `json:"where,omitempty"`     // of the edge
+	Vertex    *RelExpr          `json:"vertex,omitempty"`    // of the vertex that the step enters
+	Min       *int              `json:"min,omitempty"`       // 1
+	Max       *int              `json:"max,omitempty"`       // the greater of 1 and min; negative: any number
+}
+
+// TraverseStats says what a traversal took.
+type TraverseStats struct {
+	Expanded int64 `json:"vertices_expanded"`
+	Edges    int64 `json:"edges_read"`
+	Taken    int64 `json:"edges_taken"` // ... that the steps allow
+	Judged   int64 `json:"vertices_judged,omitempty"`
+	Seen     int64 `json:"vertices_seen"`
+	Memory   int64 `json:"memory"` // of tables, as charged
+}
+
+// trvRun is one traversal, with its budget.
+type trvRun struct {
+	ctx   context.Context
+	src   TraverseSource
+	edges int64 // 0: any number
+	mem   int64
+	used  int64 // of tables that only grow
+	keep  trvKeep
+	st    TraverseStats
+}
+
+// take charges memory.
+func (r *trvRun) take(n int64) error {
+	r.used += n
+	return r.ok()
+}
+
+func (r *trvRun) ok() error {
+	n := r.used + int64(cap(r.keep.b)) + r.src.Size()
+	r.st.Memory = max(r.st.Memory, n)
+	if r.mem > 0 && n > r.mem {
+		return fmt.Errorf("%w: %d bytes of memory", errTraverseBudget, r.mem)
+	}
+	if r.edges > 0 && r.st.Edges > r.edges {
+		return fmt.Errorf("%w: %d edges looked at", errTraverseBudget, r.edges)
+	}
+	return r.ctx.Err()
+}
+
+// trvKeep holds IDs of edges that paths are made of: a byte that says whether the edge was taken against its direction, the length, the ID.
+type trvKeep struct{ b []byte }
+
+func (k *trvKeep) put(back bool, id []byte) (uint32, error) {
+	if len(k.b)+len(id)+8 > math.MaxUint32 {
+		return 0, fmt.Errorf("%w: 4 GiB of edges", errTraverseBudget)
+	}
+	at := uint32(len(k.b))
+	k.b = append(binary.AppendUvarint(append(k.b, byte(b2i(back))), uint64(len(id))), id...)
+	return at, nil
+}
+
+func (k *trvKeep) get(at uint32) (id []byte, back bool) {
+	n, w := binary.Uvarint(k.b[at+1:])
+	from := int(at) + 1 + w
+	return k.b[from : from+int(n) : from+int(n)], k.b[at] == 1
+}
+
+// trvStep is a step made ready.
+type trvStep struct {
+	r       *trvRun
+	out, in bool // sides that are read, as the step goes
+	readers [2]TraverseReader
+	fields  []int
+	labels  []TypedValue
+	conj    []*relNode
+	weight  *relNode
+	vconj   []*relNode
+	vfields []int
+	known   trvBits // vertices that were judged
+	pass    trvBits
+	x, vx   relEval
+	sel     []int32
+	vsel    []int32
+}
+
+func trvUses(l []*relNode) (out []int) {
+	for _, n := range l {
+		for _, f := range n.uses {
+			if !slices.Contains(out, f) {
+				out = append(out, f)
+			}
+		}
+	}
+	return out
+}
+
+func (r *trvRun) step(q *TraverseStep, weight *RelExpr) (p *trvStep, err error) {
+	p = &trvStep{r: r}
+	switch cmp.Or(q.Direction, "out") {
+	case "out":
+		p.out = true
+	case "in":
+		p.in = true
+	case "both":
+		p.out, p.in = true, true
+	default:
+		return nil, trvErr("direction is out, in or both, not %q", q.Direction)
+	}
+	fields, label := r.src.EdgeFields(), r.src.Graph().Label
+	c := newRelCompiler(fields)
+	if len(q.Labels) > 0 {
+		i := slices.IndexFunc(fields, func(f RelField) bool { return label != "" && f.Name == label })
+		if i < 0 {
+			return nil, trvErr("labels: the graph says no field of the edges that is their label")
+		}
+		in := RelExpr{Op: "in", Args: []RelExpr{RelName(label)}}
+		for _, x := range q.Labels {
+			v, err := fields[i].Type.parse(x)
+			if err != nil || v.State != TypedPresent {
+				return nil, trvErr("label %.80s is no value of %s %s", x, label, fields[i].Type)
+			}
+			p.labels, in.Args = append(p.labels, v), append(in.Args, RelExpr{Value: x})
+		}
+		if p.conj, err = c.condition(&in); err != nil {
+			return nil, err
+		}
+	}
+	if q.Where != nil {
+		l, err := c.condition(q.Where)
+		if err != nil {
+			return nil, err
+		}
+		p.conj = append(p.conj, l...)
+	}
+	l := p.conj
+	if weight != nil {
+		if p.weight, err = c.compile(weight); err != nil {
+			return nil, err
+		}
+		if !p.weight.typ.relNumber() {
+			return nil, trvErr("weight is a number, not %s", p.weight.typ)
+		}
+		l = append(slices.Clip(l), p.weight)
+	}
+	p.fields = trvUses(l)
+	if q.Vertex != nil {
+		if r.src.VertexFields() == nil {
+			return nil, trvErr("vertex: the graph has no collection of vertices")
+		}
+		if p.vconj, err = newRelCompiler(r.src.VertexFields()).condition(q.Vertex); err != nil {
+			return nil, err
+		}
+		p.vfields = trvUses(p.vconj)
+	}
+	return p, nil
+}
+
+// read gives the edges that the step may take from some vertices (reverse: by which it may have come to them). sel are the rows that count, back says that the
+// step goes from target to source. Every edge that is read must have values for the expressions.
+func (p *trvStep) read(from []uint32, reverse bool, emit func(e *TraverseEdges, sel []int32, back bool) error) error {
+	r := p.r
+	if err := r.ok(); err != nil { // also where no vertex has edges
+		return err
+	}
+	r.st.Expanded += int64(len(from))
+	for side, on := range []bool{p.out, p.in} {
+		if !on || len(from) == 0 {
+			continue
+		}
+		at := side ^ b2i(reverse)
+		if p.readers[at] == nil {
+			var err error
+			if p.readers[at], err = r.src.Edges(at == 1, p.fields, p.labels); err != nil {
+				return err
+			}
+		}
+		if err := p.readers[at].Read(r.ctx, from, func(e *TraverseEdges) error {
+			sel := append(p.sel[:0], e.Places()...)
+			p.sel = sel
+			r.st.Edges += int64(len(sel))
+			if side == 1 && p.out {
+				sel = slices.DeleteFunc(sel, func(i int32) bool { return e.From[i] == e.To[i] })
+			}
+			p.x.start()
+			for _, n := range p.conj {
+				sel = n.filter(&p.x, &e.RelBatch, sel)
+			}
+			if p.x.err != nil {
+				return p.failed(e)
+			}
+			r.st.Taken += int64(len(sel))
+			if err := r.ok(); err != nil || len(sel) == 0 {
+				return err
+			}
+			return emit(e, sel, side == 1)
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (p *trvStep) failed(e *TraverseEdges) error {
+	return fmt.Errorf("%w: edge %s: %w", errRelValue, p.r.src.AppendEdge(nil, e.ID(p.x.bad)), p.x.err)
+}
+
+// judge keeps the vertices of l that the step may enter, in their order.
+func (p *trvStep) judge(l []uint32) ([]uint32, error) {
+	if p.vconj == nil {
+		return l, nil
+	}
+	var ask []uint32
+	for _, v := range l {
+		if !p.known.has(v) {
+			p.known.set(v)
+			ask = append(ask, v)
+		}
+	}
+	if len(ask) > 0 {
+		r := p.r
+		r.st.Judged += int64(len(ask))
+		if err := r.src.Vertices(r.ctx, ask, p.vfields, func(b *RelBatch, of []uint32) error {
+			p.vx.start()
+			sel := append(p.vsel[:0], b.Places()...)
+			p.vsel = sel
+			for _, n := range p.vconj {
+				sel = n.filter(&p.vx, b, sel)
+			}
+			if p.vx.err != nil {
+				return fmt.Errorf("%w: vertex %s: %w", errRelValue, trvAppendID(nil, r.src.VertexID(), r.src.ID(of[p.vx.bad])), p.vx.err)
+			}
+			for _, i := range sel {
+				p.pass.set(of[i])
+			}
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return slices.DeleteFunc(l, func(v uint32) bool { return !p.pass.has(v) }), nil
+}
+
+// ---- by depth ------------------------------------------------------------------------------------------------------
+
+// trvArc is an edge of a shortest path as far as is known: from and to as the path goes.
+type trvArc struct{ from, to, edge uint32 }
+
+const (
+	trvUnseen = -1
+	trvShut   = -2 // no step may enter it
+)
+
+// trvSide is a search by depth, from where paths begin or (reverse) from where they end. A level is done as a whole, in the order of IDs.
+//
+// The witness. rank orders the vertices of a level by the least of their paths: first by the rank of the vertex before, then by the edge. So the least path to a vertex
+// is that through the least pair of both, whatever the order in which edges are read. In reverse the edge decides alone: it is the first on which two ways on from a vertex differ.
+type trvSide struct {
+	r       *trvRun
+	steps   []*trvStep // one, or several of which any may be taken, without judging vertices
+	reverse bool
+	witness bool
+	all     bool // keep every edge between two levels
+
+	depth int
+	front []uint32
+	level []int32 // by vertex
+	par   []uint32
+	edge  []uint32
+	rank  []uint32
+	arcs  []trvArc
+	read  int64 // edges
+	grown int64 // vertices expanded
+	wide  int   // the widest front
+}
+
+func (x *trvSide) grow(n int) error {
+	if n <= len(x.level) {
+		return nil
+	}
+	per := int64(4)
+	was := cap(x.level)
+	for len(x.level) < n {
+		x.level = append(x.level, trvUnseen)
+	}
+	if x.witness {
+		per = 16
+		x.par, x.edge, x.rank = relMore(x.par, n), relMore(x.edge, n), relMore(x.rank, n)
+	}
+	return x.r.take(per * int64(cap(x.level)-was))
+}
+
+// relMore is s with at least n places.
+func relMore(s []uint32, n int) []uint32 {
+	if n <= len(s) {
+		return s
+	}
+	return slices.Grow(s, n-len(s))[:n]
+}
+
+func (x *trvSide) at(v uint32) int32 {
+	if int(v) >= len(x.level) {
+		return trvUnseen
+	}
+	return x.level[v]
+}
+
+func (x *trvSide) start(l []uint32) error {
+	for _, v := range l {
+		if err := x.grow(int(v) + 1); err != nil {
+			return err
+		}
+	}
+	ids := slices.Clone(l)
+	slices.SortFunc(ids, func(a, b uint32) int { return bytes.Compare(x.r.src.ID(a), x.r.src.ID(b)) })
+	ids = slices.Compact(ids)
+	for i, v := range ids {
+		if x.level[v] = 0; x.witness {
+			x.par[v], x.edge[v], x.rank[v] = trvNone, trvNone, uint32(i)
+		}
+	}
+	x.front = ids
+	x.r.st.Seen += int64(len(ids))
+	return nil
+}
+
+// advance does the next level.
+func (x *trvSide) advance() error {
+	r := x.r
+	now := int32(x.depth + 1)
+	front := x.front
+	if x.reverse && len(x.steps) == 1 { // the step that came here had to enter it
+		var err error
+		if front, err = x.steps[0].judge(slices.Clone(front)); err != nil {
+			return err
+		}
+	}
+	var next []uint32
+	before := r.st.Edges
+	for _, p := range x.steps {
+		if err := p.read(front, x.reverse, func(e *TraverseEdges, sel []int32, back bool) error {
+			for _, i := range sel {
+				if int(e.To[i]) >= len(x.level) {
+					top := uint32(0)
+					for _, j := range sel {
+						top = max(top, e.To[j])
+					}
+					if err := x.grow(int(top) + 1); err != nil {
+						return err
+					}
+				}
+				u, v := e.From[i], e.To[i]
+				switch x.level[v] {
+				case trvUnseen:
+					x.level[v] = now
+					next = append(next, v)
+					if x.witness {
+						x.par[v] = trvNone
+					}
+				case now:
+				default:
+					continue
+				}
+				if !x.witness {
+					continue
+				}
+				if x.all || x.better(u, v, func() []byte { return e.ID(i) }) {
+					at, err := r.keep.put(back, e.ID(i))
+					if err != nil {
+						return err
+					}
+					if x.all {
+						if x.arcs = append(x.arcs, trvArc{u, v, at}); len(x.arcs)&1023 == 0 {
+							if err := r.take(1024 * 12); err != nil {
+								return err
+							}
+						}
+						if !x.better(u, v, func() []byte { return e.ID(i) }) {
+							continue
+						}
+					}
+					x.par[v], x.edge[v] = u, at
+				}
+			}
+			return nil
+		}); err != nil {
+			return err
+		}
+	}
+	x.read += r.st.Edges - before
+	x.grown += int64(len(front))
+	if !x.reverse {
+		l, err := x.steps[0].judge(slices.Clone(next))
+		if err != nil {
+			return err
+		}
+		if len(l) < len(next) {
+			for _, v := range next {
+				x.level[v] = trvShut
+			}
+			for _, v := range l {
+				x.level[v] = now
+			}
+			next = l
+		}
+		if x.witness {
+			ranked := slices.Clone(next)
+			slices.SortFunc(ranked, func(a, b uint32) int {
+				if c := cmp.Compare(x.rank[x.par[a]], x.rank[x.par[b]]); c != 0 {
+					return c
+				}
+				p, _ := r.keep.get(x.edge[a])
+				q, _ := r.keep.get(x.edge[b])
+				return bytes.Compare(p, q)
+			})
+			for i, v := range ranked {
+				x.rank[v] = uint32(i)
+			}
+		}
+	}
+	x.front, x.depth = next, x.depth+1
+	x.wide = max(x.wide, len(next))
+	r.st.Seen += int64(len(next))
+	return r.ok()
+}
+
+// better says whether the way over u and the edge comes before the one that v has.
+func (x *trvSide) better(u, v uint32, id func() []byte) bool {
+	p := x.par[v]
+	if p == trvNone {
+		return true
+	}
+	if !x.reverse && x.rank[u] != x.rank[p] {
+		return x.rank[u] < x.rank[p]
+	}
+	had, _ := x.r.keep.get(x.edge[v])
+	return bytes.Compare(id(), had) < 0
+}
+
+// price is about how many edges the next level reads.
+func (x *trvSide) price() float64 {
+	return float64(len(x.front)) * (float64(x.read) + 1) / (float64(x.grown) + 1)
+}
+
+// trvPath is a path or walk. edges are places in trvRun.keep.
+type trvPath struct {
+	verts []uint32
+	edges []uint32
+	cost  TypedValue
+}
+
+// chain is the way from a vertex back to where the search began, by parents.
+func trvChain(v uint32, par, edge []uint32) (verts, edges []uint32) {
+	for verts = []uint32{v}; par[v] != trvNone; v = par[v] {
+		edges, verts = append(edges, edge[v]), append(verts, par[v])
+	}
+	return verts, edges
+}
+
+// trvFound is what a search for paths found.
+type trvFound struct {
+	end    string
+	way    string // one or both
+	length int    // of the paths; -1: none
+	count  *big.Int
+}
+
+// path finds the shortest paths by the number of edges and gives them to emit, one or (all) every one in order.
+func (r *trvRun) path(p *trvStep, from, to []uint32, most int, both, all bool, emit func(*trvPath) (bool, error)) (*trvFound, error) {
+	f := &trvSide{r: r, steps: []*trvStep{p}, witness: true, all: all}
+	b := &trvSide{r: r, steps: []*trvStep{p}, witness: true, all: all, reverse: true}
+	if err := cmp.Or(f.start(from), b.start(to)); err != nil {
+		return nil, err
+	}
+	res := &trvFound{way: "one", length: -1}
+	if both {
+		res.way = "both"
+	}
+	var meet []uint32
+	for look := f.front; ; {
+		for _, v := range look {
+			if f.at(v) == int32(f.depth) && b.at(v) == int32(b.depth) {
+				meet = append(meet, v)
+			}
+		}
+		if len(meet) > 0 {
+			break
+		}
+		if len(f.front) == 0 || len(b.front) == 0 {
+			res.end = "exhausted"
+			return res, nil
+		}
+		if most >= 0 && f.depth+b.depth >= most {
+			res.end = "max_depth"
+			return res, nil
+		}
+		x := f
+		if both && b.price() < f.price() {
+			x = b
+		}
+		if err := x.advance(); err != nil {
+			return nil, err
+		}
+		look = x.front
+	}
+	res.end, res.length = "found", f.depth+b.depth
+	if !all {
+		least := slices.MinFunc(meet, func(a, b uint32) int { return cmp.Compare(f.rank[a], f.rank[b]) })
+		verts, edges := trvChain(least, f.par, f.edge)
+		slices.Reverse(verts)
+		slices.Reverse(edges)
+		on, with := trvChain(least, b.par, b.edge)
+		_, err := emit(&trvPath{verts: append(verts, on[1:]...), edges: append(edges, with...)})
+		return res, err
+	}
+	// The edges of all shortest paths: from where the searches met back over those of the one, and on over those of the other.
+	next := map[uint32][]trvArc{}
+	for _, x := range []*trvSide{f, b} {
+		by := map[uint32][]trvArc{} // by the end that is nearer to the meeting
+		for _, a := range x.arcs {
+			if x.at(a.to) == x.at(a.from)+1 {
+				by[a.to] = append(by[a.to], a)
+			}
+		}
+		if err := r.take(int64(len(x.arcs)) * 40); err != nil {
+			return nil, err
+		}
+		var seen trvBits
+		todo := slices.Clone(meet)
+		for _, v := range todo {
+			seen.set(v)
+		}
+		for len(todo) > 0 {
+			v := todo[len(todo)-1]
+			todo = todo[:len(todo)-1]
+			for _, a := range by[v] {
+				if !seen.has(a.from) {
+					seen.set(a.from)
+					todo = append(todo, a.from)
+				}
+				if x.reverse { // searched from the end: the path goes the other way
+					a.from, a.to = a.to, a.from
+				}
+				next[a.from] = append(next[a.from], a)
+			}
+		}
+	}
+	id := func(a trvArc) []byte { b, _ := r.keep.get(a.edge); return b }
+	for _, l := range next {
+		slices.SortFunc(l, func(a, b trvArc) int { return bytes.Compare(id(a), id(b)) })
+	}
+	ends := trvBits{}
+	for _, v := range to {
+		ends.set(v)
+	}
+	starts := slices.DeleteFunc(slices.Clone(from), func(v uint32) bool { return next[v] == nil && !(res.length == 0 && ends.has(v)) })
+	slices.SortFunc(starts, func(a, b uint32) int { return bytes.Compare(r.src.ID(a), r.src.ID(b)) })
+	starts = slices.Compact(starts)
+	type frame struct {
+		v uint32
+		i int
+	}
+	// How many: a vertex is as many edges from the end on each of its ways, so its number is that of those after it.
+	ways := map[uint32]*big.Int{}
+	res.count = new(big.Int)
+	for _, s := range starts {
+		for stack := []frame{{s, 0}}; len(stack) > 0; {
+			t := &stack[len(stack)-1]
+			if t.i == 0 && ways[t.v] != nil {
+				stack = stack[:len(stack)-1]
+				continue
+			}
+			if l := next[t.v]; t.i < len(l) {
+				t.i++
+				stack = append(stack, frame{l[t.i-1].to, 0})
+				continue
+			}
+			n := new(big.Int)
+			if len(next[t.v]) == 0 {
+				n.SetInt64(1)
+			}
+			for _, a := range next[t.v] {
+				n.Add(n, ways[a.to])
+			}
+			ways[t.v] = n
+			stack = stack[:len(stack)-1]
+		}
+		res.count.Add(res.count, ways[s])
+	}
+	for _, s := range starts {
+		q := &trvPath{verts: []uint32{s}}
+		for stack := []frame{{s, 0}}; len(stack) > 0; {
+			t := &stack[len(stack)-1]
+			l := next[t.v]
+			if len(l) == 0 {
+				if more, err := emit(q); err != nil || !more {
+					if err == nil {
+						res.end = "limit"
+					}
+					return res, err
+				}
+				if err := r.ctx.Err(); err != nil {
+					return nil, err
+				}
+			}
+			if t.i == len(l) {
+				if stack = stack[:len(stack)-1]; len(stack) > 0 {
+					q.verts, q.edges = q.verts[:len(q.verts)-1], q.edges[:len(q.edges)-1]
+				}
+				continue
+			}
+			a := l[t.i]
+			t.i++
+			q.verts, q.edges = append(q.verts, a.to), append(q.edges, a.edge)
+			stack = append(stack, frame{a.to, 0})
+		}
+	}
+	return res, nil
+}
+
+// ---- by cost ------------------------------------------------------------------------------------------------------------
+
+// trvCost is a sum of weights, in units of its trvWeigh, and the number of edges. It orders by both.
+type trvCost struct {
+	hi, lo uint64
+	hops   uint32
+}
+
+func (a trvCost) cmp(b trvCost) int {
+	return cmp.Or(cmp.Compare(a.hi, b.hi), cmp.Compare(a.lo, b.lo), cmp.Compare(a.hops, b.hops))
+}
+
+func (a trvCost) same(b trvCost) bool { return a.hi == b.hi && a.lo == b.lo }
+
+// add is the sum, which has at most 127 bits.
+func (a trvCost) add(b trvCost) (trvCost, bool) {
+	lo, c := bits.Add64(a.lo, b.lo, 0)
+	hi, _ := bits.Add64(a.hi, b.hi, c)
+	return trvCost{hi, lo, a.hops + b.hops}, hi>>63 == 0
+}
+
+func (a trvCost) shift(n int) (trvCost, bool) {
+	if a.hi|a.lo == 0 {
+		return a, true
+	}
+	if n >= 127 || 128-bits.LeadingZeros64(a.hi)-b2i(a.hi == 0)*bits.LeadingZeros64(a.lo)+n > 127 {
+		return a, false
+	}
+	if n >= 64 {
+		return trvCost{a.lo << (n - 64), 0, a.hops}, true
+	}
+	return trvCost{a.hi<<n | a.lo>>(64-n), a.lo << n, a.hops}, true
+}
+
+// trvWeigh reads weights. A float is a whole number of units of 2^unit, and the unit becomes finer when a weight needs it, for all costs there are.
+type trvWeigh struct {
+	typ  TypedType // of sums
+	unit int
+	any  bool
+	all  []func(shift int) bool // those who hold costs
+	most *trvCost               // no path that costs more is wanted
+}
+
+func (w *trvWeigh) over(c trvCost) bool {
+	return w.most != nil && cmp.Or(cmp.Compare(c.hi, w.most.hi), cmp.Compare(c.lo, w.most.lo)) > 0
+}
+
+// limit sets most to a number in JSON.
+func (w *trvWeigh) limit(raw json.RawMessage) error {
+	x, ok := new(big.Rat).SetString(string(raw))
+	if !ok || x.Sign() < 0 || len(raw) > 64 {
+		return trvErr("max_cost is a number that is not negative")
+	}
+	if w.typ.Kind == TypedFloat64 {
+		f, _ := x.Float64()
+		c, err := w.float(f)
+		w.most = &c
+		w.all = append(w.all, func(n int) bool {
+			if w.most != nil {
+				if c, ok := w.most.shift(n); ok {
+					w.most = &c
+				} else { // more than any cost can be
+					w.most = nil
+				}
+			}
+			return true
+		})
+		return err
+	}
+	x.Mul(x, new(big.Rat).SetInt(new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(w.typ.Scale)), nil)))
+	if n := new(big.Int).Quo(x.Num(), x.Denom()); n.BitLen() < 127 {
+		w.most = &trvCost{hi: new(big.Int).Rsh(n, 64).Uint64(), lo: new(big.Int).And(n, new(big.Int).SetUint64(math.MaxUint64)).Uint64()}
+	}
+	return nil
+}
+
+func trvWeighOf(t TypedType) *trvWeigh {
+	switch {
+	case t.Kind == TypedDecimal:
+		t.Precision = 38
+	case t.relFloat():
+		t = TypedType{Kind: TypedFloat64}
+	case t.Kind == TypedUint64:
+	default:
+		t = TypedType{Kind: TypedInt64}
+	}
+	return &trvWeigh{typ: t}
+}
+
+var errTrvWide = fmt.Errorf("%w: costs need more than 127 bits: give weights fewer digits (cast to a decimal)", errTraverseWeight)
+
+func (w *trvWeigh) float(f float64) (c trvCost, err error) {
+	if !(f >= 0) || math.IsInf(f, 0) {
+		return c, fmt.Errorf("%w: %v", errTraverseWeight, f)
+	}
+	if f == 0 {
+		return c, nil
+	}
+	m, e := math.Frexp(f)
+	n := uint64(m * (1 << 53))
+	e -= 53
+	z := bits.TrailingZeros64(n)
+	n, e = n>>z, e+z
+	if !w.any {
+		w.unit, w.any = e, true
+	}
+	if e < w.unit {
+		for _, hold := range w.all {
+			if !hold(w.unit - e) {
+				return c, errTrvWide
+			}
+		}
+		w.unit = e
+	}
+	c, ok := trvCost{lo: n}.shift(e - w.unit)
+	if !ok {
+		return c, errTrvWide
+	}
+	return c, nil
+}
+
+// cost is the weight that a column has in row r.
+func (w *trvWeigh) cost(c *RelCol, t TypedType, r int32) (trvCost, error) {
+	if !c.At(r) {
+		return trvCost{}, fmt.Errorf("%w: it has no value", errTraverseWeight)
+	}
+	form := relForm(t)
+	if form == 'f' {
+		return w.float(c.F[r])
+	}
+	n := c.num(form, r)
+	if n.hi < 0 {
+		return trvCost{}, fmt.Errorf("%w: %s is negative", errTraverseWeight, typedDecimalText(n, int(t.Scale)))
+	}
+	return trvCost{hi: uint64(n.hi), lo: n.lo}, nil
+}
+
+// value is a cost as a value of w.typ; a float is the nearest.
+func (w *trvWeigh) value(c trvCost) (TypedValue, error) {
+	if w.typ.Kind == TypedFloat64 {
+		n := new(big.Int).SetUint64(c.hi)
+		n.Or(n.Lsh(n, 64), new(big.Int).SetUint64(c.lo))
+		f := new(big.Float).SetInt(n)
+		x, _ := f.SetMantExp(f, w.unit).Float64()
+		return TypedFloat(x), nil
+	}
+	v := TypedValue{State: TypedPresent, Num: typedI128{int64(c.hi), c.lo}}
+	if w.typ.holds(&v) != nil {
+		return v, fmt.Errorf("%w: cost %s is no %s: cast weights to a decimal", errTraverseWeight, typedDecimalText(v.Num, int(w.typ.Scale)), w.typ)
+	}
+	return v, nil
+}
+
+type trvHeaped struct {
+	cost trvCost
+	v    uint32
+}
+
+// trvNear is a search by cost (Dijkstra's), from where paths begin or (reverse) end. Costs order with the number of edges behind them, so every edge adds something, and a vertex
+// that was taken from the heap is settled.
+type trvNear struct {
+	r       *trvRun
+	p       *trvStep
+	w       *trvWeigh
+	reverse bool
+
+	cost  []trvCost
+	state []uint8 // 0 unseen, 1 in the heap, 2 settled, 3 no step may enter it
+	par   []uint32
+	edge  []uint32
+	heap  []trvHeaped
+	hold  []uint32
+}
+
+func (r *trvRun) near(p *trvStep, w *trvWeigh, reverse bool) *trvNear {
+	x := &trvNear{r: r, p: p, w: w, reverse: reverse}
+	w.all = append(w.all, func(shift int) bool {
+		for i := range x.cost {
+			var ok bool
+			if x.cost[i], ok = x.cost[i].shift(shift); !ok {
+				return false
+			}
+		}
+		for i := range x.heap {
+			var ok bool
+			if x.heap[i].cost, ok = x.heap[i].cost.shift(shift); !ok {
+				return false
+			}
+		}
+		return true
+	})
+	return x
+}
+
+func (x *trvNear) grow(n int) error {
+	was := cap(x.state)
+	if n <= len(x.state) {
+		return nil
+	}
+	x.state = slices.Grow(x.state, n-len(x.state))[:n]
+	x.cost = slices.Grow(x.cost, n-len(x.cost))[:n]
+	x.par, x.edge = relMore(x.par, n), relMore(x.edge, n)
+	return x.r.take(33 * int64(cap(x.state)-was))
+}
+
+func (x *trvNear) less(a, b trvHeaped) bool {
+	c := a.cost.cmp(b.cost)
+	return c < 0 || c == 0 && a.v != b.v && bytes.Compare(x.r.src.ID(a.v), x.r.src.ID(b.v)) < 0
+}
+
+func (x *trvNear) push(h trvHeaped) error {
+	was := cap(x.heap)
+	x.heap = append(x.heap, h)
+	for i := len(x.heap) - 1; i > 0; {
+		up := (i - 1) / 4
+		if !x.less(h, x.heap[up]) {
+			break
+		}
+		x.heap[i], x.heap[up] = x.heap[up], h
+		i = up
+	}
+	if n := cap(x.heap) - was; n > 0 {
+		return x.r.take(32 * int64(n))
+	}
+	return nil
+}
+
+func (x *trvNear) pop() trvHeaped {
+	top, last := x.heap[0], x.heap[len(x.heap)-1]
+	x.heap = x.heap[:len(x.heap)-1]
+	for i := 0; len(x.heap) > 0; {
+		k := i
+		x.heap[i] = last
+		for j := 4*i + 1; j < min(4*i+5, len(x.heap)); j++ {
+			if x.less(x.heap[j], x.heap[k]) {
+				k = j
+			}
+		}
+		if k == i {
+			break
+		}
+		x.heap[i], x.heap[k] = x.heap[k], last
+		i = k
+	}
+	return top
+}
+
+// top is the least cost that is not settled.
+func (x *trvNear) top() (trvCost, bool) {
+	for len(x.heap) > 0 {
+		if h := x.heap[0]; x.state[h.v] == 1 && x.cost[h.v] == h.cost {
+			return h.cost, true
+		}
+		x.pop()
+	}
+	return trvCost{}, false
+}
+
+func (x *trvNear) start(l []uint32) error {
+	for _, v := range l {
+		if err := x.grow(int(v) + 1); err != nil {
+			return err
+		}
+		if x.state[v] == 0 {
+			x.state[v], x.cost[v], x.par[v], x.edge[v] = 1, trvCost{}, trvNone, trvNone
+			x.r.st.Seen++
+			if err := x.push(trvHeaped{trvCost{}, v}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// settle takes the nearest vertex; the caller has asked top.
+func (x *trvNear) settle() uint32 {
+	h := x.pop()
+	x.state[h.v] = 2
+	return h.v
+}
+
+// expand looks at the edges of a settled vertex. see is told of each one before that.
+func (x *trvNear) expand(u uint32, see func(u, v uint32, w trvCost, id []byte, back bool) error) error {
+	r, p := x.r, x.p
+	from := append(x.hold[:0], u)
+	x.hold = from
+	if x.reverse {
+		var err error
+		if from, err = p.judge(from); err != nil || len(from) == 0 {
+			return err
+		}
+	}
+	return p.read(from, x.reverse, func(e *TraverseEdges, sel []int32, back bool) error {
+		if !x.reverse && p.vconj != nil {
+			ask := make([]uint32, 0, len(sel))
+			for _, i := range sel {
+				ask = append(ask, e.To[i])
+			}
+			if _, err := p.judge(ask); err != nil {
+				return err
+			}
+			sel = slices.DeleteFunc(sel, func(i int32) bool { return !p.pass.has(e.To[i]) })
+		}
+		c := p.weight.eval(&p.x, &e.RelBatch, sel)
+		if p.x.err != nil {
+			return p.failed(e)
+		}
+		for _, i := range sel {
+			v := e.To[i]
+			w, err := x.w.cost(c, p.weight.typ, i)
+			if err != nil {
+				return fmt.Errorf("edge %s: %w", r.src.AppendEdge(nil, e.ID(i)), err)
+			}
+			if w.hops = 1; see != nil {
+				if err := see(u, v, w, e.ID(i), back); err != nil {
+					return err
+				}
+			}
+			if err := x.grow(int(v) + 1); err != nil {
+				return err
+			}
+			if x.state[v] == 2 {
+				continue
+			}
+			sum, ok := x.cost[u].add(w)
+			if !ok {
+				return errTrvWide
+			}
+			if x.state[v] == 1 {
+				c := sum.cmp(x.cost[v])
+				if c > 0 || c == 0 && !x.before(u, e.ID(i), v) {
+					continue
+				}
+			} else {
+				r.st.Seen++
+			}
+			if x.state[v] == 0 || sum != x.cost[v] {
+				if err := x.push(trvHeaped{sum, v}); err != nil {
+					return err
+				}
+			}
+			at, err := r.keep.put(back, e.ID(i))
+			if err != nil {
+				return err
+			}
+			x.state[v], x.cost[v], x.par[v], x.edge[v] = 1, sum, u, at
+		}
+		return nil
+	})
+}
+
+// before says whether the way to v over u and an edge, as long as the one v has, comes before it.
+func (x *trvNear) before(u uint32, id []byte, v uint32) bool {
+	had, _ := x.r.keep.get(x.edge[v])
+	c := bytes.Compare(id, had)
+	if x.reverse {
+		return c < 0
+	}
+	if d := x.order(u, x.par[v]); d != 0 {
+		return d < 0
+	}
+	return c < 0
+}
+
+// order compares the ways to two settled vertices of as many edges, by where they part.
+func (x *trvNear) order(a, b uint32) int {
+	ea, eb := uint32(trvNone), uint32(trvNone)
+	for a != b && x.par[a] != trvNone {
+		ea, eb = x.edge[a], x.edge[b]
+		a, b = x.par[a], x.par[b]
+	}
+	if a != b {
+		return bytes.Compare(x.r.src.ID(a), x.r.src.ID(b))
+	}
+	if ea == eb {
+		return 0
+	}
+	p, _ := x.r.keep.get(ea)
+	q, _ := x.r.keep.get(eb)
+	return bytes.Compare(p, q)
+}
+
+// cheapest finds the least path by cost. most: no path that costs more is wanted.
+func (r *trvRun) cheapest(p *trvStep, w *trvWeigh, from, to []uint32, both bool, emit func(*trvPath) (bool, error)) (*trvFound, error) {
+	f, b := r.near(p, w, false), r.near(p, w, true)
+	res := &trvFound{way: "one", length: -1}
+	if err := f.start(from); err != nil {
+		return nil, err
+	}
+	var ends trvBits
+	for _, v := range to {
+		ends.set(v)
+	}
+	give := func(q *trvPath, c trvCost) (_ *trvFound, err error) {
+		if q.cost, err = w.value(c); err != nil {
+			return nil, err
+		}
+		res.end, res.length = "found", len(q.edges)
+		_, err = emit(q)
+		return res, err
+	}
+	if !both {
+		best := uint32(trvNone)
+		for {
+			c, ok := f.top()
+			if best != trvNone && (!ok || c != f.cost[best]) {
+				verts, edges := trvChain(best, f.par, f.edge)
+				slices.Reverse(verts)
+				slices.Reverse(edges)
+				return give(&trvPath{verts: verts, edges: edges}, f.cost[best])
+			}
+			if !ok || w.over(c) {
+				if res.end = "exhausted"; ok {
+					res.end = "max_cost"
+				}
+				return res, nil
+			}
+			u := f.settle()
+			if ends.has(u) {
+				if best == trvNone || f.order(u, best) < 0 {
+					best = u
+				}
+				continue // what goes on from an end costs more edges
+			}
+			if best == trvNone {
+				if err := f.expand(u, nil); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
+	res.way = "both"
+	if err := b.start(to); err != nil {
+		return nil, err
+	}
+	// Each edge that leads from a vertex settled in the one search to one settled in the other makes a path. When the nearest vertices that are left are together farther apart
+	// than the best, then every vertex of a best path is settled in one of them, so one of its edges has been such an edge. Those that are as good are compared at the end.
+	type cross struct{ u, v, edge uint32 }
+	var best trvCost
+	var with []cross
+	w.all = append(w.all, func(n int) (ok bool) { best, ok = best.shift(n); return ok })
+	see := func(x, y *trvNear) func(u, v uint32, c trvCost, id []byte, back bool) error {
+		return func(u, v uint32, c trvCost, id []byte, back bool) error {
+			if int(v) >= len(y.state) || y.state[v] != 2 {
+				return nil
+			}
+			sum, ok := x.cost[u].add(c)
+			if ok {
+				sum, ok = sum.add(y.cost[v])
+			}
+			if !ok {
+				return errTrvWide
+			}
+			if len(with) > 0 {
+				if c := sum.cmp(best); c > 0 {
+					return nil
+				} else if c < 0 {
+					with = with[:0]
+				}
+			}
+			at, err := r.keep.put(back, id)
+			if err != nil {
+				return err
+			}
+			best = sum
+			if x.reverse {
+				u, v = v, u
+			}
+			with = append(with, cross{u, v, at})
+			return nil
+		}
+	}
+	zero := trvNone
+	for _, v := range from {
+		if int(v) < len(b.state) && b.state[v] == 1 && (zero == trvNone || bytes.Compare(r.src.ID(v), r.src.ID(uint32(zero))) < 0) {
+			zero = int(v)
+		}
+	}
+	if zero != trvNone {
+		return give(&trvPath{verts: []uint32{uint32(zero)}}, trvCost{})
+	}
+	forward, backward := see(f, b), see(b, f)
+	for {
+		cf, okf := f.top()
+		cb, okb := b.top()
+		x := f
+		switch {
+		case okf && cf.hops == 0 && cf.hi|cf.lo == 0: // all of both ends come first
+		case okb && cb.hops == 0 && cb.hi|cb.lo == 0:
+			x = b
+		default:
+			done := !okf || !okb
+			if !done {
+				sum, ok := cf.add(cb)
+				if !ok {
+					return nil, errTrvWide
+				}
+				if len(with) > 0 {
+					done = sum.cmp(best) > 0
+				} else if w.over(sum) {
+					res.end = "max_cost"
+					return res, nil
+				}
+			}
+			if done {
+				if len(with) == 0 {
+					res.end = "exhausted"
+					return res, nil
+				}
+				if w.over(best) {
+					res.end = "max_cost"
+					return res, nil
+				}
+				var q *trvPath
+				for _, c := range with {
+					verts, edges := trvChain(c.u, f.par, f.edge)
+					slices.Reverse(verts)
+					slices.Reverse(edges)
+					on, and := trvChain(c.v, b.par, b.edge)
+					y := &trvPath{verts: append(verts, on...), edges: append(append(edges, c.edge), and...)}
+					if q == nil || r.comes(y, q) {
+						q = y
+					}
+				}
+				return give(q, best)
+			}
+			if len(b.heap) < len(f.heap) {
+				x = b
+			}
+		}
+		u := x.settle()
+		on := forward
+		if x == b {
+			on = backward
+		}
+		if err := x.expand(u, on); err != nil {
+			return nil, err
+		}
+	}
+}
+
+// comes says whether a path comes before another one.
+func (r *trvRun) comes(a, b *trvPath) bool {
+	if c := bytes.Compare(r.src.ID(a.verts[0]), r.src.ID(b.verts[0])); c != 0 {
+		return c < 0
+	}
+	return slices.CompareFunc(a.edges, b.edges, func(p, q uint32) int {
+		x, _ := r.keep.get(p)
+		y, _ := r.keep.get(q)
+		return bytes.Compare(x, y)
+	}) < 0
+}
+
+// ---- what steps reach ---------------------------------------------------------------------------------------------------
+
+// trvReach gives vertices in the order of depth, or of cost, each level or some at a time.
+type trvReach struct {
+	r    *trvRun
+	p    *trvStep
+	side *trvSide
+	near *trvNear
+	from []uint32
+	most int // steps; negative: any
+	on   bool
+	end  string
+}
+
+// next gives some vertices, nil at the end.
+func (x *trvReach) next() ([]uint32, error) {
+	if x.near != nil {
+		if !x.on {
+			if err := x.near.start(x.from); err != nil {
+				return nil, err
+			}
+			x.on = true
+		}
+		var out []uint32
+		for len(out) < 256 {
+			c, ok := x.near.top()
+			if !ok || x.near.w.over(c) {
+				if x.end = "exhausted"; ok {
+					x.end = "max_cost"
+				}
+				return out, nil
+			}
+			v := x.near.settle()
+			if err := x.near.expand(v, nil); err != nil {
+				return nil, err
+			}
+			out = append(out, v)
+		}
+		return out, nil
+	}
+	if !x.on {
+		x.on = true
+		if err := x.side.start(x.from); err != nil {
+			return nil, err
+		}
+		return x.side.front, nil
+	}
+	if len(x.side.front) == 0 {
+		x.end = "exhausted"
+		return nil, nil
+	}
+	if x.most >= 0 && x.side.depth >= x.most {
+		x.end = "max_depth"
+		return nil, nil
+	}
+	if err := x.side.advance(); err != nil {
+		return nil, err
+	}
+	if len(x.side.front) == 0 {
+		x.end = "exhausted"
+	}
+	return trvByID(x.r.src, x.side.front), nil
+}
+
+func trvByID(src TraverseSource, l []uint32) []uint32 {
+	l = slices.Clone(l)
+	slices.SortFunc(l, func(a, b uint32) int { return bytes.Compare(src.ID(a), src.ID(b)) })
+	return l
+}
+
+// depth is the number of steps to a vertex that next gave.
+func (x *trvReach) depth(v uint32) int64 {
+	if x.near != nil {
+		return int64(x.near.cost[v].hops)
+	}
+	return int64(x.side.level[v])
+}
+
+func (x *trvReach) before(v uint32) (u, edge uint32) {
+	if x.near != nil {
+		return x.near.par[v], x.near.edge[v]
+	}
+	return x.side.par[v], x.side.edge[v]
+}
+
+// ---- walks ------------------------------------------------------------------------------------------------------------------
+
+// trvPattern is a list of repeated steps as places between which steps lead. Place 0 is before the first; a set of places is a word.
+type trvPattern struct {
+	steps []*trvStep
+	moves [][][2]uint8 // by step: from a place to a place
+	ends  uint64
+	most  int // steps of the longest walk; -1: any number
+}
+
+func trvPatternOf(steps []TraverseStep) (p *trvPattern, err error) {
+	p = &trvPattern{moves: make([][][2]uint8, len(steps))}
+	type rep struct{ min, max, first, n int }
+	l := make([]rep, len(steps))
+	places := 1
+	for i, q := range steps {
+		x := &l[i]
+		if x.min = 1; q.Min != nil {
+			x.min = *q.Min
+		}
+		if x.max = max(1, x.min); q.Max != nil {
+			x.max = *q.Max
+		}
+		if x.min < 0 || x.max == 0 || x.max > 0 && x.max < x.min {
+			return nil, trvErr("step %d: min is 0 or more, max at least 1 and min, or negative: any number", i+1)
+		}
+		if x.first, x.n = places, x.max; x.max < 0 {
+			x.n = max(x.min, 1)
+			p.most = -1
+		} else if p.most >= 0 {
+			p.most += x.max
+		}
+		if places += x.n; places > trvPlaces {
+			return nil, trvErr("the pattern has more than %d repetitions that are told apart", trvPlaces-1)
+		}
+	}
+	// after lists the steps that may come first from step i on, and says whether the walk may end instead.
+	after := func(i int) (next []int, end bool) {
+		for ; i < len(l); i++ {
+			if next = append(next, i); l[i].min > 0 {
+				return next, false
+			}
+		}
+		return next, true
+	}
+	link := func(place, i int) {
+		next, end := after(i)
+		for _, k := range next {
+			p.moves[k] = append(p.moves[k], [2]uint8{uint8(place), uint8(l[k].first)})
+		}
+		if end {
+			p.ends |= 1 << place
+		}
+	}
+	link(0, 0)
+	for i, x := range l {
+		for n := 1; n <= x.n; n++ {
+			at := x.first + n - 1
+			if n < x.n {
+				p.moves[i] = append(p.moves[i], [2]uint8{uint8(at), uint8(at + 1)})
+			} else if x.max < 0 {
+				p.moves[i] = append(p.moves[i], [2]uint8{uint8(at), uint8(at)})
+			}
+			if n >= x.min {
+				link(at, i+1)
+			}
+		}
+	}
+	return p, nil
+}
+
+// move is the set of places that step k leads to from a set.
+func (p *trvPattern) move(k int, set uint64) (to uint64) {
+	for _, m := range p.moves[k] {
+		to |= set >> m[0] & 1 << m[1]
+	}
+	return to
+}
+
+// trvHop is an edge that a walk may take.
+type trvHop struct {
+	edge uint32 // its number in trvWalks.edges
+	to   uint32
+	back bool
+	set  uint64 // the places that it leads to
+}
+
+// trvWalks goes through walks depth first. What steps find at a vertex is kept, since walks come to it again and again.
+type trvWalks struct {
+	r      *trvRun
+	p      *trvPattern
+	unique string
+	ends   trvBits // nil: anywhere
+	far    *trvSide
+	edges  trvIDs
+	known  map[uint64][]trvHop // by vertex and step
+	held   int64
+}
+
+func (x *trvWalks) key(v uint32, k int) uint64 { return uint64(v)<<8 | uint64(k) }
+
+// load reads the edges of a vertex that step k may take.
+func (x *trvWalks) load(v uint32, k int) error {
+	r := x.r
+	if x.held > max(r.mem/2, 1<<20) { // lists that are in use stay with whoever uses them
+		x.known, x.held = map[uint64][]trvHop{}, 0
+	}
+	var l []trvHop
+	p := x.p.steps[k]
+	if err := p.read([]uint32{v}, false, func(e *TraverseEdges, sel []int32, back bool) error {
+		if p.vconj != nil {
+			ask := make([]uint32, 0, len(sel))
+			for _, i := range sel {
+				ask = append(ask, e.To[i])
+			}
+			if _, err := p.judge(ask); err != nil {
+				return err
+			}
+		}
+		for _, i := range sel {
+			if p.vconj != nil && !p.pass.has(e.To[i]) {
+				continue
+			}
+			n, err := x.edges.add(e.ID(i))
+			if err != nil {
+				return err
+			}
+			l = append(l, trvHop{edge: n, to: e.To[i], back: back && e.To[i] != e.From[i]})
+			x.held += 24
+		}
+		return r.room(x.held + int64(len(x.known))*48 + x.edges.size())
+	}); err != nil {
+		return err
+	}
+	slices.SortFunc(l, x.cmp)
+	x.known[x.key(v, k)] = l
+	return nil
+}
+
+// room is ok with n bytes that come and go.
+func (r *trvRun) room(n int64) error {
+	r.used += n
+	err := r.ok()
+	r.used -= n
+	return err
+}
+
+func (x *trvWalks) cmp(a, b trvHop) int {
+	if a.edge == b.edge {
+		return 0
+	}
+	return bytes.Compare(x.edges.id(a.edge), x.edges.id(b.edge))
+}
+
+// hops are the edges on from a vertex in the order of their IDs, without those after which at most left-1 steps do not lead to where the walk has to end.
+func (x *trvWalks) hops(v uint32, set uint64, left int) ([]trvHop, error) {
+	var out []trvHop
+	for k := range x.p.steps {
+		to := x.p.move(k, set)
+		if to == 0 {
+			continue
+		}
+		l, ok := x.known[x.key(v, k)]
+		if !ok {
+			if err := x.load(v, k); err != nil {
+				return nil, err
+			}
+			l = x.known[x.key(v, k)]
+		}
+		x.r.st.Edges += int64(len(l)) // looked at again, as a budget of edges is meant
+		was := out
+		out = make([]trvHop, 0, len(was)+len(l))
+		for i, j := 0, 0; i < len(was) || j < len(l); {
+			c := 0
+			if i == len(was) {
+				c = 1
+			} else if j == len(l) {
+				c = -1
+			} else {
+				c = x.cmp(was[i], l[j])
+			}
+			var h trvHop
+			if c <= 0 {
+				h = was[i]
+				i++
+			}
+			if c >= 0 {
+				if c > 0 {
+					h = l[j]
+				}
+				h.set |= to
+				j++
+			}
+			if x.near(h.to, left-1) {
+				out = append(out, h)
+			}
+		}
+	}
+	return out, x.r.ok()
+}
+
+// near says whether a walk that is at v and has at most left steps to go may end where it has to.
+func (x *trvWalks) near(v uint32, left int) bool {
+	if x.far == nil {
+		return true
+	}
+	d := x.far.at(v)
+	return d >= 0 && (x.p.most < 0 || int(d) <= left)
+}
+
+// run gives the walks in order.
+func (x *trvWalks) run(from []uint32, emit func(verts []uint32, hops []trvHop) (bool, error)) (string, error) {
+	type frame struct {
+		hops []trvHop
+		i    int
+	}
+	x.known = map[uint64][]trvHop{}
+	for _, s := range slices.Compact(trvByID(x.r.src, from)) {
+		if !x.near(s, x.p.most) {
+			continue
+		}
+		verts, path := []uint32{s}, []trvHop(nil)
+		var onV, onE trvBits
+		onV.set(s)
+		set := uint64(1)
+		var stack []frame
+		for n := 0; ; n++ {
+			if n&1023 == 0 {
+				if err := x.r.room(x.held + int64(len(x.known))*48 + x.edges.size() + int64(len(path))*64); err != nil {
+					return "", err
+				}
+			}
+			v := verts[len(verts)-1]
+			if set&x.p.ends != 0 && (x.ends == nil || x.ends.has(v)) {
+				if more, err := emit(verts, path); err != nil || !more {
+					return "limit", err
+				}
+			}
+			hops, err := x.hops(v, set, x.p.most-len(path))
+			if err != nil {
+				return "", err
+			}
+			stack = append(stack, frame{hops: hops})
+			// to the next edge of the deepest vertex that has one
+			for len(stack) > 0 {
+				t := &stack[len(stack)-1]
+				for ; t.i < len(t.hops); t.i++ {
+					h := &t.hops[t.i]
+					if x.unique == "edge" && onE.has(h.edge) || x.unique == "vertex" && onV.has(h.to) {
+						continue
+					}
+					break
+				}
+				if t.i < len(t.hops) {
+					break
+				}
+				stack = stack[:len(stack)-1]
+				if k := len(path) - 1; k >= 0 {
+					onE.unset(path[k].edge)
+					onV.unset(verts[k+1])
+					path, verts = path[:k], verts[:k+1]
+				}
+			}
+			if len(stack) == 0 {
+				break
+			}
+			t := &stack[len(stack)-1]
+			h := t.hops[t.i]
+			t.i++
+			path, verts, set = append(path, h), append(verts, h.to), h.set
+			onE.set(h.edge)
+			onV.set(h.to)
+		}
+	}
+	return "exhausted", nil
+}
+
+func (b trvBits) unset(v uint32) { b[v>>6] &^= 1 << (v & 63) }
+
+// ---- requests -----------------------------------------------------------------------------------------------------------------
+
+// TraverseRequest asks a graph.
+type TraverseRequest struct {
+	Version      int               `json:"version,omitempty"`
+	Graph        TraverseGraph     `json:"graph"`
+	Find         string            `json:"find"` // reach, path or walks
+	From         []json.RawMessage `json:"from"` // vertices: a value, or an array of them if the ID has several fields
+	To           []json.RawMessage `json:"to,omitempty"`
+	Step         *TraverseStep     `json:"step,omitempty"`  // of reach and path; none: any edge, from source to target
+	Steps        []TraverseStep    `json:"steps,omitempty"` // of walks
+	Weight       *RelExpr          `json:"weight,omitempty"`
+	CheckWeights bool              `json:"check_weights,omitempty"`
+	MinDepth     int               `json:"min_depth,omitempty"` // of reach: leave out what is nearer
+	MaxDepth     *int              `json:"max_depth,omitempty"`
+	MaxCost      json.RawMessage   `json:"max_cost,omitempty"`
+	Witness      bool              `json:"witness,omitempty"` // of reach: the vertex before, and the edge, on the path that path would give
+	All          bool              `json:"all,omitempty"`     // of path, without weight
+	Unique       string            `json:"unique,omitempty"`  // of walks: edge, vertex or none
+	EdgeFields   []string          `json:"edge_fields,omitempty"`
+	VertexFields []string          `json:"vertex_fields,omitempty"`
+	Limit        int64             `json:"limit,omitempty"`
+	MaxEdges     int64             `json:"max_edges,omitempty"` // looked at; more is an error
+	Memory       int64             `json:"memory,omitempty"`    // bytes, 0: 256 MiB; more is an error
+	Way          string            `json:"way,omitempty"`       // of path: one or both ends; none: both if edges can be read by either
+}
+
+// TraverseHead comes before the rows.
+type TraverseHead struct {
+	Graph  TraverseGraph `json:"graph"` // as it was pinned
+	Out    string        `json:"edges_by_source"`
+	In     string        `json:"edges_by_target"`
+	Cost   string        `json:"cost,omitempty"`   // the type of costs
+	Memory int64         `json:"memory,omitempty"` // granted
+}
+
+// TraverseEnd comes after them.
+type TraverseEnd struct {
+	End   string        `json:"end"`
+	Rows  int64         `json:"rows"`
+	Count string        `json:"count,omitempty"` // of all shortest paths, given or not
+	Way   string        `json:"way,omitempty"`
+	Stats TraverseStats `json:"stats"`
+}
+
+// trvAsked is a request made ready.
+type trvAsked struct {
+	q        *TraverseRequest
+	r        *trvRun
+	from, to []uint32
+	step     *trvStep
+	pattern  *trvPattern
+	w        *trvWeigh
+	ef, vf   []int
+	en, vn   [][]byte
+}
+
+func (x *trvAsked) vertices(l []json.RawMessage) ([]uint32, error) {
+	var out []uint32
+	for _, raw := range l {
+		id, err := trvParseID(x.r.src.VertexID(), raw)
+		if err != nil {
+			return nil, err
+		}
+		v, err := x.r.src.Vertex(id)
+		if err != nil {
+			return nil, err
+		}
+		if !slices.Contains(out[max(0, len(out)-1):], v) {
+			out = append(out, v)
+		}
+	}
+	return out, nil
+}
+
+// traverseAsk checks a request against a graph.
+func traverseAsk(ctx context.Context, src TraverseSource, q *TraverseRequest) (*trvAsked, error) {
+	x := &trvAsked{q: q, r: &trvRun{ctx: ctx, src: src, edges: q.MaxEdges, mem: q.Memory}}
+	walks, path, reach := q.Find == "walks", q.Find == "path", q.Find == "reach"
+	switch {
+	case q.Version != 0 && q.Version != trvVersion:
+		return nil, trvErr("version %d (this build speaks %d)", q.Version, trvVersion)
+	case !walks && !path && !reach:
+		return nil, trvErr("find is reach, path or walks")
+	case len(q.From) == 0 || len(q.From) > trvRoots || len(q.To) > trvRoots:
+		return nil, trvErr("from names 1 to %d vertices, to at most as many", trvRoots)
+	case path && len(q.To) == 0 || reach && len(q.To) > 0:
+		return nil, trvErr("to is where a path ends, and may be where walks do; reach has none")
+	case walks != (len(q.Steps) > 0) || walks && q.Step != nil:
+		return nil, trvErr("walks have steps, reach and path have one step")
+	case walks && (q.Weight != nil || q.MaxDepth != nil) || !walks && q.Unique != "":
+		return nil, trvErr("walks have unique, min and max of steps, and no weight or max_depth; the others have no unique")
+	case q.Weight != nil && q.MaxDepth != nil:
+		return nil, trvErr("with a weight max_cost is the bound, not max_depth: the cheapest path of so many edges is another question")
+	case q.Weight == nil && (q.MaxCost != nil || q.CheckWeights):
+		return nil, trvErr("max_cost and check_weights need a weight")
+	case q.All && (!path || q.Weight != nil):
+		return nil, trvErr("all is of paths of the fewest edges")
+	case q.Witness && !reach || q.MinDepth != 0 && !reach || q.Way != "" && !path:
+		return nil, trvErr("witness and min_depth are of reach, way is of path")
+	case !slices.Contains([]string{"", "one", "both"}, q.Way) || !slices.Contains([]string{"", "edge", "vertex", "none"}, q.Unique):
+		return nil, trvErr("way is one or both, unique is edge, vertex or none")
+	case q.MinDepth < 0 || q.Limit < 0 || q.MaxEdges < 0 || q.Memory < 0 || q.MaxDepth != nil && *q.MaxDepth < 0:
+		return nil, trvErr("depths, limits and budgets are not negative")
+	case reach && len(q.EdgeFields) > 0 && !q.Witness:
+		return nil, trvErr("reach has edges with witness only")
+	}
+	pick := func(names []string, fields []RelField, what string) (at []int, out [][]byte, err error) {
+		for _, n := range names {
+			i := slices.IndexFunc(fields, func(f RelField) bool { return f.Name == n })
+			if i < 0 || slices.Contains(at, i) {
+				return nil, nil, trvErr("%s have no field %q, or it is asked for twice", what, n)
+			}
+			b, _ := json.Marshal(n)
+			at, out = append(at, i), append(out, append(b, ':'))
+		}
+		return at, out, nil
+	}
+	var err error
+	if x.ef, x.en, err = pick(q.EdgeFields, src.EdgeFields(), "edges"); err != nil {
+		return nil, err
+	}
+	if x.vf, x.vn, err = pick(q.VertexFields, src.VertexFields(), "vertices"); err != nil {
+		return nil, err
+	}
+	if g, ok := src.(interface{ Need([]int, int64) }); ok {
+		g.Need(x.ef, q.Memory)
+	}
+	if walks {
+		if x.pattern, err = trvPatternOf(q.Steps); err != nil {
+			return nil, err
+		}
+		if x.pattern.most < 0 && q.Unique == "none" {
+			return nil, trvErr("a step without max needs unique edge or vertex: there is no end of walks")
+		}
+		for i := range q.Steps {
+			s, err := x.r.step(&q.Steps[i], nil)
+			if err != nil {
+				return nil, err
+			}
+			x.pattern.steps = append(x.pattern.steps, s)
+		}
+	} else {
+		one := cmp.Or(q.Step, &TraverseStep{})
+		if one.Min != nil || one.Max != nil {
+			return nil, trvErr("min and max are of the steps of walks; reach has min_depth and max_depth, path max_depth")
+		}
+		if x.step, err = x.r.step(one, q.Weight); err != nil {
+			return nil, err
+		}
+	}
+	if q.Weight != nil {
+		x.w = trvWeighOf(x.step.weight.typ)
+		if q.MaxCost != nil {
+			if err := x.w.limit(q.MaxCost); err != nil {
+				return nil, err
+			}
+		}
+		if q.CheckWeights {
+			if err := x.step.check(x.w, q); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if x.from, err = x.vertices(q.From); err == nil {
+		x.to, err = x.vertices(q.To)
+	}
+	return x, err
+}
+
+// check looks at the weights of all edges that the step may take, wherever they are.
+func (p *trvStep) check(w *trvWeigh, q *TraverseRequest) error {
+	g, ok := p.r.src.(interface {
+		TraverseSource
+		rows() (*Relation, func(RelRow) []byte) // all edges, and what the ID of each is
+	})
+	if !ok {
+		return trvErr("check_weights: this graph is not read as a whole")
+	}
+	edges, rowID := g.rows()
+	var names []string
+	for _, f := range p.fields {
+		names = append(names, edges.fields[f].Name)
+	}
+	op, err := edges.Scan(RelScanOptions{Columns: names, Workers: min(4, runtime.GOMAXPROCS(0))})
+	if err != nil {
+		return err
+	}
+	defer op.Close()
+	in := RelBatch{Cols: make([]RelCol, len(edges.fields))}
+	for {
+		b, err := op.Next(p.r.ctx)
+		if b == nil || err != nil {
+			return err
+		}
+		cols := in.Cols
+		in = *b
+		in.Cols = cols
+		for i, f := range p.fields {
+			cols[f] = b.Cols[i]
+		}
+		e := &TraverseEdges{RelBatch: in, ID: func(r int32) []byte { return rowID(b.Row(r)) }}
+		p.x.start()
+		p.sel = append(p.sel[:0], b.Places()...)
+		sel := p.sel
+		for _, n := range p.conj {
+			sel = n.filter(&p.x, &in, sel)
+		}
+		c := p.weight.eval(&p.x, &in, sel)
+		if p.x.err != nil {
+			return p.failed(e)
+		}
+		for _, r := range sel {
+			if _, err := (&trvWeigh{typ: w.typ}).cost(c, p.weight.typ, r); err != nil {
+				return fmt.Errorf("edge %s: %w", g.AppendEdge(nil, e.ID(r)), err)
+			}
+		}
+	}
+}
+
+func (x *trvAsked) object(b []byte, names [][]byte, all []RelField, fields []int, v []TypedValue) []byte {
+	b = append(b, '{')
+	first := true
+	for i, f := range fields {
+		if v[i].State == TypedMissing {
+			continue
+		}
+		if !first {
+			b = append(b, ',')
+		}
+		first = false
+		b = all[f].Type.appendJSON(append(b, names[i]...), &v[i])
+	}
+	return append(b, '}')
+}
+
+func (x *trvAsked) vertexValues(l []uint32) (map[uint32][]TypedValue, error) {
+	out := make(map[uint32][]TypedValue, len(l))
+	if len(x.vf) == 0 {
+		return nil, nil
+	}
+	var ask []uint32
+	for _, v := range l {
+		if _, ok := out[v]; !ok {
+			out[v] = nil
+			ask = append(ask, v)
+		}
+	}
+	err := x.r.src.Vertices(x.r.ctx, ask, x.vf, func(b *RelBatch, of []uint32) error {
+		for _, i := range b.Places() {
+			out[of[i]] = trvValues(b, i, x.r.src.VertexFields(), x.vf)
+		}
+		return nil
+	})
+	return out, err
+}
+
+// row writes a path or walk.
+func (x *trvAsked) row(b []byte, verts []uint32, edge func(i int) (id []byte, back bool), n int, cost *TypedValue) ([]byte, error) {
+	src := x.r.src
+	parts := src.VertexID()
+	b = append(b, `{"vertices":[`...)
+	for i, v := range verts {
+		if i > 0 {
+			b = append(b, ',')
+		}
+		b = trvAppendID(b, parts, src.ID(v))
+	}
+	b = append(b, `],"edges":[`...)
+	ids := make([][]byte, n)
+	var against []byte
+	for i := range n {
+		id, back := edge(i)
+		if ids[i] = id; i > 0 {
+			b = append(b, ',')
+		}
+		if b = src.AppendEdge(b, id); back {
+			if against != nil {
+				against = append(against, ',')
+			}
+			against = strconv.AppendInt(against, int64(i), 10)
+		}
+	}
+	b = strconv.AppendInt(append(b, `],"length":`...), int64(n), 10)
+	if against != nil {
+		b = append(append(append(b, `,"against":[`...), against...), ']')
+	}
+	if cost != nil {
+		b = x.w.typ.appendJSON(append(b, `,"cost":`...), cost)
+	}
+	if len(x.ef) > 0 {
+		l, err := src.EdgeValues(x.r.ctx, ids, x.ef)
+		if err != nil {
+			return nil, err
+		}
+		b = append(b, `,"edge_fields":[`...)
+		for i := range l {
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = x.object(b, x.en, src.EdgeFields(), x.ef, l[i])
+		}
+		b = append(b, ']')
+	}
+	if len(x.vf) > 0 {
+		l, err := x.vertexValues(verts)
+		if err != nil {
+			return nil, err
+		}
+		b = append(b, `,"vertex_fields":[`...)
+		for i, v := range verts {
+			if i > 0 {
+				b = append(b, ',')
+			}
+			b = x.object(b, x.vn, src.VertexFields(), x.vf, l[v])
+		}
+		b = append(b, ']')
+	}
+	return append(b, '}'), nil
+}
+
+// run carries the request out. A row is lent until emit returns.
+func (x *trvAsked) run(emit func(row []byte) error) (*TraverseEnd, error) {
+	q, r := x.q, x.r
+	end := &TraverseEnd{}
+	var line []byte
+	put := func(b []byte) (bool, error) {
+		end.Rows++
+		line = b
+		return q.Limit == 0 || end.Rows < q.Limit, emit(b)
+	}
+	most := -1
+	if q.MaxDepth != nil {
+		most = *q.MaxDepth
+	}
+	src := r.src
+	switch q.Find {
+	case "reach":
+		err := x.reach(most, func(s *trvReach, l []uint32) (bool, error) {
+			vals, err := x.vertexValues(l)
+			if err != nil {
+				return false, err
+			}
+			var ids [][]byte
+			var edges [][]TypedValue
+			if len(x.ef) > 0 {
+				for _, v := range l {
+					if _, e := s.before(v); e != trvNone {
+						id, _ := r.keep.get(e)
+						ids = append(ids, id)
+					}
+				}
+				if edges, err = src.EdgeValues(r.ctx, ids, x.ef); err != nil {
+					return false, err
+				}
+			}
+			for _, v := range l {
+				b := trvAppendID(append(line[:0], `{"vertex":`...), src.VertexID(), src.ID(v))
+				b = strconv.AppendInt(append(b, `,"depth":`...), s.depth(v), 10)
+				if x.w != nil {
+					c, err := x.w.value(s.near.cost[v])
+					if err != nil {
+						return false, err
+					}
+					b = x.w.typ.appendJSON(append(b, `,"cost":`...), &c)
+				}
+				if q.Witness {
+					if u, e := s.before(v); u != trvNone {
+						id, back := r.keep.get(e)
+						b = trvAppendID(append(b, `,"before":`...), src.VertexID(), src.ID(u))
+						if b = src.AppendEdge(append(b, `,"edge":`...), id); back {
+							b = append(b, `,"against":true`...)
+						}
+						if len(x.ef) > 0 {
+							b = x.object(append(b, `,"edge_fields":`...), x.en, src.EdgeFields(), x.ef, edges[0])
+							edges = edges[1:]
+						}
+					}
+				}
+				if len(x.vf) > 0 {
+					b = x.object(append(b, `,"vertex_fields":`...), x.vn, src.VertexFields(), x.vf, vals[v])
+				}
+				if more, err := put(append(b, '}')); err != nil || !more {
+					return false, err
+				}
+			}
+			return true, nil
+		}, end)
+		if err != nil {
+			return nil, err
+		}
+	case "path":
+		give := func(p *trvPath) (bool, error) {
+			var cost *TypedValue
+			if x.w != nil {
+				cost = &p.cost
+			}
+			b, err := x.row(line[:0], p.verts, func(i int) ([]byte, bool) { return r.keep.get(p.edges[i]) }, len(p.edges), cost)
+			if err != nil {
+				return false, err
+			}
+			return put(b)
+		}
+		both := q.Way == "both" || q.Way == "" && x.either()
+		var res *trvFound
+		var err error
+		if x.w != nil {
+			res, err = r.cheapest(x.step, x.w, x.from, x.to, both, give)
+		} else {
+			res, err = r.path(x.step, x.from, x.to, most, both, q.All, give)
+		}
+		if err != nil {
+			return nil, err
+		}
+		if end.End, end.Way = res.end, res.way; res.count != nil {
+			end.Count = res.count.String()
+		}
+	case "walks":
+		w := &trvWalks{r: r, p: x.pattern, unique: cmp.Or(q.Unique, "edge")}
+		p := w.p
+		if len(x.to) > 0 {
+			for _, v := range x.to {
+				w.ends.set(v)
+			}
+			if x.sides(p.steps, true) {
+				w.far = &trvSide{r: r, steps: p.steps, reverse: true}
+				if err := w.far.start(x.to); err != nil {
+					return nil, err
+				}
+				for len(w.far.front) > 0 && (p.most < 0 || w.far.depth < p.most) {
+					if err := w.far.advance(); err != nil {
+						return nil, err
+					}
+				}
+			}
+		}
+		var err error
+		if end.End, err = w.run(x.from, func(verts []uint32, hops []trvHop) (bool, error) {
+			b, err := x.row(line[:0], verts, func(i int) ([]byte, bool) { return w.edges.id(hops[i].edge), hops[i].back }, len(hops), nil)
+			if err != nil {
+				return false, err
+			}
+			return put(b)
+		}); err != nil {
+			return nil, err
+		}
+	}
+	r.ok()
+	end.Stats = r.st
+	return end, nil
+}
+
+// reach gives what steps lead to, some vertices at a time.
+func (x *trvAsked) reach(most int, emit func(s *trvReach, l []uint32) (bool, error), end *TraverseEnd) error {
+	s := x.r.reach(x.step, x.w, x.from, most, x.q.Witness)
+	for s.end == "" {
+		l, err := s.next()
+		if err != nil {
+			return err
+		}
+		if x.q.MinDepth > 0 {
+			l = slices.DeleteFunc(slices.Clone(l), func(v uint32) bool { return s.depth(v) < int64(x.q.MinDepth) })
+		}
+		if len(l) == 0 {
+			continue
+		}
+		if more, err := emit(s, l); err != nil || !more {
+			end.End = "limit"
+			return err
+		}
+	}
+	end.End = s.end
+	return nil
+}
+
+func (r *trvRun) reach(p *trvStep, w *trvWeigh, from []uint32, most int, witness bool) *trvReach {
+	s := &trvReach{r: r, p: p, from: from, most: most}
+	if w != nil {
+		s.near = r.near(p, w, false)
+	} else {
+		s.side = &trvSide{r: r, steps: []*trvStep{p}, witness: witness}
+	}
+	return s
+}
+
+// sides says whether steps can be taken without a scan of all edges, which a search the other way is not worth.
+func (x *trvAsked) sides(steps []*trvStep, reverse bool) bool {
+	for _, p := range steps {
+		for side, on := range []bool{p.out, p.in} {
+			if at := side ^ b2i(reverse); on && x.r.src.Access(at == 1) == "load" {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// either says whether a path may as well be sought from both ends.
+func (x *trvAsked) either() bool {
+	l := []*trvStep{x.step}
+	return x.sides(l, true) || !x.sides(l, false) // if all edges are loaded for the one side, there is the other, too
+}
+
+// rowID is the ID of an edge that a scan gave.
+func (g *trvRecords) rows() (*Relation, func(RelRow) []byte) { return g.edges, g.rowID }
+
+func (g *trvRecords) rowID(row RelRow) []byte {
+	if row.Key == "" {
+		return binary.BigEndian.AppendUint64(binary.BigEndian.AppendUint32(nil, uint32(row.Part)), uint64(row.Pos))
+	}
+	if g.pk != nil {
+		return []byte(row.Key[1:])
+	}
+	return []byte(row.Key)
+}
+
+// Traverse answers a request. head is called once all of it is known to be right, emit for each row as JSON, lent until it returns.
+func (s *Store) Traverse(ctx context.Context, q *TraverseRequest, head func(*TraverseHead) error, emit func(row []byte) error) (*TraverseEnd, error) {
+	limit, err := bagGrant(cmp.Or(q.Memory, trvDefaultMemory))
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	src, err := s.TraverseOpen(q.Graph)
+	if err != nil {
+		return nil, err
+	}
+	defer src.Close()
+	own := *q
+	own.Memory = limit
+	return TraverseOn(ctx, src, &own, head, emit)
+}
+
+// TraverseOn is Traverse on a graph that is open, whoever reads it; q.Graph is not looked at, and q.Memory is what there is (0: no bound).
+func TraverseOn(ctx context.Context, src TraverseSource, q *TraverseRequest, head func(*TraverseHead) error, emit func(row []byte) error) (*TraverseEnd, error) {
+	x, err := traverseAsk(ctx, src, q)
+	if err != nil {
+		return nil, err
+	}
+	h := &TraverseHead{Graph: src.Graph(), Out: src.Access(false), In: src.Access(true), Memory: q.Memory}
+	if x.w != nil {
+		h.Cost = x.w.typ.String()
+	}
+	if head != nil {
+		if err := head(h); err != nil {
+			return nil, err
+		}
+	}
+	return x.run(emit)
+}
+
+// ---- as relations ---------------------------------------------------------------------------------------------------------------
+
+// trvReachOp is reach as rows for other operators.
+type trvReachOp struct {
+	s      *trvReach
+	w      *trvWeigh
+	fields []RelField
+	min    int64
+	b      RelBatch
+	rest   []uint32
+}
+
+// TraverseReach gives the vertices that a step leads to, again and again, as rows: the fields of a vertex's ID, depth, and with a weight cost. most: steps at most, if it is
+// not negative; memory: bytes at most, 0: any. The graph is the caller's and stays open until the rows are read.
+func TraverseReach(ctx context.Context, src TraverseSource, from [][]TypedValue, step TraverseStep, weight *RelExpr, most int, memory int64) (RelOp, error) {
+	r := &trvRun{ctx: ctx, src: src, mem: memory}
+	p, err := r.step(&step, weight)
+	if err != nil {
+		return nil, err
+	}
+	var l []uint32
+	parts := src.VertexID()
+	for _, vals := range from {
+		if len(vals) != len(parts) {
+			return nil, trvErr("a vertex has %d values", len(parts))
+		}
+		var id []byte
+		for i := range vals {
+			if vals[i].State != TypedPresent || parts[i].Type.holds(&vals[i]) != nil {
+				return nil, trvErr("%s is %s", parts[i].Name, parts[i].Type)
+			}
+			id = TypedAppendOrder(id, parts[i].Type, &vals[i])
+		}
+		v, err := src.Vertex(id)
+		if err != nil {
+			return nil, err
+		}
+		l = append(l, v)
+	}
+	x := &trvReachOp{fields: slices.Concat(parts, []RelField{{Name: "depth", Type: TypedType{Kind: TypedInt64}}})}
+	if weight != nil {
+		x.w = trvWeighOf(p.weight.typ)
+		x.fields = append(x.fields, RelField{Name: "cost", Type: x.w.typ})
+	}
+	x.s = r.reach(p, x.w, l, most, false)
+	x.b.Cols = make([]RelCol, len(x.fields))
+	return x, nil
+}
+
+func (x *trvReachOp) Fields() []RelField { return x.fields }
+func (x *trvReachOp) Close() error       { return nil }
+
+func (x *trvReachOp) Next(ctx context.Context) (*RelBatch, error) {
+	for len(x.rest) == 0 {
+		if x.s.end != "" {
+			return nil, nil
+		}
+		var err error
+		if x.rest, err = x.s.next(); err != nil {
+			return nil, err
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	n := min(len(x.rest), RelBatchRows)
+	now := x.rest[:n]
+	x.rest = x.rest[n:]
+	x.b.base += int64(x.b.N)
+	x.b.N = n
+	parts := x.s.r.src.VertexID()
+	for i := range x.fields {
+		x.b.Cols[i].reset(relForm(x.fields[i].Type), n)
+	}
+	for r, v := range now {
+		id := x.s.r.src.ID(v)
+		for i := range parts {
+			val, rest, ok := typedReadOrder(id, parts[i].Type)
+			if !ok {
+				return nil, fmt.Errorf("%w: vertex %x", errTraverseGraph, id)
+			}
+			x.b.Cols[i].put(relForm(parts[i].Type), int32(r), n, &val)
+			id = rest
+		}
+		x.b.Cols[len(parts)].I[r] = x.s.depth(v)
+		if x.w != nil {
+			c, err := x.w.value(x.s.near.cost[v])
+			if err != nil {
+				return nil, err
+			}
+			x.b.Cols[len(parts)+1].put(relForm(x.w.typ), int32(r), n, &c)
+		}
+	}
+	return &x.b, nil
+}
+
+// trvExpand joins rows with the edges of the vertices that they name.
+type trvExpand struct {
+	in     RelOp
+	p      *trvStep
+	at     []int // fields of in that are the vertex
+	types  []TypedType
+	ef     []int
+	fields []RelField
+
+	rows   RelBatch // a batch of in, owned
+	of     []uint32 // the vertex of each place, trvNone: none
+	edges  [][]TypedValue
+	to     []uint32
+	ids    [][]byte
+	list   map[uint32][]int32
+	k, j   int // the next row and edge
+	places []int32
+	b      RelBatch
+	err    error
+}
+
+// TraverseExpand gives each row of in together with each edge that a step may take from the vertex that the row names in some of its fields: the row's fields, those of the edge, called
+// prefix + name, and the fields of the vertex that the edge leads to, called prefix + "to_" + name. Rows stay in their order, edges of one are in that of their IDs, and a row without a vertex
+// has none. memory is for the edges of one batch.
+func TraverseExpand(ctx context.Context, src TraverseSource, in RelOp, vertex []string, step TraverseStep, edgeFields []string, prefix string, memory int64) (RelOp, error) {
+	r := &trvRun{ctx: ctx, src: src, mem: memory}
+	x := &trvExpand{in: in, fields: slices.Clone(in.Fields())}
+	parts := src.VertexID()
+	if len(vertex) != len(parts) {
+		return nil, trvErr("a vertex has %d fields", len(parts))
+	}
+	for i, name := range vertex {
+		at := slices.IndexFunc(in.Fields(), func(f RelField) bool { return f.Name == name })
+		if at < 0 {
+			return nil, trvErr("the rows have no field %q", name)
+		}
+		t := in.Fields()[at].Type
+		if _, ok := trvPartType(t, parts[i].Type); !ok {
+			return nil, trvErr("%s is %s, and vertices have %s", name, t, parts[i].Type)
+		}
+		x.at, x.types = append(x.at, at), append(x.types, t)
+	}
+	var err error
+	if x.p, err = r.step(&step, nil); err != nil {
+		return nil, err
+	}
+	all := src.EdgeFields()
+	for _, name := range edgeFields {
+		f := slices.IndexFunc(all, func(f RelField) bool { return f.Name == name })
+		if f < 0 {
+			return nil, trvErr("the edges have no field %q", name)
+		}
+		if x.ef = append(x.ef, f); !slices.Contains(x.p.fields, f) {
+			x.p.fields = append(x.p.fields, f)
+		}
+		x.fields = append(x.fields, RelField{Name: prefix + name, Type: all[f].Type})
+	}
+	for _, f := range parts {
+		x.fields = append(x.fields, RelField{Name: prefix + "to_" + f.Name, Type: f.Type})
+	}
+	for i, f := range x.fields {
+		if slices.ContainsFunc(x.fields[:i], func(g RelField) bool { return g.Name == f.Name }) {
+			return nil, trvErr("two columns are called %q: give another prefix", f.Name)
+		}
+	}
+	x.b.Cols = make([]RelCol, len(x.fields))
+	return x, nil
+}
+
+func (x *trvExpand) Fields() []RelField { return x.fields }
+func (x *trvExpand) Close() error       { return x.in.Close() }
+
+// load takes the next batch of rows and reads what they lead to.
+func (x *trvExpand) load(ctx context.Context) (bool, error) {
+	b, err := x.in.Next(ctx)
+	if b == nil || err != nil {
+		return false, err
+	}
+	r := x.p.r
+	b.CopyTo(&x.rows, x.in.Fields())
+	x.places, x.k, x.j = x.rows.Places(), 0, 0
+	x.of = relGrow(x.of, x.rows.N)
+	x.edges, x.to, x.ids, x.list = x.edges[:0], x.to[:0], x.ids[:0], map[uint32][]int32{}
+	var ask []uint32
+	for _, i := range x.places {
+		var id []byte
+		for k, at := range x.at {
+			v := x.rows.Cols[at].Value(x.types[k], i)
+			if v.State != TypedPresent {
+				id = nil
+				break
+			}
+			id = TypedAppendOrder(id, x.types[k], &v)
+		}
+		if x.of[i] = trvNone; id == nil {
+			continue
+		}
+		v, err := r.src.Vertex(id)
+		if errors.Is(err, errTraverseVertex) { // a value that names no vertex leads nowhere
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+		if x.of[i] = v; x.list[v] == nil {
+			x.list[v] = []int32{}
+			ask = append(ask, v)
+		}
+	}
+	all, held := r.src.EdgeFields(), int64(0)
+	if err := x.p.read(ask, false, func(e *TraverseEdges, sel []int32, _ bool) error {
+		for _, i := range sel {
+			x.list[e.From[i]] = append(x.list[e.From[i]], int32(len(x.to)))
+			x.to, x.ids = append(x.to, e.To[i]), append(x.ids, bytes.Clone(e.ID(i)))
+			x.edges = append(x.edges, trvValues(&e.RelBatch, i, all, x.ef))
+			held += 64 + int64(len(x.ef))*80
+		}
+		return r.room(held)
+	}); err != nil {
+		return false, err
+	}
+	pass, err := x.p.judge(slices.Clone(x.to))
+	if err != nil {
+		return false, err
+	}
+	for v, l := range x.list {
+		if len(pass) < len(x.to) {
+			l = slices.DeleteFunc(l, func(i int32) bool { return !x.p.pass.has(x.to[i]) })
+		}
+		slices.SortFunc(l, func(i, j int32) int { return bytes.Compare(x.ids[i], x.ids[j]) })
+		x.list[v] = l
+	}
+	return true, nil
+}
+
+func (x *trvExpand) Next(ctx context.Context) (*RelBatch, error) {
+	in := x.in.Fields()
+	parts := x.p.r.src.VertexID()
+	x.p.r.ctx = ctx
+	for {
+		type pair struct{ row, edge int32 }
+		var l []pair
+		for ; x.k < len(x.places) && len(l) < RelBatchRows; x.k, x.j = x.k+1, 0 {
+			i := x.places[x.k]
+			if x.of[i] == trvNone {
+				continue
+			}
+			list := x.list[x.of[i]]
+			for ; x.j < len(list) && len(l) < RelBatchRows; x.j++ {
+				l = append(l, pair{i, list[x.j]})
+			}
+			if x.j < len(list) {
+				break
+			}
+		}
+		if len(l) == 0 {
+			ok, err := x.load(ctx)
+			if !ok || err != nil {
+				return nil, err
+			}
+			continue
+		}
+		x.b.base += int64(x.b.N)
+		x.b.N = len(l)
+		for i := range x.fields {
+			x.b.Cols[i].reset(relForm(x.fields[i].Type), len(l))
+		}
+		for r, p := range l {
+			for i := range in {
+				v := x.rows.Cols[i].Value(in[i].Type, p.row)
+				x.b.Cols[i].put(relForm(in[i].Type), int32(r), len(l), &v)
+			}
+			for i := range x.ef {
+				c := len(in) + i
+				x.b.Cols[c].put(relForm(x.fields[c].Type), int32(r), len(l), &x.edges[p.edge][i])
+			}
+			id := x.p.r.src.ID(x.to[p.edge])
+			for i := range parts {
+				c := len(in) + len(x.ef) + i
+				v, rest, ok := typedReadOrder(id, parts[i].Type)
+				if !ok {
+					return nil, fmt.Errorf("%w: vertex %x", errTraverseGraph, id)
+				}
+				x.b.Cols[c].put(relForm(parts[i].Type), int32(r), len(l), &v)
+				id = rest
+			}
+		}
+		return &x.b, nil
+	}
+}
+
+// ---- over HTTP, and the command ---------------------------------------------------------------------------------------------------
+
+// handleTraverse answers POST records/traverse with lines as handleSQL does.
+func (srv *Server) handleTraverse(w http.ResponseWriter, r *http.Request, body []byte) {
+	q := &TraverseRequest{}
+	err := exactJSON(body, q)
+	for _, f := range []*RelFrom{&q.Graph.Edges, q.Graph.Vertices} {
+		if err != nil || f == nil {
+			continue
+		}
+		if f.Kind == "records" || f.Kind == "graph" {
+			err = srv.store.ownHas(ownScope(r), "records", f.ID, errNoSuchRecords)
+		} else {
+			err = srv.store.ownHas(ownScope(r), "tree", f.ID, errNoSuchFileTree)
+		}
+	}
+	if err != nil {
+		writeRecordsError(w, err)
+		return
+	}
+	out := bufio.NewWriterSize(w, 64<<10)
+	begun := false
+	last := time.Now()
+	flush := func() error {
+		err := out.Flush()
+		http.NewResponseController(w).Flush()
+		last = time.Now()
+		return err
+	}
+	line := func(name string, v any) error {
+		if !begun {
+			begun = true
+			w.Header().Set("Content-Type", "application/x-ndjson")
+		}
+		b, err := json.Marshal(map[string]any{name: v})
+		if err != nil {
+			return err
+		}
+		out.Write(append(b, '\n'))
+		return flush()
+	}
+	n := 0
+	end, err := srv.store.Traverse(r.Context(), q, func(h *TraverseHead) error { return line("head", h) }, func(b []byte) error {
+		out.Write(b)
+		err := out.WriteByte('\n')
+		if n++; err == nil && (n == 1 || n%256 == 0 && time.Since(last) > sqlFlush) {
+			err = flush()
+		}
+		return err
+	})
+	switch {
+	case err == nil:
+		line("end", end)
+	case !begun:
+		writeRecordsError(w, err)
+	case r.Context().Err() == nil:
+		_, code := recordsErrorCode(err)
+		line("error", map[string]string{"code": code, "message": err.Error()})
+	}
+}
+
+// traverseRemote asks a running server.
+func traverseRemote(ctx context.Context, cfg syncClientConfig, q *TraverseRequest, head func(*TraverseHead) error, row func([]byte) error) (*TraverseEnd, error) {
+	body, err := json.Marshal(q)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := cfg.signAndDoStream(ctx, http.MethodPost, zeros3RecordsPrefix+"traverse", body, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		return nil, cmp.Or(volReplyError("traverse", resp, b), fmt.Errorf("traverse: status %d", resp.StatusCode))
+	}
+	in := bufio.NewReaderSize(resp.Body, 64<<10)
+	for {
+		b, err := in.ReadBytes('\n')
+		if err != nil {
+			return nil, fmt.Errorf("traverse: the answer was cut off before its end: %w", err)
+		}
+		if b = b[:len(b)-1]; bytes.HasPrefix(b, []byte(`{"ver`)) { // {"vertex": or {"vertices":
+			if err := row(b); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		var x struct {
+			Head  *TraverseHead `json:"head"`
+			End   *TraverseEnd  `json:"end"`
+			Error *struct{ Code, Message string }
+		}
+		if err := json.Unmarshal(b, &x); err != nil {
+			return nil, fmt.Errorf("traverse: the answer has a line that is none: %w", err)
+		}
+		switch {
+		case x.Error != nil:
+			return nil, fmt.Errorf("%s (%s)", x.Error.Message, x.Error.Code)
+		case x.End != nil:
+			return x.End, nil
+		case x.Head != nil && head != nil:
+			if err := head(x.Head); err != nil {
+				return nil, err
+			}
+		}
+	}
+}
+
+const traverseUsage = `usage: zeros3 traverse COMMAND [-store DIR | -endpoint URL] ...
+  reach EDGES -source A -target B -from V     every vertex that edges lead to from V, with the number of steps; -weight: with the least cost
+  path EDGES -source A -target B -from V -to W    the shortest path: the fewest edges, or the least cost; -all: every one of the fewest edges
+  walks EDGES -source A -target B -from V [-to W] [-min N] [-max N] [-unique edge|vertex|none]    every walk of N edges (1; max -1: any number)
+  run FILE                                    a request in FILE (-: standard input), which can say more: several steps, each with its own conditions
+EDGES is records:ID[@N], table:ID[@N] or tree:ID[@N]/PATH: a row is an edge; or graph:ID[@N]: a graph, which needs no -source, -target and -label. A and B are the fields where it begins and ends (A,A2 if several).
+Answers are JSON lines. That an answer ended, why, and what it took goes to standard error with -v; the command fails if it did not.
+Flags: -vertices records:ID[@N], -label FIELD, -labels X,Y, -direction out|in|both, -where CONDITION, -vertex-where CONDITION, -weight FIELD, -max-cost X,
+-check-weights, -max-depth N, -min-depth N, -witness, -edge-fields A,B, -vertex-fields A,B, -limit N, -max-edges N, -memory MIB, -way one|both.
+V is a value as in JSON, or text; -from and -to may be repeated. CONDITION is text as in view open -where.`
+
+func runTraverse(args []string) {
+	if err := traverseCommand(args, os.Stdin, os.Stdout, os.Stderr); errors.Is(err, flag.ErrHelp) {
+		os.Exit(2)
+	} else if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: traverse: %s\n", strings.TrimPrefix(err.Error(), "traverse: "))
+		os.Exit(1)
+	}
+}
+
+// traverseCommand is the command. flag.ErrHelp: the usage was printed.
+func traverseCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) (err error) {
+	if len(args) == 0 || !slices.Contains([]string{"reach", "path", "walks", "run"}, args[0]) {
+		fmt.Fprintln(stderr, traverseUsage)
+		return flag.ErrHelp
+	}
+	f := flag.NewFlagSet("traverse "+args[0], flag.ContinueOnError)
+	f.SetOutput(stderr)
+	f.Usage = func() { fmt.Fprintln(f.Output(), traverseUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	q := &TraverseRequest{Version: trvVersion, Find: args[0]}
+	step := TraverseStep{}
+	var from, to idxList
+	f.Var(&from, "from", "a vertex")
+	f.Var(&to, "to", "a vertex")
+	source, target, vertices := f.String("source", "", "fields where an edge begins"), f.String("target", "", "fields where it ends"), f.String("vertices", "", "records:ID[@N]")
+	f.StringVar(&q.Graph.Label, "label", "", "the field that is an edge's label")
+	labels, where, vertexWhere := f.String("labels", "", "edges with one of these"), f.String("where", "", "edges for which this is true"), f.String("vertex-where", "", "vertices that may be entered")
+	f.StringVar(&step.Direction, "direction", "", "out, in or both")
+	weight, maxCost := f.String("weight", "", "a field"), f.String("max-cost", "", "no more than this")
+	f.BoolVar(&q.CheckWeights, "check-weights", false, "look at the weights of all edges first")
+	maxDepth, minN, maxN := f.Int("max-depth", -1, "steps at most"), f.Int("min", 1, "edges of a walk at least"), f.Int("max", 0, "and at most; -1: any number")
+	f.IntVar(&q.MinDepth, "min-depth", 0, "steps at least")
+	f.BoolVar(&q.Witness, "witness", false, "reach: the vertex and edge before")
+	f.BoolVar(&q.All, "all", false, "path: all of the fewest edges")
+	f.StringVar(&q.Unique, "unique", "", "walks: edge, vertex or none")
+	edgeFields, vertexFields := f.String("edge-fields", "", "fields of edges in the answer"), f.String("vertex-fields", "", "fields of vertices in the answer")
+	f.Int64Var(&q.Limit, "limit", 0, "rows at most")
+	f.Int64Var(&q.MaxEdges, "max-edges", 0, "fail when more edges were looked at")
+	memory := f.Int64("memory", 0, "MiB")
+	f.StringVar(&q.Way, "way", "", "path: search from one end or both")
+	verbose := f.Bool("v", false, "say what was read, and why the answer ended")
+	var arg []string
+	for rest := args[1:]; ; { // flags may come after the edges
+		if f.Parse(rest) != nil {
+			return flag.ErrHelp
+		}
+		if rest = f.Args(); len(rest) == 0 {
+			break
+		}
+		arg, rest = append(arg, rest[0]), rest[1:]
+	}
+	if len(arg) != 1 {
+		f.Usage()
+		return flag.ErrHelp
+	}
+	if args[0] == "run" {
+		in := stdin
+		if arg[0] != "-" {
+			x, err := os.Open(arg[0])
+			if err != nil {
+				return err
+			}
+			defer x.Close()
+			in = x
+		}
+		b, err := io.ReadAll(in)
+		if err != nil {
+			return err
+		}
+		*q = TraverseRequest{}
+		if err := exactJSON(b, q); err != nil {
+			return err
+		}
+	} else {
+		list := func(s string) []string {
+			if s == "" {
+				return nil
+			}
+			return strings.Split(s, ",")
+		}
+		value := func(s string) json.RawMessage {
+			if json.Valid([]byte(s)) {
+				return json.RawMessage(s)
+			}
+			b, _ := json.Marshal(s)
+			return b
+		}
+		if q.Graph.Edges, err = relRoot(arg[0]); err != nil {
+			return err
+		}
+		if *vertices != "" {
+			v, err := relRoot(*vertices)
+			if err != nil {
+				return err
+			}
+			q.Graph.Vertices = &v
+		}
+		q.Graph.Source, q.Graph.Target, q.EdgeFields, q.VertexFields, q.Memory = list(*source), list(*target), list(*edgeFields), list(*vertexFields), *memory<<20
+		for _, v := range from {
+			q.From = append(q.From, value(v))
+		}
+		for _, v := range to {
+			q.To = append(q.To, value(v))
+		}
+		for _, v := range list(*labels) {
+			step.Labels = append(step.Labels, value(v))
+		}
+		for _, c := range []struct {
+			text string
+			to   **RelExpr
+		}{{*where, &step.Where}, {*vertexWhere, &step.Vertex}} {
+			if c.text != "" {
+				e, err := RelOfText(c.text)
+				if err != nil {
+					return err
+				}
+				*c.to = &e
+			}
+		}
+		if *weight != "" {
+			e := RelName(*weight)
+			q.Weight = &e
+		}
+		if *maxCost != "" {
+			q.MaxCost = json.RawMessage(*maxCost)
+		}
+		if *maxDepth >= 0 {
+			q.MaxDepth = maxDepth
+		}
+		if args[0] == "walks" {
+			if step.Min, step.Max = minN, maxN; *maxN == 0 {
+				step.Max = nil
+			}
+			q.Steps = []TraverseStep{step}
+		} else {
+			q.Step = &step
+		}
+	}
+	out := bufio.NewWriterSize(stdout, 64<<10)
+	say := func(v any) error {
+		if !*verbose {
+			return nil
+		}
+		b, err := json.Marshal(v)
+		fmt.Fprintln(stderr, string(b))
+		return err
+	}
+	head := func(h *TraverseHead) error { return say(h) }
+	row := func(b []byte) error {
+		out.Write(b)
+		return out.WriteByte('\n')
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	var end *TraverseEnd
+	if cfg, ok := online(); ok {
+		end, err = traverseRemote(ctx, cfg, q, head, row)
+	} else {
+		if _, err := os.Stat(filepath.Join(*dir, "FORMAT.json")); err != nil {
+			return err
+		}
+		lock, err2 := acquireStoreLock(*dir, false)
+		if err2 != nil {
+			return err2
+		}
+		defer lock.release()
+		s, err2 := OpenStoreShared(*dir)
+		if err2 != nil {
+			return err2
+		}
+		end, err = s.Traverse(ctx, q, head, row)
+		err = errors.Join(err, s.Close())
+	}
+	if err = errors.Join(err, out.Flush()); err != nil {
+		return err
+	}
+	return say(end)
+}
+
+// =============================================================================
+// 16zz25. Graphs in an application: patterns in queries, graphs that go apart and come together, archives, exchange (`zeros3 sql`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)
+//
+// Patterns. GRAPH_TABLE in a query of section 16zz21 gives a row for each place where a pattern fits a graph, and is a source beside collections and tables, within one cut. It is a part of
+// SQL/PGQ (ISO/IEC 9075-16); what it does not know it refuses with its place and name.
+//
+//	FROM GRAPH_TABLE (g [FOR SYSTEM_VERSION AS OF n] MATCH path, .. [WHERE ..] [ONE ROW PER MATCH | VERTEX (v) | STEP (v, e, w)] COLUMNS (.. [AS name], ..)) [AS t]
+//	path     [p =] [ANY SHORTEST | ALL SHORTEST | WALK | TRAIL | ACYCLIC | SIMPLE] vertex edge vertex ..
+//	vertex   ([v] [IS label | ..] [WHERE ..])        edge   -[[e] [IS label | ..] [WHERE ..]]->  <-[..]-  -[..]-  ->  <-  -     with {m,n}  {m,}  {,n}  *  + after it
+//
+// A name that is there twice is one vertex. An edge with a quantifier stands for a path of so many edges, and what is said of it holds for each of them. WALK (none said) is every path, TRAIL those
+// without an edge twice, ACYCLIC without a vertex twice, SIMPLE too, but that it may end where it began. SHORTEST is for each pair of ends, and the paths of a pattern without an end need it or one of the other three.
+// ANY SHORTEST takes of several the one whose edges, in the order of the pattern, have the least names, one after the other: an answer does not depend on how it was found.
+// An edge that begins where it ends fits -[e]- once. ONE ROW PER STEP is a path as rows: every edge with its two ends, which are joined with anything else; a path without edges has a first vertex alone. Functions:
+// ELEMENT_ID (VERTEX_ID, EDGE_ID), LABEL, VERTEX_EQUAL, EDGE_EQUAL, ELEMENT_NUMBER (of a step: 1 the first vertex, 2 the first edge, ..), PATH_LENGTH, VERTICES and EDGES (names as a JSON array).
+//
+// Graphs. One of the store (section 16zz22) is named as a collection is; or a request declares one over its other sources (SQLGraph): rows are vertices or edges. Of the first a name is its ID; its edges without
+// a direction fit every arrow, both ways. Of the other a name is ["label",key..], and an edge whose end is no row fits nothing. The head of an answer has the digest of the declaration, which is a part of the cut.
+//
+// From pattern to plan. Every element is a scan, or a union of some; an edge is a join of section 16zz19, whose order section 16zz20 finds, by samples of graphs too. An edge with a quantifier is one operator
+// (gtHop): it goes from the vertices of one side, whichever is smaller, along edges that it looks up as it meets vertices, in the order that a source or an index has, or an adjacency index (16zz23), or reads all at once when that
+// costs less; then its ends are joined with the other side. A vertex that is known to be there and of which nothing is asked is not read. Vertices, edges and paths are kept in the budget of the query, and do not spill: a query that needs more is refused.
+//
+// Lookups. Of a join whose one side is small and whose other side is in the order of what is compared, or has an index by it, the small side is read first, and the other one is asked for what matches. That holds for every query, with a pattern or not.
+//
+// The other parts of this section have their rules where they begin: graphs that go apart and come together; archives; GraphML; graphs made of collections; edges by vertex; graphs as sources of traversals.
+// =============================================================================
+
+// ---- graphs that a request declares --------------------------------------------------------------
+
+// SQLGraph is a property graph over sources of the request: every row of a source of vertices is a vertex, every row of one of edges an edge. Nothing is
+// stored for it. An edge whose end is no row matches nothing.
+type SQLGraph struct {
+	Vertices []SQLGraphVertices `json:"vertices"`
+	Edges    []SQLGraphEdges    `json:"edges"`
+}
+
+// SQLGraphVertices is a source of vertices. Its columns are their properties.
+type SQLGraphVertices struct {
+	From  string   `json:"from"`            // a name of the request
+	Label string   `json:"label,omitempty"` // of them all; none: the name. No two sources of vertices have the same one
+	Key   []string `json:"key,omitempty"`   // what tells them apart; none: the primary key. Another one is believed
+}
+
+// SQLGraphEdges is a source of edges.
+type SQLGraphEdges struct {
+	From   string      `json:"from"`
+	Label  string      `json:"label,omitempty"`
+	Key    []string    `json:"key,omitempty"`
+	Source SQLGraphEnd `json:"source"`
+	Target SQLGraphEnd `json:"target"`
+}
+
+// SQLGraphEnd says which vertex is an end of an edge: that of a label whose key these columns have.
+type SQLGraphEnd struct {
+	Vertices string   `json:"vertices"`
+	Fields   []string `json:"fields"`
+}
+
+const gtTabsMax = 64 // sources of a graph
+
+// gtTab is a source of elements.
+type gtTab struct {
+	label string
+	src   *sqlSource
+	key   []int // fields
+	ends  [2]gtTabEnd
+}
+
+type gtTabEnd struct {
+	tab int // of vertices
+	at  []int
+}
+
+// gtGraph is a graph that is open at one state.
+type gtGraph struct {
+	name  string
+	verts []*gtTab
+	edges []*gtTab
+	whole bool // every end of an edge is a vertex: the store has checked it
+
+	native *gtNative // it is one of section 16zz22
+}
+
+// gtKeyType says whether values of a type can tell elements apart. Floats cannot: -0 equals 0, and has another name.
+func gtKeyType(t TypedType) bool { return t.Kind != 0 && !sqlFloats(t) && !t.vector() }
+
+// gtDeclared makes a graph of its declaration; srcs are the sources, vertices first.
+func gtDeclared(name string, d *SQLGraph, srcs []*sqlSource) (*gtGraph, error) {
+	g := &gtGraph{name: name}
+	bad := func(format string, a ...any) error {
+		return fmt.Errorf("%w: graph %q: %s", errSQL, name, fmt.Sprintf(format, a...))
+	}
+	field := func(src *sqlSource, l []string) (out []int, err error) {
+		for _, n := range l {
+			i := slices.IndexFunc(src.fields, func(f sqlField) bool { return f.name == n })
+			if i < 0 {
+				return nil, bad("source %q has no field %q", src.name, n)
+			}
+			if f := &src.fields[i]; f.why != "" || !gtKeyType(f.typ) {
+				return nil, bad("field %q of source %q tells no elements apart (%s)", n, src.name, cmp.Or(f.why, sqlTypeName(f.typ)))
+			}
+			if slices.Contains(out, i) {
+				return nil, bad("field %q is named twice", n)
+			}
+			out = append(out, i)
+		}
+		return out, nil
+	}
+	tab := func(src *sqlSource, from, label string, key []string) (*gtTab, error) {
+		if len(key) == 0 {
+			if t, ok := src.handle.(*Relation); ok {
+				for k := 1; ; k++ {
+					i := slices.IndexFunc(t.fields, func(f RelField) bool { return f.Key == k })
+					if i < 0 {
+						break
+					}
+					key = append(key, t.fields[i].Name)
+				}
+			}
+			if len(key) == 0 {
+				return nil, bad("source %q has no key of its own: say which fields tell its rows apart", from)
+			}
+		}
+		t := &gtTab{label: cmp.Or(label, from), src: src}
+		var err error
+		t.key, err = field(src, key)
+		return t, err
+	}
+	if len(d.Vertices) == 0 || len(d.Vertices)+len(d.Edges) > gtTabsMax || len(srcs) != len(d.Vertices)+len(d.Edges) {
+		return nil, bad("it has 1 to %d sources, one of vertices at least", gtTabsMax)
+	}
+	for i, v := range d.Vertices {
+		t, err := tab(srcs[i], v.From, v.Label, v.Key)
+		if err != nil {
+			return nil, err
+		}
+		if slices.ContainsFunc(g.verts, func(o *gtTab) bool { return o.label == t.label }) {
+			return nil, bad("two sources of vertices have the label %q", t.label)
+		}
+		g.verts = append(g.verts, t)
+	}
+	for i, e := range d.Edges {
+		t, err := tab(srcs[len(d.Vertices)+i], e.From, e.Label, e.Key)
+		if err != nil {
+			return nil, err
+		}
+		if slices.ContainsFunc(g.edges, func(o *gtTab) bool { return o.label == t.label }) {
+			return nil, bad("two sources of edges have the label %q", t.label)
+		}
+		for k, end := range []SQLGraphEnd{e.Source, e.Target} {
+			at := slices.IndexFunc(g.verts, func(o *gtTab) bool { return o.label == end.Vertices })
+			if at < 0 {
+				return nil, bad("edges %q end at vertices %q, which there are none of", t.label, end.Vertices)
+			}
+			l, err := field(t.src, end.Fields)
+			if err != nil {
+				return nil, err
+			}
+			v := g.verts[at]
+			if len(l) != len(v.key) {
+				return nil, bad("edges %q name a vertex %q by %d fields, its key has %d", t.label, end.Vertices, len(l), len(v.key))
+			}
+			for i := range l {
+				x, y := t.src.fields[l[i]], v.src.fields[v.key[i]]
+				if x.typ.Kind != y.typ.Kind && !(sqlExact(x.typ) && sqlExact(y.typ)) {
+					return nil, bad("edges %q: field %q is a %s, the vertex has a %s", t.label, x.name, sqlTypeName(x.typ), sqlTypeName(y.typ))
+				}
+			}
+			t.ends[k] = gtTabEnd{at, l}
+		}
+		g.edges = append(g.edges, t)
+	}
+	return g, nil
+}
+
+// digest names a declaration: with the sources it says what the graph is.
+func (d *SQLGraph) digest() string {
+	b, _ := json.Marshal(d)
+	return fmt.Sprintf("%x", sha256.Sum256(b))
+}
+
+// ---- patterns as they are written ------------------------------------------------------------------
+
+// gtElem is an element of a path pattern.
+type gtElem struct {
+	at       int
+	edge     bool
+	name     sqlTok // kind 0: none
+	labels   []sqlTok
+	where    *sqlNode
+	dir      int  // 1 from left to right, -1 from right to left, 0 either way
+	quant    bool // it stands for min to max edges
+	min, max int64
+}
+
+type gtPath struct {
+	at    int
+	name  sqlTok
+	mode  string // walk, trail, acyclic, simple
+	pick  string // "", any, all: of the shortest ones between two vertices
+	elems []*gtElem
+}
+
+// gtTable is what GRAPH_TABLE says after the name of the graph.
+type gtTable struct {
+	paths []*gtPath
+	where *sqlNode
+	items []sqlItem
+	rows  []sqlTok // ONE ROW PER VERTEX (v), or STEP (v, e, w)
+	rowAt int
+}
+
+const gtNoEnd = math.MaxInt32 // of a quantifier
+
+// graphTable reads what is between the parentheses of GRAPH_TABLE.
+func (p *sqlParser) graphTable(f *sqlFrom) (err error) {
+	f.op = "graph"
+	if f.name, err = p.ident("the name of a graph"); err != nil {
+		return err
+	}
+	if p.took("for") {
+		if !p.took("system_version", "as", "of") && !p.took("version", "as", "of") {
+			return p.fail(p.tok().at, "expected SYSTEM_VERSION AS OF, found %s", p.found())
+		}
+		t := p.tok()
+		if t.kind != 'n' || strings.Trim(t.text, "0123456789") != "" {
+			return p.fail(t.at, "a version is a whole number, found %s", p.found())
+		}
+		f.version = t.text
+		p.i++
+	}
+	if err := p.want("match"); err != nil {
+		return err
+	}
+	g := &gtTable{}
+	f.graph = g
+	n := 0
+	for {
+		x, err := p.graphPath()
+		if err != nil {
+			return err
+		}
+		if n += len(x.elems); n > sqlMaxDepth {
+			return p.fail(x.at, "a pattern of more than %d elements", sqlMaxDepth)
+		}
+		if g.paths = append(g.paths, x); !p.took(",") {
+			break
+		}
+	}
+	if p.is("keep") {
+		return p.refuse(p.tok().at, "KEEP")
+	}
+	if p.took("where") {
+		if g.where, err = p.expr(); err != nil {
+			return err
+		}
+	}
+	if at := p.tok().at; p.took("one", "row", "per") {
+		g.rowAt = at
+		want := 0
+		switch {
+		case p.took("match"):
+		case p.took("vertex"), p.took("node"):
+			want = 1
+		case p.took("step"):
+			want = 3
+		default:
+			return p.fail(p.tok().at, "expected MATCH, VERTEX or STEP, found %s", p.found())
+		}
+		if want > 0 {
+			if g.rows, err = p.idents("a variable"); err != nil {
+				return err
+			}
+			if len(g.rows) != want {
+				return p.fail(at, "ONE ROW PER VERTEX (v) has one variable, ONE ROW PER STEP (v, e, w) three")
+			}
+		}
+		if p.is("in") {
+			return p.refuse(p.tok().at, "IN (paths)")
+		}
+	}
+	if err := p.want("columns", "("); err != nil {
+		return err
+	}
+	for {
+		var it sqlItem
+		t := *p.tok()
+		if (t.kind == 'w' || t.kind == 'q') && p.toks[p.i+1].text == "." && p.toks[p.i+1].kind == 'o' && p.toks[p.i+2].text == "*" && p.toks[p.i+2].kind == 'o' {
+			p.i += 3
+			it.x = &sqlNode{op: "star", at: t.at, name: []sqlTok{t}}
+		} else {
+			if it.x, err = p.expr(); err != nil {
+				return err
+			}
+			if p.took("as") {
+				t := *p.tok()
+				if t.kind != 'w' && t.kind != 'q' {
+					return p.fail(t.at, "expected a name, found %s", p.found())
+				}
+				p.i++
+				it.name = t.text
+			}
+		}
+		if g.items = append(g.items, it); len(g.items) > sqlMaxCols {
+			return p.fail(t.at, "more than %d columns", sqlMaxCols)
+		}
+		if !p.took(",") {
+			break
+		}
+	}
+	return p.want(")", ")")
+}
+
+func (p *sqlParser) graphPath() (*gtPath, error) {
+	x := &gtPath{at: p.tok().at, mode: "walk"}
+	if t := p.tok(); (t.kind == 'w' && !sqlReserved[strings.ToLower(t.text)] || t.kind == 'q') && p.toks[p.i+1].kind == 'o' && p.toks[p.i+1].text == "=" {
+		x.name = *t
+		p.i += 2
+	}
+	at := p.tok().at
+	switch {
+	case p.took("any", "shortest"), p.is("any") && p.toks[p.i+1].kind != 'n' && p.took("any"):
+		x.pick = "any"
+	case p.took("all", "shortest"):
+		x.pick = "all"
+	case p.took("all"):
+	case p.is("any"), p.is("shortest"):
+		return nil, p.refuse(at, "more than one of the shortest paths other than ALL SHORTEST")
+	}
+	for _, m := range []string{"walk", "trail", "acyclic", "simple"} {
+		if p.took(m) {
+			if x.mode = m; x.pick != "" && m != "walk" {
+				return nil, p.refuse(at, "SHORTEST of "+strings.ToUpper(m)+" paths")
+			}
+			break
+		}
+	}
+	if !p.took("path") {
+		p.took("paths")
+	}
+	for {
+		v, err := p.graphVertex()
+		if err != nil {
+			return nil, err
+		}
+		x.elems = append(x.elems, v)
+		if !p.is("-") && !p.is("<") {
+			break
+		}
+		e, err := p.graphEdge()
+		if err != nil {
+			return nil, err
+		}
+		if x.elems = append(x.elems, e); len(x.elems) > sqlMaxDepth {
+			return nil, p.fail(x.at, "a pattern of more than %d elements", sqlMaxDepth)
+		}
+	}
+	return x, nil
+}
+
+// graphFill reads [name] [IS label [| label ..]] [WHERE condition], up to end.
+func (p *sqlParser) graphFill(x *gtElem, end string) (err error) {
+	if t := p.tok(); t.kind == 'q' || t.kind == 'w' && !sqlReserved[strings.ToLower(t.text)] {
+		x.name = *t
+		p.i++
+	}
+	if p.took("is") || p.took(":") {
+		for {
+			t, err := p.ident("a label")
+			if err != nil {
+				return err
+			}
+			if x.labels = append(x.labels, t); !p.took("|") {
+				break
+			}
+		}
+		if t := p.tok(); t.kind == 'o' && (t.text == "%" || t.text == "(") {
+			return p.refuse(t.at, "labels combined by other than |")
+		}
+	}
+	if p.took("where") {
+		if x.where, err = p.expr(); err != nil {
+			return err
+		}
+	}
+	return p.want(end)
+}
+
+func (p *sqlParser) graphVertex() (*gtElem, error) {
+	x := &gtElem{at: p.tok().at}
+	if err := p.want("("); err != nil {
+		return nil, err
+	}
+	if p.is("(") {
+		return nil, p.refuse(x.at, "path patterns in parentheses")
+	}
+	if err := p.graphFill(x, ")"); err != nil {
+		return nil, err
+	}
+	if t := p.tok(); t.kind == 'o' && (t.text == "{" || t.text == "*" || t.text == "+" || t.text == "?") {
+		return nil, p.refuse(t.at, "a quantifier after other than an edge")
+	}
+	return x, nil
+}
+
+func (p *sqlParser) graphEdge() (*gtElem, error) {
+	x := &gtElem{at: p.tok().at, edge: true, min: 1, max: 1}
+	left := p.took("<")
+	if err := p.want("-"); err != nil {
+		return nil, err
+	}
+	right := false
+	if p.took("[") {
+		if err := p.graphFill(x, "]"); err != nil {
+			return nil, err
+		}
+		if err := p.want("-"); err != nil {
+			return nil, err
+		}
+		right = p.took(">")
+	} else {
+		right = p.took(">")
+	}
+	switch {
+	case left && !right:
+		x.dir = -1
+	case right && !left:
+		x.dir = 1
+	}
+	t := p.tok()
+	num := func() (int64, error) {
+		t := p.tok()
+		n, err := strconv.ParseInt(t.text, 10, 31)
+		if t.kind != 'n' || err != nil || n >= gtNoEnd {
+			return 0, p.fail(t.at, "expected a number of edges, found %s", p.found())
+		}
+		p.i++
+		return n, nil
+	}
+	var err error
+	switch {
+	case p.took("*"):
+		x.quant, x.min, x.max = true, 0, gtNoEnd
+	case p.took("+"):
+		x.quant, x.min, x.max = true, 1, gtNoEnd
+	case p.is("?"):
+		return nil, p.refuse(t.at, "? ({0,1} says it)")
+	case p.took("{"):
+		x.quant, x.min, x.max = true, 0, gtNoEnd
+		if !p.is(",") {
+			if x.min, err = num(); err != nil {
+				return nil, err
+			}
+			x.max = x.min
+		}
+		if p.took(",") {
+			if x.max = gtNoEnd; !p.is("}") {
+				if x.max, err = num(); err != nil {
+					return nil, err
+				}
+			}
+		}
+		if err := p.want("}"); err != nil {
+			return nil, err
+		}
+		if x.max < x.min || x.max == 0 {
+			return nil, p.fail(t.at, "from %d to %d edges", x.min, x.max)
+		}
+	}
+	return x, nil
+}
+
+// ---- what patterns mean ------------------------------------------------------------------------------
+
+// gtEnd names a vertex or an edge by expressions: which source it is of, and its key there; or both in one, as paths have them (gtAppend), where sources have
+// keys of different forms.
+type gtEnd struct {
+	tag  *sqlExpr
+	key  []*sqlExpr
+	pack *sqlExpr
+}
+
+// gtVar is a variable, or an element without a name.
+type gtVar struct {
+	name   string
+	at     int
+	edge   bool
+	elem   *gtElem
+	group  bool       // an edge that stands for many
+	iter   int        // 1, 2, 3: of ONE ROW PER
+	tabs   []int      // the sources that it can be of
+	only   [][]string // of a graph of the store: one of each of these labels
+	rel    *sqlRel
+	id     gtEnd
+	ends   [2]gtEnd
+	seen   []sqlSeen
+	wheres []*sqlNode
+}
+
+// gtLink is an edge pattern between two vertices.
+type gtLink struct {
+	l, r      *gtVar
+	e         *gtVar
+	x         *gtPath
+	len, path int // columns of a hop
+}
+
+type gtPathVar struct {
+	name  string
+	start *gtVar
+	links []*gtLink
+}
+
+// gtBound is a GRAPH_TABLE while it is bound: functions of elements and paths are found through it.
+type gtBound struct {
+	b      *sqlBinder
+	g      *gtGraph
+	vars   []*gtVar
+	paths  []*gtPathVar
+	links  []*gtLink
+	number int // the column with the place of a step; -1: none
+	used   map[*gtVar]bool
+}
+
+// gtHop is an edge pattern with a quantifier as an operator. As it is bound, its inputs are the rows with the first vertex, those with the last, and the edges. A
+// planned one has the rows of one side, the edges, and maybe those of the other side again, to know which ends are asked for.
+type gtHop struct {
+	min, max  int64
+	mode      string
+	pick      string
+	ends      [2]gtEnd // in the first two inputs
+	edge      gtEnd    // in the third
+	from, to  gtEnd    // in the third
+	len, path int      // columns
+
+	whole bool // every vertex that an edge names is there
+
+	back bool        // planned: it goes from the last vertex to the first
+	far  []int       // planned: columns of the vertex that it arrives at
+	adj  *gtAdjacent // the edges by vertex, if the graph can give them
+	twin bool        // an edge may be among the edges twice, once for each direction
+	show string
+}
+
+// gtSteps makes of a path a row for each of its steps or vertices.
+type gtSteps struct {
+	verts bool
+	n     int      // column: the place of the element, 1 for the first vertex, 2 for the first edge
+	cols  [3][]int // the source and the key of the vertex, the edge, and the next vertex
+	names *gtNames
+
+	packed [3]bool
+}
+
+func (e *gtEnd) exprs() []*sqlExpr {
+	if e.pack != nil {
+		return []*sqlExpr{e.pack}
+	}
+	return append([]*sqlExpr{e.tag}, e.key...)
+}
+
+// gtOf puts expressions in the places of those of e.
+func (e *gtEnd) with(l []*sqlExpr) gtEnd {
+	if e.pack != nil {
+		return gtEnd{pack: l[0]}
+	}
+	return gtEnd{tag: l[0], key: l[1:]}
+}
+
+var gtPackType = TypedType{Kind: TypedBinary}
+
+// packed is the name in one value.
+func (e *gtEnd) packed() *sqlExpr {
+	if e.pack != nil {
+		return e.pack
+	}
+	types := gtTypes(e.key)
+	return gtRow("pack", gtPackType, func(a []TypedValue) (TypedValue, error) {
+		return TypedBytes(gtName(nil, int(a[0].Int()), types, a[1:])), nil
+	}, e.exprs()...)
+}
+
+func gtTag(i int) *sqlExpr { return sqlLit(sqlInt, TypedInt(int64(i))) }
+
+// same says that two ends are one element.
+func (b *sqlBinder) gtSame(x, y *gtEnd) []*sqlExpr {
+	no := []*sqlExpr{sqlTruth(false)}
+	if x.pack != nil || y.pack != nil {
+		return []*sqlExpr{sqlNew("=", sqlBool, x.packed(), y.packed())}
+	}
+	var out []*sqlExpr
+	if x.tag.op == "lit" && y.tag.op == "lit" {
+		if x.tag.val.Num != y.tag.val.Num {
+			return no
+		}
+	} else {
+		out = append(out, sqlNew("=", sqlBool, x.tag, y.tag))
+	}
+	if len(x.key) != len(y.key) {
+		return no
+	}
+	for i := range x.key {
+		l, r, err := b.pair(0, x.key[i], y.key[i])
+		if err != nil { // keys of different types: then they are of different sources
+			return no
+		}
+		out = append(out, sqlNew("=", sqlBool, l, r))
+	}
+	return out
+}
+
+func (b *sqlBinder) scanOf(src *sqlSource) *sqlRel {
+	r := &sqlRel{op: "scan", src: src}
+	for i, x := range src.fields {
+		r.out, r.fields = append(r.out, b.column(x.name, x.typ, x.null)), append(r.fields, i)
+		b.cols[len(b.cols)-1].why = x.why
+	}
+	return r
+}
+
+func (b *sqlBinder) refs(r *sqlRel, at []int) (out []*sqlExpr) {
+	for _, i := range at {
+		out = append(out, b.ref(r.out[i]))
+	}
+	return out
+}
+
+// gtWay is a source of edges read along them, or against them.
+type gtWay struct {
+	tab  int
+	rev  bool
+	only []string // of these types
+}
+
+func (x *gtBound) ways(v *gtVar) (out []gtWay) {
+	for _, t := range v.tabs {
+		if v.elem.dir >= 0 {
+			out = append(out, gtWay{tab: t})
+		}
+		if v.elem.dir <= 0 {
+			out = append(out, gtWay{tab: t, rev: true})
+		}
+	}
+	if x.g.native != nil && v.elem.dir != 0 && v.iter == 0 { // edges without a direction are met from both ends
+		var types []string
+		if len(v.only) > 0 {
+			types = v.only[0]
+		}
+		if l := x.g.native.undirected(types); len(l) > 0 {
+			out = append(out, gtWay{rev: v.elem.dir > 0, only: l})
+		}
+	}
+	return out
+}
+
+// make gives a variable its rows. exist: only edges that begin at a vertex which there is.
+func (x *gtBound) make(v *gtVar, exist bool) error {
+	b := x.b
+	type branch struct {
+		r     *sqlRel
+		ident [3]gtEnd // itself, and of an edge its ends
+		props map[string]*sqlExpr
+	}
+	var l []branch
+	var names []string
+	parts := 1
+	one := func(t *gtTab, tag int, way *gtWay) {
+		r := b.scanOf(t.src)
+		y := branch{r: r, props: map[string]*sqlExpr{}}
+		y.ident[0] = gtEnd{tag: gtTag(tag), key: b.refs(r, t.key)}
+		for _, k := range y.ident[0].key {
+			if k.null {
+				r.conj = append(r.conj, sqlNot(sqlNew("isnull", sqlBool, k)))
+			}
+		}
+		for i, f := range t.src.fields {
+			y.props[f.name] = b.ref(r.out[i])
+			if !slices.Contains(names, f.name) {
+				names = append(names, f.name)
+			}
+		}
+		if way != nil {
+			from, to := t.ends[0], t.ends[1]
+			if way.rev {
+				from, to = to, from
+			}
+			if exist && !x.g.whole { // the vertex may be missing
+				u := x.g.verts[from.tab]
+				z := b.scanOf(u.src)
+				j := &sqlRel{op: "join", kind: "semi", in: []*sqlRel{r, z}, out: r.out, sure: true}
+				for i, k := range u.key {
+					p, q, _ := b.pair(0, b.ref(r.out[from.at[i]]), b.ref(z.out[k]))
+					j.eq = append(j.eq, [2]*sqlExpr{p, q})
+				}
+				y.r = j
+			}
+			y.ident[1], y.ident[2] = gtEnd{tag: gtTag(from.tab), key: b.refs(r, from.at)}, gtEnd{tag: gtTag(to.tab), key: b.refs(r, to.at)}
+			if (v.elem.dir == 0 && way.rev || way.only != nil) && from.tab == to.tab { // an edge from a vertex to itself is there once
+				r.conj = append(r.conj, sqlNot(sqlJoined("and", b.gtSame(&y.ident[1], &y.ident[2]))))
+			}
+		}
+		if x.g.native != nil {
+			r.conj = append(r.conj, x.nativeConds(v, r, way)...)
+		}
+		l = append(l, y)
+	}
+	if v.edge {
+		parts = 3
+		for _, w := range x.ways(v) {
+			one(x.g.edges[w.tab], w.tab, &w)
+		}
+	} else {
+		for _, t := range v.tabs {
+			one(x.g.verts[t], t, nil)
+		}
+	}
+	v.seen = nil
+	if len(l) == 1 {
+		y := l[0]
+		v.rel, v.id, v.ends = y.r, y.ident[0], [2]gtEnd(y.ident[1:])
+		for _, n := range names {
+			v.seen = append(v.seen, sqlSeen{v.name, n, y.props[n].col, true})
+		}
+		return nil
+	}
+	u := &sqlRel{op: "union"}
+	outs := make([][]*sqlExpr, len(l))
+	add := func(name string, parts []*sqlExpr) *sqlExpr { // parts: nil where a branch has none
+		why := ""
+		var own []*sqlExpr
+		null := false
+		for _, e := range parts {
+			if e == nil {
+				null = true
+				continue
+			}
+			if own, null = append(own, e), null || e.null; e.op == "col" {
+				why = cmp.Or(why, b.cols[e.col].why)
+			}
+		}
+		typ := sqlText
+		if why == "" {
+			var err error
+			if typ, err = b.unite(v.at, own); err != nil {
+				why, typ = "it has different types, or vectors, in the sources that the pattern is of: give the element a label", sqlText
+			}
+		}
+		for i, k := 0, 0; i < len(parts); i++ {
+			e := sqlLit(typ, TypedValue{State: TypedNull})
+			e.null = true
+			if parts[i] != nil {
+				if why == "" {
+					e = own[k]
+				}
+				k++
+			}
+			outs[i] = append(outs[i], e)
+		}
+		id := b.column(name, typ, null)
+		b.cols[id].why = why
+		u.out = append(u.out, id)
+		return b.ref(id)
+	}
+	var ident [3]gtEnd
+	for p := range parts {
+		// Keys of one form go side by side, others into one value.
+		first := &l[0].ident[p]
+		alike := true
+		for i := range l {
+			y := &l[i].ident[p]
+			alike = alike && len(y.key) == len(first.key)
+			for k := 0; alike && k < len(first.key); k++ {
+				alike = gtAlike(y.key[k].typ, first.key[k].typ)
+			}
+		}
+		of := make([][]*sqlExpr, len(l))
+		for i := range l {
+			y := &l[i].ident[p]
+			if of[i] = y.exprs(); !alike {
+				of[i] = []*sqlExpr{y.packed()}
+				y.pack = of[i][0]
+			}
+		}
+		var made []*sqlExpr
+		for k := range of[0] {
+			var same []*sqlExpr
+			for i := range of {
+				same = append(same, of[i][k])
+			}
+			made = append(made, add("id", same))
+		}
+		ident[p] = l[0].ident[p].with(made)
+	}
+	for _, n := range names {
+		var parts []*sqlExpr
+		for _, y := range l {
+			parts = append(parts, y.props[n])
+		}
+		v.seen = append(v.seen, sqlSeen{v.name, n, add(n, parts).col, true})
+	}
+	for i, y := range l {
+		p := &sqlRel{op: "project", in: []*sqlRel{y.r}, exprs: outs[i]}
+		for _, e := range outs[i] {
+			p.out = append(p.out, b.column("part", e.typ, e.null))
+		}
+		u.in = append(u.in, p)
+	}
+	v.rel, v.id, v.ends = u, ident[0], [2]gtEnd(ident[1:])
+	return nil
+}
+
+func (x *gtBound) find(t *sqlTok) *gtVar {
+	for _, v := range x.vars {
+		if v.name != "" && sqlNamed(t, v.name) {
+			return v
+		}
+	}
+	return nil
+}
+
+func (x *gtBound) pathOf(t *sqlTok) *gtPathVar {
+	for _, p := range x.paths {
+		if p.name != "" && sqlNamed(t, p.name) {
+			return p
+		}
+	}
+	return nil
+}
+
+// labels are the sources of an element with these labels.
+func (x *gtBound) labels(e *gtElem) (out []int, err error) {
+	if x.g.native != nil {
+		return []int{0}, nil
+	}
+	l := x.g.verts
+	if e.edge {
+		l = x.g.edges
+	}
+	for i := range l {
+		if len(e.labels) == 0 {
+			out = append(out, i)
+		}
+	}
+	for _, t := range e.labels {
+		n := len(out)
+		for i, y := range l {
+			if sqlNamed(&t, y.label) {
+				out = append(out, i)
+			}
+		}
+		if len(out) == n {
+			return nil, x.b.fail(t.at, "graph %q has no %s with the label %q", x.g.name, map[bool]string{false: "vertices", true: "edges"}[e.edge], t.text)
+		}
+	}
+	slices.Sort(out)
+	return slices.Compact(out), nil
+}
+
+// bindGraph makes of a GRAPH_TABLE a relation with its columns.
+func (b *sqlBinder) bindGraph(f *sqlFrom) (*sqlRel, []string, error) {
+	g := b.graphs[f]
+	if g == nil {
+		return nil, nil, b.fail(f.at, "there is no graph %q", f.name.text)
+	}
+	t := f.graph
+	x := &gtBound{b: b, g: g, number: -1}
+	var links []*gtLink
+	variable := func(e *gtElem) (*gtVar, error) {
+		tabs, err := x.labels(e)
+		if err != nil {
+			return nil, err
+		}
+		var only [][]string
+		if g.native != nil && len(e.labels) > 0 {
+			l, err := x.nativeLabels(e)
+			if err != nil {
+				return nil, err
+			}
+			only = append(only, l)
+		}
+		if e.name.kind != 0 {
+			if v := x.find(&e.name); v != nil {
+				if v.edge || e.edge {
+					return nil, b.fail(e.at, "%q is an edge, or a vertex, already", e.name.text)
+				}
+				v.tabs = slices.DeleteFunc(v.tabs, func(t int) bool { return !slices.Contains(tabs, t) })
+				if len(v.tabs) == 0 {
+					return nil, b.fail(e.at, "%q has labels here that exclude those before", e.name.text)
+				}
+				v.only = append(v.only, only...)
+				if e.where != nil {
+					v.wheres = append(v.wheres, e.where)
+				}
+				return v, nil
+			}
+		}
+		v := &gtVar{name: e.name.text, at: e.at, edge: e.edge, elem: e, tabs: tabs, only: only, group: e.quant}
+		if len(tabs) == 0 {
+			return nil, b.fail(e.at, "graph %q has no edges", g.name)
+		}
+		if e.where != nil {
+			v.wheres = append(v.wheres, e.where)
+		}
+		x.vars = append(x.vars, v)
+		return v, nil
+	}
+	for _, p := range t.paths {
+		edges := len(p.elems) / 2
+		if (p.pick != "" || p.mode != "walk") && edges != 1 {
+			return nil, nil, b.refuse(p.at, "SHORTEST, TRAIL, ACYCLIC and SIMPLE of a path of other than one edge pattern")
+		}
+		y := &gtPathVar{name: p.name.text}
+		for i, e := range p.elems {
+			if e.edge {
+				if e.max == gtNoEnd && p.pick == "" && p.mode == "walk" {
+					return nil, nil, b.fail(e.at, "paths of any length can be without number: say ANY SHORTEST, ALL SHORTEST, TRAIL, ACYCLIC or SIMPLE, or {m,n}")
+				}
+				continue
+			}
+			v, err := variable(e)
+			if err != nil {
+				return nil, nil, err
+			}
+			if i == 0 {
+				y.start = v
+				continue
+			}
+			w := p.elems[i-1]
+			if p.pick != "" || p.mode != "walk" {
+				w.quant = true
+			}
+			ev, err := variable(w)
+			if err != nil {
+				return nil, nil, err
+			}
+			k := &gtLink{l: y.start, r: v, e: ev, x: p, len: -1, path: -1}
+			if n := len(y.links); n > 0 {
+				k.l = y.links[n-1].r
+			}
+			y.links, links = append(y.links, k), append(links, k)
+		}
+		if y.name != "" {
+			if x.find(&p.name) != nil || x.pathOf(&p.name) != nil {
+				return nil, nil, b.fail(p.at, "%q is named twice", y.name)
+			}
+		}
+		x.paths = append(x.paths, y)
+	}
+	for _, p := range x.paths {
+		if p.name != "" && slices.ContainsFunc(x.vars, func(v *gtVar) bool { return strings.EqualFold(v.name, p.name) }) {
+			return nil, nil, b.fail(f.at, "%q is a path and an element", p.name)
+		}
+	}
+	x.links = links
+	x.narrow(links)
+	for _, v := range x.vars {
+		exist := false
+		for _, k := range links {
+			exist = exist || k.e == v && v.group && v.elem.max > 1
+		}
+		if err := x.make(v, exist); err != nil {
+			return nil, nil, err
+		}
+	}
+	if len(t.rows) > 0 {
+		if len(x.paths) != 1 {
+			return nil, nil, b.refuse(t.rowAt, "ONE ROW PER %s of more than one path", map[bool]string{true: "VERTEX", false: "STEP"}[len(t.rows) == 1])
+		}
+		if len(x.paths[0].links) == 0 && len(t.rows) == 3 {
+			return nil, nil, b.fail(t.rowAt, "a path of one vertex has no steps")
+		}
+		for i := range t.rows {
+			n := &t.rows[i]
+			if x.find(n) != nil || x.pathOf(n) != nil {
+				return nil, nil, b.fail(n.at, "%q is named twice", n.text)
+			}
+			v := &gtVar{name: n.text, at: n.at, edge: i == 1, iter: i + 1, elem: &gtElem{dir: 1}}
+			if v.edge {
+				for _, k := range links {
+					v.tabs = append(v.tabs, k.e.tabs...)
+				}
+				slices.Sort(v.tabs)
+				v.tabs = slices.Compact(v.tabs)
+			} else {
+				for i := range g.verts {
+					v.tabs = append(v.tabs, i)
+				}
+			}
+			if err := x.make(v, false); err != nil {
+				return nil, nil, err
+			}
+			x.vars = append(x.vars, v)
+		}
+	}
+	for _, k := range links {
+		if k.e.group {
+			k.len, k.path = b.column("length", sqlInt, false), b.column("path", TypedType{Kind: TypedBinary}, false)
+		}
+	}
+	// Conditions and columns.
+	bind := func(n *sqlNode, late bool, only *gtVar) (*sqlExpr, error) {
+		if err := x.groups(n, only); err != nil {
+			return nil, err
+		}
+		sc := &sqlScope{}
+		for _, v := range x.vars {
+			if only == nil && !v.group && (late || v.iter == 0) || v == only {
+				sc.seen = append(sc.seen, v.seen...)
+			}
+		}
+		return b.expr(&sqlCtx{sc: sc, within: " in GRAPH_TABLE (ONE ROW PER STEP gives a row for every edge, to be grouped outside)", graph: x, late: late}, n)
+	}
+	conds := func(n *sqlNode, only *gtVar) ([]*sqlExpr, error) {
+		e, err := bind(n, false, only)
+		if err == nil {
+			e, err = b.truth(n.at, e)
+		}
+		if err != nil {
+			return nil, err
+		}
+		if e.op == "and" {
+			return e.kids, nil
+		}
+		return []*sqlExpr{e}, nil
+	}
+	var conj []*sqlExpr
+	for _, v := range x.vars {
+		for _, w := range v.wheres {
+			only := v
+			if !v.group {
+				only = nil
+			}
+			l, err := conds(w, only)
+			if err != nil {
+				return nil, nil, err
+			}
+			if v.group {
+				v.rel = b.filter(v.rel, l)
+			} else {
+				conj = append(conj, l...)
+			}
+		}
+	}
+	if t.where != nil {
+		l, err := conds(t.where, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		conj = append(conj, l...)
+	}
+	var vals []*sqlExpr
+	var names []string
+	for _, it := range t.items {
+		if it.x.op == "star" {
+			v := x.find(&it.x.name[0])
+			if v == nil || v.group {
+				return nil, nil, b.fail(it.x.at, "%q is no single vertex or edge", it.x.name[0].text)
+			}
+			for _, c := range v.seen {
+				if why := b.cols[c.id].why; why != "" {
+					return nil, nil, b.refuse(it.x.at, "* over property %q (%s): name the others", c.name, why)
+				}
+				vals, names = append(vals, b.ref(c.id)), append(names, c.name)
+			}
+			continue
+		}
+		e, err := bind(it.x, true, nil)
+		if err != nil {
+			return nil, nil, err
+		}
+		if e.typ.Kind == 0 || e.soft {
+			if e, err = b.cast(it.x.at, e, sqlText); err != nil {
+				return nil, nil, err
+			}
+		}
+		name := it.name
+		if name == "" {
+			switch it.x.op {
+			case "name":
+				name = it.x.name[len(it.x.name)-1].text
+			case "call":
+				name = it.x.text
+			default:
+				return nil, nil, b.fail(it.x.at, "a column that is computed needs a name (AS)")
+			}
+		}
+		vals, names = append(vals, e), append(names, name)
+	}
+	for i, n := range names {
+		if slices.Contains(names[:i], n) {
+			return nil, nil, b.fail(f.at, "two columns are called %q: give one another name (AS)", n)
+		}
+	}
+	r, sub, err := x.join(links, t, &conj, &vals)
+	if err != nil {
+		return nil, nil, err
+	}
+	p := &sqlRel{op: "project", in: []*sqlRel{r}}
+	for i, e := range vals {
+		e = sub(e)
+		p.exprs, p.out = append(p.exprs, e), append(p.out, b.column(names[i], e.typ, e.null))
+	}
+	return p, names, nil
+}
+
+// groups refuses names of edges that stand for many where one is needed.
+func (x *gtBound) groups(n *sqlNode, only *gtVar) error {
+	if n == nil {
+		return nil
+	}
+	if n.op == "name" && len(n.name) == 2 {
+		if v := x.find(&n.name[0]); v != nil && v.group && v != only {
+			return x.b.refuse(n.at, "%q stands for all edges of a path: ONE ROW PER STEP (v, e, w) gives each of them", n.name[0].text)
+		} else if only != nil && v != nil && v != only {
+			return x.b.refuse(n.at, "a condition of an edge with a quantifier that names another element")
+		}
+	}
+	for _, k := range n.kids {
+		if err := x.groups(k, only); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// narrow leaves out sources that no edge pattern allows. It changes no answer, and where nothing would be left it does nothing.
+func (x *gtBound) narrow(links []*gtLink) {
+	var was [][]int
+	for _, v := range x.vars {
+		was = append(was, slices.Clone(v.tabs))
+	}
+	for again := true; again; {
+		again = false
+		for _, k := range links {
+			if k.e.elem.min == 0 {
+				continue
+			}
+			one := k.e.elem.max == 1
+			var l, r, e []int
+			for _, w := range x.ways(k.e) {
+				t := x.g.edges[w.tab]
+				a, z := t.ends[0].tab, t.ends[1].tab
+				if w.rev {
+					a, z = z, a
+				}
+				from, to := slices.Contains(k.l.tabs, a), slices.Contains(k.r.tabs, z)
+				if from && (to || !one) {
+					l = append(l, a)
+				}
+				if to && (from || !one) {
+					r = append(r, z)
+				}
+				if from && to || !one {
+					e = append(e, w.tab)
+				}
+			}
+			for _, y := range []struct {
+				v    *gtVar
+				tabs []int
+			}{{k.l, l}, {k.r, r}, {k.e, e}} {
+				slices.Sort(y.tabs)
+				y.tabs = slices.Compact(y.tabs)
+				if y.tabs = slices.DeleteFunc(y.tabs, func(t int) bool { return !slices.Contains(y.v.tabs, t) }); len(y.tabs) == 0 {
+					for i, v := range x.vars {
+						v.tabs = was[i]
+					}
+					return
+				}
+				if len(y.tabs) < len(y.v.tabs) {
+					y.v.tabs, again = y.tabs, true
+				}
+			}
+		}
+	}
+}
+
+// join puts the relations of all elements together. sub replaces columns of elements that are not read at all, since an edge says what is asked of them.
+func (x *gtBound) join(links []*gtLink, t *gtTable, conj, vals *[]*sqlExpr) (_ *sqlRel, sub func(*sqlExpr) *sqlExpr, err error) {
+	b := x.b
+	// What is known of a vertex by an edge at it need not be read from the vertex.
+	swap := map[int]*sqlExpr{}
+	sub = func(e *sqlExpr) *sqlExpr {
+		if len(swap) == 0 {
+			return e
+		}
+		y, _ := sqlMap(e, func(e *sqlExpr) (*sqlExpr, error) {
+			if z := swap[e.col]; e.op == "col" && z != nil {
+				return z, nil
+			}
+			return nil, nil
+		})
+		return y
+	}
+	need := map[int]bool{}
+	for _, l := range [][]*sqlExpr{*conj, *vals} {
+		for _, e := range l {
+			sqlWalk(e, func(y *sqlExpr) {
+				if y.op == "col" {
+					need[y.col] = true
+				}
+			})
+		}
+	}
+	gone := map[*gtVar]bool{}
+	// elide reports that by, an end of an edge, or the name that a step has, says of v all that is asked of it, and puts it in its place.
+	elide := func(v *gtVar, by *gtEnd, checked bool) bool {
+		if gone[v] || v.rel.op != "scan" || len(v.rel.conj) > 0 && !checked || by.pack != nil || v.id.pack != nil || by.tag.op != "lit" || by.tag.val.Num != v.id.tag.val.Num || len(by.key) != len(v.id.key) {
+			return false
+		}
+		own := map[int]*sqlExpr{}
+		for i, k := range v.id.key {
+			if by.key[i].typ != k.typ {
+				return false
+			}
+			own[k.col] = by.key[i]
+		}
+		for _, id := range v.rel.out {
+			if need[id] && own[id] == nil {
+				return false
+			}
+		}
+		for id, e := range own {
+			swap[id] = e
+		}
+		v.id = *by
+		gone[v] = true
+		return true
+	}
+	// Edges meet each other rather than a vertex that says nothing more, so that the order of joins is chosen by them. Where a vertex may be missing, the first of its edges is
+	// asked for it. If only the answer wants something of the vertex, it is joined to that edge alone.
+	via := map[*gtVar]*gtEnd{}
+	asks := map[int]bool{}
+	for _, e := range *conj {
+		sqlWalk(e, func(y *sqlExpr) { asks[y.col] = asks[y.col] || y.op == "col" })
+	}
+	for _, k := range links {
+		for i, v := range []*gtVar{k.l, k.r} {
+			if by := k.e.ends[i]; k.e.group || gone[v] || via[v] != nil {
+				continue
+			} else if was := v.id; x.g.whole && elide(v, &by, false) {
+			} else if !x.g.whole && elide(v, &by, true) {
+				j := &sqlRel{op: "join", kind: "semi", in: []*sqlRel{k.e.rel, v.rel}, out: k.e.rel.out, sure: true}
+				for _, e := range b.gtSame(&by, &was) {
+					j.eq = append(j.eq, [2]*sqlExpr{e.kids[0], e.kids[1]})
+				}
+				k.e.rel = j
+			} else if v.id.pack == nil && by.pack == nil && !slices.ContainsFunc(v.rel.out, func(id int) bool { return asks[id] }) {
+				via[v] = &by
+			}
+		}
+	}
+	type comp struct {
+		rels []*sqlRel
+		conj []*sqlExpr
+	}
+	of := map[*gtVar]*comp{}
+	var comps []*comp
+	rel := func(c *comp) *sqlRel {
+		r := c.rels[0]
+		for _, y := range c.rels[1:] {
+			r = &sqlRel{op: "join", kind: "inner", in: []*sqlRel{r, y}, out: slices.Concat(r.out, y.out)}
+		}
+		return b.filter(r, c.conj)
+	}
+	merge := func(a, z *comp) *comp {
+		if a == z {
+			return a
+		}
+		a.rels, a.conj = append(a.rels, z.rels...), append(a.conj, z.conj...)
+		for v, c := range of {
+			if c == z {
+				of[v] = a
+			}
+		}
+		comps = slices.DeleteFunc(comps, func(c *comp) bool { return c == z })
+		return a
+	}
+	for _, v := range x.vars {
+		if v.edge || v.iter > 0 {
+			continue
+		}
+		c := &comp{}
+		if !gone[v] {
+			c.rels = []*sqlRel{v.rel}
+		}
+		of[v] = c
+		comps = append(comps, c)
+	}
+	for _, k := range links {
+		if k.e.group {
+			continue
+		}
+		c := merge(of[k.l], of[k.r])
+		c.rels = append(c.rels, k.e.rel)
+		for i, v := range []*gtVar{k.l, k.r} {
+			if gone[v] && v.id.pack == nil && v.id.tag == k.e.ends[i].tag && slices.Equal(v.id.key, k.e.ends[i].key) {
+				continue
+			}
+			to := &v.id
+			if y := via[v]; y != nil && y.tag != k.e.ends[i].tag {
+				to = y
+			}
+			c.conj = append(c.conj, b.gtSame(&k.e.ends[i], to)...)
+		}
+	}
+	for _, k := range links {
+		if !k.e.group {
+			continue
+		}
+		h := &gtHop{min: k.e.elem.min, max: k.e.elem.max, mode: k.x.mode, pick: k.x.pick, edge: k.e.id, from: k.e.ends[0], to: k.e.ends[1],
+			len: k.len, path: k.path, whole: x.g.whole, twin: k.e.elem.dir == 0 || len(x.ways(k.e)) > len(k.e.tabs), adj: x.adjacency(k.e)}
+		l, r, last := of[k.l], of[k.r], k.r
+		var also []*sqlExpr
+		if l == r { // both ends are in one relation: the far end is read again, and compared
+			v := *k.r
+			v.elem, v.wheres = &gtElem{}, nil
+			if err := x.make(&v, false); err != nil {
+				return nil, nil, err
+			}
+			r = &comp{rels: []*sqlRel{v.rel}}
+			also = b.gtSame(&v.id, &k.r.id)
+			last = &v
+		}
+		h.ends = [2]gtEnd{k.l.id, last.id}
+		// All names of vertices here are made alike, so that equal ones have equal bytes.
+		all := []*gtEnd{&h.from, &h.to, &h.ends[0], &h.ends[1]}
+		side := !slices.ContainsFunc(all, func(e *gtEnd) bool { return e.pack != nil || len(e.key) != len(h.from.key) })
+		for i := 0; side && i < len(h.from.key); i++ {
+			for _, e := range all {
+				side = side && gtAlike(e.key[i].typ, h.from.key[i].typ)
+			}
+		}
+		for _, e := range all {
+			if e.key = slices.Clone(e.key); !side {
+				*e = gtEnd{pack: e.packed()}
+			}
+		}
+		for i := range h.from.key {
+			var same []*sqlExpr
+			for _, e := range all {
+				same = append(same, e.key[i])
+			}
+			if _, err := b.unite(k.e.at, same); err != nil {
+				return nil, nil, err
+			}
+			for j, e := range all {
+				e.key[i] = same[j]
+			}
+		}
+		y := &sqlRel{op: "walk", in: []*sqlRel{rel(l), rel(r), k.e.rel}, hop: h}
+		y.out = slices.Concat(y.in[0].out, y.in[1].out, []int{h.len, h.path})
+		c := &comp{rels: []*sqlRel{y}, conj: also}
+		for v, o := range of {
+			if o == l || o == r {
+				of[v] = c
+			}
+		}
+		comps = append(slices.DeleteFunc(comps, func(o *comp) bool { return o == l || o == r }), c)
+	}
+	all := comps[0]
+	for _, c := range slices.Clone(comps[1:]) {
+		all = merge(all, c)
+	}
+	for _, e := range *conj {
+		all.conj = append(all.conj, sub(e))
+	}
+	r := rel(all)
+	if len(t.rows) == 0 {
+		return r, sub, nil
+	}
+	p := x.paths[0]
+	for _, v := range x.along(p) {
+		if err := x.alike(t.rowAt, v); err != nil {
+			return nil, nil, err
+		}
+	}
+	st := &gtSteps{verts: len(t.rows) == 1, names: x.g.names(), n: x.number}
+	if st.n < 0 {
+		st.n = b.column("element_number", sqlInt, false)
+	}
+	least := int64(0)
+	for _, k := range p.links {
+		least += k.e.elem.min
+	}
+	y := &sqlRel{op: "steps", in: []*sqlRel{r}, steps: st, exprs: []*sqlExpr{sub(x.pathExpr(p))}, out: append(slices.Clone(r.out), st.n)}
+	var at [3]gtEnd
+	for _, v := range x.vars[len(x.vars)-len(t.rows):] {
+		k := v.iter - 1
+		if err := x.alike(v.at, v); err != nil {
+			return nil, nil, err
+		}
+		var made []*sqlExpr
+		for _, e := range v.id.exprs() {
+			id := b.column("step", e.typ, k > 0 && least == 0)
+			st.cols[k] = append(st.cols[k], id)
+			made = append(made, b.ref(id))
+		}
+		at[k], st.packed[k] = v.id.with(made), v.id.pack != nil
+		y.out = append(y.out, st.cols[k]...)
+	}
+	r = y
+	for _, v := range x.vars[len(x.vars)-len(t.rows):] {
+		k := v.iter - 1
+		if by := at[k]; v.rel.op == "scan" && v.id.pack == nil { // one source: its key says all
+			by.tag = v.id.tag
+			if elide(v, &by, false) {
+				continue
+			}
+		}
+		j := &sqlRel{op: "join", kind: "inner", in: []*sqlRel{r, v.rel}, out: slices.Concat(r.out, v.rel.out)}
+		if k > 0 && least == 0 { // a path without an edge has a first vertex alone
+			j.kind = "left"
+			for _, id := range v.rel.out {
+				b.cols[id].null = true
+			}
+		}
+		one := at[k]
+		if v.id.pack == nil && v.id.tag.op == "lit" {
+			one.tag = v.id.tag
+		}
+		for _, e := range b.gtSame(&one, &v.id) {
+			if e.op != "=" {
+				j.conj = append(j.conj, e)
+			} else {
+				j.eq = append(j.eq, [2]*sqlExpr{e.kids[0], e.kids[1]})
+			}
+		}
+		r = j
+	}
+	if least == 0 { // what was bound before may be null now
+		was := sub
+		var again func(e *sqlExpr) *sqlExpr
+		again = func(e *sqlExpr) *sqlExpr {
+			c := *e
+			if c.op == "col" {
+				c.null = b.cols[c.col].null
+			}
+			c.kids = slices.Clone(e.kids)
+			for i, k := range c.kids {
+				if c.kids[i] = again(k); c.op != "isnull" && c.op != "istrue" && c.op != "isfalse" {
+					c.null = c.null || c.kids[i].null
+				}
+			}
+			return &c
+		}
+		sub = func(e *sqlExpr) *sqlExpr { return again(was(e)) }
+	}
+	return r, sub, nil
+}
+
+// ---- functions of elements and paths --------------------------------------------------------------------------
+
+// gtNames turns tags and keys into names of elements. A name is a JSON array: the label of the source, and the values of the key.
+type gtNames struct {
+	g     *gtGraph
+	types [2][][]TypedType // of the keys of each source of vertices, and of edges
+}
+
+func (g *gtGraph) names() *gtNames {
+	x := &gtNames{g: g}
+	for i, l := range [][]*gtTab{g.verts, g.edges} {
+		for _, t := range l {
+			var y []TypedType
+			for _, k := range t.key {
+				y = append(y, t.src.fields[k].typ)
+			}
+			x.types[i] = append(x.types[i], y)
+		}
+	}
+	return x
+}
+
+func (x *gtNames) append(b []byte, kind, tag int, vals []TypedValue) []byte {
+	l := x.g.verts
+	if kind == 1 {
+		l = x.g.edges
+	}
+	if x.g.native != nil { // an ID says all
+		return sqlAppend(b, x.types[kind][0][0], &vals[0])
+	}
+	s, _ := json.Marshal(l[tag].label)
+	b = append(append(b, '['), s...)
+	for i := range vals {
+		v, t := vals[i], x.types[kind][tag][i]
+		if t.Kind == sqlKindDate {
+			v = TypedInt(floorDiv(v.Int(), sqlDayMicros))
+		}
+		b = sqlAppend(append(b, ','), t, &v)
+	}
+	return append(b, ']')
+}
+
+// alike says that values of two types have the same bytes in a key where they are equal.
+func gtAlike(a, b TypedType) bool {
+	if a, b = sqlPhys(a), sqlPhys(b); sqlExact(a) && sqlExact(b) {
+		return a.Scale == b.Scale
+	}
+	return a.Kind == b.Kind
+}
+
+func gtRow(text string, t TypedType, fn func([]TypedValue) (TypedValue, error), kids ...*sqlExpr) *sqlExpr {
+	e := sqlNew("row", t, kids...)
+	e.text, e.row = text, fn
+	return e
+}
+
+// call is a function of an element or a path; ok is false if it is none.
+func (x *gtBound) call(c *sqlCtx, n *sqlNode) (e *sqlExpr, ok bool, err error) {
+	b := x.b
+	arg := func(i int) *sqlTok {
+		if i < len(n.kids) && n.kids[i].op == "name" && len(n.kids[i].name) == 1 {
+			return &n.kids[i].name[0]
+		}
+		return nil
+	}
+	elem := func(i int) (*gtVar, error) {
+		if t := arg(i); t != nil {
+			if v := x.find(t); v != nil && (v.iter == 0 || c.late) {
+				if v.group {
+					return nil, b.refuse(n.at, "%q stands for all edges of a path: ONE ROW PER STEP (v, e, w) gives each of them", t.text)
+				}
+				return v, nil
+			}
+		}
+		return nil, b.fail(n.at, "%s is of a vertex or an edge of the pattern", n.text)
+	}
+	want := 1
+	if n.text == "vertex_equal" || n.text == "edge_equal" {
+		want = 2
+	}
+	switch n.text {
+	case "element_id", "vertex_id", "edge_id", "label", "element_number", "vertex_equal", "edge_equal", "path_length", "vertices", "edges":
+		if len(n.kids) != want {
+			return nil, true, b.fail(n.at, "%s has %d arguments", n.text, want)
+		}
+	case "matchnum":
+		return nil, true, b.refuse(n.at, "MATCHNUM: matches have no order; EDGES(path) names one")
+	default:
+		return nil, false, nil
+	}
+	switch n.text {
+	case "element_id", "vertex_id", "edge_id", "label":
+		v, err := elem(0)
+		if err != nil {
+			return nil, true, err
+		}
+		if n.text == "vertex_id" && v.edge || n.text == "edge_id" && !v.edge {
+			return nil, true, b.fail(n.at, "%s of the other kind of element", n.text)
+		}
+		tabs := x.g.verts
+		if v.edge {
+			tabs = x.g.edges
+		}
+		names, kind, packed := x.g.names(), b2i(v.edge), v.id.pack != nil
+		if n.text == "label" && x.g.native != nil { // the type, or all labels with ":" between them
+			return b.ref(v.seen[2-kind].id), true, nil
+		}
+		if n.text == "label" {
+			if !packed && v.id.tag.op == "lit" && v.iter < 2 {
+				return sqlLit(sqlText, TypedBytes(tabs[v.id.tag.val.Int()].label)), true, nil
+			}
+			return gtRow("label", sqlText, func(a []TypedValue) (TypedValue, error) {
+				tag := 0
+				if packed {
+					var err error
+					if tag, _, err = names.read(a[0].B, kind, nil); err != nil {
+						return a[0], err
+					}
+				} else {
+					tag = int(a[0].Int())
+				}
+				return TypedBytes(tabs[tag].label), nil
+			}, v.id.exprs()...), true, nil // all of them: of a step that is missing none has a value
+		}
+		if err := x.alike(n.at, v); err != nil {
+			return nil, true, err
+		}
+		return gtRow("element_id", sqlText, func(a []TypedValue) (TypedValue, error) {
+			if packed {
+				tag, vals, err := names.read(a[0].B, kind, nil)
+				if err != nil {
+					return a[0], err
+				}
+				return TypedBytes(names.append(nil, kind, tag, vals)), nil
+			}
+			return TypedBytes(names.append(nil, kind, int(a[0].Int()), a[1:])), nil
+		}, v.id.exprs()...), true, nil
+	case "vertex_equal", "edge_equal":
+		v, err := elem(0)
+		if err != nil {
+			return nil, true, err
+		}
+		w, err := elem(1)
+		if err != nil {
+			return nil, true, err
+		}
+		if edge := n.text == "edge_equal"; v.edge != edge || w.edge != edge {
+			return nil, true, b.fail(n.at, "%s of the other kind of element", n.text)
+		}
+		return sqlJoined("and", b.gtSame(&v.id, &w.id)), true, nil
+	case "element_number":
+		v, err := elem(0)
+		if err != nil {
+			return nil, true, err
+		}
+		if v.iter == 0 {
+			return nil, true, b.fail(n.at, "element_number is of a variable of ONE ROW PER VERTEX or STEP")
+		}
+		if x.number < 0 {
+			x.number = b.column("element_number", sqlInt, false)
+		}
+		more := int64(v.iter - 1)
+		kids := []*sqlExpr{b.ref(x.number)}
+		if more > 0 { // null if the step has no edge
+			kids = append(kids, v.id.exprs()...)
+		}
+		return gtRow("element_number "+strconv.Itoa(v.iter), sqlInt, func(a []TypedValue) (TypedValue, error) { return TypedInt(a[0].Int() + more), nil }, kids...), true, nil
+	}
+	t := arg(0)
+	var p *gtPathVar
+	if t != nil {
+		p = x.pathOf(t)
+	}
+	if p == nil {
+		return nil, true, b.fail(n.at, "%s is of a path: NAME = before its pattern", n.text)
+	}
+	if n.text == "path_length" {
+		fixed := int64(0)
+		var sum *sqlExpr
+		for _, k := range p.links {
+			if !k.e.group {
+				fixed++
+			} else if y := b.ref(k.len); sum == nil {
+				sum = y
+			} else {
+				sum = sqlNew("+", sqlInt, sum, y)
+			}
+		}
+		lit := sqlLit(sqlInt, TypedInt(fixed))
+		if sum == nil {
+			return lit, true, nil
+		}
+		return sqlNew("+", sqlInt, sum, lit), true, nil
+	}
+	for _, v := range x.along(p) {
+		if err := x.alike(n.at, v); err != nil {
+			return nil, true, err
+		}
+	}
+	names, kind := x.g.names(), b2i(n.text == "edges")
+	return gtRow(n.text, sqlText, func(a []TypedValue) (TypedValue, error) {
+		out := []byte{'['}
+		err := names.each(a[0].B, func(i, tag int, vals []TypedValue) {
+			if i%2 == kind {
+				if len(out) > 1 {
+					out = append(out, ',')
+				}
+				out = names.append(out, kind, tag, vals)
+			}
+		})
+		return TypedBytes(append(out, ']')), err
+	}, x.pathExpr(p)), true, nil
+}
+
+// A path as a value is its elements one after the other, vertices and edges in turns: uvarint length of what follows, uvarint source, the key as an ordered tuple
+// (section 16zz6).
+
+func gtName(b []byte, tag int, types []TypedType, vals []TypedValue) []byte {
+	b = binary.AppendUvarint(b, uint64(tag))
+	for i := range vals {
+		b = TypedAppendOrder(b, types[i], &vals[i])
+	}
+	return b
+}
+
+func gtAppend(b, name []byte) []byte {
+	return append(binary.AppendUvarint(b, uint64(len(name))), name...)
+}
+
+var errGraphPath = fmt.Errorf("sql: a path is damaged")
+
+// read takes an element apart. kind is 0 for a vertex, 1 for an edge.
+func (x *gtNames) read(b []byte, kind int, vals []TypedValue) (tag int, _ []TypedValue, err error) {
+	t, n := binary.Uvarint(b)
+	if n <= 0 || t >= uint64(len(x.types[kind])) {
+		return 0, nil, errGraphPath
+	}
+	b, vals = b[n:], vals[:0]
+	for _, y := range x.types[kind][t] {
+		v, rest, ok := typedReadOrder(b, sqlPhys(y))
+		if !ok {
+			return 0, nil, errGraphPath
+		}
+		vals, b = append(vals, v), rest
+	}
+	return int(t), vals, nil
+}
+
+func gtCut(b []byte) (one, rest []byte, err error) {
+	n, k := binary.Uvarint(b)
+	if k <= 0 || n > uint64(len(b)-k) {
+		return nil, nil, errGraphPath
+	}
+	return b[k : k+int(n)], b[k+int(n):], nil
+}
+
+func (x *gtNames) each(b []byte, fn func(i, tag int, vals []TypedValue)) error {
+	var vals []TypedValue
+	for i := 0; len(b) > 0; i++ {
+		one, rest, err := gtCut(b)
+		if err != nil {
+			return err
+		}
+		tag, v, err := x.read(one, i%2, vals)
+		if err != nil {
+			return err
+		}
+		fn(i, tag, v)
+		vals, b = v, rest
+	}
+	return nil
+}
+
+func gtTypes(l []*sqlExpr) (out []TypedType) {
+	for _, e := range l {
+		out = append(out, sqlPhys(e.typ))
+	}
+	return out
+}
+
+// along are the elements of a path pattern.
+func (x *gtBound) along(p *gtPathVar) []*gtVar {
+	out := []*gtVar{p.start}
+	for _, k := range p.links {
+		out = append(out, k.e, k.r)
+	}
+	return out
+}
+
+// alike refuses names of elements whose keys would be written in another way than those of their sources.
+func (x *gtBound) alike(at int, v *gtVar) error {
+	if v.id.pack != nil {
+		return nil
+	}
+	l, tabs := x.g.verts, v.tabs
+	if v.edge {
+		l = x.g.edges
+	}
+	for _, t := range tabs {
+		for i, k := range l[t].key {
+			if !gtAlike(v.id.key[i].typ, l[t].src.fields[k].typ) {
+				return x.b.refuse(at, "a name for elements whose keys have different types: give the element a label")
+			}
+		}
+	}
+	return nil
+}
+
+// pathExpr makes the value of a path from its elements and hops.
+func (x *gtBound) pathExpr(p *gtPathVar) *sqlExpr {
+	type part struct {
+		n     int // arguments
+		pack  bool
+		types []TypedType
+	}
+	var parts []part
+	var kids []*sqlExpr
+	add := func(v *gtVar) {
+		kids = append(kids, v.id.exprs()...)
+		parts = append(parts, part{len(v.id.exprs()), v.id.pack != nil, gtTypes(v.id.key)})
+	}
+	add(p.start)
+	for _, k := range p.links {
+		if k.e.group {
+			kids = append(kids, x.b.ref(k.path))
+			parts = append(parts, part{})
+		} else {
+			add(k.e)
+			add(k.r)
+		}
+	}
+	return gtRow(fmt.Sprintf("path %d", slices.Index(x.paths, p)), TypedType{Kind: TypedBinary}, func(a []TypedValue) (TypedValue, error) {
+		var out []byte
+		var room [64]byte
+		for _, y := range parts {
+			switch {
+			case y.n == 0:
+				out = append(out, a[0].B...)
+				y.n = 1
+			case y.pack:
+				out = gtAppend(out, a[0].B)
+			default:
+				out = gtAppend(out, gtName(room[:0], int(a[0].Int()), y.types, a[1:y.n]))
+			}
+			a = a[y.n:]
+		}
+		return TypedValue{State: TypedPresent, B: out, Size: int64(len(out))}, nil
+	}, kids...)
+}
+
+// ---- plans with patterns ---------------------------------------------------------------------------------
+
+// gtForce makes tests go the ways that are not chosen: 1 forward, 2 backward; 4 edges looked up as they are needed, 8 all read at once; 16 no
+// lookups by joins.
+var gtForce int
+
+// pushGraph brings conditions down to what a walk or steps begin with, and says from which side a walk goes.
+func (p *sqlPlanner) pushGraph(r *sqlRel, conj []*sqlExpr) *sqlRel {
+	part := func(l []*sqlExpr, set map[int]bool) (down, stay []*sqlExpr) {
+		for _, e := range l {
+			if _, all := sqlUses(e, set); all && !e.risky {
+				down = append(down, e)
+			} else {
+				stay = append(stay, e)
+			}
+		}
+		return down, stay
+	}
+	r0, conj := part(conj, sqlSetOf(r.in[0].out))
+	if r.op == "steps" {
+		r.in[0] = p.push(r.in[0], r0)
+		return p.b.filter(r, conj)
+	}
+	r1, conj := part(conj, sqlSetOf(r.in[1].out))
+	side := []*sqlRel{p.push(r.in[0], r0), p.push(r.in[1], r1)}
+	h := *r.hop
+	a, _ := sqlRows(side[0])
+	z, _ := sqlRows(side[1])
+	h.back = z < a/4
+	if gtForce&3 != 0 {
+		h.back = gtForce&2 != 0
+	}
+	near, far := b2i(h.back), 1-b2i(h.back)
+	x := &sqlRel{op: "hop", hop: &h, in: []*sqlRel{side[near], p.push(r.in[2], nil)}}
+	x.out = slices.Clone(side[near].out)
+	to := &h.ends[far]
+	j := &sqlRel{op: "join", kind: "inner"}
+	h.far = nil
+	for _, k := range h.from.exprs() {
+		h.far = append(h.far, p.b.column("end", k.typ, false))
+	}
+	edge := []*gtEnd{&h.to, &h.from}[near]
+	lit := func(e *sqlExpr) bool { return e.op == "lit" && to.tag.op == "lit" && e.val.Num == to.tag.val.Num }
+	for i, k := range to.exprs() {
+		if i == 0 && to.pack == nil && lit(edge.tag) && (h.min > 0 || lit(h.ends[near].tag)) {
+			continue
+		}
+		j.eq = append(j.eq, [2]*sqlExpr{p.b.ref(h.far[i]), k})
+	}
+	x.out = append(append(x.out, h.far...), h.len, h.path)
+	j.in, j.out = []*sqlRel{x, side[far]}, slices.Concat(x.out, side[far].out)
+	j.sure = h.whole && side[far].op == "scan" && len(side[far].conj) == 0
+	return p.b.filter(j, conj)
+}
+
+// unmet is a join with vertices that are known to be there, and of which nothing but their names is wanted, without these vertices. nil: it is none.
+func (p *sqlPlanner) unmet(r *sqlRel, need map[int]bool) *sqlRel {
+	if r.op != "join" || r.kind != "inner" || !r.sure || len(r.conj) > 0 {
+		return nil
+	}
+	x := &sqlRel{op: "project", in: r.in[:1], est: r.est}
+	for _, id := range r.in[0].out {
+		x.out, x.exprs = append(x.out, id), append(x.exprs, p.b.ref(id))
+	}
+	for _, id := range r.in[1].out {
+		i := slices.IndexFunc(r.eq, func(e [2]*sqlExpr) bool { return e[1].op == "col" && e[1].col == id && e[0].typ == e[1].typ })
+		if i >= 0 {
+			x.out, x.exprs = append(x.out, id), append(x.exprs, r.eq[i][0])
+		} else if need[id] {
+			return nil
+		}
+	}
+	return x
+}
+
+// pruneGraph is prune of a hop or steps.
+func (p *sqlPlanner) pruneGraph(r *sqlRel, need map[int]bool) *sqlRel {
+	use := func(l ...*sqlExpr) map[int]bool {
+		m := map[int]bool{}
+		for _, e := range l {
+			sqlWalk(e, func(x *sqlExpr) {
+				if x.op == "col" {
+					m[x.col] = true
+				}
+			})
+		}
+		return m
+	}
+	r.in = slices.Clone(r.in)
+	var below map[int]bool
+	var own []int
+	if r.op == "steps" {
+		below = use(r.exprs...)
+		own = append(own, r.steps.n)
+		for _, l := range r.steps.cols {
+			own = append(own, l...)
+		}
+	} else {
+		h := r.hop
+		below = use(h.ends[b2i(h.back)].exprs()...)
+		edge := use(slices.Concat(h.from.exprs(), h.to.exprs())...)
+		if need[h.path] || h.mode == "trail" && h.twin {
+			for id := range use(h.edge.exprs()...) {
+				edge[id] = true
+			}
+		}
+		r.in[1] = p.prune(r.in[1], edge)
+		own = append(slices.Clone(h.far), h.len, h.path)
+	}
+	for id := range need {
+		below[id] = true
+	}
+	r.in[0] = p.prune(r.in[0], below)
+	r.out = append(slices.Clone(r.in[0].out), own...)
+	return r
+}
+
+// gtGuess is about how many rows a hop or steps give for one.
+func gtGuess(r *sqlRel) float64 {
+	if r.op == "steps" {
+		return 4
+	}
+	h := r.hop
+	edges, _ := sqlRows(r.in[len(r.in)-1])
+	verts := max(edges/4, 1) // nobody counted them
+	deg := 4.0
+	n, at := 0.0, 1.0
+	for i := int64(1); i <= h.max && i < 64; i++ {
+		if at = min(at*deg, verts); i >= h.min {
+			n += at
+		}
+		if h.pick != "" || i > 8 {
+			n = min(n, verts)
+		}
+	}
+	return max(1, n)
+}
+
+func (b *sqlBinder) explainGraph(out *strings.Builder, r *sqlRel) {
+	if r.op == "steps" {
+		fmt.Fprintf(out, " of a path, a row for each %s", map[bool]string{true: "vertex", false: "edge"}[r.steps.verts])
+		return
+	}
+	h := r.hop
+	long := fmt.Sprintf("%d to %d", h.min, h.max)
+	if h.max == gtNoEnd {
+		long = fmt.Sprintf("%d or more", h.min)
+	}
+	what := h.mode + "s"
+	if h.pick != "" {
+		what = map[string]string{"any": "a shortest path", "all": "all shortest paths"}[h.pick]
+	}
+	fmt.Fprintf(out, " %s of %s edges", what, long)
+	if r.op == "hop" {
+		var l []string
+		for _, e := range h.ends[b2i(h.back)].exprs() {
+			l = append(l, b.show(e))
+		}
+		fmt.Fprintf(out, " %s from (%s)", map[bool]string{true: "against the edges", false: "along the edges"}[h.back], strings.Join(l, ", "))
+		if slices.Contains(r.want, h.path) {
+			out.WriteString(", with paths")
+		}
+	}
+}
+
+// ---- sets of names ---------------------------------------------------------------------------------------------
+
+// gtBytes is a list of byte strings that grows.
+type gtBytes struct {
+	b   []byte
+	end []int64
+}
+
+func (x *gtBytes) at(i int32) []byte {
+	from := int64(0)
+	if i > 0 {
+		from = x.end[i-1]
+	}
+	return x.b[from:x.end[i]:x.end[i]]
+}
+
+func (x *gtBytes) add(b []byte) int32 {
+	x.b = append(x.b, b...)
+	x.end = append(x.end, int64(len(x.b)))
+	return int32(len(x.end) - 1)
+}
+
+// gtSet numbers byte strings from 0.
+type gtSet struct {
+	gtBytes
+	seed  maphash.Seed
+	slots []int32 // number+1
+}
+
+func (x *gtSet) find(b []byte) int32 {
+	if len(x.slots) == 0 {
+		return -1
+	}
+	for h := maphash.Bytes(x.seed, b); ; h++ {
+		n := x.slots[h&uint64(len(x.slots)-1)]
+		if n == 0 {
+			return -1
+		}
+		if bytes.Equal(x.at(n-1), b) {
+			return n - 1
+		}
+	}
+}
+
+func (x *gtSet) put(b []byte) int32 {
+	if 2*(len(x.end)+1) > len(x.slots) {
+		if x.slots == nil {
+			x.seed = maphash.MakeSeed()
+		}
+		x.slots = make([]int32, max(64, 2*len(x.slots)))
+		for i := range x.end {
+			h := maphash.Bytes(x.seed, x.at(int32(i)))
+			for x.slots[h&uint64(len(x.slots)-1)] != 0 {
+				h++
+			}
+			x.slots[h&uint64(len(x.slots)-1)] = int32(i + 1)
+		}
+	}
+	h := maphash.Bytes(x.seed, b)
+	for ; ; h++ {
+		n := x.slots[h&uint64(len(x.slots)-1)]
+		if n == 0 {
+			break
+		}
+		if bytes.Equal(x.at(n-1), b) {
+			return n - 1
+		}
+	}
+	i := x.add(b)
+	x.slots[h&uint64(len(x.slots)-1)] = i + 1
+	return i
+}
+
+func (x *gtBytes) size() int64 { return int64(cap(x.b)) + 8*int64(cap(x.end)) }
+func (x *gtSet) size() int64   { return x.gtBytes.size() + 4*int64(len(x.slots)) }
+
+// gtKeyer makes the name of an element, as paths have it, of columns of a batch.
+type gtKeyer struct {
+	pack  bool // it is in one column, as it is
+	tag   int  // -1: in a column
+	at    []int
+	types []TypedType
+}
+
+func gtValue(c *tqCol, class uint8, r int) (v TypedValue) {
+	if v.State = c.state[r]; v.State != TypedPresent {
+		return v
+	}
+	switch class {
+	case tqClassInt:
+		v.Num = c.n[r]
+	case tqClassFloat:
+		v.F = c.f[r]
+	default:
+		v.B = c.b[r]
+		v.Size = int64(len(v.B))
+	}
+	return v
+}
+
+func gtClass(t TypedType) uint8 {
+	f := tqField{Type: t}
+	f.seal()
+	return f.class
+}
+
+// append returns false if a part has no value.
+func (k *gtKeyer) append(b []byte, cols []tqCol, r int) ([]byte, bool) {
+	at := k.at
+	tag := k.tag
+	if k.pack {
+		c := &cols[at[0]]
+		if c.state[r] != TypedPresent {
+			return b, false
+		}
+		return append(b, c.b[r]...), true
+	}
+	if tag < 0 {
+		c := &cols[at[0]]
+		if c.state[r] != TypedPresent {
+			return b, false
+		}
+		tag, at = int(c.n[r].lo), at[1:]
+	}
+	b = binary.AppendUvarint(b, uint64(tag))
+	for i, a := range at {
+		v := gtValue(&cols[a], gtClass(k.types[i]), r)
+		if v.State != TypedPresent {
+			return b, false
+		}
+		b = TypedAppendOrder(b, k.types[i], &v)
+	}
+	return b, true
+}
+
+// keyer plans the names of l, whose columns are added to those that a flow must have.
+func gtKeyerOf(e *gtEnd, l *[]*sqlExpr) *gtKeyer {
+	k := &gtKeyer{tag: -1}
+	if e.pack != nil {
+		k.pack, k.at, *l = true, []int{len(*l)}, append(*l, e.pack)
+		return k
+	}
+	if e.tag.op == "lit" {
+		k.tag = int(e.tag.val.Int())
+	} else {
+		k.at, *l = append(k.at, len(*l)), append(*l, e.tag)
+	}
+	for _, x := range e.key {
+		k.at, k.types, *l = append(k.at, len(*l)), append(k.types, sqlPhys(x.typ)), append(*l, x)
+	}
+	return k
+}
+
+func (k *gtKeyer) placed(at []int) {
+	for i := range k.at {
+		k.at[i] = at[k.at[i]]
+	}
+}
+
+// ---- edges by vertex -------------------------------------------------------------------------------------------
+
+type gtOut struct{ to, e int32 }
+
+// gtEdges are the edges of a hop, by the vertex that they are left from. They are read all at once, or for the vertices that are asked for, if the source has an order
+// or an index for that, and until that is no gain.
+type gtEdges struct {
+	x     *sqlExec
+	rel   *sqlRel
+	h     *gtHop
+	keys  bool // edges are named
+	order bool // those of a vertex are in the order of their names
+	verts gtSet
+	names gtBytes // of edges
+	ids   *gtSet  // or so, if one may come twice
+	lists [][]gtOut
+	have  []bool
+	all   bool
+	near  bool // vertices can be asked for
+	most  float64
+	held  int64
+	types []TypedType
+	st    *BagStats
+	asked int
+	n     int32 // edges so far, by which parallel ones without names are told apart
+}
+
+const gtAsk = 1024 // vertices asked for at once
+
+func (x *sqlExec) edges(r *sqlRel, h *gtHop, path bool, st *BagStats) *gtEdges {
+	a := &gtEdges{x: x, rel: r, h: h, keys: path || h.mode == "trail" && h.twin, order: path, st: st}
+	if h.twin && a.keys {
+		a.ids = &gtSet{}
+	}
+	from := a.from()
+	a.types = gtTypes(from.key)
+	a.near = gtForce&8 == 0 && from.pack == nil && (h.adj != nil || x.canAsk(r, from.key[0]))
+	if a.most = gtSize(r, from.exprs()[0].col) / 16; h.adj != nil {
+		a.most = float64(h.adj.g.st.n[gphEdges]) / 16
+	}
+	if gtForce&4 != 0 {
+		a.most = math.Inf(1)
+	}
+	return a
+}
+
+func (a *gtEdges) from() *gtEnd {
+	if a.h.back {
+		return &a.h.to
+	}
+	return &a.h.from
+}
+
+func (a *gtEdges) charge() error {
+	n := a.verts.size() + a.names.size() + 25*int64(cap(a.lists)) + 8*int64(len(a.names.end))
+	if a.ids != nil {
+		n += a.ids.size()
+	}
+	if more := n - a.held; more > 0 {
+		if err := a.x.m.need(more); err != nil {
+			return fmt.Errorf("edges of a path pattern: %w", err)
+		}
+		a.held = n
+	}
+	return nil
+}
+
+func (a *gtEdges) close() {
+	a.x.m.charge(-a.held)
+	a.held = 0
+}
+
+func (a *gtEdges) vertex(key []byte) int32 {
+	i := a.verts.put(key)
+	for int(i) >= len(a.lists) {
+		a.lists, a.have = append(a.lists, nil), append(a.have, false)
+	}
+	return i
+}
+
+// ready has the edges of some vertices read.
+func (a *gtEdges) ready(l []int32) error {
+	if a.all {
+		return nil
+	}
+	var miss []int32
+	for _, v := range l {
+		if !a.have[v] {
+			miss = append(miss, v)
+			a.have[v] = true // once, if it is there twice
+		}
+	}
+	if len(miss) == 0 {
+		return nil
+	}
+	if !a.near || float64(a.asked+len(miss)) > a.most {
+		a.all = true
+		return a.load(a.rel, nil)
+	}
+	for part := range slices.Chunk(miss, gtAsk) {
+		if a.h.adj != nil {
+			n := a.st.Read
+			if err := a.loadAdjacent(part); err != nil {
+				return err
+			}
+			a.asked += int(a.st.Read-n) + len(part)
+			continue
+		}
+		var vals []TypedValue
+		for _, v := range part {
+			_, rest := binary.Uvarint(a.verts.at(v))
+			y, _, ok := typedReadOrder(a.verts.at(v)[rest:], a.types[0])
+			if !ok {
+				return errGraphPath
+			}
+			vals = append(vals, y)
+		}
+		from := a.from().key[0]
+		r, ok := a.x.ask1(a.rel, from, vals)
+		if !ok {
+			a.near, a.all = false, true
+			return a.load(a.rel, nil)
+		}
+		n := a.st.Read
+		if err := a.load(r, part); err != nil {
+			return err
+		}
+		a.asked += int(a.st.Read-n) + len(part)/4
+	}
+	return nil
+}
+
+// load reads edges and puts them to their vertices: all (only nil), or those of some, which had none.
+func (a *gtEdges) load(r *sqlRel, only []int32) error {
+	if a.h.adj != nil {
+		return a.loadAdjacent(only)
+	}
+	x := a.x
+	leaves, scans := len(x.leaves), len(x.scans)
+	f, err := x.flow(r)
+	if err != nil {
+		return err
+	}
+	var l []*sqlExpr
+	from, to := gtKeyerOf(&a.h.from, &l), gtKeyerOf(&a.h.to, &l)
+	if a.h.back {
+		from, to = to, from
+	}
+	var key *gtKeyer
+	if a.keys {
+		key = gtKeyerOf(&a.h.edge, &l)
+	}
+	f, at, err := x.side(f, l, nil)
+	if err != nil {
+		return err
+	}
+	from.placed(at)
+	to.placed(at)
+	if key != nil {
+		key.placed(at)
+	}
+	op := x.toBag(f)
+	defer op.close()
+	var near []int32
+	var outs []gtOut
+	var buf []byte
+	held := int64(0)
+	defer func() { x.m.charge(-held) }()
+	seen := map[int32]bool{}
+	for _, v := range only {
+		seen[v] = true
+	}
+	for {
+		b, err := op.next()
+		if err != nil {
+			return err
+		}
+		if b == nil {
+			break
+		}
+		for i := range b.rows() {
+			r := b.at(i)
+			a.st.Read++
+			var ok bool
+			if buf, ok = from.append(buf[:0], b.cols, r); !ok {
+				continue
+			}
+			n := int32(-1)
+			if only == nil {
+				n = a.vertex(buf)
+			} else if n = a.verts.find(buf); n < 0 || !seen[n] { // the first field of its key is that of another one
+				continue
+			}
+			if buf, ok = to.append(buf[:0], b.cols, r); !ok {
+				continue
+			}
+			t := a.vertex(buf)
+			e := a.n
+			if key == nil {
+				a.n++
+			} else {
+				buf, _ = key.append(buf[:0], b.cols, r)
+				if a.ids != nil {
+					e = a.ids.put(buf)
+				} else {
+					e = a.names.add(buf)
+				}
+			}
+			near, outs = append(near, n), append(outs, gtOut{t, e})
+		}
+		if more := 4*int64(cap(near)) + 8*int64(cap(outs)) - held; more > 0 {
+			if err := x.m.need(more); err != nil {
+				return fmt.Errorf("edges of a path pattern: %w", err)
+			}
+			held += more
+		}
+		if err := a.charge(); err != nil {
+			return err
+		}
+	}
+	if err := a.settle(near, outs, only == nil); err != nil {
+		return err
+	}
+	if only != nil { // what is read in many steps is told once
+		for _, f := range x.leaves[leaves:] {
+			f()
+		}
+		x.leaves, x.scans = x.leaves[:leaves], x.scans[:scans]
+	}
+	return nil
+}
+
+func (a *gtEdges) settle(near []int32, outs []gtOut, whole bool) error {
+	own := 8 * int64(len(outs))
+	if err := a.x.m.need(own); err != nil {
+		return fmt.Errorf("edges of a path pattern: %w", err)
+	}
+	a.held += own
+	a.place(near, outs, whole)
+	a.st.Built += int64(len(outs))
+	return nil
+}
+
+func (a *gtEdges) place(near []int32, outs []gtOut, whole bool) {
+	l := make([]gtOut, len(outs))
+	if whole {
+		clear(a.lists)
+		end := make([]int32, len(a.lists)+1)
+		for _, v := range near {
+			end[v+1]++
+		}
+		for i := 1; i < len(end); i++ {
+			end[i] += end[i-1]
+		}
+		at := slices.Clone(end)
+		for i, v := range near {
+			l[at[v]] = outs[i]
+			at[v]++
+		}
+		for v := range a.lists {
+			if end[v] < end[v+1] {
+				a.lists[v] = l[end[v]:end[v+1]:end[v+1]]
+			}
+		}
+	} else {
+		by := make([]int32, len(near))
+		for i := range by {
+			by[i] = int32(i)
+		}
+		slices.SortStableFunc(by, func(i, k int32) int { return int(near[i]) - int(near[k]) })
+		for i, k := range by {
+			l[i] = outs[k]
+		}
+		for i := 0; i < len(by); {
+			k := i + 1
+			for k < len(by) && near[by[k]] == near[by[i]] {
+				k++
+			}
+			a.lists[near[by[i]]] = l[i:k:k]
+			i = k
+		}
+	}
+	if !a.order {
+		return
+	}
+	for v := range a.lists {
+		if y := a.lists[v]; len(y) > 1 && (whole || !slices.IsSortedFunc(y, a.cmp)) {
+			if !slices.IsSortedFunc(y, a.cmp) {
+				slices.SortStableFunc(y, a.cmp)
+			}
+		}
+	}
+}
+
+func (a *gtEdges) name(e int32) []byte {
+	if a.ids != nil {
+		return a.ids.at(e)
+	}
+	return a.names.at(e)
+}
+
+// cmp orders edges by their names.
+func (a *gtEdges) cmp(p, q gtOut) int { return bytes.Compare(a.name(p.e), a.name(q.e)) }
+
+// ---- the operator -----------------------------------------------------------------------------------------------------
+
+// gtGive collects rows: some columns of a row that came in, and new ones.
+type gtGive struct {
+	out   bagOut
+	near  []int // places in what came in
+	from  []int32
+	paths []byte // the last column, if it is one of paths
+	ends  []int
+	path  int // its place; -1: none
+	yield func(*bagBatch) bool
+	in    *bagBatch
+	st    *BagStats
+}
+
+var errGiveEnd = fmt.Errorf("") // nobody wants more rows
+
+func (g *gtGive) row(r int32) (int, error) {
+	if len(g.from) == g.out.size || len(g.paths) > 1<<20 {
+		if err := g.flush(); err != nil {
+			return 0, err
+		}
+	}
+	g.from = append(g.from, r)
+	return len(g.from) - 1, nil
+}
+
+func (g *gtGive) set(col, r int, v *TypedValue) {
+	c := &g.out.batch.cols[col]
+	if c.state[r] = v.State; v.State != TypedPresent {
+		c.state[r] = TypedNull
+		return
+	}
+	switch g.out.fs[col].class {
+	case tqClassInt:
+		c.n[r] = v.Num
+	case tqClassFloat:
+		c.f[r] = v.F
+	default:
+		c.b[r] = v.B
+	}
+}
+
+func (g *gtGive) flush() error {
+	n := len(g.from)
+	if n == 0 {
+		return nil
+	}
+	for i, k := range g.near {
+		bagGather(g.out.fs[i].class, &g.out.batch.cols[i], &g.in.cols[k], g.from)
+	}
+	if g.path >= 0 {
+		c, at := &g.out.batch.cols[g.path], 0
+		for i, end := range g.ends {
+			c.state[i], c.b[i] = TypedPresent, g.paths[at:end:end]
+			at = end
+		}
+	}
+	g.out.batch.n, g.out.batch.sel = n, nil
+	g.st.Rows, g.st.Batches = g.st.Rows+int64(n), g.st.Batches+1
+	if !g.yield(&g.out.batch) {
+		return errGiveEnd
+	}
+	g.from, g.paths, g.ends = g.from[:0], g.paths[:0], g.ends[:0]
+	return nil
+}
+
+// gtPull is an operator whose rows a function makes.
+type gtPull struct {
+	fs   []tqField
+	st   BagStats
+	run  func(yield func(*bagBatch) bool) error
+	shut func()
+	pull func() (*bagBatch, bool)
+	stop func()
+	err  error
+	done bool
+}
+
+func (x *gtPull) fields() []tqField    { return x.fs }
+func (x *gtPull) ordered() []tqOrdered { return nil }
+func (x *gtPull) stats() *BagStats     { return &x.st }
+
+func (x *gtPull) next() (*bagBatch, error) {
+	if x.done {
+		return nil, x.err
+	}
+	if x.pull == nil {
+		x.pull, x.stop = iter.Pull(func(yield func(*bagBatch) bool) {
+			if err := x.run(yield); err != errGiveEnd {
+				x.err = err
+			}
+		})
+	}
+	b, ok := x.pull()
+	if !ok {
+		x.done = true
+		return nil, x.err
+	}
+	return b, nil
+}
+
+func (x *gtPull) close() {
+	x.done = true
+	if x.stop != nil {
+		x.stop()
+		x.stop = nil
+	}
+	if x.shut != nil {
+		x.shut()
+		x.shut = nil
+	}
+}
+
+func gtFields(types ...TypedType) (out []tqField) {
+	for i, t := range types {
+		f := tqField{Name: fmt.Sprintf("g%d", i), Type: sqlPhys(t)}
+		f.seal()
+		out = append(out, f)
+	}
+	return out
+}
+
+// hopFlow carries out a hop. ends: only to these.
+func (x *sqlExec) hopFlow(r *sqlRel, ends *gtSet) (*sqlFlow, error) {
+	h := r.hop
+	f, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	var want []int
+	for _, id := range r.in[0].out {
+		if slices.Contains(r.want, id) {
+			want = append(want, id)
+		}
+	}
+	var l []*sqlExpr
+	from := gtKeyerOf(&h.ends[b2i(h.back)], &l)
+	f, at, err := x.side(f, l, want)
+	if err != nil {
+		return nil, err
+	}
+	from.placed(at)
+	in := x.toBag(f)
+	w := &gtWalk{x: x, h: h, in: in, from: from, ends: ends}
+	w.give.path = -1
+	op := &gtPull{run: w.run}
+	op.st = BagStats{Op: "hop", Inputs: []*BagStats{f.st}}
+	to := map[int]int{}
+	for _, id := range want {
+		to[id] = len(op.fs)
+		w.give.near = append(w.give.near, f.at[id])
+		op.fs = append(op.fs, in.fields()[f.at[id]])
+	}
+	for i := range op.fs {
+		op.fs[i].Key = 0
+	}
+	for _, id := range append(slices.Clone(h.far), h.len) {
+		to[id] = len(op.fs)
+		op.fs = append(op.fs, gtFields(x.b.cols[id].typ)...)
+	}
+	if slices.Contains(r.want, h.path) {
+		w.give.path = len(op.fs)
+		to[h.path] = len(op.fs)
+		op.fs = append(op.fs, gtFields(TypedType{Kind: TypedBinary})...)
+	}
+	w.st = &op.st
+	w.give.st = &op.st
+	w.edges = x.edges(r.in[1], h, w.give.path >= 0, &op.st)
+	if err := w.give.out.open(x.m, op.fs); err != nil {
+		return nil, err
+	}
+	op.shut = func() {
+		in.close()
+		w.edges.close()
+		w.give.out.close()
+		x.m.charge(-w.held)
+		w.held = 0
+	}
+	return &sqlFlow{bag: op, at: to, st: &op.st}, nil
+}
+
+// gtWalk goes from vertices along edges.
+type gtWalk struct {
+	x     *sqlExec
+	h     *gtHop
+	in    bagOp
+	from  *gtKeyer
+	ends  *gtSet
+	edges *gtEdges
+	give  gtGive
+	st    *BagStats
+	rows  []int32 // of the batch that came in, which begin at the vertex at hand
+	held  int64
+	steps int
+
+	isEnd []int8 // of a vertex: 1 yes, -1 no
+	vals  []TypedValue
+	vs    []int32 // vertices and edges of a path, from where it was begun; there is one vertex more
+	es    []int32
+
+	nodes []gtNode
+	preds []gtPred
+	seen  []gtSeen // by the edges that were gone, as far as they count
+	round uint32
+	on    []bool
+}
+
+// gtNode is a vertex as it was met at a length.
+type gtNode struct {
+	v, up, e, pred int32
+	long           int32
+}
+
+type gtPred struct{ node, e, next int32 }
+
+type gtSeen struct {
+	round []uint32
+	node  []int32
+}
+
+func (w *gtWalk) run(yield func(*bagBatch) bool) error {
+	w.give.yield = yield
+	var buf []byte
+	for {
+		b, err := w.in.next()
+		if err != nil || b == nil {
+			return err
+		}
+		w.give.in = b
+		at := map[int32]int{}
+		var starts []int32
+		var rows [][]int32
+		for i := range b.rows() {
+			r := b.at(i)
+			var ok bool
+			if buf, ok = w.from.append(buf[:0], b.cols, r); !ok {
+				continue
+			}
+			v := w.edges.vertex(buf)
+			k, ok := at[v]
+			if !ok {
+				k = len(starts)
+				at[v] = k
+				starts, rows = append(starts, v), append(rows, nil)
+			}
+			rows[k] = append(rows[k], int32(r))
+		}
+		if err := w.edges.charge(); err != nil {
+			return err
+		}
+		if w.h.max > 0 {
+			if err := w.edges.ready(starts); err != nil {
+				return err
+			}
+		}
+		for k, v := range starts {
+			w.rows = rows[k]
+			if w.h.pick != "" {
+				err = w.shortest(v)
+			} else {
+				err = w.every(v)
+			}
+			if err != nil {
+				return err
+			}
+		}
+		if err := w.give.flush(); err != nil { // the batch goes back
+			return err
+		}
+	}
+}
+
+func (w *gtWalk) tick() error {
+	if w.steps++; w.steps&4095 == 0 {
+		return w.x.ctx.Err()
+	}
+	return nil
+}
+
+// wanted says whether paths may end at v.
+func (w *gtWalk) wanted(v int32) bool {
+	if w.ends == nil {
+		return true
+	}
+	for int(v) >= len(w.isEnd) {
+		w.isEnd = append(w.isEnd, 0)
+	}
+	if w.isEnd[v] == 0 {
+		if w.isEnd[v] = -1; w.ends.find(w.edges.verts.at(v)) >= 0 {
+			w.isEnd[v] = 1
+		}
+	}
+	return w.isEnd[v] > 0
+}
+
+// path writes the path in vs and es, without the vertex that the pattern begins with.
+func (w *gtWalk) path(b []byte) []byte {
+	add := func(x []byte) { b = append(binary.AppendUvarint(b, uint64(len(x))), x...) }
+	n := len(w.es)
+	for i := range w.es {
+		e, v := i, i+1
+		if w.h.back {
+			e, v = n-1-i, n-1-i
+		}
+		add(w.edges.name(w.es[e]))
+		add(w.edges.verts.at(w.vs[v]))
+	}
+	return b
+}
+
+// emit gives the rows for an end.
+func (w *gtWalk) emit(v int32, long int) error {
+	key := w.edges.verts.at(v)
+	if w.vals = w.vals[:0]; w.from.pack {
+		w.vals = append(w.vals, TypedValue{State: TypedPresent, B: key, Size: int64(len(key))})
+	} else {
+		tag, n := binary.Uvarint(key)
+		w.vals = append(w.vals, TypedInt(int64(tag)))
+		for _, t := range w.edges.types {
+			y, rest, ok := typedReadOrder(key[n:], t)
+			if !ok {
+				return errGraphPath
+			}
+			w.vals = append(w.vals, y)
+			n = len(key) - len(rest)
+		}
+	}
+	w.vals = append(w.vals, TypedInt(int64(long)))
+	for _, r := range w.rows {
+		i, err := w.give.row(r)
+		if err != nil {
+			return err
+		}
+		for k := range w.vals {
+			w.give.set(len(w.give.near)+k, i, &w.vals[k])
+		}
+		if w.give.path >= 0 {
+			w.give.paths = w.path(w.give.paths)
+			w.give.ends = append(w.give.ends, len(w.give.paths))
+		}
+	}
+	return nil
+}
+
+func (w *gtWalk) need(n int64) error {
+	if n > w.held {
+		if err := w.x.m.need(n - w.held); err != nil {
+			return fmt.Errorf("paths: %w", err)
+		}
+		w.held = n
+	}
+	return nil
+}
+
+// every gives all paths from s that the mode allows, depth first.
+func (w *gtWalk) every(s int32) error {
+	h, a := w.h, w.edges
+	if !a.all { // what can be reached is read by lengths
+		seen := map[int32]bool{s: true}
+		front := []int32{s}
+		for n := int64(0); n < h.max && len(front) > 0 && !a.all; n++ {
+			if err := a.ready(front); err != nil {
+				return err
+			}
+			var next []int32
+			for _, v := range front {
+				for _, o := range a.lists[v] {
+					if !seen[o.to] {
+						seen[o.to] = true
+						next = append(next, o.to)
+					}
+				}
+			}
+			front = next
+		}
+	}
+	type level struct {
+		l []gtOut
+		i int
+	}
+	w.vs, w.es = append(w.vs[:0], s), w.es[:0]
+	if h.min == 0 && w.wanted(s) {
+		if err := w.emit(s, 0); err != nil {
+			return err
+		}
+	}
+	mark := h.mode != "walk"
+	size := len(a.lists)
+	if h.mode == "trail" {
+		if size = int(a.n) + len(a.names.end); a.ids != nil {
+			size = len(a.ids.end)
+		}
+	}
+	if mark && len(w.on) < size {
+		w.on = make([]bool, size)
+		if err := w.need(int64(size)); err != nil {
+			return err
+		}
+	}
+	if h.mode == "acyclic" || h.mode == "simple" {
+		w.on[s] = true
+		defer func() { w.on[s] = false }()
+	}
+	stack := []level{{l: a.lists[s]}}
+	defer func() { // an error may leave marks
+		for i, e := range w.es {
+			if h.mode == "trail" {
+				w.on[e] = false
+			} else if mark {
+				w.on[w.vs[i+1]] = false
+			}
+		}
+	}()
+	for len(stack) > 0 {
+		if err := w.tick(); err != nil {
+			return err
+		}
+		t := &stack[len(stack)-1]
+		if t.i == len(t.l) {
+			if stack = stack[:len(stack)-1]; len(w.es) > 0 {
+				e, v := w.es[len(w.es)-1], w.vs[len(w.vs)-1]
+				w.es, w.vs = w.es[:len(w.es)-1], w.vs[:len(w.vs)-1]
+				if h.mode == "trail" {
+					w.on[e] = false
+				} else if mark {
+					w.on[v] = false
+				}
+			}
+			continue
+		}
+		o := t.l[t.i]
+		t.i++
+		last := false
+		switch h.mode {
+		case "trail":
+			if w.on[o.e] {
+				continue
+			}
+		case "acyclic":
+			if w.on[o.to] {
+				continue
+			}
+		case "simple":
+			if last = o.to == s; w.on[o.to] && !last {
+				continue
+			}
+		}
+		w.vs, w.es = append(w.vs, o.to), append(w.es, o.e)
+		n := int64(len(w.es))
+		if n >= h.min && w.wanted(o.to) {
+			if err := w.emit(o.to, int(n)); err != nil {
+				return err
+			}
+		}
+		if last || n == h.max {
+			w.vs, w.es = w.vs[:len(w.vs)-1], w.es[:len(w.es)-1]
+			continue
+		}
+		if h.mode == "trail" {
+			w.on[o.e] = true
+		} else if mark {
+			w.on[o.to] = true
+		}
+		stack = append(stack, level{l: a.lists[o.to]})
+	}
+	return nil
+}
+
+// shortest gives for every vertex that can be reached from s by at least min and at most max edges one of the shortest such paths, or all. A vertex is met once for
+// every length below min and once for all others, so where circles are needed to be long enough they are gone.
+//
+// Of several shortest paths the one is taken whose edges, in the order of the pattern, come first by their names, whichever way the search goes: forward the
+// first to arrive, since vertices are left in the order of their own paths; backward the least edge of each vertex, since what follows it is settled.
+func (w *gtWalk) shortest(s int32) error {
+	h, a := w.h, w.edges
+	w.round++
+	if len(w.seen) == 0 {
+		if h.min >= 1<<20 {
+			return fmt.Errorf("%w: a shortest path of at least %d edges", errSQL, h.min)
+		}
+		w.seen = make([]gtSeen, h.min+1)
+	}
+	if w.round == 0 {
+		for i := range w.seen {
+			clear(w.seen[i].round)
+		}
+		w.round = 1
+	}
+	path := w.give.path >= 0
+	w.nodes, w.preds = append(w.nodes[:0], gtNode{v: s, up: -1, pred: -1}), w.preds[:0]
+	visit := func(k int, v int32) (*uint32, *int32) {
+		y := &w.seen[k]
+		if int(v) >= len(y.round) {
+			n := max(len(a.lists), int(v)+1)
+			y.round = append(y.round, make([]uint32, n-len(y.round))...)
+			y.node = append(y.node, make([]int32, n-len(y.node))...)
+		}
+		return &y.round[v], &y.node[v]
+	}
+	r, n := visit(0, s)
+	*r, *n = w.round, 0
+	left := -1
+	if w.ends != nil {
+		left = len(w.ends.end)
+	}
+	lo := 0
+	var front []int32
+	for long := int64(0); ; long++ {
+		hi := len(w.nodes)
+		if long >= h.min {
+			for i := lo; i < hi; i++ {
+				if v := w.nodes[i].v; w.wanted(v) {
+					left--
+					if err := w.arrive(int32(i), int(long)); err != nil {
+						return err
+					}
+				}
+			}
+			if left == 0 {
+				return nil
+			}
+		}
+		if lo == hi || long == h.max {
+			return nil
+		}
+		front = front[:0]
+		for i := lo; i < hi; i++ {
+			front = append(front, w.nodes[i].v)
+		}
+		if err := a.ready(front); err != nil {
+			return err
+		}
+		k := int(min(long+1, h.min))
+		for i := lo; i < hi; i++ {
+			if err := w.tick(); err != nil {
+				return err
+			}
+			for _, o := range a.lists[w.nodes[i].v] {
+				r, n := visit(k, o.to)
+				if *r != w.round {
+					*r, *n = w.round, int32(len(w.nodes))
+					w.nodes = append(w.nodes, gtNode{o.to, int32(i), o.e, -1, int32(long + 1)})
+					if h.pick == "all" {
+						w.nodes[len(w.nodes)-1].pred = int32(len(w.preds))
+						w.preds = append(w.preds, gtPred{int32(i), o.e, -1})
+					}
+					continue
+				}
+				y := &w.nodes[*n]
+				if y.long != int32(long+1) {
+					continue
+				}
+				if h.pick == "all" {
+					w.preds = append(w.preds, gtPred{int32(i), o.e, y.pred})
+					y.pred = int32(len(w.preds) - 1)
+				} else if path && h.back && a.cmp(gtOut{e: o.e}, gtOut{e: y.e}) < 0 {
+					y.up, y.e = int32(i), o.e
+				}
+			}
+		}
+		lo = hi
+		size := int64(len(w.on)) + 20*int64(cap(w.nodes)) + 12*int64(cap(w.preds))
+		for i := range w.seen {
+			size += 8 * int64(len(w.seen[i].round))
+		}
+		if err := w.need(size); err != nil {
+			return err
+		}
+	}
+}
+
+// arrive gives the path, or all, by which a vertex was met.
+func (w *gtWalk) arrive(i int32, long int) error {
+	v := w.nodes[i].v
+	if w.h.pick == "any" {
+		if w.give.path >= 0 {
+			w.vs, w.es = w.vs[:0], w.es[:0]
+			for k := i; ; k = w.nodes[k].up {
+				w.vs = append(w.vs, w.nodes[k].v)
+				if w.nodes[k].up < 0 {
+					break
+				}
+				w.es = append(w.es, w.nodes[k].e)
+			}
+			slices.Reverse(w.vs)
+			slices.Reverse(w.es)
+		}
+		return w.emit(v, long)
+	}
+	vs, es := make([]int32, long+1), make([]int32, long)
+	var back func(k int32, n int) error
+	back = func(k int32, n int) error {
+		if vs[n] = w.nodes[k].v; n == 0 {
+			w.vs, w.es = vs, es
+			return w.emit(v, long)
+		}
+		for p := w.nodes[k].pred; p >= 0; p = w.preds[p].next {
+			if err := w.tick(); err != nil {
+				return err
+			}
+			es[n-1] = w.preds[p].e
+			if err := back(w.preds[p].node, n-1); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	return back(i, long)
+}
+
+// stepsFlow gives a row for each step of a path.
+func (x *sqlExec) stepsFlow(r *sqlRel) (*sqlFlow, error) {
+	f, err := x.flow(r.in[0])
+	if err != nil {
+		return nil, err
+	}
+	var want []int
+	for _, id := range r.in[0].out {
+		if slices.Contains(r.want, id) {
+			want = append(want, id)
+		}
+	}
+	f, at, err := x.side(f, r.exprs, want)
+	if err != nil {
+		return nil, err
+	}
+	in, s := x.toBag(f), r.steps
+	op := &gtPull{}
+	op.st = BagStats{Op: "steps", Inputs: []*BagStats{f.st}}
+	g := &gtGive{path: -1, st: &op.st}
+	to := map[int]int{}
+	for _, id := range want {
+		to[id] = len(op.fs)
+		g.near = append(g.near, f.at[id])
+		op.fs = append(op.fs, in.fields()[f.at[id]])
+	}
+	for i := range op.fs {
+		op.fs[i].Key = 0
+	}
+	first := len(op.fs)
+	own := slices.Concat([]int{s.n}, s.cols[0], s.cols[1], s.cols[2])
+	for _, id := range own {
+		to[id] = len(op.fs)
+		op.fs = append(op.fs, gtFields(x.b.cols[id].typ)...)
+	}
+	if err := g.out.open(x.m, op.fs); err != nil {
+		return nil, err
+	}
+	op.shut = func() {
+		in.close()
+		g.out.close()
+	}
+	op.run = func(yield func(*bagBatch) bool) error {
+		g.yield = yield
+		var path [][]byte
+		null := TypedValue{State: TypedNull}
+		for {
+			b, err := in.next()
+			if err != nil || b == nil {
+				return err
+			}
+			g.in = b
+			for i := range b.rows() {
+				r := b.at(i)
+				c := &b.cols[at[0]]
+				if c.state[r] != TypedPresent {
+					continue
+				}
+				path = path[:0]
+				for p := c.b[r]; len(p) > 0; {
+					one, rest, err := gtCut(p)
+					if err != nil {
+						return err
+					}
+					path, p = append(path, one), rest
+				}
+				for k := 0; k == 0 || k+2 < len(path) || s.verts && k < len(path); k += 2 {
+					n, err := g.row(int32(r))
+					if err != nil {
+						return err
+					}
+					v := TypedInt(int64(k + 1))
+					g.set(first, n, &v)
+					col := first + 1
+					for m := range s.cols {
+						if len(s.cols[m]) == 0 {
+							continue
+						}
+						var vals []TypedValue
+						tag := 0
+						if s.packed[m] {
+							y := null
+							if k+m < len(path) {
+								y = TypedValue{State: TypedPresent, B: path[k+m], Size: int64(len(path[k+m]))}
+							}
+							g.set(col, n, &y)
+							col++
+							continue
+						}
+						if k+m < len(path) {
+							if tag, vals, err = s.names.read(path[k+m], m%2, nil); err != nil {
+								return err
+							}
+						}
+						for j := range s.cols[m] {
+							y := null
+							if j == 0 && vals != nil {
+								y = TypedInt(int64(tag))
+							} else if j > 0 && j <= len(vals) {
+								y = vals[j-1]
+							}
+							g.set(col, n, &y)
+							col++
+						}
+					}
+				}
+			}
+			if err := g.flush(); err != nil {
+				return err
+			}
+		}
+	}
+	return &sqlFlow{bag: op, at: to, st: &op.st}, nil
+}
+
+// ---- rows that are looked up ----------------------------------------------------------------------------------------------------
+
+// A join whose one side is small and whose other side is a collection in the order of what is compared, or with an index by it, reads the small side
+// first and asks the other one for the keys that there are. Patterns from a few vertices and properties of a few elements are found so, and any
+// other query of this form.
+
+const (
+	gtFew   = 4096 // rows of the small side
+	gtWorth = 16   // times as many the other one has
+)
+
+// path to the scan that gives column id of r: what is between may leave out rows by itself, and no more.
+func (x *sqlExec) askScan(r *sqlRel, e *sqlExpr, fn func(r *sqlRel, id int) (*sqlRel, bool)) (*sqlRel, bool) {
+	if e.op != "col" {
+		return nil, false
+	}
+	switch r.op {
+	case "scan":
+		return fn(r, e.col)
+	case "union":
+		k := slices.Index(r.out, e.col)
+		if k < 0 {
+			return nil, false
+		}
+		c := *r
+		c.in = make([]*sqlRel, len(r.in))
+		for i, in := range r.in {
+			y, ok := x.askScan(in, x.b.ref(in.out[k]), fn)
+			if !ok {
+				return nil, false
+			}
+			c.in[i] = y
+		}
+		return &c, true
+	case "project":
+		if k := slices.Index(r.out, e.col); k >= 0 {
+			if y, ok := x.askScan(r.in[0], r.exprs[k], fn); ok {
+				c := *r
+				c.in, c.est = []*sqlRel{y}, 0
+				return &c, true
+			}
+		}
+	case "filter", "join":
+		for i, in := range r.in {
+			if r.op == "join" && (i == 1 && r.kind != "inner" || !slices.Contains([]string{"inner", "left", "semi", "anti", "antinull"}, r.kind)) {
+				break
+			}
+			if slices.Contains(in.out, e.col) {
+				y, ok := x.askScan(in, e, fn)
+				if !ok {
+					return nil, false
+				}
+				c := *r
+				c.in, c.est = slices.Clone(r.in), 0
+				c.in[i] = y
+				return &c, true
+			}
+		}
+	}
+	return nil, false
+}
+
+// canAsk says whether rows with given values of e can be found without reading all.
+func (x *sqlExec) canAsk(r *sqlRel, e *sqlExpr) bool {
+	_, ok := x.askScan(r, e, func(r *sqlRel, id int) (*sqlRel, bool) {
+		t, ok := r.src.handle.(*Relation)
+		k := slices.Index(r.out, id)
+		return r, ok && t.rd != nil && x.b.cols[id].typ.Kind != sqlKindDate && k >= 0 && x.s.gtOrdered(t, r.fields[k])
+	})
+	return ok
+}
+
+// gtOrdered says whether a collection or an index of it is ordered by a field.
+func (s *Store) gtOrdered(t *Relation, field int) bool {
+	if t.graph != nil { // edges are in the order of where they begin
+		return t.from.Path == "vertices" && field == 0 || t.from.Path == "edges" && (field == 0 || field == 2 || field == 3)
+	}
+	if t.fields[field].Key == 1 {
+		return true
+	}
+	return s.gtIndexed(t, field)
+}
+
+// ask1 is r with only the rows whose e is one of vals, by lookups.
+func (x *sqlExec) ask1(r *sqlRel, e *sqlExpr, vals []TypedValue) (*sqlRel, bool) {
+	return x.askScan(r, e, func(r *sqlRel, id int) (*sqlRel, bool) {
+		c := *r
+		t := x.b.cols[id].typ
+		in := &sqlExpr{op: "in", typ: sqlBool, kids: []*sqlExpr{x.b.ref(id)}}
+		for i := range vals {
+			if y, ok := sqlLitAs(sqlLit(e.typ, vals[i]), t); ok {
+				in.kids = append(in.kids, y)
+			}
+		}
+		c.est = float64(len(vals) * 4)
+		if len(in.kids) == 1 {
+			c.conj = append(slices.Clone(r.conj), sqlTruth(false))
+			return &c, true
+		}
+		c.conj = append([]*sqlExpr{in}, r.conj...)
+		c.ask = true
+		return &c, true
+	})
+}
+
+// gtStash is the rows of an operator, the first of which were read before.
+type gtStash struct {
+	in   bagOp
+	out  []*bagBatch
+	i    int
+	held int64
+	m    *bagMem
+}
+
+func (x *gtStash) fields() []tqField    { return x.in.fields() }
+func (x *gtStash) ordered() []tqOrdered { return x.in.ordered() }
+func (x *gtStash) stats() *BagStats     { return x.in.stats() }
+func (x *gtStash) close() {
+	x.in.close()
+	x.m.charge(-x.held)
+	x.held, x.out = 0, nil
+}
+
+func (x *gtStash) next() (*bagBatch, error) {
+	if x.i < len(x.out) {
+		x.i++
+		return x.out[x.i-1], nil
+	}
+	return x.in.next()
+}
+
+// keep reads rows, up to most. all is false if there are more.
+func (x *gtStash) keep(most int) (all bool, err error) {
+	fs := x.in.fields()
+	for n := 0; ; {
+		b, err := x.in.next()
+		if err != nil || b == nil {
+			return err == nil, err
+		}
+		rows := b.rows()
+		if rows == 0 {
+			continue
+		}
+		c := &bagBatch{n: rows, cols: make([]tqCol, len(fs))}
+		from := make([]int32, rows)
+		for i := range from {
+			from[i] = int32(b.at(i))
+		}
+		cost := bagRowCost(fs) * int64(rows)
+		for i := range fs {
+			c.cols[i].reset(fs[i].class, rows)
+			bagGather(fs[i].class, &c.cols[i], &b.cols[i], from)
+			if fs[i].class != tqClassInt && fs[i].class != tqClassFloat {
+				for r := range rows {
+					if c.cols[i].state[r] == TypedPresent {
+						c.cols[i].b[r] = bytes.Clone(c.cols[i].b[r])
+						if c.cols[i].b[r] == nil {
+							c.cols[i].b[r] = []byte{}
+						}
+						cost += int64(len(c.cols[i].b[r]))
+					}
+				}
+			}
+		}
+		x.m.charge(cost)
+		x.held += cost
+		x.out = append(x.out, c)
+		if n += rows; n > most || x.m.over() {
+			return false, nil
+		}
+	}
+}
+
+// sides makes the two inputs of a join. Where one is small, the other is asked for what it can match.
+func (x *sqlExec) sides(r *sqlRel) (l, z *sqlFlow, err error) {
+	for _, small := range []int{1, 0} {
+		big := 1 - small
+		switch {
+		case gtForce&16 != 0, len(r.eq) == 0:
+			continue
+		case r.kind == "inner", r.kind == "semi", small == 0 && (r.kind == "left" || r.kind == "anti"):
+		default:
+			continue
+		}
+		few, _ := sqlRows(r.in[small])
+		if gtUnsure(r.in[small]) { // it is read to find out
+			few = 1
+		}
+		hop := r.in[big].op == "hop" && r.kind == "inner"
+		at := -1
+		if hop {
+			if few > gtFew || r.in[small].op == "scan" && len(r.in[small].conj) == 0 {
+				continue
+			}
+		} else {
+			if few > gtFew {
+				continue
+			}
+			for i, e := range r.eq {
+				a, b := e[big], e[small]
+				if b.op == "col" && a.op == "col" && (sqlPhys(a.typ) == sqlPhys(b.typ) || sqlInteger(a.typ) && sqlInteger(b.typ)) && x.canAsk(r.in[big], a) && gtSize(r.in[big], a.col) > gtWorth*few {
+					at = i
+					break
+				}
+			}
+			if at < 0 {
+				continue
+			}
+		}
+		f, err := x.flow(r.in[small])
+		if err != nil {
+			return nil, nil, err
+		}
+		st := &gtStash{in: x.toBag(f), m: x.m}
+		f.bag = st
+		all, err := st.keep(gtFew)
+		if err != nil {
+			st.close()
+			return nil, nil, err
+		}
+		var o *sqlFlow
+		y := r.in[big]
+		rows := 0
+		for _, b := range st.out {
+			rows += b.n
+		}
+		switch {
+		case !all, !hop && gtSize(y, r.eq[at][big].col) <= float64(gtWorth*rows):
+			o, err = x.flow(y)
+		case hop:
+			var ends *gtSet
+			if ends, err = gtEndsOf(r, small, f, st); err == nil {
+				o, err = x.hopFlow(y, ends)
+			}
+		default:
+			e := r.eq[at]
+			var vals []TypedValue
+			seen := map[typedI128]bool{}
+			texts := map[string]bool{}
+			class := gtClass(sqlPhys(e[small].typ))
+			for _, b := range st.out {
+				for i := range b.n {
+					v := gtValue(&b.cols[f.at[e[small].col]], class, i)
+					if v.State != TypedPresent || class == tqClassInt && seen[v.Num] || class != tqClassInt && texts[string(v.B)] {
+						continue
+					}
+					if class == tqClassInt {
+						seen[v.Num] = true
+					} else {
+						texts[string(v.B)] = true
+					}
+					vals = append(vals, v)
+				}
+			}
+			ask := e[big]
+			if e[small].typ != ask.typ { // integers of two types
+				c := *ask
+				c.typ = e[small].typ
+				ask = &c
+			}
+			if u, ok := x.ask1(y, ask, vals); ok {
+				y = u
+			}
+			o, err = x.flow(y)
+		}
+		if err != nil {
+			st.close()
+			return nil, nil, err
+		}
+		if small == 0 {
+			return f, o, nil
+		}
+		return o, f, nil
+	}
+	if l, err = x.flow(r.in[0]); err != nil {
+		return nil, nil, err
+	}
+	z, err = x.flow(r.in[1])
+	return l, z, err
+}
+
+// gtUnsure reports rows whose number nobody can know before paths were followed.
+func gtUnsure(r *sqlRel) bool {
+	return r.op == "hop" || r.op == "steps" || slices.ContainsFunc(r.in, gtUnsure)
+}
+
+// gtSize is how many rows the scan below r has that gives a column.
+func gtSize(r *sqlRel, id int) float64 {
+	if r.op == "scan" {
+		return float64(r.src.rows)
+	}
+	for _, in := range r.in {
+		if slices.Contains(in.out, id) {
+			return gtSize(in, id)
+		}
+	}
+	a, _ := sqlRead(r)
+	return a
+}
+
+// gtEndsOf has the names of the vertices that rows of the other side of a hop are for.
+func gtEndsOf(r *sqlRel, small int, f *sqlFlow, st *gtStash) (*gtSet, error) {
+	h := r.in[1-small].hop
+	var l []*sqlExpr
+	k := gtKeyerOf(&h.ends[1-b2i(h.back)], &l)
+	at := make([]int, len(l))
+	for i, e := range l {
+		p, ok := f.at[e.col]
+		if e.op != "col" || !ok {
+			return nil, nil // a cast: ends are not known here, and compared by the join
+		}
+		at[i] = p
+	}
+	k.placed(at)
+	s := &gtSet{}
+	var buf []byte
+	for _, b := range st.out {
+		for i := range b.n {
+			var ok bool
+			if buf, ok = k.append(buf[:0], b.cols, i); ok {
+				s.put(buf)
+			}
+		}
+	}
+	return s, nil
+}
+
+// gtIndexed says whether an index that answers for this generation begins with a field.
+func (s *Store) gtIndexed(t *Relation, field int) bool {
+	l, err := s.indexesOf(t.from.ID)
+	if err != nil || len(l) == 0 {
+		return false
+	}
+	src, err := s.tqSourceOf(t.rd, &t.query)
+	if err != nil {
+		return false
+	}
+	ix, _, _ := s.tqIndexes(t.rd, src, &RecordsQuery{Where: &QueryExpr{}})
+	ok := false
+	for _, x := range ix {
+		ok = ok || x.fields[0].field == field
+		x.ix.Close()
+	}
+	return ok
+}
+
+// ---- graphs of section 16zz22 ------------------------------------------------------------------------------------
+
+// gtNative is a graph of the store as patterns see it: one source of vertices and one of edges, whose labels and types are conditions, and whose edges can be read by vertex. Every end of an edge is there.
+type gtNative struct {
+	r     *GraphReader
+	near  *gtNear
+	types map[string]uint32
+}
+
+// gtNativeOpen opens a graph at one generation.
+func (s *Store) gtNativeOpen(ctx context.Context, x *SQLFrom, name string, heads map[string]*bundleRoot) (g *gtGraph, y SQLSource, done func(), err error) {
+	g = &gtGraph{name: name, whole: true}
+	var l []*Relation
+	var near *gtNear
+	shut := func() {
+		if near != nil {
+			near.Close()
+		}
+		for _, t := range l {
+			t.Close()
+		}
+	}
+	defer func() {
+		if err != nil {
+			shut()
+		}
+	}()
+	part := *x
+	for _, p := range []string{"vertices", "edges"} {
+		part.Part = p
+		src, z, _, err := s.sqlOpen(&part, name, heads)
+		if err != nil {
+			return nil, y, nil, err
+		}
+		l = append(l, src.handle.(*Relation))
+		tab := &gtTab{src: src}
+		if p == "vertices" {
+			tab.key = []int{0}
+			g.verts, y = []*gtTab{tab}, z
+		} else {
+			tab.key, tab.ends = []int{3}, [2]gtTabEnd{{0, []int{0}}, {0, []int{2}}}
+			g.edges = []*gtTab{tab}
+			g.native = &gtNative{r: src.handle.(*Relation).graph, types: map[string]uint32{}}
+		}
+		part.Generation, part.Commitment = z.Generation, z.Commitment // the other one is of the same
+	}
+	for i, t := range g.native.r.def.Types {
+		g.native.types[t.Name] = uint32(i + 1)
+	}
+	near, err = s.gtNearOf(ctx, g.native.r)
+	g.native.near = near
+	return g, y, shut, err
+}
+
+// labels checks names of labels or types, and gives them as they are written in the graph.
+func (x *gtBound) nativeLabels(e *gtElem) (out []string, err error) {
+	var l []string
+	d := x.g.native.r.def
+	for _, y := range d.Labels {
+		l = append(l, y.Name)
+	}
+	if e.edge {
+		l = l[:0]
+		for _, y := range d.Types {
+			l = append(l, y.Name)
+		}
+	}
+	for _, t := range e.labels {
+		n := len(out)
+		for _, y := range l {
+			if sqlNamed(&t, y) {
+				out = append(out, y)
+			}
+		}
+		if len(out) == n {
+			return nil, x.b.fail(t.at, "graph %q has no %s %q", x.g.name, map[bool]string{false: "label", true: "type of edges"}[e.edge], t.text)
+		}
+	}
+	return out, nil
+}
+
+// undirected are those of some types (nil: of all) whose edges have no direction.
+func (n *gtNative) undirected(types []string) (out []string) {
+	for _, t := range n.r.def.Types {
+		if t.Undirected && (len(types) == 0 || slices.Contains(types, t.Name)) {
+			out = append(out, t.Name)
+		}
+	}
+	return out
+}
+
+func (b *sqlBinder) gtAmong(e *sqlExpr, l []string) *sqlExpr {
+	in := sqlNew("in", sqlBool, e)
+	for _, t := range l {
+		in.kids = append(in.kids, sqlLit(sqlText, TypedBytes(t)))
+	}
+	if len(l) == 1 {
+		return sqlNew("=", sqlBool, e, in.kids[1])
+	}
+	return in
+}
+
+// nativeConds are what a variable's labels ask of the rows of r. way is how edges are read.
+func (x *gtBound) nativeConds(v *gtVar, r *sqlRel, way *gtWay) (out []*sqlExpr) {
+	b := x.b
+	if v.edge {
+		if l := v.only; way.only != nil || len(l) > 0 {
+			if way.only != nil {
+				l = [][]string{way.only}
+			}
+			out = append(out, b.gtAmong(b.ref(r.out[1]), l[0]))
+		}
+		return out
+	}
+	for _, l := range v.only {
+		if x.promised(v, l) {
+			continue
+		}
+		out = append(out, gtRow("has_label "+strings.Join(l, "|"), sqlBool, func(a []TypedValue) (TypedValue, error) {
+			for rest, more := string(a[0].B), true; more; {
+				var one string
+				if one, rest, more = strings.Cut(rest, ":"); slices.Contains(l, one) {
+					return TypedBoolean(true), nil
+				}
+			}
+			return TypedBoolean(false), nil
+		}, b.ref(r.out[2])))
+	}
+	return out
+}
+
+// promised reports that an edge at v, whatever it is, has an end with one of these labels: the schema says so.
+func (x *gtBound) promised(v *gtVar, labels []string) bool {
+	d := x.g.native.r.def
+	for _, k := range x.links {
+		if k.e.group && k.e.elem.min == 0 || k.l != v && k.r != v {
+			continue
+		}
+		all := true
+		for i, t := range d.Types {
+			if len(k.e.only) > 0 && !slices.Contains(k.e.only[0], t.Name) {
+				continue
+			}
+			check := func(want []uint32) {
+				ok := len(want) > 0
+				for _, n := range d.labels(want) {
+					ok = ok && slices.Contains(labels, n)
+				}
+				all = all && ok
+			}
+			// From the left, an edge along the pattern begins at it.
+			dir := k.e.elem.dir
+			if k.l != v {
+				dir = -dir
+			}
+			if dir >= 0 || t.Undirected {
+				check(d.Types[i].From)
+			}
+			if dir <= 0 || t.Undirected {
+				check(d.Types[i].To)
+			}
+		}
+		if all {
+			return true
+		}
+	}
+	return false
+}
+
+// adjacency is set where a hop's edges can be read by vertex: nothing is asked of them but their type.
+func (x *gtBound) adjacency(v *gtVar) *gtAdjacent {
+	if x.g.native == nil || len(v.wheres) > 0 {
+		return nil
+	}
+	a := &gtAdjacent{g: x.g.native.r, near: x.g.native.near, dir: map[int]GraphDirection{1: GraphOut, -1: GraphIn, 0: GraphBoth}[v.elem.dir]}
+	if len(v.only) > 0 {
+		for _, t := range v.only[0] {
+			a.types = append(a.types, x.g.native.types[t])
+		}
+	}
+	return a
+}
+
+// gtAdjacent reads edges by vertex.
+type gtAdjacent struct {
+	g     *GraphReader
+	near  *gtNear
+	dir   GraphDirection
+	types []uint32
+}
+
+// read calls fn for the edges by which vertices are left: along the pattern, or against it.
+func (a *gtAdjacent) read(ctx context.Context, vs []uint64, back bool, fn func(v, to, edge uint64) error) error {
+	dir := a.dir
+	if back && dir != GraphBoth {
+		dir = GraphOut + GraphIn - dir
+	}
+	return a.near.each(ctx, vs, dir, a.types, false, func(v uint64, l gphLink, _ []byte) error {
+		to := l.to
+		if to == v {
+			to = l.from
+		}
+		return fn(v, to, l.id)
+	})
+}
+
+// all calls fn for every edge that read would give for some vertex.
+func (a *gtAdjacent) all(ctx interface{ Err() error }, back bool, fn func(v, to, edge uint64) error) error {
+	dir := a.dir
+	if back && dir != GraphBoth {
+		dir = GraphOut + GraphIn - dir
+	}
+	defer a.g.rd.s.beginRead()()
+	end, _ := recPrefixEnd(gphPartEdge)
+	n := 0
+	return a.g.each(gphPartEdge, end, func(k string, _ []byte) error {
+		l, err := gphLinkOf(k)
+		if err != nil {
+			return err
+		}
+		if n++; n&4095 == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if a.types != nil && !slices.Contains(a.types, l.typ) {
+			return nil
+		}
+		if int(l.typ) > len(a.g.def.Types) {
+			return gphBad("edge %d has a type that the schema lacks", l.id)
+		}
+		both := dir == GraphBoth || a.g.def.Types[l.typ-1].Undirected
+		if both || dir == GraphOut {
+			if err := fn(l.from, l.to, l.id); err != nil {
+				return err
+			}
+		}
+		if (both || dir == GraphIn) && (l.from != l.to || !both) {
+			return fn(l.to, l.from, l.id)
+		}
+		return nil
+	})
+}
+
+func gtNumber(b []byte, id uint64) []byte {
+	v := TypedUint(id)
+	return TypedAppendOrder(append(b, 0), TypedType{Kind: TypedUint64}, &v)
+}
+
+// loadAdjacent is load where a graph gives edges by vertex.
+func (a *gtEdges) loadAdjacent(only []int32) error {
+	var near []int32
+	var outs []gtOut
+	var buf []byte
+	held := int64(0)
+	defer func() { a.x.m.charge(-held) }()
+	n := 0
+	last, lastV := int32(-1), uint64(0)
+	add := func(v, to, edge uint64) error {
+		if last < 0 || v != lastV {
+			buf = gtNumber(buf[:0], v)
+			last, lastV = a.vertex(buf), v
+		}
+		buf = gtNumber(buf[:0], to)
+		t, e := a.vertex(buf), a.n
+		if a.keys {
+			if buf = gtNumber(buf[:0], edge); a.ids != nil {
+				e = a.ids.put(buf)
+			} else {
+				e = a.names.add(buf)
+			}
+		} else {
+			a.n++
+		}
+		near, outs = append(near, last), append(outs, gtOut{t, e})
+		if n++; n&1023 == 0 {
+			if more := 4*int64(cap(near)) + 8*int64(cap(outs)) - held; more > 0 {
+				if err := a.x.m.need(more); err != nil {
+					return fmt.Errorf("edges of a path pattern: %w", err)
+				}
+				held += more
+			}
+			return a.charge()
+		}
+		return nil
+	}
+	var err error
+	if only == nil {
+		err = a.h.adj.all(a.x.ctx, a.h.back, add)
+	} else {
+		vs := make([]uint64, len(only))
+		for i, v := range only {
+			y, _, ok := typedReadOrder(a.verts.at(v)[1:], TypedType{Kind: TypedUint64})
+			if !ok {
+				return errGraphPath
+			}
+			vs[i] = y.Num.lo
+		}
+		slices.Sort(vs)
+		err = a.h.adj.read(a.x.ctx, vs, a.h.back, add)
+	}
+	if err != nil {
+		return err
+	}
+	a.st.Read += int64(n)
+	return a.settle(near, outs, only == nil)
+}
+
+// ---- graphs that go apart and come together ----------------------------------------------------------------------------
+
+// A fork of a graph shares all of it, and its next IDs too: what both sides insert would have the same IDs and be different elements. So a fork that is
+// made here begins to count in a range of its own (gtRange), which costs an ID two or three bytes more.
+//
+// A merge brings what another graph changed since a base into this one, element by element, and of an element that both changed property by property: each label, each
+// property and the key are taken from the side that changed them. It is refused, with all conflicts told, where
+//
+//	changed  both sides gave one property, or the key, different values
+//	deleted  one side deleted what the other one changed
+//	id       both inserted different elements under one ID, or what the other side inserted has an ID that was passed here
+//	end      an edge of one side would end at a vertex that the other one deleted
+//	key      two elements would have one key
+//
+// prefer decides changed, deleted and end: the graph is whole afterwards in either case (ours: the edge without an end is not taken, a vertex that our edges need stays;
+// theirs: the vertex comes back, our edges at a vertex that they deleted go). With renumber the elements in conflict id come in with new IDs, which the answer lists; then
+// the two sides do not speak of the same elements any more, and the result does not say that it includes the other one. Nothing decides key: one of both is renamed first.
+//
+// The base is the newest generation that both include (section 16zz8). The result names what it took as its origin, as merges of records do. The other graph's schema may
+// lack what this one's has, and not the other way round.
+
+const gtRangeBits = 24 // IDs of a range
+
+func gtRangeOf(id string) uint64 {
+	u := volUUIDBytes(id)
+	h := sha256.Sum256(u[:])
+	return uint64(binary.LittleEndian.Uint16(h[:]))<<gtRangeBits + 1<<gtRangeBits
+}
+
+// gtRange is the first ID of a graph's own range: one of 65,536, by its ID, above what was used.
+func gtRange(id string, next uint64) uint64 {
+	at := gtRangeOf(id)
+	if at < next { // ranges again, above
+		at += (next>>(16+gtRangeBits) + 1) << (16 + gtRangeBits)
+	}
+	return at
+}
+
+// GraphFork publishes a generation (0: the head) of a graph as generation 1 of a new one. Nothing is copied. What is inserted there gets IDs of its own range.
+func (s *Store) GraphFork(id string, gen uint64, note string) (*RecordsRoot, error) {
+	return s.graphForkAs(newUUIDv7(), id, gen, note)
+}
+
+func (s *Store) graphForkAs(to, id string, gen uint64, note string) (*RecordsRoot, error) {
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	if err := gphUserNote(note); err != nil {
+		return nil, err
+	}
+	defer s.beginOp()()
+	src, st := g.rd.root, g.st
+	for side := range st.next {
+		st.next[side] = gtRange(to, st.next[side])
+	}
+	st.user = cmp.Or(note, st.user)
+	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
+		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: st.note(), tree: src.tree}
+	return r, s.recPublish(r)
+}
+
+// GraphMergeRequest brings generation From of a graph into the head of another one.
+type GraphMergeRequest struct {
+	From     RecordsAt  `json:"from"`
+	Base     *RecordsAt `json:"base,omitempty"`   // none: the newest generation that both include
+	Expect   uint64     `json:"expect,omitempty"` // refuse unless the head is this generation
+	Prefer   string     `json:"prefer,omitempty"` // ours or theirs
+	Renumber bool       `json:"renumber,omitempty"`
+	Plan     bool       `json:"plan,omitempty"` // say what it would do
+	Note     string     `json:"note,omitempty"`
+	Limit    int        `json:"limit,omitempty"` // conflicts listed (0: 1000)
+}
+
+// GraphConflict is a reason not to merge.
+type GraphConflict struct {
+	Kind   string  `json:"kind"` // changed, deleted, id, end, key
+	Vertex *uint64 `json:"vertex,omitempty"`
+	Edge   *uint64 `json:"edge,omitempty"`
+	What   string  `json:"what,omitempty"`  // changed: the property, or _key; key: the key
+	Other  *uint64 `json:"other,omitempty"` // key: who has it
+	By     string  `json:"by,omitempty"`    // deleted, end: the side that deleted
+}
+
+// GraphMerged is what a merge did, or would do.
+type GraphMerged struct {
+	Status        string                `json:"status"` // merged, unchanged, conflict, planned
+	Root          *RecordsRoot          `json:"root,omitempty"`
+	Base          RecordsAt             `json:"base"`
+	From          RecordsAt             `json:"from"`
+	Vertices      GraphDid              `json:"vertices"`
+	Edges         GraphDid              `json:"edges"`
+	Conflicts     []GraphConflict       `json:"conflicts,omitempty"`
+	ConflictCount int                   `json:"conflict_count"`
+	Decided       int                   `json:"decided,omitempty"` // by prefer
+	Renumbered    map[string][]GraphID2 `json:"renumbered,omitempty"`
+}
+
+// GraphID2 is an ID of the other graph, and the one that its element has here.
+type GraphID2 struct {
+	Theirs uint64 `json:"theirs"`
+	Ours   uint64 `json:"ours"`
+}
+
+const gtMergeMax = 1 << 20 // changes of a side that a merge holds
+
+// gmState is an element as one side has it, its properties in the order of the schema of ours.
+type gmState struct {
+	link   gphLink
+	labels []string
+	key    string
+	vals   []TypedValue
+}
+
+// gmEl is an element that a side changed.
+type gmEl struct {
+	id      uint64
+	s       [3]*gmState // base, ours, theirs; nil: it is not there
+	changed [3]bool
+	want    *gmState
+	again   bool // an ID that was given before the sides went apart
+	fresh   bool // it gets a new ID
+	op      int  // of its insertion
+}
+
+type gtMerge struct {
+	q      *GraphMergeRequest
+	g      [3]*GraphReader
+	els    [2]map[uint64]*gmEl
+	fresh  [2]map[uint64]*gmEl // of theirs, that come in with new IDs
+	order  [2][]uint64
+	places [3][2][]int // where a side has the properties of ours; -1: it lacks one
+	out    *GraphMerged
+}
+
+func (m *gtMerge) conflict(c GraphConflict, side int, id uint64) {
+	if c.Vertex = &id; side == gphEdges {
+		c.Vertex, c.Edge = nil, &id
+	}
+	m.out.ConflictCount++
+	if len(m.out.Conflicts) < cmp.Or(m.q.Limit, recMergeListed) {
+		m.out.Conflicts = append(m.out.Conflicts, c)
+	}
+}
+
+// decide says which side counts in a conflict: 1 ours, 2 theirs, 0: nobody said, and it is told.
+func (m *gtMerge) decide(c GraphConflict, side int, id uint64) int {
+	switch m.q.Prefer {
+	case "ours":
+		m.out.Decided++
+		return 1
+	case "theirs":
+		m.out.Decided++
+		return 2
+	}
+	m.conflict(c, side, id)
+	return 0
+}
+
+// align finds the properties of ours in the schemas of the other two.
+func (m *gtMerge) align() error {
+	ours := m.g[1].def
+	for i, g := range m.g {
+		for side := range 2 {
+			a, b := ours.side[side], g.def.side[side]
+			for _, k := range a.vals {
+				m.places[i][side] = append(m.places[i][side], slices.IndexFunc(b.vals, func(j int) bool { return b.Fields[j].ID == a.Fields[k].ID && b.Fields[j].Type == a.Fields[k].Type }))
+			}
+			if i != 2 {
+				continue
+			}
+			for j, k := range b.vals {
+				if !slices.Contains(m.places[2][side], j) {
+					return fmt.Errorf("%w: the other graph has the property %q, which this one lacks, or has with another type: change the schema first", errRecordsConflict, b.Fields[k].Name)
+				}
+			}
+		}
+	}
+	for _, l := range m.g[2].def.Labels {
+		if _, ok := ours.label[l.Name]; !ok {
+			return fmt.Errorf("%w: the other graph has the label %q, which this one lacks: change the schema first", errRecordsConflict, l.Name)
+		}
+	}
+	for _, t := range m.g[2].def.Types {
+		if n, ok := ours.typ[t.Name]; !ok || ours.Types[n-1].Undirected != t.Undirected {
+			return fmt.Errorf("%w: the other graph has the type %q, which this one lacks, or has otherwise: change the schema first", errRecordsConflict, t.Name)
+		}
+	}
+	return nil
+}
+
+// state makes an element of side i (0 the base, 1 ours, 2 theirs) comparable.
+func (m *gtMerge) state(i int, v *GraphVertex, e *GraphEdge) *gmState {
+	if v == nil && e == nil {
+		return nil
+	}
+	x, side := &gmState{}, gphVertices
+	d := m.g[i].def
+	var vals []TypedValue
+	if v != nil {
+		x.labels, x.key, vals = slices.Clone(d.labels(v.Labels)), v.Key, v.Values
+		slices.Sort(x.labels)
+	} else {
+		side = gphEdges
+		x.link, x.key, vals = gphLink{from: e.From, to: e.To, id: e.ID, typ: m.g[1].def.typ[d.Types[e.Type-1].Name]}, e.Key, e.Values
+	}
+	for _, k := range m.places[i][side] {
+		y := TypedValue{State: TypedMissing}
+		if k >= 0 {
+			y = vals[k]
+			y.B = bytes.Clone(y.B)
+		}
+		x.vals = append(x.vals, y)
+	}
+	return x
+}
+
+// read collects what side i changed since the base.
+func (m *gtMerge) read(i int) error {
+	n := 0
+	return GraphDiff(m.g[0], m.g[i], GraphScan{}, func(c *GraphChange) error {
+		if n++; n > gtMergeMax {
+			return fmt.Errorf("%w: more than %d elements changed since the base", errRecords, gtMergeMax)
+		}
+		put := func(side int, id uint64, was, now *gmState) {
+			x := m.els[side][id]
+			if x == nil {
+				x = &gmEl{id: id, op: -1}
+				m.els[side][id] = x
+				m.order[side] = append(m.order[side], id)
+			}
+			if x.changed[i] = true; was != nil { // an edge whose ID went to other ends is two changes
+				x.s[0] = was
+			}
+			if now != nil {
+				x.s[i] = now
+			}
+		}
+		if c.FromV != nil || c.ToV != nil {
+			id := uint64(0)
+			if c.FromV != nil {
+				id = c.FromV.ID
+			} else {
+				id = c.ToV.ID
+			}
+			put(gphVertices, id, m.state(0, c.FromV, nil), m.state(i, c.ToV, nil))
+			return nil
+		}
+		id := uint64(0)
+		if c.FromE != nil {
+			id = c.FromE.ID
+		} else {
+			id = c.ToE.ID
+		}
+		put(gphEdges, id, m.state(0, nil, c.FromE), m.state(i, nil, c.ToE))
+		return nil
+	})
+}
+
+func (m *gtMerge) same(side int, k int, a, b *TypedValue) bool {
+	if a.State != b.State {
+		return false
+	}
+	d := m.g[1].def.side[side]
+	return a.State != TypedPresent || d.Fields[d.vals[k]].Type.equal(a, b)
+}
+
+func (m *gtMerge) equal(side int, a, b *gmState) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	if a.link != b.link || a.key != b.key || !slices.Equal(a.labels, b.labels) {
+		return false
+	}
+	for k := range a.vals {
+		if !m.same(side, k, &a.vals[k], &b.vals[k]) {
+			return false
+		}
+	}
+	return true
+}
+
+// settle finds what an element is to be.
+func (m *gtMerge) settle(side int, x *gmEl) {
+	b, o, t := x.s[0], x.s[1], x.s[2]
+	if !x.changed[1] {
+		o = b
+		x.s[1] = o
+	}
+	if !x.changed[2] {
+		t = b
+	}
+	x.s[2] = t
+	x.want = o
+	base, next := m.g[0].st.next[side], m.g[1].st.next[side]
+	switch {
+	case !x.changed[2] || m.equal(side, o, t):
+		return
+	case b == nil && o == nil: // new, and only there
+		x.want, x.again = t, x.id < next
+		first := gtRangeOf(m.g[1].rd.root.ID)
+		own := x.id >= first && (x.id-first)&(1<<(16+gtRangeBits)-1) < 1<<gtRangeBits
+		if x.id >= base && x.id < next && (own || m.g[0].rd.root.ID == m.g[1].rd.root.ID && x.id-base < 1<<gtRangeBits) { // this graph gave it too, to what is gone
+			m.stranger(side, x)
+		}
+		return
+	case !x.changed[1]:
+		x.want = t
+		return
+	case b == nil && !(o.key != "" && o.key == t.key && o.link == t.link):
+		m.stranger(side, x)
+		return
+	case o == nil || t == nil:
+		by := "ours"
+		if t == nil {
+			by = "theirs"
+		}
+		if m.decide(GraphConflict{Kind: "deleted", By: by}, side, x.id) == 2 {
+			x.want, x.again = t, true
+		}
+		return
+	case o.link != t.link:
+		if m.decide(GraphConflict{Kind: "changed", What: "_from, _to"}, side, x.id) == 2 {
+			x.want, x.again = t, true
+		}
+		return
+	}
+	if b == nil { // the same element, by its key, inserted twice
+		b = &gmState{link: o.link, vals: make([]TypedValue, len(o.vals))}
+		for k := range b.vals {
+			b.vals[k].State = TypedMissing
+		}
+		b.key = o.key
+	}
+	w := &gmState{link: o.link, key: o.key, vals: slices.Clone(o.vals)}
+	for _, l := range slices.Compact(slices.Sorted(slices.Values(slices.Concat(b.labels, o.labels, t.labels)))) {
+		was, ours, theirs := slices.Contains(b.labels, l), slices.Contains(o.labels, l), slices.Contains(t.labels, l)
+		if ours != was && ours || ours == was && theirs {
+			w.labels = append(w.labels, l)
+		}
+	}
+	take := func(what string, ours, theirs bool) bool { // whether theirs counts
+		if !ours || !theirs {
+			return theirs
+		}
+		return m.decide(GraphConflict{Kind: "changed", What: what}, side, x.id) == 2
+	}
+	if t.key != o.key && take("_key", o.key != b.key, t.key != b.key) {
+		w.key = t.key
+	}
+	d := m.g[1].def.side[side]
+	for k := range w.vals {
+		if !m.same(side, k, &o.vals[k], &t.vals[k]) && take(d.Fields[d.vals[k]].Name, !m.same(side, k, &o.vals[k], &b.vals[k]), !m.same(side, k, &t.vals[k], &b.vals[k])) {
+			w.vals[k] = t.vals[k]
+		}
+	}
+	x.want = w
+}
+
+// stranger is an element of theirs under an ID that is another one here.
+func (m *gtMerge) stranger(side int, x *gmEl) {
+	if !m.q.Renumber {
+		m.conflict(GraphConflict{Kind: "id"}, side, x.id)
+		return
+	}
+	y := &gmEl{id: x.id, want: x.s[2], fresh: true, op: -1}
+	y.s[2] = x.s[2]
+	x.want = x.s[1]
+	m.fresh[side][x.id] = y
+}
+
+// live says whether a vertex is there in the end.
+func (m *gtMerge) live(id uint64) (bool, error) {
+	if x := m.els[gphVertices][id]; x != nil {
+		return x.want != nil, nil
+	}
+	_, ok, err := m.g[1].Vertex(id, []string{})
+	return ok, err
+}
+
+// ends sees to it that every edge has both ends.
+func (m *gtMerge) ends() error {
+	edge := func(x *gmEl) error {
+		for _, id := range []uint64{x.want.link.from, x.want.link.to} {
+			if m.fresh[gphVertices][id] != nil && (x.fresh || x.want == x.s[2]) {
+				continue
+			}
+			ok, err := m.live(id)
+			if err != nil || ok {
+				if err != nil {
+					return err
+				}
+				continue
+			}
+			switch m.decide(GraphConflict{Kind: "end", By: "ours"}, gphEdges, x.id) {
+			case 1:
+				if x.want = nil; !x.fresh {
+					x.want = x.s[1]
+				}
+				return nil
+			case 2:
+				v := m.els[gphVertices][id]
+				if v.want, v.again = cmp.Or(v.s[2], v.s[0]), true; v.want == nil {
+					return fmt.Errorf("%w: vertex %d", errRecordsConflict, id)
+				}
+			}
+		}
+		return nil
+	}
+	for _, id := range m.order[gphEdges] {
+		for _, x := range []*gmEl{m.els[gphEdges][id], m.fresh[gphEdges][id]} {
+			if x != nil && x.want != nil && (x.fresh || x.changed[2] && x.want != x.s[1]) {
+				if err := edge(x); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	for _, id := range m.order[gphVertices] { // what they deleted, and edges of ours need
+		x := m.els[gphVertices][id]
+		if x.want != nil || x.s[1] == nil {
+			continue
+		}
+		var left []uint64
+		err := m.g[1].Adjacent(id, GraphAdjacency{Dir: GraphBoth, GraphScan: GraphScan{Bare: true}}, func(e *GraphEdge, _ string) error {
+			if y := m.els[gphEdges][e.ID]; y == nil || y.want != nil && (y.want.link.from == id || y.want.link.to == id) {
+				left = append(left, e.ID)
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		for _, e := range left {
+			switch m.decide(GraphConflict{Kind: "end", By: "theirs"}, gphEdges, e) {
+			case 1:
+				x.want = x.s[1]
+			case 2:
+				y := m.els[gphEdges][e]
+				if y == nil {
+					y = &gmEl{id: e, op: -1, s: [3]*gmState{1: {}}}
+					m.els[gphEdges][e] = y
+					m.order[gphEdges] = append(m.order[gphEdges], e)
+				}
+				y.want = nil
+			}
+			if x.want != nil {
+				break
+			}
+		}
+	}
+	return nil
+}
+
+// keys finds keys that two elements would have.
+func (m *gtMerge) keys() error {
+	for side := range 2 {
+		has := map[string]uint64{}
+		all := slices.Concat(slices.Collect(maps.Values(m.els[side])), slices.Collect(maps.Values(m.fresh[side])))
+		slices.SortFunc(all, func(a, b *gmEl) int { return cmp.Or(cmp.Compare(a.id, b.id), b2i(a.fresh)-b2i(b.fresh)) })
+		for _, x := range all {
+			if x.want == nil || x.want.key == "" {
+				continue
+			}
+			k := x.want.key
+			other, ok := has[k]
+			if !ok {
+				has[k] = x.id
+				if x.s[1] != nil && !x.fresh && x.s[1].key == k {
+					continue
+				}
+				id, there, err := m.g[1].byKey(side, k)
+				if err != nil {
+					return err
+				}
+				if y := m.els[side][id]; there && (y == nil || y.want != nil && y.want.key == k) && (x.fresh || id != x.id) {
+					other, ok = id, true
+				}
+			}
+			if ok {
+				m.conflict(GraphConflict{Kind: "key", What: k, Other: &other}, side, x.id)
+			}
+		}
+	}
+	return nil
+}
+
+// batch is the merge as operations on ours. Edges go before vertices change, and new ones come after; keys are free before others get them.
+func (m *gtMerge) batch() *GraphBatch {
+	b := &GraphBatch{Note: m.q.Note}
+	add := func(op GraphOp) int { b.Ops = append(b.Ops, op); return len(b.Ops) - 1 }
+	el := func(side int, op string, e *GraphElement) GraphOp {
+		if side == gphVertices {
+			return GraphOp{Op: op, Vertex: e}
+		}
+		return GraphOp{Op: op, Edge: e}
+	}
+	each := func(side int, fn func(x *gmEl)) {
+		slices.Sort(m.order[side])
+		m.order[side] = slices.Compact(m.order[side])
+		for _, id := range m.order[side] {
+			if x := m.els[side][id]; !m.equal(side, x.s[1], x.want) {
+				fn(x)
+			}
+			if x := m.fresh[side][id]; x != nil && x.want != nil {
+				fn(x)
+			}
+		}
+	}
+	none := ""
+	for side := range 2 {
+		taken := map[string]bool{}
+		each(side, func(x *gmEl) {
+			taken[cond(x.want != nil && (x.s[1] == nil || x.s[1].key != x.want.key), x.want, &gmState{}).key] = true
+		})
+		each(side, func(x *gmEl) {
+			if x.s[1] != nil && !x.fresh && x.s[1].key != "" && (x.want == nil || x.s[1].key != x.want.key) && taken[x.s[1].key] {
+				add(el(side, "update", &GraphElement{ID: &x.id, Rename: &none}))
+			}
+		})
+	}
+	cells := func(side int, x *gmEl) (out []TypedCell) {
+		d := m.g[1].def.side[side]
+		for k, v := range x.want.vals {
+			if x.s[1] == nil && v.State != TypedMissing || x.s[1] != nil && !m.same(side, k, &v, &x.s[1].vals[k]) {
+				out = append(out, TypedCell{d.Fields[d.vals[k]].ID, v})
+			}
+		}
+		return out
+	}
+	moved := func(x *gmEl) bool { return x.want != nil && x.s[1] != nil && x.want.link != x.s[1].link }
+	each(gphEdges, func(x *gmEl) {
+		if !x.fresh && (x.want == nil || moved(x)) {
+			add(el(gphEdges, "delete", &GraphElement{ID: &x.id}))
+		}
+	})
+	insert := func(side int, x *gmEl) {
+		e := &GraphElement{Key: x.want.key}
+		op := GraphOp{Op: "insert"}
+		if !x.fresh {
+			e.ID, op.Again = &x.id, x.again || moved(x)
+		}
+		if moved(x) {
+			y := *x
+			y.s[1] = nil
+			e.Set = cells(side, &y)
+		} else {
+			e.Set = cells(side, x)
+		}
+		if side == gphVertices {
+			e.Labels, op.Vertex = &x.want.labels, e
+		} else {
+			ref := func(id uint64) GraphRef {
+				if v := m.fresh[gphVertices][id]; v != nil && v.op >= 0 {
+					return GraphMade(v.op)
+				}
+				return GraphID(id)
+			}
+			e.Type, e.From, e.To, op.Edge = m.g[1].def.Types[x.want.link.typ-1].Name, ref(x.want.link.from), ref(x.want.link.to), e
+		}
+		x.op = add(op)
+	}
+	update := func(side int, x *gmEl) {
+		e := &GraphElement{ID: &x.id, Set: cells(side, x)}
+		if side == gphVertices {
+			e.Labels = &x.want.labels
+		}
+		if x.want.key != x.s[1].key {
+			e.Rename = &x.want.key
+		}
+		add(el(side, "update", e))
+	}
+	for side := range 2 {
+		for _, fresh := range []bool{false, true} { // new IDs are above all that come
+			each(side, func(x *gmEl) {
+				if x.fresh == fresh && x.want != nil && (x.s[1] == nil || moved(x)) {
+					insert(side, x)
+				}
+			})
+		}
+		each(side, func(x *gmEl) {
+			if x.want != nil && x.s[1] != nil && !x.fresh && !moved(x) {
+				update(side, x)
+			}
+		})
+	}
+	each(gphVertices, func(x *gmEl) {
+		if x.want == nil {
+			add(el(gphVertices, "delete", &GraphElement{ID: &x.id}))
+		}
+	})
+	return b
+}
+
+// cameAlong reports that elements came under the IDs that they had.
+func cameAlong(m *gtMerge, side int) bool {
+	for _, x := range m.els[side] {
+		if x.op >= 0 {
+			return true
+		}
+	}
+	return false
+}
+
+func cond[T any](v bool, a, b T) T {
+	if v {
+		return a
+	}
+	return b
+}
+
+// GraphMerge brings a graph into another one (comment above). Conflicts are no error: the answer lists them, and nothing was changed.
+func (s *Store) GraphMerge(id string, q *GraphMergeRequest) (*GraphMerged, error) {
+	if q.Prefer != "" && q.Prefer != "ours" && q.Prefer != "theirs" || q.Limit < 0 {
+		return nil, gphErr("prefer is ours or theirs")
+	}
+	if !q.Plan {
+		if s.sharedOpen {
+			return nil, errors.New("records: the store is open read-only")
+		}
+		defer s.recLock(id)()
+		defer s.beginOp()()
+	}
+	m := &gtMerge{q: q, out: &GraphMerged{}}
+	for side := range 2 {
+		m.els[side], m.fresh[side] = map[uint64]*gmEl{}, map[uint64]*gmEl{}
+	}
+	var err error
+	defer func() {
+		for _, g := range m.g {
+			if g != nil {
+				g.Close()
+			}
+		}
+	}()
+	if m.g[1], err = s.GraphOpen(id, 0); err != nil {
+		return nil, err
+	}
+	ours := m.g[1].rd.root
+	if q.Expect != 0 && q.Expect != ours.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the merge is for %d", errRecordsConflict, ours.Gen, q.Expect)
+	}
+	if m.g[2], err = s.GraphOpen(q.From.ID, q.From.Generation); err != nil {
+		return nil, err
+	}
+	theirs := m.g[2].rd.root
+	if err := composeCommitment(q.From.Commitment, theirs.commit); err != nil {
+		return nil, fmt.Errorf("%w: %v", errRecordsConflict, err)
+	}
+	rd, err := s.recBase(ours, theirs, q.Base)
+	if err != nil {
+		return nil, err
+	}
+	if m.g[0], err = gphReaderOf(rd); err != nil {
+		rd.Close()
+		return nil, err
+	}
+	at := func(r *RecordsRoot) RecordsAt { return RecordsAt{r.ID, r.Gen, fmt.Sprintf("%x", r.commit)} }
+	m.out.Base, m.out.From = at(rd.root), at(theirs)
+	if err := m.align(); err != nil {
+		return nil, err
+	}
+	for _, i := range []int{2, 1} {
+		if err := m.read(i); err != nil {
+			return nil, err
+		}
+	}
+	for side := range 2 {
+		slices.Sort(m.order[side])
+		for _, id := range m.order[side] {
+			m.settle(side, m.els[side][id])
+		}
+	}
+	if err := m.ends(); err != nil {
+		return nil, err
+	}
+	if err := m.keys(); err != nil {
+		return nil, err
+	}
+	if m.out.ConflictCount > 0 {
+		m.out.Status = "conflict"
+		return m.out, nil
+	}
+	b := m.batch()
+	if len(b.Ops) == 0 {
+		m.out.Status = "unchanged"
+		return m.out, nil
+	}
+	rb, did, err := m.g[1].staged(b)
+	if err != nil {
+		return nil, fmt.Errorf("the merge breaks a rule of the graph: %w", err)
+	}
+	m.out.Vertices, m.out.Edges = did.Vertex, did.Edge
+	after, err := gphParseNote(rb.Note)
+	if err != nil {
+		return nil, err
+	}
+	for side, n := range m.g[1].st.next { // IDs of the other graph's range came: it goes on there, and this one in a range of its own
+		if after.next[side] > n && cameAlong(m, side) {
+			after.next[side] = gtRange(id, after.next[side])
+		}
+	}
+	rb.Note = after.note()
+	strangers := 0
+	for side, name := range []string{"vertices", "edges"} {
+		for _, id := range slices.Sorted(maps.Keys(m.fresh[side])) {
+			if x := m.fresh[side][id]; x.op >= 0 {
+				if strangers++; m.out.Renumbered == nil {
+					m.out.Renumbered = map[string][]GraphID2{}
+				}
+				m.out.Renumbered[name] = append(m.out.Renumbered[name], GraphID2{id, did.IDs[x.op]})
+			}
+		}
+	}
+	if m.out.Status = "planned"; q.Plan {
+		return m.out, nil
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(0, &st)
+	defer k.abort()
+	r, err := s.recPut(ours, ours, rb, k)
+	if err != nil {
+		return nil, err
+	}
+	if strangers == 0 {
+		r.OriginID, r.OriginGen, r.Origin = theirs.ID, theirs.Gen, theirs.commit
+	}
+	if err := k.flush(); err != nil {
+		return nil, err
+	}
+	if err := s.recPublish(r); err != nil {
+		return nil, err
+	}
+	m.out.Status, m.out.Root = "merged", r
+	return m.out, nil
+}
+
+// ---- archives of graphs -----------------------------------------------------------------------------------------------
+
+// GraphArchived says what an archive of a graph is made of: generations of the graph, and those of its indexes that answer for just one of these. An index of any other state
+// stays out and is named: it would answer for nothing there, and can be made again from the graph.
+type GraphArchived struct {
+	Graph   string            `json:"graph"`
+	Roots   []RecordsAt       `json:"roots"`
+	Indexes []GraphArchivedBy `json:"indexes"`
+	LeftOut []GraphArchivedBy `json:"left_out,omitempty"`
+}
+
+// GraphArchivedBy is an index, and the generation of the graph that it answers for.
+type GraphArchivedBy struct {
+	RecordsAt
+	Kind string `json:"kind"` // values or adjacency
+	For  uint64 `json:"for,omitempty"`
+	Why  string `json:"why,omitempty"`
+}
+
+// GraphArchive finds the roots: generation gen (0: the head), or all.
+func (s *Store) GraphArchive(ctx context.Context, id string, gen uint64, all bool) (*GraphArchived, error) {
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	out := &GraphArchived{Graph: id, Indexes: []GraphArchivedBy{}}
+	roots := []*RecordsRoot{g.rd.root}
+	if all {
+		gens, err := s.RecordsGenerations(id)
+		if err != nil {
+			return nil, err
+		}
+		roots = roots[:0]
+		for _, n := range gens {
+			r, err := s.RecordsRootAt(id, n)
+			if err != nil {
+				return nil, err
+			}
+			roots = append(roots, r)
+		}
+	}
+	at := func(r *RecordsRoot) RecordsAt { return RecordsAt{r.ID, r.Gen, fmt.Sprintf("%x", r.commit)} }
+	for _, r := range roots {
+		out.Roots = append(out.Roots, at(r))
+	}
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	for _, ix := range ids {
+		r, err := s.RecordsRootAt(ix, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		kind, b, ok := gtIndexNote(r.Note)
+		if !ok || b.Source != id {
+			continue
+		}
+		found := 0
+		for _, src := range roots {
+			y, err := s.gtIndexAt(ctx, kind, ix, src)
+			if err != nil {
+				return nil, err
+			}
+			if y == nil {
+				continue
+			}
+			found++
+			if x := (GraphArchivedBy{RecordsAt: at(y), Kind: kind, For: src.Gen}); !slices.ContainsFunc(out.Indexes, func(o GraphArchivedBy) bool { return o.RecordsAt == x.RecordsAt }) {
+				out.Indexes = append(out.Indexes, x)
+			}
+		}
+		if found == 0 {
+			out.LeftOut = append(out.LeftOut, GraphArchivedBy{RecordsAt: at(r), Kind: kind, For: b.Gen, Why: "no generation of it answers for what is archived"})
+		}
+	}
+	return out, nil
+}
+
+// ---- GraphML -------------------------------------------------------------------------------------------------------------
+
+// GraphMLWritten says what a document has, and what of the graph it cannot say.
+type GraphMLWritten struct {
+	Nodes  int64    `json:"nodes"`
+	Edges  int64    `json:"edges"`
+	Nulls  int64    `json:"nulls,omitempty"`   // values that are null: a document has a value or none, so they are not in it
+	AsText []string `json:"as_text,omitempty"` // properties of types that GraphML does not have
+}
+
+// GraphML writes a graph as GraphML 1.0: IDs are the IDs of nodes and edges; labels (":" between them) and keys of vertices are the data "labels" and "_key", the type of an edge is "type". Every value comes back
+// exactly if it is read by its type; integers above 63 bits, decimals, times and binary are strings, which the answer names. A text that XML cannot carry is an error.
+func (g *GraphReader) GraphML(ctx context.Context, w io.Writer) (*GraphMLWritten, error) {
+	out := bufio.NewWriterSize(w, 256<<10)
+	st := &GraphMLWritten{}
+	var bad error
+	text := func(what, s string) {
+		if i := strings.IndexFunc(s, func(r rune) bool {
+			return r < 0x20 && r != '\t' && r != '\n' && r != '\r' || r == 0xfffe || r == 0xffff
+		}); (i >= 0 || !utf8.ValidString(s)) && bad == nil {
+			bad = gphErr("GraphML: %s has a character that XML does not: export the graph as lines", what)
+		}
+		xml.EscapeText(out, []byte(s))
+	}
+	attr := func(t TypedType) string {
+		switch t.Kind {
+		case TypedBool:
+			return "boolean"
+		case TypedInt32:
+			return "int"
+		case TypedInt64, TypedUint32:
+			return "long"
+		case TypedFloat32:
+			return "float"
+		case TypedFloat64:
+			return "double"
+		}
+		return "string"
+	}
+	out.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n" + `<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">` + "\n")
+	key := func(id, side, name, typ string) {
+		fmt.Fprintf(out, ` <key id="%s" for="%s" attr.name="`, id, side)
+		text("a name", name)
+		fmt.Fprintf(out, `" attr.type="%s"/>`+"\n", typ)
+	}
+	key("vl", "node", "labels", "string")
+	key("vk", "node", "_key", "string")
+	key("et", "edge", "type", "string")
+	key("ek", "edge", "_key", "string")
+	for side, name := range []string{"node", "edge"} {
+		d := g.def.side[side]
+		for k, i := range d.vals {
+			f := &d.Fields[i]
+			if (side == gphVertices && f.Name == "labels" || side == gphEdges && f.Name == "type") && bad == nil {
+				bad = gphErr("GraphML: a property is called %q, which is the name for labels and types there", f.Name)
+			}
+			key(fmt.Sprintf("%c%d", "ve"[side], k), name, f.Name, attr(f.Type))
+			if t := attr(f.Type); t == "string" && f.Type.Kind != TypedText {
+				st.AsText = append(st.AsText, name+" "+f.Name+" ("+f.Type.String()+")")
+			}
+		}
+	}
+	data := func(side int, id uint64, vals []TypedValue) {
+		d := g.def.side[side]
+		for k := range vals {
+			v, t := &vals[k], d.Fields[d.vals[k]].Type
+			if v.State != TypedPresent {
+				st.Nulls += int64(b2i(v.State == TypedNull))
+				continue
+			}
+			fmt.Fprintf(out, `<data key="%c%d">`, "ve"[side], k)
+			switch t.Kind {
+			case TypedText:
+				text(fmt.Sprintf("property %q of %s %d", d.Fields[d.vals[k]].Name, []string{"vertex", "edge"}[side], id), string(v.B))
+			case TypedBinary:
+				out.WriteString(base64.StdEncoding.EncodeToString(v.B))
+			case TypedFloat32, TypedFloat64: // as xs:double has them
+				switch {
+				case v.F != v.F:
+					out.WriteString("NaN")
+				case math.IsInf(v.F, 1):
+					out.WriteString("INF")
+				case math.IsInf(v.F, -1):
+					out.WriteString("-INF")
+				default:
+					out.WriteString(strconv.FormatFloat(v.F, 'g', -1, 64))
+				}
+			default:
+				var s string
+				if b := t.appendJSON(nil, v); json.Unmarshal(b, &s) != nil {
+					s = string(b)
+				}
+				text("a value", s)
+			}
+			out.WriteString("</data>")
+		}
+	}
+	edges := "directed"
+	if len(g.def.Types) > 0 && !slices.ContainsFunc(g.def.Types, func(t gphType) bool { return !t.Undirected }) {
+		edges = "undirected"
+	}
+	fmt.Fprintf(out, ` <graph id="g" edgedefault="%s">`+"\n", edges)
+	err := g.Vertices(GraphScan{}, func(v *GraphVertex) error {
+		if st.Nodes++; st.Nodes&1023 == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		fmt.Fprintf(out, `  <node id="%d">`, v.ID)
+		if len(v.Labels) > 0 {
+			out.WriteString(`<data key="vl">`)
+			text("a label", strings.Join(g.def.labels(v.Labels), ":"))
+			out.WriteString("</data>")
+		}
+		if v.Key != "" {
+			out.WriteString(`<data key="vk">`)
+			text(fmt.Sprintf("the key of vertex %d", v.ID), v.Key)
+			out.WriteString("</data>")
+		}
+		data(gphVertices, v.ID, v.Values)
+		out.WriteString("</node>\n")
+		return bad
+	})
+	if err != nil {
+		return nil, err
+	}
+	err = g.Edges(GraphScan{}, func(e *GraphEdge) error {
+		if st.Edges++; st.Edges&1023 == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		t := g.def.Types[e.Type-1]
+		fmt.Fprintf(out, `  <edge id="%d" source="%d" target="%d"`, e.ID, e.From, e.To)
+		if t.Undirected != (edges == "undirected") {
+			fmt.Fprintf(out, ` directed="%t"`, !t.Undirected)
+		}
+		out.WriteString(`><data key="et">`)
+		text("a type", t.Name)
+		out.WriteString("</data>")
+		if e.Key != "" {
+			out.WriteString(`<data key="ek">`)
+			text(fmt.Sprintf("the key of edge %d", e.ID), e.Key)
+			out.WriteString("</data>")
+		}
+		data(gphEdges, e.ID, e.Values)
+		out.WriteString("</edge>\n")
+		return bad
+	})
+	if err = cmp.Or(err, bad); err != nil {
+		return nil, err
+	}
+	out.WriteString(" </graph>\n</graphml>\n")
+	return st, out.Flush()
+}
+
+// ---- graphs made of collections and tables -----------------------------------------------------------------------------------
+
+// GraphBuildRequest makes a graph of the store of one that is declared over sources (SQLGraph), at one cut of them.
+type GraphBuildRequest struct {
+	From  map[string]SQLFrom `json:"from"`
+	Graph string             `json:"graph"` // its name in from
+	Cut   string             `json:"cut,omitempty"`
+	Note  string             `json:"note,omitempty"`
+}
+
+// GraphBuilt is what came of it. Edges without a vertex at either end are not in the graph, and counted.
+type GraphBuilt struct {
+	*GraphResult
+	Cut     string           `json:"cut"`
+	From    []SQLSource      `json:"from"`
+	Hanging map[string]int64 `json:"hanging,omitempty"` // edges that were left out, by label
+}
+
+// GraphBuild reads the elements by queries of section 16zz21, so that the graph is what patterns see of the declaration: a vertex has its source's label, its columns as properties and its name (ELEMENT_ID) as key, an edge the label as
+// its type. The note says of which cut it is.
+func (s *Store) GraphBuild(ctx context.Context, q *GraphBuildRequest) (*GraphBuilt, error) {
+	return s.graphBuildAs(ctx, newUUIDv7(), q)
+}
+
+func (s *Store) graphBuildAs(ctx context.Context, id string, q *GraphBuildRequest) (_ *GraphBuilt, err error) {
+	d := q.From[q.Graph].Graph
+	if d == nil {
+		return nil, gphErr("%q is no graph that the request declares", q.Graph)
+	}
+	quote := func(s string) string { return `"` + strings.ReplaceAll(s, `"`, `""`) + `"` }
+	from := maps.Clone(q.From)
+	ask := func(pattern string) *SQLRequest {
+		return &SQLRequest{Version: sqlVersion, SQL: "SELECT * FROM GRAPH_TABLE (" + quote(q.Graph) + " MATCH " + pattern + ")", From: from}
+	}
+	// The sources stay as they are now: what was pinned first is named from here on.
+	first, err := s.sqlAsk(ctx, func() *SQLRequest { r := ask(`(a) COLUMNS (1 AS x)`); r.Cut = q.Cut; return r }())
+	if err != nil {
+		return nil, err
+	}
+	defer first.held.release()
+	out := &GraphBuilt{Cut: first.held.cut, From: first.held.list}
+	for _, x := range first.held.list {
+		y := from[x.Name]
+		y.Generation, y.Commitment, y.Snapshot = x.Generation, x.Commitment, x.Snapshot
+		if x.Kind == "table" {
+			y.Ref, y.AsOf = "", ""
+		}
+		from[x.Name] = y
+	}
+	g := first.b.graphs[slices.Collect(maps.Keys(first.b.graphs))[0]]
+	// The schema: properties of one name are one, and have one type.
+	x := &GraphSchema{VertexProperties: []typedFieldJSON{}, Labels: []GraphLabel{}, EdgeProperties: []typedFieldJSON{}, Types: []GraphType{}}
+	add := func(l *[]typedFieldJSON, t *gtTab) error {
+		for _, f := range t.src.fields {
+			if f.why != "" {
+				return gphErr("field %q of %q: %s", f.name, t.label, f.why)
+			}
+			if gphReserved(f.name) || f.typ.vector() {
+				return gphErr("field %q of %q cannot be a property (%s)", f.name, t.label, sqlTypeName(f.typ))
+			}
+			y := typedFieldJSON{Name: f.name, Type: sqlPhys(f.typ), Optional: true, Nullable: f.null}
+			i := slices.IndexFunc(*l, func(o typedFieldJSON) bool { return o.Name == f.name })
+			if i < 0 {
+				*l = append(*l, y)
+			} else if o := &(*l)[i]; o.Type != y.Type && sqlInteger(o.Type) && sqlInteger(y.Type) && o.Type.Kind != TypedUint64 && y.Type.Kind != TypedUint64 {
+				o.Type, o.Nullable = sqlInt, o.Nullable || y.Nullable
+			} else if o.Type != y.Type {
+				return gphErr("field %q is a %s in one source and a %s in %q", f.name, o.Type, y.Type, t.label)
+			} else {
+				o.Nullable = o.Nullable || y.Nullable
+			}
+		}
+		return nil
+	}
+	for _, t := range g.verts {
+		if err := add(&x.VertexProperties, t); err != nil {
+			return nil, err
+		}
+		x.Labels = append(x.Labels, GraphLabel{Name: t.label})
+	}
+	for _, t := range g.edges {
+		if err := add(&x.EdgeProperties, t); err != nil {
+			return nil, err
+		}
+		x.Types = append(x.Types, GraphType{Name: t.label, From: []string{g.verts[t.ends[0].tab].label}, To: []string{g.verts[t.ends[1].tab].label}})
+	}
+	root, err := s.graphCreateAs(id, x, "")
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if err != nil {
+			err = errors.Join(err, s.RecordsDelete(id))
+		}
+	}()
+	items := make(chan *GraphItem, 256)
+	inner, stop := context.WithCancelCause(ctx)
+	done := make(chan struct{})
+	counts := map[string]int64{}
+	go func() { // the queries give rows, the load takes them
+		defer close(done)
+		defer close(items)
+		give := func(own int, sql string, make func(vals []TypedValue, cells []TypedCell) *GraphItem, label string) error {
+			y, err := s.sqlAsk(inner, ask(sql))
+			if err != nil {
+				return err
+			}
+			defer y.held.release()
+			var ids []uint32
+			side := gphVertices
+			if own > 1 {
+				side = gphEdges
+			}
+			gd, err := x.def()
+			if err != nil {
+				return err
+			}
+			for i := own; i < len(y.head.Columns); i++ {
+				k, _ := gd.property(side)(y.head.Columns[i].Name)
+				ids = append(ids, k)
+			}
+			_, err = s.sqlRun(inner, ask(sql), y, func(vals []TypedValue) error {
+				counts[label]++
+				cells := []TypedCell{}
+				for i, k := range ids {
+					v := vals[own+i]
+					v.B = slices.Clone(v.B)
+					if v = sqlPhysValue(y.b.cols[y.plan.out[own+i]].typ, v); v.State == TypedPresent && v.B == nil && relForm(sqlPhys(y.b.cols[y.plan.out[own+i]].typ)) == 'b' {
+						v.B = []byte{}
+					}
+					cells = append(cells, TypedCell{k, v})
+				}
+				select {
+				case items <- make(vals, cells):
+					return nil
+				case <-inner.Done():
+					return context.Cause(inner)
+				}
+			})
+			return err
+		}
+		for _, t := range g.verts {
+			labels := []string{t.label}
+			if err := give(1, "(a IS "+quote(t.label)+") COLUMNS (element_id(a) AS "+quote("_key")+", a.*)", func(v []TypedValue, c []TypedCell) *GraphItem {
+				return &GraphItem{Vertex: &GraphElement{Key: string(v[0].B), Labels: &labels, Set: c}}
+			}, "v"+t.label); err != nil {
+				stop(err)
+				return
+			}
+		}
+		for _, t := range g.edges {
+			if err := give(3, "(a)-[e IS "+quote(t.label)+"]->(b) COLUMNS (element_id(e) AS "+quote("_key")+", element_id(a) AS "+quote("_from")+", element_id(b) AS "+quote("_to")+", e.*)", func(v []TypedValue, c []TypedCell) *GraphItem {
+				return &GraphItem{Edge: &GraphElement{Key: string(v[0].B), Type: t.label, From: GraphKey(string(v[1].B)), To: GraphKey(string(v[2].B)), Set: c}}
+			}, "e"+t.label); err != nil {
+				stop(err)
+				return
+			}
+		}
+	}()
+	out.GraphResult, err = s.GraphLoad(inner, id, func() (*GraphItem, error) {
+		it, ok := <-items
+		if !ok {
+			return nil, context.Cause(inner)
+		}
+		return it, nil
+	}, GraphLoadOptions{Expect: root.Gen, Note: cmp.Or(q.Note, "made of the cut "+out.Cut)})
+	stop(nil)
+	for range items { // what was on its way
+	}
+	<-done
+	if err != nil {
+		return nil, err
+	}
+	for _, t := range g.edges {
+		n, rows := counts["e"+t.label], t.src.rows
+		if t.src.handle.(*Relation).ice == nil && rows > n {
+			if out.Hanging == nil {
+				out.Hanging = map[string]int64{}
+			}
+			out.Hanging[t.label] = rows - n
+		}
+	}
+	return out, nil
+}
+
+// ---- over HTTP, and the command ------------------------------------------------------------------------------------------------------
+
+// graphLifeOp answers the operations of this section; ok is false if op is none.
+func (s *Store) graphLifeOp(ctx context.Context, op, rawQuery string, body []byte) (out any, ok bool, err error) {
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	claim := func() (string, error) {
+		id := newUUIDv7()
+		if o == nil {
+			return id, nil
+		}
+		return id, s.ownClaims([]ownClaim{{o, ownKey{"records", id}}})
+	}
+	switch op {
+	case "POST graph/fork":
+		q := parseVolQuery(rawQuery, "id", "gen", "note")
+		gen := uint64(q.num("gen", false))
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		id, err := claim()
+		if err != nil {
+			return nil, true, err
+		}
+		out, err = s.graphForkAs(id, q.q.Get("id"), gen, q.q.Get("note"))
+		return out, true, err
+	case "POST graph/merge":
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		var x GraphMergeRequest
+		if err := exactJSON(body, &x); err != nil {
+			return nil, true, err
+		}
+		for _, r := range []*RecordsAt{&x.From, x.Base} {
+			if r != nil {
+				if err := s.ownHas(o, "records", r.ID, errNoSuchRecords); err != nil {
+					return nil, true, err
+				}
+			}
+		}
+		out, err = s.GraphMerge(q.q.Get("id"), &x)
+		return out, true, err
+	case "POST graph/build":
+		var x GraphBuildRequest
+		if err := exactJSON(body, &x); err != nil {
+			return nil, true, err
+		}
+		id, err := claim()
+		if err != nil {
+			return nil, true, err
+		}
+		out, err = s.graphBuildAs(ctx, id, &x)
+		return out, true, err
+	case "GET graph/roots":
+		q := parseVolQuery(rawQuery, "id", "gen", "all")
+		gen := uint64(q.num("gen", false))
+		if q.err != nil {
+			return nil, true, q.err
+		}
+		x, err := s.GraphArchive(ctx, q.q.Get("id"), gen, q.q.Get("all") == "1")
+		if err == nil && o != nil { // an index of another owner is none of this one's business
+			keep := func(l []GraphArchivedBy) []GraphArchivedBy {
+				return slices.DeleteFunc(l, func(y GraphArchivedBy) bool { return s.ownHas(o, "records", y.ID, errNoSuchRecords) != nil })
+			}
+			x.Indexes, x.LeftOut = keep(x.Indexes), keep(x.LeftOut)
+		}
+		return x, true, err
+	}
+	return nil, false, nil
+}
+
+// serveGraphML answers "GET graph/graphml". A document without its end is not whole.
+func (s *Store) serveGraphML(w http.ResponseWriter, r *http.Request, rawQuery string) {
+	q, id, gen := recordsQuery(rawQuery)
+	g, err := s.GraphOpen(id, gen)
+	if err = cmp.Or(q.err, err); err != nil {
+		writeRecordsError(w, err)
+		return
+	}
+	defer g.Close()
+	w.Header().Set("Content-Type", "application/graphml+xml")
+	if _, err := g.GraphML(r.Context(), w); err != nil {
+		panic(http.ErrAbortHandler) // the client sees that the document was cut off
+	}
+}
+
+const graphLifeUsage = `  fork ID [-gen N] [-note TEXT]     generation N as a new graph, whose new elements get IDs that no other fork gives
+  merge ID FROM [-gen N] [-base ID@N] [-prefer ours|theirs] [-renumber] [-expect N] [-plan] [-note TEXT]
+                                    bring what graph FROM changed since the base into ID, by element and property; conflicts are listed, and nothing is changed
+  archive ID -out FILE [-gen N | -all]   the graph and those indexes that answer for it as one archive; "zeros3 archive import" brings all back under their IDs
+  build FILE [-note TEXT]           a graph made of collections and tables: FILE is {"from":{"p":{"records":ID},"d":{"table":ID},"g":{"graph":{"vertices":[{"from":"p",
+                                    "label":"P"}],"edges":[{"from":"d","label":"D","source":{"vertices":"P","fields":["a"]},"target":{..}}]}}},"graph":"g"}
+  graphml ID [-gen N] [-out FILE]   the graph as GraphML
+Patterns over graphs are queries: zeros3 sql -from g=ID "SELECT * FROM GRAPH_TABLE (g MATCH (a)-[e IS T]->{1,3}(b) COLUMNS (a._key AS a, b._key AS b))".`
+
+// graphLife carries out the commands of this section; ok is false if cmd is none.
+func graphLife(cmd string, args []string, stdout, stderr io.Writer) (ok bool, err error) {
+	n, known := map[string]int{"fork": 1, "merge": 2, "archive": 1, "build": 1, "graphml": 1}[cmd]
+	if !known {
+		return false, nil
+	}
+	f := flag.NewFlagSet("graph "+cmd, flag.ContinueOnError)
+	f.SetOutput(stderr)
+	f.Usage = func() { fmt.Fprintln(stderr, graphLifeUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	gen, expect, note := f.Uint64("gen", 0, "generation (0: the head)"), f.Uint64("expect", 0, "refuse unless the head is this generation"), f.String("note", "", "kept with the new generation")
+	base, prefer, renumber, plan := f.String("base", "", "ID@N"), f.String("prefer", "", "ours or theirs"), f.Bool("renumber", false, "elements under IDs that are others here get new ones"), f.Bool("plan", false, "only say what would be done")
+	all, file, compression := f.Bool("all", false, "every generation"), f.String("out", "", "the archive"), f.String("compression", "lzma", "lzma, gzip or off")
+	var arg []string
+	for rest := args; ; {
+		if f.Parse(rest) != nil {
+			return true, flag.ErrHelp
+		}
+		if rest = f.Args(); len(rest) == 0 {
+			break
+		}
+		arg, rest = append(arg, rest[0]), rest[1:]
+	}
+	if len(arg) != n || cmd == "archive" && *file == "" {
+		f.Usage()
+		return true, flag.ErrHelp
+	}
+	type failed struct{ error }
+	defer func() {
+		if x := recover(); x != nil {
+			y, is := x.(failed)
+			if !is {
+				panic(x)
+			}
+			err = y.error
+		}
+	}()
+	call, shut := recordsTarget("graph", *dir, online, cmd != "archive" && cmd != "graphml" && !*plan, false, func(err error) {
+		if err != nil {
+			panic(failed{err})
+		}
+	})
+	closed := false
+	end := func() error {
+		if closed {
+			return nil
+		}
+		closed = true
+		return shut()
+	}
+	defer func() { err = errors.Join(err, end()) }()
+	q := url.Values{}
+	if cmd != "build" {
+		q.Set("id", arg[0])
+	}
+	if *gen > 0 && cmd != "merge" {
+		q.Set("gen", strconv.FormatUint(*gen, 10))
+	}
+	show := func(raw json.RawMessage, err error) error {
+		if err != nil {
+			return err
+		}
+		var v any
+		if err := json.Unmarshal(raw, &v); err != nil {
+			return err
+		}
+		e := json.NewEncoder(stdout)
+		e.SetIndent("", "  ")
+		return e.Encode(json.RawMessage(raw))
+	}
+	switch cmd {
+	case "fork":
+		if *note != "" {
+			q.Set("note", *note)
+		}
+		return true, show(call("POST graph/fork", q, nil))
+	case "build":
+		b, err := os.ReadFile(arg[0])
+		if err != nil {
+			return true, err
+		}
+		var x GraphBuildRequest
+		if err := exactJSON(b, &x); err != nil {
+			return true, err
+		}
+		x.Note = cmp.Or(*note, x.Note)
+		if b, err = json.Marshal(&x); err != nil {
+			return true, err
+		}
+		return true, show(call("POST graph/build", q, b))
+	case "merge":
+		x := GraphMergeRequest{From: RecordsAt{ID: arg[1], Generation: *gen}, Prefer: *prefer, Renumber: *renumber, Plan: *plan, Expect: *expect, Note: *note}
+		if *base != "" {
+			id, g, _ := strings.Cut(*base, "@")
+			x.Base = &RecordsAt{ID: id}
+			if x.Base.Generation, err = strconv.ParseUint(g, 10, 64); err != nil {
+				return true, gphErr("-base ID@GENERATION")
+			}
+		}
+		b, _ := json.Marshal(&x)
+		raw, err := call("POST graph/merge", q, b)
+		var m GraphMerged
+		if err = cmp.Or(show(raw, err), json.Unmarshal(raw, &m)); err == nil && m.Status == "conflict" {
+			err = fmt.Errorf("%d conflicts; nothing was changed", m.ConflictCount)
+		}
+		return true, err
+	}
+	if cmd == "graphml" {
+		w, done := stdout, func(error) error { return nil }
+		if *file != "" {
+			to, err := os.Create(*file)
+			if err != nil {
+				return true, err
+			}
+			w, done = to, func(err error) error { return errors.Join(err, to.Sync(), to.Close()) }
+		}
+		if _, ok := online(); ok {
+			data, err := call("GET graph/graphml", q, nil)
+			if err == nil && !bytes.HasSuffix(data, []byte("</graphml>\n")) {
+				err = gphErr("the document was cut off")
+			}
+			if err == nil {
+				_, err = w.Write(data)
+			}
+			return true, done(err)
+		}
+		if err := end(); err != nil {
+			return true, err
+		}
+		lock, err := acquireStoreLock(*dir, false)
+		if err != nil {
+			return true, done(err)
+		}
+		defer lock.release()
+		s, err := OpenStoreShared(*dir)
+		if err != nil {
+			return true, done(err)
+		}
+		defer s.Close()
+		g, err := s.GraphOpen(arg[0], *gen)
+		if err != nil {
+			return true, done(err)
+		}
+		defer g.Close()
+		st, err := g.GraphML(context.Background(), w)
+		if err == nil {
+			b, _ := json.Marshal(st)
+			fmt.Fprintln(stderr, string(b))
+		}
+		return true, done(err)
+	}
+	if *all {
+		q.Set("all", "1")
+	}
+	raw, err := call("GET graph/roots", q, nil)
+	var x GraphArchived
+	if err = cmp.Or(err, func() error { return json.Unmarshal(raw, &x) }()); err != nil {
+		return true, err
+	}
+	if err := show(raw, nil); err != nil {
+		return true, err
+	}
+	export := url.Values{"compression": {*compression}}
+	for _, r := range x.Roots {
+		export.Add("records", fmt.Sprintf("%s@%d", r.ID, r.Generation))
+	}
+	for _, r := range x.Indexes {
+		export.Add("records", fmt.Sprintf("%s@%d", r.ID, r.Generation))
+	}
+	if cfg, ok := online(); ok {
+		_, err = fetchArchive(cfg, export, *file)
+		return true, err
+	}
+	if _, err := os.Lstat(*file); err == nil {
+		return true, fmt.Errorf("archive: %s exists", *file)
+	}
+	if err := end(); err != nil {
+		return true, err
+	}
+	lock, err := acquireStoreLock(*dir, false)
+	if err != nil {
+		return true, err
+	}
+	defer lock.release()
+	s, err := OpenStoreShared(*dir)
+	if err != nil {
+		return true, err
+	}
+	defer func() { err = errors.Join(err, s.Close()) }()
+	var roots []archiveRoot
+	for _, r := range x.Roots {
+		roots = append(roots, archiveRoot{Kind: "records", ID: r.ID, Generation: r.Generation})
+	}
+	for _, r := range x.Indexes {
+		roots = append(roots, archiveRoot{Kind: "records", ID: r.ID, Generation: r.Generation})
+	}
+	codec, known := archiveCodecs[*compression]
+	if !known {
+		return true, gphErr("compression is lzma, gzip or off")
+	}
+	part := *file + ".part"
+	defer os.Remove(part)
+	if err := writeStream(part, func(w io.Writer) error {
+		_, err := writeArchive(s, nil, roots, w, archiveOptions{codec: codec})
+		return err
+	}); err != nil {
+		return true, err
+	}
+	return true, os.Rename(part, *file)
+}
+
+// gtIndexNote reads the note of an index.
+func gtIndexNote(note string) (kind string, b IndexBinding, ok bool) {
+	if b, _, ok = idxNoteParse(note); ok {
+		return "values", b, true
+	}
+	if b, _, ok = adjNoteParse(note); ok {
+		return "adjacency", b, true
+	}
+	return "", b, false
+}
+
+// gtIndexAt is the generation of an index that answers for one of its source. nil: none does.
+func (s *Store) gtIndexAt(ctx context.Context, kind, id string, src *RecordsRoot) (*RecordsRoot, error) {
+	if kind == "adjacency" {
+		x, err := s.AdjFor(ctx, id, src, 0)
+		if errors.Is(err, errAdjStale) || errors.Is(err, errNoAdj) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		defer x.Close()
+		return x.Root(), nil
+	}
+	ix, err := s.IndexFor(id, src)
+	if errors.Is(err, errIndexStale) || errors.Is(err, errNoIndex) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer ix.Close()
+	return ix.rd.root, nil
+}
+
+// ---- edges by vertex, for patterns and traversals ------------------------------------------------------------------------
+
+// gtNear gives the edges at vertices of a graph: from an adjacency index (section 16zz23) that answers for just its records, or else by the two orders that the graph itself has.
+type gtNear struct {
+	g     *GraphReader
+	ix    *AdjReader
+	types []uint32 // of undirected edges
+}
+
+// What the relation of a graph's edges calls their ends and type.
+const gtFrom, gtTo, gtType = "_from", "_to", "_type"
+
+func (s *Store) gtNearOf(ctx context.Context, g *GraphReader) (*gtNear, error) {
+	n := &gtNear{g: g}
+	for i, t := range g.def.Types {
+		if t.Undirected {
+			n.types = append(n.types, uint32(i+1))
+		}
+	}
+	r := g.rd.root
+	k, err := s.idxKnow()
+	if err != nil {
+		return nil, err
+	}
+	// Those of the graph that this one was forked from answer as long as the records are the same.
+	for _, id := range slices.Concat(k.adj[r.ID], k.adj[r.OriginID]) {
+		x, err := s.adjIfAny(ctx, id, r)
+		if err != nil {
+			return nil, err
+		}
+		if x == nil {
+			continue
+		}
+		if d := &x.def; d.Format == adjGraph && slices.Equal(d.KeyParts, []string{"from", "label", "to"}) && x.st.Form != adjNames {
+			n.ix = x
+			return n, nil
+		}
+		x.Close()
+	}
+	return n, nil
+}
+
+func (n *gtNear) Close() error {
+	if n.ix != nil {
+		return n.ix.Close()
+	}
+	return nil
+}
+
+func (n *gtNear) way() string {
+	if n.ix != nil {
+		return "adjacency"
+	}
+	return "keys"
+}
+
+// each calls fn for the edges by which vertices are left, those of one vertex after the other: GraphOut from their first end, GraphIn from the second, GraphBoth from either, a loop once. Edges without a
+// direction are met from both ends, unless stored says that they count as they were given. raw is the edge's record, where that was read anyway.
+func (n *gtNear) each(ctx context.Context, vs []uint64, dir GraphDirection, types []uint32, stored bool, fn func(v uint64, l gphLink, raw []byte) error) error {
+	if n.ix == nil {
+		defer n.g.rd.s.beginRead()()
+		for _, v := range vs {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+			if err := n.g.links(v, dir, types, "", func(l gphLink, place string, raw []byte) error {
+				if stored && (dir == GraphOut && l.from != v || dir == GraphIn && l.to != v) {
+					return nil
+				}
+				if place[:1] != gphPartEdge {
+					raw = nil
+				}
+				return fn(v, l, raw)
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	two := n.types
+	if types != nil {
+		two = slices.DeleteFunc(slices.Clone(two), func(t uint32) bool { return !slices.Contains(types, t) })
+	}
+	for _, in := range []bool{false, true} {
+		first := in == (dir == GraphIn) // the side that all edges count on
+		now := types
+		if !first && dir != GraphBoth {
+			if now = two; stored || len(two) == 0 {
+				continue
+			}
+		}
+		var labels []uint32
+		if now != nil {
+			var l []IndexValue
+			for _, t := range now {
+				l = append(l, IndexInt(false, uint64(t)))
+			}
+			if labels = n.ix.Labels(l); len(labels) == 0 {
+				continue
+			}
+		}
+		if err := n.ix.Expand(ctx, in, vs, labels, func(i int, it *AdjIter) error {
+			for it.Next() {
+				if !first && it.Neighbor() == vs[i] { // a loop was there
+					continue
+				}
+				rest, err := it.cur.text(0)
+				if err != nil {
+					return err
+				}
+				l := gphLink{from: vs[i], to: it.Neighbor()}
+				if in {
+					l.from, l.to = l.to, l.from
+				}
+				typ, err := n.ix.Label(it.Label())
+				if err != nil {
+					return err
+				}
+				t, ok := adjOwn(typ)
+				id, more, ok2 := gphTakeID(rest)
+				if l.typ, l.id = uint32(t), id; !ok || !ok2 || more != "" || t == 0 || t > uint64(len(n.g.def.Types)) {
+					return adjBad("an edge of a graph")
+				}
+				if err := fn(vs[i], l, nil); err != nil {
+					return err
+				}
+			}
+			return it.Err()
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ---- graphs as sources of traversals ----------------------------------------------------------------------------------------------
+
+// gtSource is a graph of section 16zz22 as section 16zz24 reads one: vertices by ID, edges by ID, the type as label. Edges without a direction count as they were given: direction both meets them from either end.
+type gtSource struct {
+	s     *Store
+	from  TraverseGraph
+	edges *Relation
+	verts *Relation
+	g     *GraphReader
+	near  *gtNear
+	ids   trvIDs
+}
+
+// gtTraverseOpen opens it. from names the edges; everything else follows from the graph.
+func (s *Store) gtTraverseOpen(from TraverseGraph) (_ TraverseSource, err error) {
+	x := &gtSource{s: s}
+	defer func() {
+		if err != nil {
+			x.Close()
+		}
+	}()
+	if from.Edges.Path = cmp.Or(from.Edges.Path, "edges"); from.Edges.Path != "edges" || from.Vertices != nil || !slices.Contains([]string{"", gtType}, from.Label) ||
+		len(from.Source) > 0 && !slices.Equal(from.Source, []string{gtFrom}) || len(from.Target) > 0 && !slices.Equal(from.Target, []string{gtTo}) {
+		return nil, trvErr("a graph says itself what its vertices, ends and labels are")
+	}
+	if x.edges, err = s.RelationOpen(from.Edges); err != nil {
+		return nil, err
+	}
+	pin := x.edges.Pin()
+	v := pin
+	v.Path = "vertices"
+	if x.verts, err = s.RelationOpen(v); err != nil {
+		return nil, err
+	}
+	x.g = x.edges.graph
+	x.from = TraverseGraph{Edges: pin, Vertices: &v, Source: []string{gtFrom}, Target: []string{gtTo}, Label: gtType}
+	x.near, err = s.gtNearOf(context.Background(), x.g)
+	return x, err
+}
+
+func (x *gtSource) Close() (err error) {
+	for _, r := range []*Relation{x.edges, x.verts} {
+		if r != nil {
+			err = errors.Join(err, r.Close())
+		}
+	}
+	if x.near != nil {
+		err = errors.Join(err, x.near.Close())
+	}
+	return err
+}
+
+func (x *gtSource) Graph() TraverseGraph     { return x.from }
+func (x *gtSource) EdgeFields() []RelField   { return x.edges.fields }
+func (x *gtSource) VertexFields() []RelField { return x.verts.fields }
+func (x *gtSource) VertexID() []RelField {
+	return []RelField{{Name: gphFieldID, Type: TypedType{Kind: TypedUint64}, Key: 1}}
+}
+func (x *gtSource) ID(v uint32) []byte { return x.ids.id(v) }
+func (x *gtSource) Size() int64        { return x.ids.size() }
+func (x *gtSource) rows() (*Relation, func(RelRow) []byte) {
+	return x.edges, func(r RelRow) []byte {
+		l, _ := gphLinkOf(r.Key)
+		return gphAppendID(nil, l.id)
+	}
+}
+func (x *gtSource) Access(bool) string { return x.near.way() }
+func (x *gtSource) number(v uint32) uint64 {
+	id, _, _ := gphTakeID(string(x.ids.id(v)))
+	return id
+}
+
+func (x *gtSource) Vertex(id []byte) (uint32, error) {
+	n, rest, ok := gphTakeID(string(id))
+	if !ok || rest != "" {
+		return 0, fmt.Errorf("%w: a vertex of a graph is named by its ID", errTraverseVertex)
+	}
+	defer x.s.beginRead()()
+	if _, ok, err := x.g.rd.row(gphVertexKey(n)); err != nil || !ok {
+		return 0, cmp.Or(err, fmt.Errorf("%w: %d", errTraverseVertex, n))
+	}
+	return x.ids.add(id)
+}
+
+func (x *gtSource) AppendEdge(b, id []byte) []byte {
+	n, _, _ := gphTakeID(string(id))
+	return fmt.Appendf(b, "%d", n)
+}
+
+// gtFill puts an edge or a vertex into row r of n of the wanted columns.
+type gtFill struct {
+	g      *GraphReader
+	side   int
+	fields []int // of the relation
+	sel    *gphSel
+	t      *Relation
+}
+
+func (x *gtSource) fill(t *Relation, side int, fields []int) (*gtFill, error) {
+	f := &gtFill{g: x.g, side: side, fields: fields, t: t}
+	own := [2]int{3, 5}[side]
+	names := []string{}
+	need := side == gphVertices
+	for _, k := range fields {
+		if k >= own {
+			names = append(names, t.fields[k].Name)
+		}
+		need = need || k >= own-1 // the key is in the record
+	}
+	if !need {
+		return f, nil
+	}
+	var err error
+	f.sel, err = x.g.pick(side, names, false)
+	return f, err
+}
+
+func (f *gtFill) put(b *RelBatch, r int32, own []TypedValue, vals []TypedValue) {
+	j := 0
+	for _, k := range f.fields {
+		y := TypedValue{}
+		if k < len(own) {
+			y = own[k]
+		} else {
+			y = vals[j]
+			j++
+		}
+		b.Cols[k].put(relForm(f.t.fields[k].Type), r, b.N, &y)
+	}
+}
+
+func gtKeyValue(s string) TypedValue {
+	if s == "" {
+		return TypedValue{State: TypedMissing}
+	}
+	return TypedBytes(s)
+}
+
+func (x *gtSource) Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error) {
+	f, err := x.fill(x.edges, gphEdges, fields)
+	if err != nil {
+		return nil, err
+	}
+	y := &gtSourceSide{x: x, in: in, fill: f}
+	if labels != nil {
+		y.types = []uint32{}
+		for i := range labels {
+			if t, ok := x.g.def.typ[string(labels[i].B)]; ok {
+				y.types = append(y.types, t)
+			}
+		}
+	}
+	y.e.Cols = make([]RelCol, len(x.edges.fields))
+	y.e.ID = func(r int32) []byte { return gphAppendID(nil, y.links[r].id) }
+	return y, nil
+}
+
+type gtSourceSide struct {
+	x     *gtSource
+	in    bool
+	types []uint32 // nil: all
+	fill  *gtFill
+	e     TraverseEdges
+	links []gphLink
+	raws  [][]byte
+}
+
+func (y *gtSourceSide) Read(ctx context.Context, from []uint32, emit func(*TraverseEdges) error) error {
+	x := y.x
+	if y.types != nil && len(y.types) == 0 {
+		return nil
+	}
+	from = x.ids.sorted(from)
+	vs := make([]uint64, len(from))
+	at := make(map[uint64]uint32, len(from))
+	for i, v := range from {
+		vs[i] = x.number(v)
+		at[vs[i]] = v
+	}
+	y.links, y.raws, y.e.From, y.e.To = y.links[:0], y.raws[:0], y.e.From[:0], y.e.To[:0]
+	flush := func() error {
+		n := len(y.links)
+		if n == 0 {
+			return nil
+		}
+		b := &y.e.RelBatch
+		b.N, b.Sel = n, nil
+		for _, k := range y.fill.fields {
+			b.Cols[k].reset(relForm(x.edges.fields[k].Type), n)
+		}
+		var e GraphEdge
+		for r, l := range y.links {
+			if len(y.fill.fields) == 0 {
+				break
+			}
+			if y.fill.sel != nil {
+				var err error
+				if y.raws[r] != nil {
+					err = y.fill.sel.edge(l.key(), y.raws[r], &e)
+				} else {
+					err = y.fill.sel.at(l, &e)
+				}
+				if err != nil {
+					return err
+				}
+			}
+			y.fill.put(b, int32(r), []TypedValue{TypedUint(l.from), TypedBytes(x.g.def.Types[l.typ-1].Name), TypedUint(l.to), TypedUint(l.id), gtKeyValue(e.Key)}, e.Values)
+		}
+		err := emit(&y.e)
+		y.links, y.raws, y.e.From, y.e.To = y.links[:0], y.raws[:0], y.e.From[:0], y.e.To[:0]
+		return err
+	}
+	dir := GraphOut
+	if y.in {
+		dir = GraphIn
+	}
+	err := x.near.each(ctx, vs, dir, y.types, true, func(v uint64, l gphLink, raw []byte) error {
+		far := l.to
+		if y.in {
+			far = l.from
+		}
+		n, err := x.ids.add(gphAppendID(nil, far))
+		if err != nil {
+			return err
+		}
+		y.links, y.raws, y.e.From, y.e.To = append(y.links, l), append(y.raws, raw), append(y.e.From, at[v]), append(y.e.To, n)
+		if len(y.links) == RelBatchRows {
+			return flush()
+		}
+		return nil
+	})
+	return cmp.Or(err, func() error {
+		if err != nil {
+			return nil
+		}
+		return flush()
+	}())
+}
+
+func (x *gtSource) Vertices(ctx context.Context, l []uint32, fields []int, emit func(b *RelBatch, of []uint32) error) error {
+	f, err := x.fill(x.verts, gphVertices, fields)
+	if err != nil {
+		return err
+	}
+	defer x.s.beginRead()()
+	l = x.ids.sorted(l)
+	at := x.s.recSeeker(x.g.rd.root.tree)
+	b := RelBatch{Cols: make([]RelCol, len(x.verts.fields))}
+	for now := range slices.Chunk(l, RelBatchRows) {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		b.N, b.Sel = len(now), nil
+		for _, k := range fields {
+			b.Cols[k].reset(relForm(x.verts.fields[k].Type), b.N)
+		}
+		for r, v := range now {
+			key := gphVertexKey(x.number(v))
+			raw, err := at.row(key)
+			if err == nil && raw == nil {
+				err = gphBad("an edge leads to vertex %d, which is not there", x.number(v))
+			}
+			if err != nil {
+				return err
+			}
+			var y GraphVertex
+			if err := f.sel.vertex(key, raw, &y); err != nil {
+				return err
+			}
+			labels := ""
+			for i, n := range x.g.def.labels(y.Labels) {
+				if i > 0 {
+					labels += ":"
+				}
+				labels += n
+			}
+			f.put(&b, int32(r), []TypedValue{TypedUint(y.ID), gtKeyValue(y.Key), TypedBytes(labels)}, y.Values)
+		}
+		if err := emit(&b, now); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (x *gtSource) EdgeValues(ctx context.Context, ids [][]byte, fields []int) ([][]TypedValue, error) {
+	f, err := x.fill(x.edges, gphEdges, fields)
+	if err != nil {
+		return nil, err
+	}
+	defer x.s.beginRead()()
+	out := make([][]TypedValue, len(ids))
+	b := RelBatch{Cols: make([]RelCol, len(x.edges.fields)), N: 1}
+	for i, id := range ids {
+		n, _, ok := gphTakeID(string(id))
+		l, there, err := x.g.place(n)
+		if err = cmp.Or(ctx.Err(), err); err != nil || !ok || !there {
+			return nil, cmp.Or(err, error(gphBad("edge %d is not there", n)))
+		}
+		var e GraphEdge
+		if f.sel != nil {
+			if err := f.sel.at(l, &e); err != nil {
+				return nil, err
+			}
+		}
+		for _, k := range fields {
+			b.Cols[k].reset(relForm(x.edges.fields[k].Type), 1)
+		}
+		f.put(&b, 0, []TypedValue{TypedUint(l.from), TypedBytes(x.g.def.Types[l.typ-1].Name), TypedUint(l.to), TypedUint(l.id), gtKeyValue(e.Key)}, e.Values)
+		for _, k := range fields {
+			v := b.Cols[k].Value(x.edges.fields[k].Type, 0)
+			v.B = slices.Clone(v.B)
+			out[i] = append(out[i], v)
+		}
+	}
+	return out, nil
+}
+
+// gtRows has the vertices or edges of a graph as rows that section 16zz20 can take samples of, so that joins of edges are ordered by how many edges vertices have.
+type gtRows struct{ t *Relation }
+
+func (x *gtRows) fields() (out []tqField) {
+	for _, f := range x.t.fields {
+		g := tqField{Name: f.Name, Type: f.Type, Key: f.Key}
+		g.seal()
+		out = append(out, g)
+	}
+	return out
+}
+
+func (x *gtRows) whole() tqRange {
+	part := []string{gphPartVertex, gphPartEdge}[b2i(x.t.from.Path == "edges")]
+	return tqRange{part, tqKeyEnd(part)}
+}
+
+func (x *gtRows) count() int64 { return x.t.rows }
+
+func (x *gtRows) tuple([]byte, int, *TypedValue, bool) (tqRange, []byte, bool) {
+	return tqRange{}, nil, false
+}
+
+func (x *gtRows) scan(context.Context, tqRange, bool, int, func(*tqBatch) (bool, error)) error {
+	return tqErr("a graph is not read here")
+}
+
+func (x *gtRows) decode(b *tqBatch, sel []int32, fields []int) error {
+	l := &relGraph{relRecords{t: x.t, st: &RelStats{}, keys: b.keys, rows: b.rows, states: make([][]TypedState, len(x.t.fields)), most: math.MaxInt64}, map[string]*gphSel{}}
+	r := RelBatch{N: len(b.keys), Cols: make([]RelCol, len(x.t.fields))}
+	fields = slices.Sorted(slices.Values(fields))
+	if _, err := l.load(fields, &r, sel); err != nil {
+		return err
+	}
+	fs := x.fields()
+	for _, f := range fields {
+		b.cols[f].reset(fs[f].class, r.N)
+		for _, i := range sel {
+			v := r.Cols[f].Value(fs[f].Type, i)
+			b.cols[f].set(fs[f].class, int(i), &v)
+		}
+	}
+	return nil
+}
+
+// ---- typed edges by an adjacency index, for traversals (DF261) --------------------------------------------------------------------
+
+// trvAdjacent is a graph of typed edges whose sides are read by an index that answers for just these records.
+type trvAdjacent struct {
+	*trvRecords
+	x    *AdjReader
+	num  []uint64          // by the traversal's number: the index's+1; 0: not asked yet, ^0: it has no edges
+	back map[uint64]uint32 // the traversal's number by the index's
+}
+
+func (g *trvAdjacent) Access(bool) string { return "adjacency" }
+func (g *trvAdjacent) Close() error       { g.x.Close(); return g.trvRecords.Close() }
+
+// trvAdjacentOf lays an index over a graph; nil: it is not one of its edges by these ends and label.
+func trvAdjacentOf(src TraverseSource, x *AdjReader) *trvAdjacent {
+	g, ok := src.(*trvRecords)
+	if !ok || g.edges.typed == nil || len(g.parts) != 1 || x.Answers(g.edges.rd.root) == "" || x.def.Format != "typed" {
+		return nil
+	}
+	is := func(f *IndexField, at int) bool { return at >= 0 && g.edges.fields[at].ID == int64(f.ID) }
+	if !is(&x.def.From, g.ends[0][0]) || !is(&x.def.To, g.ends[1][0]) || g.label >= 0 && (x.def.Label == nil || !is(x.def.Label, g.label)) {
+		return nil
+	}
+	return &trvAdjacent{trvRecords: g, x: x, back: map[uint64]uint32{}}
+}
+
+// trvAdjacentSide reads one side.
+type trvAdjacentSide struct {
+	g      *trvAdjacent
+	side   int
+	fields []int
+	from   []int // where a field is: 0 from, 1 to, 2 label, 3+k element k of the key, -1-k included value k
+	labels []uint32
+	e      TraverseEdges
+	rest   []string
+	lab    []uint32
+	inc    [][]string
+}
+
+func (g *trvAdjacent) Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error) {
+	r := &trvAdjacentSide{g: g, side: b2i(in), fields: fields}
+	for _, f := range fields {
+		id := uint32(g.edges.fields[f].ID)
+		at := -1
+		switch k := slices.Index(g.pk, f); {
+		case f == g.ends[0][0]:
+			at = 0
+		case f == g.ends[1][0]:
+			at = 1
+		case f == g.label:
+			at = 2
+		case k >= 0:
+			at = 3 + k
+		default:
+			i := slices.IndexFunc(g.x.def.Include, func(x IndexField) bool { return x.ID == id })
+			if i < 0 { // it is in the rows only
+				return g.trvRecords.Edges(in, fields, labels)
+			}
+			at = -1 - i
+		}
+		r.from = append(r.from, at)
+	}
+	if len(labels) > 0 && g.label >= 0 {
+		var l []IndexValue
+		for i := range labels {
+			l = append(l, IndexValue(TypedAppendOrder(nil, g.edges.fields[g.label].Type, &labels[i])))
+		}
+		r.labels = g.x.Labels(l)
+	}
+	r.inc = make([][]string, len(g.x.def.Include))
+	r.e.Cols = make([]RelCol, len(g.edges.fields))
+	r.e.ID = r.id
+	return r, nil
+}
+
+// id is the edge's key, from what the index has of it and the ends.
+func (r *trvAdjacentSide) id(k int32) []byte {
+	var b []byte
+	for _, part := range r.g.x.def.KeyParts {
+		switch {
+		case part == "label":
+			b = append(b, r.g.x.labels[r.lab[k]]...)
+		case (part == "from") == (r.side == 0):
+			b = append(b, r.g.ids.id(r.e.From[k])...)
+		default:
+			b = append(b, r.g.ids.id(r.e.To[k])...)
+		}
+	}
+	return append(b, r.rest[k]...)
+}
+
+func (r *trvAdjacentSide) Read(ctx context.Context, from []uint32, emit func(*TraverseEdges) error) error {
+	g, x, e := r.g, r.g.x, &r.e
+	if n := len(g.ids.end); len(g.num) < n {
+		g.num = append(g.num, make([]uint64, n-len(g.num))...)
+	}
+	var ask []uint64
+	var of []uint32
+	for _, v := range from {
+		if g.num[v] == 0 {
+			n, ok, err := x.Vertex(IndexValue(g.ids.id(v)))
+			if err != nil {
+				return err
+			}
+			if g.num[v] = ^uint64(0); ok {
+				g.num[v], g.back[n] = n+1, v
+			}
+		}
+		if n := g.num[v]; n != ^uint64(0) {
+			ask, of = append(ask, n-1), append(of, v)
+		}
+	}
+	e.From, r.rest, r.lab = e.From[:0], r.rest[:0], r.lab[:0]
+	for i := range r.inc {
+		r.inc[i] = r.inc[i][:0]
+	}
+	var far []uint64
+	flush := func() error {
+		if len(far) == 0 {
+			return nil
+		}
+		if err := r.give(ctx, far, emit); err != nil {
+			return err
+		}
+		far, e.From, r.rest, r.lab = far[:0], e.From[:0], r.rest[:0], r.lab[:0]
+		for i := range r.inc {
+			r.inc[i] = r.inc[i][:0]
+		}
+		return ctx.Err()
+	}
+	err := x.Expand(ctx, r.side == 1, ask, r.labels, func(i int, it *AdjIter) error {
+		for it.Next() {
+			rest, err := it.cur.text(0)
+			if err != nil {
+				return err
+			}
+			for k := range r.inc {
+				v, err := it.Include(k)
+				if err != nil {
+					return err
+				}
+				r.inc[k] = append(r.inc[k], string(v))
+			}
+			e.From, r.rest, r.lab, far = append(e.From, of[i]), append(r.rest, rest), append(r.lab, it.Label()), append(far, it.Neighbor())
+			if len(far) >= RelBatchRows {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	return flush()
+}
+
+func (r *trvAdjacentSide) give(ctx context.Context, far []uint64, emit func(*TraverseEdges) error) error {
+	g, x, e, n := r.g, r.g.x, &r.e, len(far)
+	e.To = relGrow(e.To, n)
+	var miss []uint64
+	for i, v := range far {
+		if t, ok := g.back[v]; ok {
+			e.To[i] = t
+		} else {
+			miss = append(miss, v)
+		}
+	}
+	if miss != nil {
+		names, err := x.Names(ctx, miss)
+		if err != nil {
+			return err
+		}
+		for i, v := range miss {
+			t, err := g.ids.add([]byte(names[i]))
+			if err != nil {
+				return err
+			}
+			g.back[v] = t
+		}
+		for i, v := range far {
+			e.To[i] = g.back[v]
+		}
+	}
+	e.N, e.Sel = n, nil
+	for j, f := range r.fields {
+		t := g.edges.fields[f].Type
+		c, form := &e.Cols[f], relForm(t)
+		c.reset(form, n)
+		for k := range int32(n) {
+			var b []byte
+			switch at := r.from[j]; {
+			case at == r.side: // the vertex whose edges these are
+				b = g.ids.id(e.From[k])
+			case at == 0 || at == 1:
+				b = g.ids.id(e.To[k])
+			case at == 2:
+				b = []byte(x.labels[r.lab[k]])
+			case at >= 3:
+				key := string(r.id(k))
+				for range at - 3 {
+					key = key[idxLen(key, 0):]
+				}
+				b = []byte(key)
+			default:
+				b = []byte(r.inc[-1-at][k])
+			}
+			v, _, ok := typedReadOrder(b, t)
+			if !ok {
+				return adjBad("a value of an edge")
+			}
+			c.put(form, k, n, &v)
+		}
+	}
+	return emit(e)
+}
+
+// adjacent has the edges of g read by an adjacency index, if one answers for just these records and a side has no better way than reading all of them.
+func (g *trvRecords) adjacent() (TraverseSource, error) {
+	if g.edges.typed == nil || len(g.parts) != 1 || g.way[0] != "load" && g.way[1] != "load" {
+		return g, nil
+	}
+	k, err := g.s.idxKnow()
+	if err != nil {
+		return nil, err
+	}
+	r := g.edges.rd.root
+	for _, id := range slices.Concat(k.adj[r.ID], k.adj[r.OriginID]) {
+		x, err := g.s.adjIfAny(context.Background(), id, r)
+		if err != nil {
+			return nil, err
+		}
+		if x == nil {
+			continue
+		}
+		if y := trvAdjacentOf(g, x); y != nil {
+			return y, nil
+		}
+		x.Close()
+	}
+	return g, nil
+}
+
+// adjIfAny opens an index that answers for exactly these records. nil: this one does not, or cannot be read: who asked has another way, and what is wrong with an index says its own check (adjacency verify).
+func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjReader, error) {
+	x, err := s.AdjFor(ctx, id, r, 0)
+	for _, e := range []error{errAdjStale, errNoAdj, errNoSuchRecords, errAdj, errAdjCorrupt} {
+		if errors.Is(err, e) {
+			return nil, nil
+		}
+	}
+	return x, err
 }
 
 // =============================================================================
@@ -383708,10 +403334,14 @@ func main() {
 		runRelation(args)
 	case "typed":
 		runTyped(args)
+	case "graph":
+		runGraph(args)
 	case "vectors":
 		runVectors(args)
 	case "sql":
 		runSQL(args)
+	case "traverse":
+		runTraverse(args)
 	case "consume":
 		runConsume(args)
 	case "capture":

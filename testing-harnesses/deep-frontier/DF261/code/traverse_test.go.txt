@@ -1,0 +1,356 @@
+package main
+
+// Traversals (section 16zz24) that read edges by an adjacency index (16zz23). Compiled with DF262's head by code/insert.py. trvAdjacent is for the integrator to take into TraverseOpen, beside "keys" and "index"; the tests show
+// that it changes no answer, and what it takes.
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"testing"
+	"time"
+)
+
+// trvAdjacent is a graph of typed edges whose sides are read by an index that answers for just these records.
+type trvAdjacent struct {
+	*trvRecords
+	x    *AdjReader
+	num  []uint64          // by the traversal's number: the index's+1; 0: not asked yet, ^0: it has no edges
+	back map[uint64]uint32 // the traversal's number by the index's
+}
+
+func (g *trvAdjacent) Access(bool) string { return "adjacency" }
+func (g *trvAdjacent) Close() error       { g.x.Close(); return g.trvRecords.Close() }
+
+// trvAdjacentOf lays an index over a graph; nil: it is not one of its edges by these ends and label.
+func trvAdjacentOf(src TraverseSource, x *AdjReader) *trvAdjacent {
+	g, ok := src.(*trvRecords)
+	if !ok || g.edges.typed == nil || len(g.parts) != 1 || x.Answers(g.edges.rd.root) == "" || x.def.Format != "typed" {
+		return nil
+	}
+	is := func(f *IndexField, at int) bool { return at >= 0 && g.edges.fields[at].ID == int64(f.ID) }
+	if !is(&x.def.From, g.ends[0][0]) || !is(&x.def.To, g.ends[1][0]) || g.label >= 0 && (x.def.Label == nil || !is(x.def.Label, g.label)) {
+		return nil
+	}
+	return &trvAdjacent{trvRecords: g, x: x, back: map[uint64]uint32{}}
+}
+
+// trvAdjacentSide reads one side.
+type trvAdjacentSide struct {
+	g      *trvAdjacent
+	side   int
+	fields []int
+	from   []int // where a field is: 0 from, 1 to, 2 label, 3+k element k of the key, -1-k included value k
+	labels []uint32
+	e      TraverseEdges
+	rest   []string
+	lab    []uint32
+	inc    [][]string
+}
+
+func (g *trvAdjacent) Edges(in bool, fields []int, labels []TypedValue) (TraverseReader, error) {
+	r := &trvAdjacentSide{g: g, side: b2i(in), fields: fields}
+	for _, f := range fields {
+		id := uint32(g.edges.fields[f].ID)
+		at := -1
+		switch k := slices.Index(g.pk, f); {
+		case f == g.ends[0][0]:
+			at = 0
+		case f == g.ends[1][0]:
+			at = 1
+		case f == g.label:
+			at = 2
+		case k >= 0:
+			at = 3 + k
+		default:
+			i := slices.IndexFunc(g.x.def.Include, func(x IndexField) bool { return x.ID == id })
+			if i < 0 { // it is in the rows only
+				return g.trvRecords.Edges(in, fields, labels)
+			}
+			at = -1 - i
+		}
+		r.from = append(r.from, at)
+	}
+	if len(labels) > 0 && g.label >= 0 {
+		var l []IndexValue
+		for i := range labels {
+			l = append(l, IndexValue(TypedAppendOrder(nil, g.edges.fields[g.label].Type, &labels[i])))
+		}
+		r.labels = g.x.Labels(l)
+	}
+	r.inc = make([][]string, len(g.x.def.Include))
+	r.e.Cols = make([]RelCol, len(g.edges.fields))
+	r.e.ID = r.id
+	return r, nil
+}
+
+// id is the edge's key, from what the index has of it and the ends.
+func (r *trvAdjacentSide) id(k int32) []byte {
+	var b []byte
+	for _, part := range r.g.x.def.KeyParts {
+		switch {
+		case part == "label":
+			b = append(b, r.g.x.labels[r.lab[k]]...)
+		case (part == "from") == (r.side == 0):
+			b = append(b, r.g.ids.id(r.e.From[k])...)
+		default:
+			b = append(b, r.g.ids.id(r.e.To[k])...)
+		}
+	}
+	return append(b, r.rest[k]...)
+}
+
+func (r *trvAdjacentSide) Read(ctx context.Context, from []uint32, emit func(*TraverseEdges) error) error {
+	g, x, e := r.g, r.g.x, &r.e
+	if n := len(g.ids.end); len(g.num) < n {
+		g.num = append(g.num, make([]uint64, n-len(g.num))...)
+	}
+	var ask []uint64
+	var of []uint32
+	for _, v := range from {
+		if g.num[v] == 0 {
+			n, ok, err := x.Vertex(IndexValue(g.ids.id(v)))
+			if err != nil {
+				return err
+			}
+			if g.num[v] = ^uint64(0); ok {
+				g.num[v], g.back[n] = n+1, v
+			}
+		}
+		if n := g.num[v]; n != ^uint64(0) {
+			ask, of = append(ask, n-1), append(of, v)
+		}
+	}
+	e.From, r.rest, r.lab = e.From[:0], r.rest[:0], r.lab[:0]
+	for i := range r.inc {
+		r.inc[i] = r.inc[i][:0]
+	}
+	var far []uint64
+	flush := func() error {
+		if len(far) == 0 {
+			return nil
+		}
+		if err := r.give(ctx, far, emit); err != nil {
+			return err
+		}
+		far, e.From, r.rest, r.lab = far[:0], e.From[:0], r.rest[:0], r.lab[:0]
+		for i := range r.inc {
+			r.inc[i] = r.inc[i][:0]
+		}
+		return ctx.Err()
+	}
+	err := x.Expand(ctx, r.side == 1, ask, r.labels, func(i int, it *AdjIter) error {
+		for it.Next() {
+			rest, err := it.cur.text(0)
+			if err != nil {
+				return err
+			}
+			for k := range r.inc {
+				v, err := it.Include(k)
+				if err != nil {
+					return err
+				}
+				r.inc[k] = append(r.inc[k], string(v))
+			}
+			e.From, r.rest, r.lab, far = append(e.From, of[i]), append(r.rest, rest), append(r.lab, it.Label()), append(far, it.Neighbor())
+			if len(far) >= RelBatchRows {
+				if err := flush(); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	return flush()
+}
+
+func (r *trvAdjacentSide) give(ctx context.Context, far []uint64, emit func(*TraverseEdges) error) error {
+	g, x, e, n := r.g, r.g.x, &r.e, len(far)
+	e.To = relGrow(e.To, n)
+	var miss []uint64
+	for i, v := range far {
+		if t, ok := g.back[v]; ok {
+			e.To[i] = t
+		} else {
+			miss = append(miss, v)
+		}
+	}
+	if miss != nil {
+		names, err := x.Names(ctx, miss)
+		if err != nil {
+			return err
+		}
+		for i, v := range miss {
+			t, err := g.ids.add([]byte(names[i]))
+			if err != nil {
+				return err
+			}
+			g.back[v] = t
+		}
+		for i, v := range far {
+			e.To[i] = g.back[v]
+		}
+	}
+	e.N, e.Sel = n, nil
+	for j, f := range r.fields {
+		t := g.edges.fields[f].Type
+		c, form := &e.Cols[f], relForm(t)
+		c.reset(form, n)
+		for k := range int32(n) {
+			var b []byte
+			switch at := r.from[j]; {
+			case at == r.side: // the vertex whose edges these are
+				b = g.ids.id(e.From[k])
+			case at == 0 || at == 1:
+				b = g.ids.id(e.To[k])
+			case at == 2:
+				b = []byte(x.labels[r.lab[k]])
+			case at >= 3:
+				key := string(r.id(k))
+				for range at - 3 {
+					key = key[idxLen(key, 0):]
+				}
+				b = []byte(key)
+			default:
+				b = []byte(r.inc[-1-at][k])
+			}
+			v, _, ok := typedReadOrder(b, t)
+			if !ok {
+				return adjBad("a value of an edge")
+			}
+			c.put(form, k, n, &v)
+		}
+	}
+	return emit(e)
+}
+
+func df261Reach(t *testing.T, src TraverseSource, from uint64, step TraverseStep, weight *RelExpr, most int) (out []string, took time.Duration) {
+	t.Helper()
+	at := time.Now()
+	op := df245Must(TraverseReach(t.Context(), src, [][]TypedValue{{TypedUint(from)}}, step, weight, most, 0))(t)
+	defer op.Close()
+	for {
+		b := df245Must(op.Next(t.Context()))(t)
+		if b == nil {
+			return out, time.Since(at)
+		}
+		for _, r := range b.Places() {
+			line := ""
+			for i, f := range op.Fields() {
+				v := b.Cols[i].Value(f.Type, r)
+				line += fmt.Sprintf("%x ", TypedAppendOrder(nil, f.Type, &v))
+			}
+			out = append(out, line)
+		}
+	}
+}
+
+// What vertices lead to, by steps and by cost, over labels and a condition on an included field, is the same by the index and by the records.
+func TestDF261Traverse(t *testing.T) {
+	for _, key := range []string{`["id"]`, `["from","to","id"]`} {
+		s := df245Must(OpenStore(t.TempDir()))(t)
+		defer s.Close()
+		x := df244Schema(t, `{"fields":[{"id":1,"name":"from","type":"uint64"},{"id":2,"name":"to","type":"uint64"},{"id":3,"name":"id","type":"uint64"},{"id":4,"name":"label","type":"text"},{"id":5,"name":"w","type":"int64"}],"key":`+key+`}`)
+		id := df245Must(s.TypedCreate(x, ""))(t).ID
+		r := rand.New(rand.NewPCG(261, 12))
+		b := &TypedBatch{}
+		for i := range 4000 {
+			k := []TypedValue{TypedUint(uint64(i))}
+			set := []TypedCell{{4, TypedBytes([]string{"a", "b", "c"}[r.IntN(3)])}, {5, TypedInt(r.Int64N(9))}}
+			from, to := TypedUint(uint64(r.IntN(900))), TypedUint(uint64(r.IntN(900)))
+			if key == `["id"]` {
+				set = append(set, TypedCell{1, from}, TypedCell{2, to})
+			} else {
+				k = []TypedValue{from, to, k[0]}
+			}
+			b.Ops = append(b.Ops, TypedOp{Op: "put", Key: k, Set: set})
+		}
+		df245Must(s.TypedCommit(id, b))(t)
+		ix := df245Must(s.AdjCreate(AdjacencyDef{Source: id, From: IndexField{Path: "from"}, To: IndexField{Path: "to"}, Label: &IndexField{Path: "label"}, Include: []IndexField{{Path: "w"}}}, AdjRefreshOptions{}))(t).ID
+		open := func() TraverseSource {
+			return df245Must(s.TraverseOpen(TraverseGraph{Edges: RelFrom{Kind: "records", ID: id}, Source: []string{"from"}, Target: []string{"to"}, Label: "label"}))(t)
+		}
+		plain := open()
+		defer plain.Close()
+		adj := trvAdjacentOf(open(), df245Must(s.AdjOpen(ix, 0))(t))
+		defer adj.Close()
+		where, weight := RelOf("gt", RelName("w"), RelLit("2")), RelName("w")
+		met := 0
+		for i := range 60 {
+			step := TraverseStep{Direction: []string{"out", "in", "both"}[i%3]}
+			if i%2 == 0 {
+				step.Labels = []json.RawMessage{json.RawMessage(`"a"`), json.RawMessage(`"zz"`)}
+			}
+			if i%4 > 1 {
+				step.Where = &where
+			}
+			w := &weight
+			if i%5 > 1 {
+				w = nil
+			}
+			a, _ := df261Reach(t, plain, uint64(i), step, w, 1+i%6)
+			c, _ := df261Reach(t, adj, uint64(i), step, w, 1+i%6)
+			if met += len(a); !slices.Equal(a, c) {
+				t.Fatalf("%d: %d vertices, want %d", i, len(c), len(a))
+			}
+		}
+		if met < 1000 {
+			t.Fatal(met)
+		}
+	}
+}
+
+// TestDF261TraverseLab: DF261_BIN (pairs of u32) from random vertices, three steps out.
+func TestDF261TraverseLab(t *testing.T) {
+	raw := must2(os.ReadFile(os.Getenv("DF261_BIN")))
+	s := must2(OpenStore(t.TempDir()))
+	defer s.Close()
+	id := must2(s.TypedCreate(df244Schema(t, `{"fields":[{"id":1,"name":"from","type":"uint64"},{"id":2,"name":"to","type":"uint64"},{"id":3,"name":"id","type":"uint64"}],"key":["id"]}`), "")).ID
+	var at [][2]uint32
+	for i := 0; i < len(raw); i += 8 {
+		at = append(at, [2]uint32{binary.LittleEndian.Uint32(raw[i:]), binary.LittleEndian.Uint32(raw[i+4:])})
+	}
+	for i := 0; i < len(at); i += 1 << 16 {
+		b := &TypedBatch{}
+		for k := i; k < min(len(at), i+1<<16); k++ {
+			b.Ops = append(b.Ops, TypedOp{Op: "put", Key: []TypedValue{TypedUint(uint64(k))}, Set: []TypedCell{{1, TypedUint(uint64(at[k][0]))}, {2, TypedUint(uint64(at[k][1]))}}})
+		}
+		must2(s.TypedCommit(id, b))
+	}
+	def := func(a, b string) IndexDef { return IndexDef{Source: id, Fields: []IndexField{{Path: a}, {Path: b}}} }
+	must2(s.IndexCreate(def("from", "to"), IndexRefreshOptions{}))
+	must2(s.IndexCreate(def("to", "from"), IndexRefreshOptions{}))
+	ix := must2(s.AdjCreate(AdjacencyDef{Source: id, From: IndexField{Path: "from"}, To: IndexField{Path: "to"}}, AdjRefreshOptions{})).ID
+	r := rand.New(rand.NewPCG(5, 5))
+	var took [3][]time.Duration
+	for range 30 {
+		v := uint64(at[r.IntN(len(at))][0])
+		var n [3]int
+		for k := range 3 { // postings, adjacency, postings again
+			src := must2(s.TraverseOpen(TraverseGraph{Edges: RelFrom{Kind: "records", ID: id}, Source: []string{"from"}, Target: []string{"to"}}))
+			if k == 1 {
+				src = trvAdjacentOf(src, must2(s.AdjOpen(ix, 0)))
+			} else if src.Access(false) != "index" {
+				t.Fatal(src.Access(false))
+			}
+			l, d := df261Reach(t, src, v, TraverseStep{}, nil, 3)
+			n[k] = len(l)
+			took[k] = append(took[k], d)
+			src.Close()
+		}
+		if n[0] != n[1] {
+			t.Fatal(n)
+		}
+	}
+	for k, name := range []string{"postings", "adjacency", "postings again"} {
+		slices.Sort(took[k])
+		fmt.Printf("three steps out, %-15s p50 %6.2f ms, p95 %6.2f ms\n", name, took[k][15].Seconds()*1000, took[k][28].Seconds()*1000)
+	}
+}

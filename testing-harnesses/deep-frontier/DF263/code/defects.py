@@ -37,6 +37,7 @@ D = [ # name, test, anchor in zeros3.go, what stands there with the defect on (X
  ('merge: forks share their IDs', 'Merge', '\t\tst.next[side] = gtRange(to, st.next[side])', '\t\tif !X {\n\t\t\tst.next[side] = gtRange(to, st.next[side])\n\t\t}'),
  ('merge: the graph goes on in the range of the other', 'Merge', 'if after.next[side] > n && cameAlong(m, side) {', 'if after.next[side] > n && cameAlong(m, side) && !X {'),
  ('merge: the result does not say what it includes', 'Merge', '\tif strangers == 0 {', '\tif strangers == 0 && !X {'),
+ ('merge: an edge that went elsewhere holds the vertex that it left', 'MergeKeys', 'y.want != nil && (y.want.link.from == id ||', 'y.want != nil && (X || y.want.link.from == id ||'),
  ('merge: keys are not free before others take them', 'MergeKeys', 'taken[x.s[1].key] {', 'taken[x.s[1].key] && !X {'),
  ('archive: an index that lags goes along', 'Archive', '\t\t\tif y == nil {\n\t\t\t\tcontinue', '\t\t\tif y == nil && X {\n\t\t\t\ty = r\n\t\t\t}\n\t\t\tif y == nil {\n\t\t\t\tcontinue'),
  ('GraphML: a text is not escaped', 'GraphML', '\t\txml.EscapeText(out, []byte(s))', '\t\tif X {\n\t\t\tout.WriteString(s)\n\t\t\treturn\n\t\t}\n\t\txml.EscapeText(out, []byte(s))'),

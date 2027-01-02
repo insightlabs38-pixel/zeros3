@@ -1,0 +1,126 @@
+# TestDF260Lab and TestDF260Trace (zeros3_df260_lab_test.go, tag df260lab), one process each, nothing beside them. Data: code/data.py on LDBC's social_network-sf0.1-CsvBasic-LongDateFormatter and SNAP's soc-redditHyperlinks-title.
+# cold: the process's caches emptied before each read (not the kernel's). kept: not emptied. bare: no properties wanted, cold. graph2 is the A/A. 'found' of edges out counts undirected ones for the graph alone.
+## LDBC, GPH_STEPS=1500
+ldbc: 327588 vertices, 1477965 edges, 1500 steps
+load: spilled 224979313, budget used 268435456
+graph   load   7.48 s, CPU   8.74 s, peak heap  1025 MB; disk  101.6 MB, 102.2 after gc; 5416667 records, 59.6 MB of keys, 53.3 MB of values
+load: spilled 224979313, budget used 268435456
+graph2  load   7.57 s, CPU   8.86 s, peak heap  1021 MB; disk  101.6 MB, 102.2 after gc; 5416667 records, 59.6 MB of keys, 53.3 MB of values
+rows    load  18.63 s, CPU  28.66 s, peak heap   761 MB; disk  188.7 MB, 189.1 after gc; 5089084 records, 88.3 MB of keys, 64.1 MB of values
+byid    load  11.52 s, CPU  16.39 s, peak heap  1858 MB; disk   99.9 MB, 100.4 after gc; 5089076 records, 57.4 MB of keys, 53.3 MB of values
+adj     load   6.57 s, CPU   8.26 s, peak heap  1473 MB; disk  227.8 MB, 227.9 after gc; 655176 records, 9.2 MB of keys, 217.1 MB of values
+cold  vertex by key  graph   p50    121.3 us, p95    203.1 us; read    12.9 KB,   6.2 calls each (found 60)
+cold  vertex by key  graph2  p50     73.8 us, p95    124.0 us; read    12.9 KB,   6.2 calls each (found 60)
+cold  vertex by key  rows    p50    101.4 us, p95    170.7 us; read    13.8 KB,   8.1 calls each (found 60)
+cold  vertex by key  byid    p50     63.8 us, p95    121.3 us; read    12.7 KB,   6.1 calls each (found 60)
+cold  vertex by key  adj     p50     78.0 us, p95    151.3 us; read    14.8 KB,   6.3 calls each (found 60)
+cold  edge by ID     graph   p50     96.7 us, p95    158.6 us; read    16.6 KB,   6.3 calls each (found 60)
+cold  edge by ID     graph2  p50     99.4 us, p95    169.6 us; read    16.6 KB,   6.4 calls each (found 60)
+cold  edge by ID     rows    p50     57.0 us, p95     88.3 us; read     9.8 KB,   4.7 calls each (found 60)
+cold  edge by ID     byid    p50     47.3 us, p95     95.0 us; read     9.0 KB,   4.7 calls each (found 60)
+cold  edge by ID     adj     p50     55.1 us, p95    449.9 us; read    14.9 KB,   5.0 calls each (found 60)
+cold  edges out      graph   p50     85.4 us, p95    403.7 us; read    16.0 KB,   6.7 calls each (found 1772)
+cold  edges out      graph2  p50     91.3 us, p95    393.3 us; read    16.0 KB,   6.7 calls each (found 1772)
+cold  edges out      rows    p50    250.8 us, p95   1366.6 us; read    53.2 KB,  16.0 calls each (found 1721)
+cold  edges out      byid    p50    263.3 us, p95   1163.3 us; read    47.5 KB,  12.9 calls each (found 1721)
+cold  edges out      adj     p50     50.7 us, p95    175.6 us; read    12.1 KB,   4.7 calls each (found 1721)
+cold  edges in       graph   p50   3307.0 us, p95  83606.8 us; read  1289.7 KB, 361.4 calls each (found 191100)
+cold  edges in       graph2  p50   3544.4 us, p95  89124.5 us; read  1289.7 KB, 361.4 calls each (found 191100)
+cold  edges in       rows    p50   2949.5 us, p95  65615.2 us; read   613.5 KB, 159.5 calls each (found 190802)
+cold  edges in       byid    p50   2649.4 us, p95  29153.1 us; read   486.0 KB, 125.2 calls each (found 190802)
+cold  edges in       adj     p50    200.4 us, p95  18103.3 us; read   154.9 KB,   5.2 calls each (found 190802)
+kept  vertex by key  graph   p50     70.7 us, p95    140.6 us; read     9.3 KB,   5.1 calls each (found 400)
+kept  vertex by key  graph2  p50     67.0 us, p95    131.5 us; read     9.3 KB,   5.1 calls each (found 400)
+kept  vertex by key  rows    p50    111.2 us, p95    231.1 us; read    10.0 KB,   7.2 calls each (found 400)
+kept  vertex by key  byid    p50     95.9 us, p95    211.5 us; read     9.2 KB,   5.1 calls each (found 400)
+kept  vertex by key  adj     p50     84.1 us, p95    191.4 us; read     9.5 KB,   5.2 calls each (found 400)
+kept  edge by ID     graph   p50    111.8 us, p95    203.4 us; read    10.4 KB,   5.1 calls each (found 400)
+kept  edge by ID     graph2  p50    113.8 us, p95    215.4 us; read    10.4 KB,   5.1 calls each (found 400)
+kept  edge by ID     rows    p50     71.7 us, p95    138.0 us; read     5.3 KB,   3.9 calls each (found 400)
+kept  edge by ID     byid    p50     47.1 us, p95    105.3 us; read     4.8 KB,   3.9 calls each (found 400)
+kept  edge by ID     adj     p50     63.4 us, p95    662.3 us; read    10.9 KB,   4.3 calls each (found 400)
+kept  edges out      graph   p50    113.4 us, p95    398.6 us; read    12.3 KB,   6.0 calls each (found 13881)
+kept  edges out      graph2  p50    103.8 us, p95    381.0 us; read    12.3 KB,   6.0 calls each (found 13881)
+kept  edges out      rows    p50    316.2 us, p95   1161.7 us; read    29.6 KB,  11.5 calls each (found 12982)
+kept  edges out      byid    p50    212.6 us, p95    743.9 us; read    27.0 KB,   9.1 calls each (found 12982)
+kept  edges out      adj     p50     51.7 us, p95    556.7 us; read     9.4 KB,   4.2 calls each (found 12982)
+kept  edges in       graph   p50   2346.0 us, p95  67570.4 us; read  1064.0 KB, 298.3 calls each (found 1042617)
+kept  edges in       graph2  p50   2564.6 us, p95  58790.7 us; read  1064.0 KB, 298.3 calls each (found 1042617)
+kept  edges in       rows    p50   2104.0 us, p95  34726.3 us; read   505.5 KB, 135.5 calls each (found 1039701)
+kept  edges in       byid    p50   1638.9 us, p95  18014.6 us; read   401.6 KB, 106.4 calls each (found 1039701)
+kept  edges in       adj     p50    168.7 us, p95   6414.2 us; read   126.7 KB,   4.6 calls each (found 1039701)
+graph   1500 generations: p50    2.76 ms, p95    4.45 ms, sum   4.38 s; disk  186.4 MB with all generations ( 186.2 before gc),   38.9 with the last; 328065 vertices, 1480515 edges
+graph2  1500 generations: p50    2.65 ms, p95    4.38 ms, sum   4.29 s; disk  186.4 MB with all generations ( 186.2 before gc),   38.9 with the last; 328065 vertices, 1480515 edges
+rows    1500 generations: p50    8.75 ms, p95   15.48 ms, sum  14.30 s; disk  255.1 MB with all generations ( 254.4 before gc),   42.7 with the last; 328065 vertices, 1480515 edges
+byid    1500 generations: p50    2.56 ms, p95    4.42 ms, sum   4.22 s; disk  170.1 MB with all generations ( 170.1 before gc),   38.5 with the last; 328065 vertices, 1480515 edges
+adj     1500 generations: p50    4.35 ms, p95   42.77 ms, sum  14.20 s; disk  393.5 MB with all generations ( 393.4 before gc),   49.5 with the last; 328065 vertices, 1480515 edges
+## LDBC, bare
+bare  edges out      graph   p50     82.7 us, p95    165.5 us; read    11.5 KB,   5.9 calls each (found 2613)
+bare  edges out      graph2  p50     84.6 us, p95    162.6 us; read    11.5 KB,   5.9 calls each (found 2613)
+bare  edges out      rows    p50    185.4 us, p95    333.1 us; read     9.3 KB,   7.3 calls each (found 2444)
+bare  edges out      byid    p50     97.4 us, p95    262.6 us; read     7.4 KB,   4.9 calls each (found 2444)
+bare  edges out      adj     p50     55.7 us, p95    490.7 us; read    14.3 KB,   4.8 calls each (found 2444)
+bare  edges in       graph   p50    118.5 us, p95   1248.1 us; read    30.2 KB,  15.1 calls each (found 132273)
+bare  edges in       graph2  p50    115.5 us, p95   1139.2 us; read    30.2 KB,  15.1 calls each (found 132273)
+bare  edges in       rows    p50    156.2 us, p95   2218.2 us; read    33.6 KB,  23.8 calls each (found 131982)
+bare  edges in       byid    p50    101.6 us, p95   2026.4 us; read    26.7 KB,  14.2 calls each (found 131982)
+bare  edges in       adj     p50    164.2 us, p95   3915.5 us; read   110.0 KB,   5.2 calls each (found 131982)
+## Reddit
+reddit: 54075 vertices, 571927 edges, 0 steps
+load: spilled 0, budget used 105306304
+graph   load   3.13 s, CPU   3.65 s, peak heap   523 MB; disk   30.2 MB,  30.6 after gc; 1823934 records, 17.7 MB of keys, 16.6 MB of values
+load: spilled 0, budget used 105306304
+graph2  load   3.30 s, CPU   3.81 s, peak heap   513 MB; disk   30.2 MB,  30.6 after gc; 1823934 records, 17.7 MB of keys, 16.6 MB of values
+rows    load   8.11 s, CPU  13.25 s, peak heap   482 MB; disk   48.0 MB,  48.4 after gc; 1823939 records, 23.8 MB of keys, 17.9 MB of values
+byid    load   4.12 s, CPU   5.51 s, peak heap   785 MB; disk   30.0 MB,  30.6 after gc; 1823931 records, 17.7 MB of keys, 16.6 MB of values
+adj     load   2.13 s, CPU   2.81 s, peak heap   481 MB; disk   83.6 MB,  83.6 after gc; 108150 records, 1.2 MB of keys, 81.3 MB of values
+cold  edges in       graph   p50   1908.6 us, p95  44387.9 us; read   993.3 KB, 278.1 calls each (found 165397)
+cold  edges in       graph2  p50   1745.2 us, p95  40636.3 us; read   993.3 KB, 278.1 calls each (found 165397)
+cold  edges in       rows    p50   4004.1 us, p95 234327.0 us; read  6101.8 KB, 1377.2 calls each (found 165397)
+cold  edges in       byid    p50   3107.5 us, p95 194979.2 us; read  6027.8 KB, 1374.9 calls each (found 165397)
+cold  edges in       adj     p50    548.9 us, p95   9682.1 us; read   174.1 KB,   5.7 calls each (found 165397)
+cold  vertex by key  graph   p50    106.7 us, p95    176.8 us; read     8.7 KB,   4.9 calls each (found 60)
+cold  vertex by key  graph2  p50    103.7 us, p95    167.5 us; read     8.7 KB,   4.9 calls each (found 60)
+cold  vertex by key  rows    p50    162.9 us, p95    234.4 us; read     9.7 KB,   7.0 calls each (found 60)
+cold  vertex by key  byid    p50    100.8 us, p95    159.0 us; read     8.7 KB,   4.9 calls each (found 60)
+cold  vertex by key  adj     p50    100.3 us, p95    179.1 us; read    11.4 KB,   5.3 calls each (found 60)
+cold  edge by ID     graph   p50     97.6 us, p95    181.2 us; read     9.5 KB,   4.8 calls each (found 60)
+cold  edge by ID     graph2  p50    104.5 us, p95    225.5 us; read     9.5 KB,   4.8 calls each (found 60)
+cold  edge by ID     rows    p50     49.5 us, p95     80.5 us; read     3.7 KB,   3.6 calls each (found 60)
+cold  edge by ID     byid    p50     37.0 us, p95     82.8 us; read     3.3 KB,   3.6 calls each (found 60)
+cold  edge by ID     adj     p50    434.9 us, p95  25168.2 us; read   262.3 KB,   5.9 calls each (found 60)
+cold  edges out      graph   p50    114.7 us, p95   3193.4 us; read    43.2 KB,  17.1 calls each (found 165481)
+cold  edges out      graph2  p50    110.3 us, p95   3252.6 us; read    43.2 KB,  17.1 calls each (found 165481)
+cold  edges out      rows    p50   4122.2 us, p95 266653.3 us; read  6293.0 KB, 1421.5 calls each (found 165481)
+cold  edges out      byid    p50   3028.6 us, p95 222985.1 us; read  6192.7 KB, 1415.5 calls each (found 165481)
+cold  edges out      adj     p50    669.5 us, p95  34848.1 us; read   292.2 KB,   6.0 calls each (found 165481)
+kept  vertex by key  graph   p50     29.9 us, p95    113.7 us; read     2.9 KB,   3.7 calls each (found 400)
+kept  vertex by key  graph2  p50     26.7 us, p95     76.7 us; read     2.9 KB,   3.7 calls each (found 400)
+kept  vertex by key  rows    p50     63.8 us, p95    113.3 us; read     4.6 KB,   5.9 calls each (found 400)
+kept  vertex by key  byid    p50     31.3 us, p95     91.5 us; read     3.9 KB,   3.9 calls each (found 400)
+kept  vertex by key  adj     p50     36.4 us, p95    118.8 us; read     7.3 KB,   4.4 calls each (found 400)
+kept  edge by ID     graph   p50     63.9 us, p95    113.9 us; read     8.1 KB,   4.6 calls each (found 400)
+kept  edge by ID     graph2  p50     65.1 us, p95    115.5 us; read     8.1 KB,   4.6 calls each (found 400)
+kept  edge by ID     rows    p50     30.6 us, p95     56.8 us; read     3.4 KB,   3.6 calls each (found 400)
+kept  edge by ID     byid    p50     23.6 us, p95     49.1 us; read     3.6 KB,   3.6 calls each (found 400)
+kept  edge by ID     adj     p50    481.1 us, p95  23302.7 us; read   298.6 KB,   6.0 calls each (found 400)
+kept  edges out      graph   p50    161.8 us, p95   5402.3 us; read    12.0 KB,   6.5 calls each (found 1081307)
+kept  edges out      graph2  p50    121.0 us, p95   3473.4 us; read    12.0 KB,   6.5 calls each (found 1081307)
+kept  edges out      rows    p50   3142.0 us, p95 271800.8 us; read  5829.1 KB, 1331.1 calls each (found 1081307)
+kept  edges out      byid    p50   2749.5 us, p95 241722.0 us; read  5751.1 KB, 1325.7 calls each (found 1081307)
+kept  edges out      adj     p50    394.0 us, p95  23899.9 us; read   289.7 KB,   5.7 calls each (found 1081307)
+kept  edges in       graph   p50   2588.8 us, p95  42654.7 us; read   890.3 KB, 252.9 calls each (found 917835)
+kept  edges in       graph2  p50   2418.4 us, p95  34396.3 us; read   890.3 KB, 252.9 calls each (found 917835)
+kept  edges in       rows    p50   6382.8 us, p95 126503.1 us; read  4950.5 KB, 1120.6 calls each (found 917835)
+kept  edges in       byid    p50   4981.0 us, p95 102058.3 us; read  4873.7 KB, 1116.8 calls each (found 917835)
+kept  edges in       adj     p50    469.2 us, p95   8684.5 us; read   129.7 KB,   4.8 calls each (found 917835)
+## LDBC, the whole trace, GPH_JOIN=300
+import 15.0 s: 327588 vertices, 1477965 edges
+977 generations, 591761 operations, 84.1 s
+check 6.2 s: 402951 vertices, 1946729 edges, 402951 keys, 5 large values
+export 3.7 s: {Vertices:402951 Edges:1946729 SHA256:3ad917fc946ea5c9fe8bc17c492fb04ebd6354b39e2ecaca83624f5381029abf}
+cold scan of vertices "": 402951 in 374.8 ms, 42.25 MB in 10806 reads
+cold scan of vertices "TagClass": 71 in 0.3 ms, 0.01 MB in 5 reads
+cold scan of vertices "Person": 1700 in 4.2 ms, 0.29 MB in 78 reads
+cold scan of vertices "Comment": 193711 in 274.8 ms, 25.42 MB in 6708 reads
+the check with a lookup for each way in, place, key and label (commit before 'the whole check goes through the map once'): 41.3 s on the same graph

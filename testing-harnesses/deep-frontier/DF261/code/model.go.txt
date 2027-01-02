@@ -1,0 +1,269 @@
+// Model of adjacency codings: bytes per edge of the neighbours alone, lists cut into pages, references within a page only
+// (ref) or without a bound (refall). DF261, for the choice of a form; no engine code.
+package main
+
+import (
+	"bufio"
+	"compress/gzip"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"math/bits"
+	"math/rand"
+	"os"
+	"slices"
+	"strings"
+)
+
+type graph struct{ out, in [][]uint32; m int }
+
+func load(path string) (e [][2]string) {
+	f, _ := os.Open(path)
+	var r io.Reader = f
+	if strings.HasSuffix(path, ".gz") {
+		r, _ = gzip.NewReader(f)
+	}
+	sc := bufio.NewScanner(r)
+	for sc.Scan() {
+		t := sc.Text()
+		if t == "" || t[0] == '#' {
+			continue
+		}
+		p := strings.Fields(t)
+		e = append(e, [2]string{p[0], p[1]})
+	}
+	return
+}
+
+func build(e [][2]uint32, n int) *graph {
+	g := &graph{out: make([][]uint32, n), in: make([][]uint32, n), m: len(e)}
+	for _, x := range e {
+		g.out[x[0]] = append(g.out[x[0]], x[1])
+		g.in[x[1]] = append(g.in[x[1]], x[0])
+	}
+	for _, l := range [][][]uint32{g.out, g.in} {
+		for i := range l {
+			slices.Sort(l[i])
+		}
+	}
+	return g
+}
+
+func uv(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
+func zz(x int64) uint64 { return uint64(x<<1) ^ uint64(x>>63) }
+func zeta3(x uint64) int { x++; h := (bits.Len64(x) - 1) / 3; return h + 1 + 3*h + 3 } // about: bits
+
+func gaps(v uint32, l []uint32, cost func(uint64) int) (n int) {
+	for i, x := range l {
+		if i == 0 {
+			n += cost(zz(int64(x) - int64(v)))
+		} else {
+			n += cost(uint64(x - l[i-1])) // 0: parallel
+		}
+	}
+	return
+}
+
+// split takes runs of at least least followers out of a list.
+func split(l []uint32, least int) (iv [][2]uint32, rest []uint32) {
+	for i := 0; i < len(l); {
+		j := i + 1
+		for j < len(l) && l[j] == l[j-1]+1 {
+			j++
+		}
+		if j-i >= least {
+			iv = append(iv, [2]uint32{l[i], uint32(j - i)})
+		} else {
+			rest = append(rest, l[i:j]...)
+		}
+		i = j
+	}
+	return
+}
+
+func ivs(v uint32, l []uint32, cost func(uint64) int) (n int) {
+	iv, rest := split(l, 4)
+	n = cost(uint64(len(iv)))
+	at := v
+	for i, x := range iv {
+		if i == 0 {
+			n += cost(zz(int64(x[0]) - int64(at)))
+		} else {
+			n += cost(uint64(x[0] - at))
+		}
+		n += cost(uint64(x[1] - 4))
+		at = x[0] + x[1]
+	}
+	return n + gaps(v, rest, cost)
+}
+
+// refd: copy blocks from one of the 7 lists before, chain of at most 3, or none.
+func refd(v uint32, l []uint32, prev [][]uint32, cost func(uint64) int) (n, ref int) {
+	best, ref := ivs(v, l, cost), 0
+	for r, p := range prev {
+		if len(p) == 0 {
+			continue
+		}
+		var rest []uint32
+		i, c, run, on := 0, 0, 0, true
+		for _, x := range p {
+			for i < len(l) && l[i] < x {
+				rest = append(rest, l[i])
+				i++
+			}
+			hit := i < len(l) && l[i] == x
+			if hit {
+				i++
+			}
+			if hit == on {
+				run++
+			} else {
+				c += cost(uint64(run))
+				on, run = hit, 1
+			}
+		}
+		rest = append(rest, l[i:]...)
+		if n := c + cost(8) + ivs(v, rest, cost); n < best {
+			best, ref = n, r+1
+		}
+	}
+	return best + cost(uint64(ref)), ref
+}
+
+func main() {
+	fmt.Println("bytes per edge of neighbours; out and in; pages of 8 KiB where ref")
+	for _, path := range os.Args[1:] {
+		raw := load(path)
+		for _, order := range []string{"given", "text", "random", "bfs"} {
+			ids := map[string]uint32{}
+			var names []string
+			for _, x := range raw {
+				for _, y := range x {
+					if _, ok := ids[y]; !ok {
+						ids[y] = uint32(len(names))
+						names = append(names, y)
+					}
+				}
+			}
+			switch order {
+			case "given": // ascending as numbers
+				slices.SortFunc(names, func(a, b string) int { return cmpLen(a, b) })
+			case "text":
+				slices.Sort(names)
+			default:
+				slices.Sort(names)
+				rand.New(rand.NewSource(1)).Shuffle(len(names), func(i, j int) { names[i], names[j] = names[j], names[i] })
+			}
+			for i, x := range names {
+				ids[x] = uint32(i)
+			}
+			e := make([][2]uint32, len(raw))
+			for i, x := range raw {
+				e[i] = [2]uint32{ids[x[0]], ids[x[1]]}
+			}
+			if order == "bfs" {
+				e = bfs(e, len(names))
+			}
+			g := build(e, len(names))
+			fmt.Printf("%-22s %-7s n=%d m=%d", path[strings.LastIndex(path, "/")+1:], order, len(names), len(e))
+			by := func(x uint64) int { return uv(x) }
+			for _, side := range [][][]uint32{g.out, g.in} {
+				var a, b, c, call, z, zr, forb int
+				page, bitsz := 0, 0
+				start, zstart := 0, 0
+				depth := make([]int, len(side))
+				for v, l := range side {
+					if len(l) == 0 {
+						continue
+					}
+					a += gaps(uint32(v), l, by)
+					b += ivs(uint32(v), l, by)
+					z += ivs(uint32(v), l, zeta3)
+					forb += packed(uint32(v), l)
+					win := func(from int) (p [][]uint32, at []int) {
+						for u := v - 1; u >= from && len(p) < 7 && u > v-16; u-- {
+							if len(side[u]) > 0 && depth[u] < 3 {
+								p, at = append(p, side[u]), append(at, u)
+							}
+						}
+						return
+					}
+					p, at := win(start)
+					n, ref := refd(uint32(v), l, p, by)
+					if ref > 0 {
+						depth[v] = depth[at[ref-1]] + 1
+					}
+					c += n
+					if page += n + 3; page > 8192 {
+						page, start = 0, v+1
+					}
+					zn, _ := refd(uint32(v), l, p, zeta3)
+					_ = zstart
+					zr += zn
+					bitsz += zn
+					p, _ = win(0)
+					n, _ = refd(uint32(v), l, p, by)
+					call += n
+				}
+				m := float64(len(e))
+				fmt.Printf(" | gap %.2f iv %.2f ref %.2f refall %.2f for %.2f z3 %.2f z3ref %.2f", float64(a)/m, float64(b)/m, float64(c)/m, float64(call)/m, float64(forb)/m, float64(z)/8/m, float64(zr)/8/m)
+			}
+			fmt.Println()
+		}
+	}
+	_ = binary.MaxVarintLen64
+}
+
+// packed: gaps in blocks of 32 with a width each.
+func packed(v uint32, l []uint32) (n int) {
+	n = uv(zz(int64(l[0]) - int64(v)))
+	for i := 1; i < len(l); i += 32 {
+		j, w := min(i+32, len(l)), 0
+		for k := i; k < j; k++ {
+			w = max(w, bits.Len32(l[k]-l[k-1]))
+		}
+		n += 1 + (w*(j-i)+7)/8
+	}
+	return
+}
+
+func cmpLen(a, b string) int {
+	if len(a) != len(b) {
+		return len(a) - len(b)
+	}
+	return strings.Compare(a, b)
+}
+
+// bfs numbers vertices in the order of a walk over both directions.
+func bfs(e [][2]uint32, n int) [][2]uint32 {
+	g := build(e, n)
+	num := make([]uint32, n)
+	seen := make([]bool, n)
+	next := uint32(0)
+	for s := range n {
+		if seen[s] {
+			continue
+		}
+		q := []uint32{uint32(s)}
+		seen[s] = true
+		for len(q) > 0 {
+			v := q[0]
+			q = q[1:]
+			num[v] = next
+			next++
+			for _, l := range [][]uint32{g.out[v], g.in[v]} {
+				for _, x := range l {
+					if !seen[x] {
+						seen[x] = true
+						q = append(q, x)
+					}
+				}
+			}
+		}
+	}
+	out := make([][2]uint32, len(e))
+	for i, x := range e {
+		out[i] = [2]uint32{num[x[0]], num[x[1]]}
+	}
+	return out
+}

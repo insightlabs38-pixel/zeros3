@@ -1,0 +1,199 @@
+package main
+
+// An adjacency index (section 16zz23) of a graph that is one root (section 16zz22). Compiled with DF260's head by code/insert.py; it needs helpers of zeros3_df260_test.go. For the integrator to take as a test.
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"math/rand/v2"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+)
+
+// df261Graphs compares every list of an index with what the graph itself says, in both directions.
+func df261Graphs(t *testing.T, s *Store, graph, index string) (edges int) {
+	t.Helper()
+	g := df245Must(s.GraphOpen(graph, 0))(t)
+	defer g.Close()
+	x := df245Must(s.AdjFor(t.Context(), index, g.rd.root, 0))(t)
+	defer x.Close()
+	mustOK(t, g.Vertices(GraphScan{}, func(v *GraphVertex) error {
+		n, known, err := x.Vertex(IndexInt(false, v.ID))
+		mustOK(t, err)
+		for part, in := range map[string]bool{gphPartEdge: false, gphPartIn: true} { // the rows of one direction as they are
+			var want, have []string
+			mustOK(t, g.each(string(gphAppendID([]byte(part), v.ID)), string(gphAppendID([]byte(part), v.ID))+"\xff", func(k string, _ []byte) error {
+				l, err := gphLinkOf(k)
+				far := l.to
+				if in {
+					far = l.from
+				}
+				want = append(want, fmt.Sprint(l.typ, far, l.id))
+				return err
+			}))
+			it := x.Iter(in)
+			for it.Seek(n, nil); known && it.Next(); {
+				k := df245Must(it.Edge())(t)
+				id := df245Must(GraphElementOf("graph.edges", k))(t)
+				label := df245Must(x.Label(it.Label()))(t)
+				typ, _ := adjOwn(label)
+				far, _ := adjOwn(df245Must(x.Name(it.Neighbor()))(t))
+				have = append(have, fmt.Sprint(typ, far, id))
+			}
+			mustOK(t, it.Err())
+			slices.Sort(want)
+			slices.Sort(have)
+			if !slices.Equal(want, have) {
+				t.Fatalf("vertex %d in %v: %q, want %q", v.ID, in, have, want)
+			}
+			edges += len(have)
+		}
+		return nil
+	}))
+	return edges
+}
+
+// The index of a graph follows batches of vertices and edges, by refreshes and in the graph's own transactions.
+func TestDF261Graph(t *testing.T) {
+	s := df245Must(OpenStore(t.TempDir()))(t)
+	defer s.Close()
+	r := rand.New(rand.NewPCG(261, 9))
+	id := df245Must(s.GraphCreate(df260Schema(t, df260SchemaText), ""))(t).ID
+	for i := range 40 {
+		df260Do(t, s, id, fmt.Sprintf(`{"op":"insert","vertex":{"id":%d,"labels":["A","B"],"properties":{"f":1}}}`, i*i*i))
+	}
+	edge := func() string {
+		a, b := r.IntN(40), r.IntN(40)
+		return fmt.Sprintf(`{"op":"insert","edge":{"type":%q,"from":%d,"to":%d,"properties":{"w":%d,"body":"b"}}}`, []string{"any", "und", "req"}[r.IntN(3)], a*a*a, b*b*b, r.IntN(9))
+	}
+	var l []string
+	for range 300 {
+		l = append(l, edge())
+	}
+	df260Do(t, s, id, l...)
+	index := df245Must(s.AdjCreate(AdjacencyDef{Source: id, Format: "graph.edges", Include: []IndexField{{Path: "w"}}}, AdjRefreshOptions{}))(t).ID
+	total := 0
+	for round := range 12 {
+		l = l[:0]
+		for range 1 + r.IntN(20) {
+			if e := r.IntN(300 + 5*round); r.IntN(3) > 0 {
+				l = append(l, edge())
+			} else {
+				l = append(l, fmt.Sprintf(`{"op":"delete","edge":{"id":%d}}`, e))
+			}
+		}
+		l = append(l, fmt.Sprintf(`{"op":"update","vertex":{"id":8,"properties":{"f":%d}}}`, round)) // no edge: the index only says for which generation it is
+		df260Do(t, s, id, l...)
+		res := df245Must(s.AdjRefresh(index, AdjRefreshOptions{}))(t)
+		df245Must(s.AdjVerify(t.Context(), index, 0))(t)
+		total += df261Graphs(t, s, id, index)
+		if res.How != "refreshed" {
+			t.Fatalf("%+v", res)
+		}
+	}
+	if total < 2000 {
+		t.Fatalf("%d edges compared", total)
+	}
+	n := 0
+	where := RelOf("ge", RelName("w"), RelLit("4"))
+	for v := range 40 {
+		df245Must(s.AdjSelect(t.Context(), index, 0, AdjQuery{Vertex: IndexInt(false, uint64(v*v*v)), Where: &where, Values: true}, func(e AdjEdge) error { n++; return nil }))(t)
+	}
+	if n == 0 {
+		t.Fatal("no edges by property")
+	}
+}
+
+// TestDF261GraphLab: DF261_DATA as a graph, its own rows against the index of them.
+func TestDF261GraphLab(t *testing.T) {
+	b, err := os.ReadFile(os.Getenv("DF261_BIN")) // pairs of u32
+	if errors.Is(err, os.ErrNotExist) {
+		t.Skip("DF261_BIN")
+	}
+	dir := t.TempDir()
+	s := df245Must(OpenStore(dir))(t)
+	defer s.Close()
+	id := df245Must(s.GraphCreate(df260Schema(t, `{"vertex_properties":[],"labels":[],"edge_properties":[],"types":[{"name":"any"}]}`), ""))(t).ID
+	vs := map[uint64]bool{}
+	for i := 0; i < len(b); i += 4 {
+		vs[uint64(binary.LittleEndian.Uint32(b[i:]))] = true
+	}
+	var l []uint64
+	for v := range vs {
+		l = append(l, v)
+	}
+	at, e := 0, 0
+	df245Must(s.GraphLoad(t.Context(), id, func() (*GraphItem, error) {
+		if at < len(l) {
+			at++
+			return &GraphItem{Vertex: &GraphElement{ID: &l[at-1]}}, nil
+		}
+		if e == len(b) {
+			return nil, nil
+		}
+		from, to := uint64(binary.LittleEndian.Uint32(b[e:])), uint64(binary.LittleEndian.Uint32(b[e+4:]))
+		e += 8
+		return &GraphItem{Edge: &GraphElement{Type: "any", From: GraphRef{gphRefID, from, ""}, To: GraphRef{gphRefID, to, ""}}}, nil
+	}, GraphLoadOptions{}))(t)
+	size := func(id, prefix string) (n int64) {
+		rd := df245Must(s.RecordsOpen(id, 0))(t)
+		defer rd.Close()
+		for _, w := range df245Must(s.nodesOf(rd.root.tree, func(lo, hi string) bool { return lo < prefix+"\xff" && (hi == "" || hi > prefix) }, func([]remoteWant) error { return nil }))(t) {
+			n += w.hi - w.lo
+		}
+		return n
+	}
+	edges := float64(len(b) / 8)
+	at0 := time.Now()
+	res := df245Must(s.AdjCreate(AdjacencyDef{Source: id, Format: "graph.edges"}, AdjRefreshOptions{}))(t)
+	built := time.Since(at0)
+	out, in, place := size(id, gphPartEdge), size(id, gphPartIn), size(id, gphPartPlace)
+	x := df245Must(s.AdjOpen(res.ID, 0))(t)
+	defer x.Close()
+	var pages int64
+	it := x.rd.view.iter("")
+	for it.next() {
+		v := df245Must(recDecode(it.val))(t)
+		pages += v.length() + int64(len(it.key)) + 72
+	}
+	fmt.Printf("%.0f edges; rows of the graph: out %.1f, in %.1f, places %.1f bytes an edge; index, both ways %.1f, built in %.2f s\n", edges, float64(out)/edges, float64(in)/edges, float64(place)/edges, float64(pages)/edges, built.Seconds())
+	g := df245Must(s.GraphOpen(id, 0))(t)
+	defer g.Close()
+	r := rand.New(rand.NewPCG(1, 1))
+	some := make([]uint64, 3000)
+	for i := range some {
+		some[i] = uint64(binary.LittleEndian.Uint32(b[8*r.IntN(len(b)/8):]))
+	}
+	p := func(l []time.Duration) string {
+		slices.Sort(l)
+		return fmt.Sprintf("p50 %.1f p95 %.1f us", float64(l[len(l)/2].Nanoseconds())/1000, float64(l[len(l)*95/100].Nanoseconds())/1000)
+	}
+	var lines []string
+	for range 3 {
+		var a, c []time.Duration
+		n, m := 0, 0
+		for _, v := range some {
+			at := time.Now()
+			mustOK(t, g.Adjacent(v, GraphAdjacency{Dir: GraphOut, GraphScan: GraphScan{Bare: true}}, func(*GraphEdge, string) error { n++; return nil }))
+			a = append(a, time.Since(at))
+		}
+		it := x.Iter(false)
+		for _, v := range some {
+			at := time.Now()
+			k, _, _ := x.Vertex(IndexInt(false, v))
+			for it.Seek(k, nil); it.Next(); {
+				m++
+			}
+			c = append(c, time.Since(at))
+		}
+		if n != m {
+			t.Fatal(n, m)
+		}
+		lines = append(lines, fmt.Sprintf("out lists of the ends of random edges, warm: graph %s; index %s", p(a), p(c)))
+	}
+	fmt.Println(strings.Join(lines, "\n"))
+}
