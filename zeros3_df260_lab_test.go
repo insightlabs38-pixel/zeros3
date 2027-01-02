@@ -111,7 +111,7 @@ var labBare bool
 func (a *labGraph) adj(s *Store, v uint64, d GraphDirection) int {
 	return a.with(s, func(g *GraphReader) int {
 		n := 0
-		if err := g.Adjacent(v, GraphAdjacency{Dir: d}, func(e *GraphEdge, _ string) error {
+		if err := g.Adjacent(v, GraphAdjacency{Dir: d, GraphScan: GraphScan{Bare: labBare}}, func(e *GraphEdge, _ string) error {
 			n += b2i((d == GraphOut) == (e.From == v) || g.Undirected(e.Type))
 			return nil
 		}); err != nil {
@@ -729,8 +729,10 @@ func TestDF260Lab(t *testing.T) {
 			}
 		}
 	}
-	reads("cold", true, 60)
-	reads("kept", false, 400) // caches are not emptied; most of the graph is not in them
+	if os.Getenv("GPH_BARE") == "" {
+		reads("cold", true, 60)
+		reads("kept", false, 400) // caches are not emptied; most of the graph is not in them
+	}
 	labBare = true
 	reads("bare", true, 60)
 	labBare = false
