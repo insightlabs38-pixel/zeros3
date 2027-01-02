@@ -1733,6 +1733,7 @@ func FuzzDF259Parse(f *testing.F) {
 	for _, q := range g.Queries {
 		f.Add(q.SQL)
 	}
+	f.Add("SELECT extract(") // it went on behind the end
 	cols := map[string]*sqlSource{}
 	for name, x := range g.Tables {
 		src := &sqlSource{name: name, rows: int64(len(x.Rows))}

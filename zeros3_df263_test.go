@@ -4,6 +4,7 @@ package main
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"math/rand/v2"
@@ -597,3 +598,69 @@ func gmCheck(t *testing.T, salt uint64, make func(*testing.T, *Store, *rand.Rand
 }
 
 var df263Long = flag.Int("df263long", 0, "graphs with 400 patterns each for TestDF263Patterns")
+
+// FuzzDF263Parse binds and plans any text over a declared graph: an error has a place in the text, and a plan has the columns of the query.
+func FuzzDF263Parse(f *testing.F) {
+	for _, q := range []string{
+		`SELECT * FROM GRAPH_TABLE (g MATCH (a:A WHERE a.w > 1)-[r:R|S]->(b) COLUMNS (a.id AS x, b.w, r.id AS e))`,
+		`SELECT p, n FROM GRAPH_TABLE (g MATCH p = ANY SHORTEST (a)-[e]->{1,4}(b:B) WHERE a.w = 3 COLUMNS (path_length(p) AS n, vertices(p) AS p)) t JOIN a ON a.id = t.n ORDER BY n`,
+		`SELECT count(*) FROM GRAPH_TABLE (g MATCH ALL SHORTEST (a)<-[e:S]-*(b) COLUMNS (1 AS one))`,
+		`SELECT * FROM GRAPH_TABLE (g MATCH TRAIL (a IS A)-[e WHERE e.w < 5]-{0,3}(b) ONE ROW PER STEP (x, y, z) COLUMNS (x.id AS i, y.w, z.id))`,
+		`SELECT * FROM GRAPH_TABLE (g MATCH ACYCLIC (a)~[e]~+(b) ONE ROW PER VERTEX (v) COLUMNS (v.id, element_id(v) AS v, vertices(a)))`,
+		`WITH t AS (SELECT * FROM GRAPH_TABLE (g MATCH SIMPLE (a)->?(b) KEEP ANY COLUMNS (a.*))) SELECT * FROM t, GRAPH_TABLE (g MATCH (x) COLUMNS (x.w))`,
+	} {
+		f.Add(q)
+	}
+	num := func(names ...string) (l []sqlField) {
+		for _, n := range names {
+			l = append(l, sqlField{name: n, typ: TypedType{Kind: TypedInt64}, null: n == "w"})
+		}
+		return l
+	}
+	srcs := []*sqlSource{{name: "a", rows: 9, fields: num("id", "w")}, {name: "b", rows: 5, fields: num("id", "w")}, {name: "r", rows: 30, fields: num("id", "f", "t", "w")}, {name: "s", rows: 20, fields: num("id", "f", "t", "w")}}
+	edges := func(name, label, a, b string) SQLGraphEdges {
+		return SQLGraphEdges{From: name, Label: label, Key: []string{"id"}, Source: SQLGraphEnd{a, []string{"f"}}, Target: SQLGraphEnd{b, []string{"t"}}}
+	}
+	g, err := gtDeclared("g", &SQLGraph{
+		Vertices: []SQLGraphVertices{{From: "a", Label: "A", Key: []string{"id"}}, {From: "b", Label: "B", Key: []string{"id"}}},
+		Edges:    []SQLGraphEdges{edges("r", "R", "A", "A"), edges("s", "S", "A", "B")}}, srcs)
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Fuzz(func(t *testing.T, text string) {
+		q, p, err := sqlParse(text, []json.RawMessage{})
+		if err != nil {
+			if !errors.Is(err, errSQL) && !errors.Is(err, errSQLOffers) {
+				t.Fatal(err)
+			}
+			return
+		}
+		b := &sqlBinder{text: text, srcs: map[*sqlFrom]*sqlSource{}, graphs: map[*sqlFrom]*gtGraph{}}
+		for _, f := range p.names {
+			if f.graph != nil {
+				b.graphs[f] = g
+			} else if i := slices.IndexFunc(srcs, func(s *sqlSource) bool { return strings.EqualFold(s.name, f.name.text) }); i >= 0 {
+				b.srcs[f] = srcs[i]
+			}
+		}
+		r, names, err := b.query(q, nil, nil)
+		if err != nil {
+			var at *sqlError
+			if !errors.As(err, &at) || at.at < 0 || at.at > len(text) {
+				t.Fatalf("%q: %v", text, err)
+			}
+			t.Log(err)
+			return
+		}
+		pl := &sqlPlanner{b: b, order: sqlGreedy}
+		for _, x := range append(slices.Clone(b.before), r) {
+			y := pl.plan(x)
+			if !slices.Equal(y.out, x.out) || b.free(y) {
+				t.Fatalf("%q: the plan has columns %v, want %v", text, y.out, x.out)
+			}
+		}
+		if len(names) != len(r.out) {
+			t.Fatalf("%q: %d names, %d columns", text, len(names), len(r.out))
+		}
+	})
+}

@@ -258,12 +258,12 @@ import (
 //   366703    Relations joined, grouped, made distinct and ordered within a budget of memory, spilling (`zeros3 records relate`, DF257)
 //   372179    Query plans: samples and leaf facts by digest, joins, orders of joins, late fields, learned prices (`zeros3 records plan`, DF258)
 //   376710    Queries in a part of SQL over collections and tables at one instant: text, plans, streamed and kept answers (`zeros3 sql`, DF259)
-//   383744    Property graphs: vertices and edges of their own identity, both directions, keys and labels under one root, loads, checks (`zeros3 graph`, DF260)
-//   389086    Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)
-//   393211    Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)
-//   397101    Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)
-//   403162    CLI dispatch, HTTP server/startup, and main
-//   423942    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
+//   383750    Property graphs: vertices and edges of their own identity, both directions, keys and labels under one root, loads, checks (`zeros3 graph`, DF260)
+//   389092    Adjacency: the edges of a graph by their ends, outgoing and incoming, in compressed pages bound to one generation (`zeros3 records adjacency`, DF261)
+//   393217    Traversals: what edges reach, shortest paths with exact witnesses, walks of patterns (`zeros3 traverse`, DF262)
+//   397107    Graph patterns in SQL over declared and native graphs, joined with tables; forks, merges, archives and GraphML of graphs (`zeros3 sql -graph`, `zeros3 graph fork|merge|archive|build|graphml`, DF263)
+//   403168    CLI dispatch, HTTP server/startup, and main
+//   423948    Declared sources: recipes, public generators, create and adopt, kind 20 (DF133)
 // =============================================================================
 
 // =============================================================================
@@ -159748,7 +159748,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "6c2d64e82d8970c06191b72450de1a14e0dbd451c1e13d39824fc4e18230a97d"
+const rgProducerSource = "6a4f3ef8609a37a1714e4f6db86158d104bab014c74a77c284e457cc8e95e6b3"
 
 // END rgProducerSource
 
@@ -377956,6 +377956,9 @@ func (p *sqlParser) call(w string) (*sqlNode, error) {
 	p.i += 2
 	if w == "extract" {
 		u := strings.ToLower(p.tok().text)
+		if p.tok().kind != 'w' {
+			return nil, p.fail(p.tok().at, "expected a part of a time, found %s", p.found())
+		}
 		p.i++
 		if err := p.want("from"); err != nil {
 			return nil, err
@@ -379520,7 +379523,10 @@ func (b *sqlBinder) free(r *sqlRel) bool {
 	}
 	l := [][]*sqlExpr{r.conj, r.exprs}
 	if r.hop != nil {
-		l = append(l, r.hop.ends[0].exprs(), r.hop.ends[1].exprs())
+		l = append(l, r.hop.from.exprs(), r.hop.to.exprs(), r.hop.ends[b2i(r.hop.back)].exprs())
+		if r.hop.far == nil { // a planned one arrives at the other end; it does not read it
+			l = append(l, r.hop.ends[1].exprs())
+		}
 	}
 	for _, l := range l {
 		for _, e := range l {
