@@ -1,0 +1,10 @@
+=== RUN   TestNativeIntervalSet5619
+=== RUN   TestNativeIntervalSet5619/false
+    reference_test.go:470: packedfalse vertices31379 edges714016 sourceSpans714016 nodeBytes29053532 chunkBytes0 spill81326892 chargedPeak134220160 loadNs6875757077 reopenScanNs1093270302 exact
+=== RUN   TestNativeIntervalSet5619/true
+    reference_test.go:470: packedtrue vertices31379 edges224990 sourceSpans714016 nodeBytes10384712 chunkBytes0 spill0 chargedPeak44568896 loadNs1386811361 reopenScanNs430972309 exact
+--- PASS: TestNativeIntervalSet5619 (41.67s)
+    --- PASS: TestNativeIntervalSet5619/false (10.34s)
+    --- PASS: TestNativeIntervalSet5619/true (3.21s)
+PASS
+ok  	command-line-arguments	41.731s

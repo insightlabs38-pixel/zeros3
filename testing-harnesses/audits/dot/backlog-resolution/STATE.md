@@ -8251,3 +8251,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual10:27 verified8371747683bf086666b357c265bdcc825e23011b treee5a4f401db3454ab6a49d94a5e698013702383ed raw57/57+live,56 changed, exact identity/parent. Accepted1111. 5614 actual9 certified motif panels0;5615 tighter envelope actual source underway.
 
 - 10:30 UTC:5614 actual finite-look variance bound0;5615 actual two source panels exact then final path-only failure,5616 same source corrected CAIDA-only0, all three tight bound cert strong. 5617 actual all122 inferred validity masks/queries0; prepared native5618 source motif estimate and5619 interval set native storage reference. Catalog1030 native5618 then5619, external none. Last verified83717476 raw57/57+live accepted1111. No cumulative.
+
+- Actual10:34 verified19acbf2e446854f75ffc175067f9d2e333bec790 tree1fee2fd5d0fff5c57e6d75c3515cb91a06fe3b78 raw37/37+live,37 changed, exact identity/parent. Accepted1111. Native5618 then5619 queued.
+
+- 10:39 UTC:5618 compile-only missing imports preserved, corrected5621. 5619 full actual native interval property reference0, source proof/physical storage strong. 5620 quantified joined WALK count0,5622/5623 exact dynamic k-core refs0. 5624 native SQL baseline prepared. Catalog1039 removes terminal5618/5619, active5621/5624 native sequential. Latest verified19acbf2e raw37/37+live accepted1111. No cumulative.

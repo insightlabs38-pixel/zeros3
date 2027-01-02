@@ -1,0 +1,2 @@
+# Actual independent single-direction small edits
+All six arms14 genuine epoch panels each exact full core vectors. Deletions1/8/64: cold1.281/1.281/1.279M visits vs local2737/110713/1067009. Insertions1/8/64: cold1.281/1.281/1.283M vs local1866/111924/1657400. 64 changes exceeds cold in5/14 deletion and3/14 insertion panels. Confirms small edit value, high-churn batch fallback rather than universal incremental; no production native output.
