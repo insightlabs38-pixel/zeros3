@@ -1,0 +1,2 @@
+# Frozen quantile aggregate count partitions
+Same source/edits/oracle and actual SQLite carrier as5665. Alternative per-group/per-field quantile boundaries fixed by base distinct sorted values (16/64/256 and adaptive approximately128 distinct values per partition, max256). Persist actual boundary bytes in the same carrier and charge metadata explicitly. Unseen groups default to one partition without adaptive remapping. Compare global range64 and flat baselines; never use holdout changes to train cuts. Actual oracle includes null semantics. 

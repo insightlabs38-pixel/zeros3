@@ -8377,3 +8377,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual12:52 UTC verified0fe98dd4d14db42ef9e91864032f80cc7fb4d99f tree55b1ae5b14fe83ea1bde2e80accf738b3d9d5b5a raw12/12+live exact identity/parent. Accepted1111. Native5663 queued under shared native lock.
 
 - 12:54 UTC:5664 native RDF role-carrier reference source prepared, producer exact55 positive cases/16 actual triple-term occurrences plus4 generated groups, SHA20fcd65f90849907cb44924049875397edd6a895f731261f50b09c776e40aede. Native queue5659/5660/5661/5662/5663; accepted1111.
+
+- Actual12:55 UTC verified20d0d7cda73e41a1529515bf921130d3881d2693 tree890e58fb20747767aa1bbb66b198bb748d8f07ca raw10/10+live exact identity/parent. Accepted1111. Native5664 queued under shared lock.
+
+- 13:00 UTC:5659 actual normal/race/replay0 but explicit opaque raw key-only compatibility regression identified; HOLD exact candidate, corrected5668 queued source. 5665/5666 both actual0 168 exact physical SQLite arms, 5667 persistent native reference ready. Accepted1111. Latest20d0d7cd raw10/10+live.
