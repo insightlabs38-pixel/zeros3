@@ -1384,3 +1384,93 @@ func TestDF267LongRows(t *testing.T) {
 		t.Fatal(rows)
 	}
 }
+
+// One dataset in every model at one cut: a pattern says which, vectors what is near, ranks (section 16zz26) what matters; then a change of texts alone, which ranks outlive and vectors do not, a change of links, which ends both, and
+// the first state again, from history and from an archive.
+func TestDF267Workflow(t *testing.T) {
+	s := newTestStore(t)
+	id := must2(s.RDFCreate("")).ID
+	r := rand.New(rand.NewPCG(9, 267))
+	var doc strings.Builder
+	in := make([]int, 60)
+	for i := range 60 {
+		fmt.Fprintf(&doc, "<http://e/%d> <%stype> <http://c/Thing> .\n<http://e/%d> <http://p/label> \"l%d\"@en <http://g/%d> .\n", i, rdfSyntax, i, i, i%2)
+		if i > 0 {
+			to := r.IntN(i)
+			in[to]++
+			fmt.Fprintf(&doc, "<http://e/%d> <http://p/links> <http://e/%d> .\n", i, to)
+		}
+	}
+	must2(s.RDFLoad(t.Context(), id, strings.NewReader(doc.String()), RDFLoadOptions{}))
+	sheet := must2(s.GraphSheetCreate(t.Context(), id, 0, df267Def(t, strings.Replace(df267Sheet, `"of":["label","deep"]`, `"of":["label"]`, 1)))).Records
+	raw := make([]byte, 60*16)
+	for i := range 60 {
+		binary.LittleEndian.PutUint32(raw[16*i:], math.Float32bits(float32(i)))
+	}
+	_, _, _, err := s.GraphSheetVectors(t.Context(), sheet, SheetVectors{"v", 1}, bytes.NewReader(raw))
+	mustOK(t, err)
+	ranks := must2(s.AnalyticsCreate(t.Context(), &AnalyticsRequest{Graph: id, Algorithm: "pagerank", Types: []string{"http://p/links"}, Labels: []string{"iri", "blank"}})).Root.ID
+	ask := func(g uint64, sheetGen, rankGen uint64) ([][]any, error) {
+		from := map[string]SQLFrom{"g": {Records: id, Generation: g}, "s": {Records: sheet, Generation: sheetGen}, "r": {Records: ranks, Generation: rankGen}}
+		rows, _, _, err := df267Ask(t, s, &SQLRequest{From: from, SQL: `SELECT s.label, n.distance, x.fans FROM NEAREST (s BY v TO '[30,0,0,0]' LIMIT 8 BOUND TO g AMONG (SELECT id FROM GRAPH_TABLE (g MATCH (a IS iri)-[e IS "http://p/label"]->(l), (b)-[IS "http://p/links"]->(a) COLUMNS (a._id AS id)))) AS n
+JOIN s ON s._id = n._id JOIN r ON r.vertex = n._id JOIN (SELECT id, COUNT(*) AS fans FROM GRAPH_TABLE (g MATCH (b)-[IS "http://p/links"]->(a) COLUMNS (a._id AS id)) GROUP BY id) AS x ON x.id = n._id ORDER BY r.rank DESC, n.rank`})
+		return rows, err
+	}
+	first := must2(ask(2, 2, 1))
+	if len(first) != 8 {
+		t.Fatal(first)
+	}
+	for _, y := range first {
+		var i int
+		fmt.Sscanf(y[0].(string), "l%d", &i)
+		if y[2].(float64) != float64(in[i]) || in[i] == 0 {
+			t.Fatalf("%v has %d", y, in[i])
+		}
+	}
+	holds := func() string {
+		x, how, err := s.AnalyticsFor(t.Context(), ranks, must2(s.RecordsRootAt(id, 0)))
+		if err != nil {
+			return "stale"
+		}
+		x.Close()
+		return how
+	}
+	apply := func(text string) {
+		must2(s.RDFApplyWith(t.Context(), id, must2(ReadRDFPatch(strings.NewReader(text))), []string{sheet}))
+	}
+	apply("D <http://e/1> <http://p/label> \"l1\"@en <http://g/1> .\nA <http://e/1> <http://p/label> \"new\"@en <http://g/1> .")
+	if _, vecs := df267Rows(t, s, sheet); holds() != "unchanged" || len(vecs) != 59 {
+		t.Fatal(holds(), len(vecs))
+	}
+	apply("A <http://e/1> <http://p/links> <http://e/40> <http://g/new> .")
+	if holds() != "stale" {
+		t.Fatal(holds())
+	}
+	if again := must2(ask(2, 2, 1)); fmt.Sprint(again) != fmt.Sprint(first) {
+		t.Fatal("history answers otherwise")
+	}
+	if _, err := ask(0, 2, 1); !errors.Is(err, errSQLCut) {
+		t.Fatal(err)
+	}
+	x := must2(s.GraphArchive(t.Context(), id, 2, false))
+	var kinds []string
+	roots := []archiveRoot{{Kind: "records", ID: id, Generation: 2}}
+	for _, y := range x.Indexes {
+		kinds = append(kinds, y.Kind)
+		roots = append(roots, archiveRoot{Kind: "records", ID: y.ID, Generation: y.Generation})
+	}
+	if slices.Sort(kinds); !slices.Equal(kinds, []string{"analytics", "sheet"}) {
+		t.Fatal(kinds)
+	}
+	name := filepath.Join(t.TempDir(), "a.zsa")
+	f := must2(os.Create(name))
+	must2(writeArchive(s, nil, roots, f, archiveOptions{codec: archLZMA}))
+	mustOK(t, f.Close())
+	d := t.TempDir()
+	must2(importArchiveFiles(d, []string{name}, nil))
+	s = must2(OpenStore(d))
+	defer s.Close()
+	if again := must2(ask(0, 0, 0)); fmt.Sprint(again) != fmt.Sprint(first) {
+		t.Fatal("the archive answers otherwise")
+	}
+}
