@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -386235,7 +386235,10 @@
+ }
+ 
+ // gphLoad makes records of elements; they come out of it as rows of (key, value) for a sort.
++var gphLabObserve5654 func(*gphLoad) // test-only source-end observation
++
+ type gphLoad struct {
++	resolvedLab5654 bool // private numeric-only laboratory source
+ 	g     *GraphReader
+ 	src   GraphSource
+ 	st    gphState
+@@ -386278,6 +386281,7 @@
+ 			return nil, err
+ 		}
+ 		if x.end = it == nil; x.end {
++			if gphLabObserve5654 != nil { gphLabObserve5654(x) }
+ 			for k, v := range x.named {
+ 				if !v.given {
+ 					return nil, &RecordsFailed{int(x.item), "vertex " + strconv.Quote(k), "an edge names it, and it is not there"}
+@@ -386321,6 +386325,7 @@
+ 
+ // vertex finds or foresees the vertex of a key.
+ func (x *gphLoad) vertex(key string) (gphNamed, error) {
++	if x.resolvedLab5654 { return gphNamed{}, gphErr("numeric-only laboratory source named an endpoint by key") }
+ 	if v, ok := x.named[key]; ok {
+ 		return v, nil
+ 	}
+@@ -386380,7 +386385,7 @@
+ 		default:
+ 			l.id = v.id
+ 		}
+-		if e.Key != "" {
++		if e.Key != "" && !x.resolvedLab5654 {
+ 			x.named[strings.Clone(e.Key)] = gphNamed{l.id, true}
+ 		}
+ 	} else {

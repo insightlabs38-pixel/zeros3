@@ -1,0 +1,7 @@
+=== RUN   TestRDFSortPlan5651
+    reference_test.go:115: external budget8388608 terms236674 unique169870 dictSHA2f7df6e56514fa97f97e1b2741a448f5542e60d35f7ab9fdf4b9a12c0d817851 orderedIDSHAcc17aae282d3a271879fb3c0c63021b550f9a0eb0baf91c58bbfbcf3e92c4864 spill26735991 observedHeap10960576 alloc146493080 ns2340919254
+    reference_test.go:115: external budget33554432 terms236674 unique169870 dictSHA2f7df6e56514fa97f97e1b2741a448f5542e60d35f7ab9fdf4b9a12c0d817851 orderedIDSHAcc17aae282d3a271879fb3c0c63021b550f9a0eb0baf91c58bbfbcf3e92c4864 spill26735991 observedHeap27930224 alloc145827976 ns843571523
+    reference_test.go:266: actual producer rows118337 exact numeric terms169870 edges118337 predicateTypes56 dictionarySHA2f7df6e56514fa97f97e1b2741a448f5542e60d35f7ab9fdf4b9a12c0d817851 occurrenceSHAcc17aae282d3a271879fb3c0c63021b550f9a0eb0baf91c58bbfbcf3e92c4864 exact
+--- PASS: TestRDFSortPlan5651 (10.92s)
+PASS
+ok  	command-line-arguments	10.940s
