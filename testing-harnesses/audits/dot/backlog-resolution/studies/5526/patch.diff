@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -167421,6 +167421,30 @@
+ 	return ents, off, false, damaged
+ }
+ 
++// agReadGroupBytes reads at most the observed group extent, retaining
++// ReadAll's short-EOF and non-EOF error semantics. Normal bounded groups
++// can allocate exactly once instead of growing a large intermediate slice.
++// Unusually large groups keep the original streaming-growth behavior.
++func agReadGroupBytes(r io.ReaderAt, n int64) ([]byte, error) {
++	rd := io.NewSectionReader(r, 0, n)
++	if n < 0 || n > 2<<20 {
++		return io.ReadAll(rd)
++	}
++	b := make([]byte, int(n))
++	off := 0
++	for off < len(b) {
++		got, err := rd.Read(b[off:])
++		off += got
++		if err == io.EOF {
++			return b[:off], nil
++		}
++		if err != nil {
++			return b[:off], err
++		}
++	}
++	return b, nil
++}
++
+ // agOpenGroup indexes one group file.
+ func agOpenGroup(path string, seq uint64) (*agGroup, error) {
+ 	f, err := os.Open(path)
+@@ -167442,7 +167466,7 @@
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+-	b, err := io.ReadAll(io.NewSectionReader(f, 0, g.size))
++	b, err := agReadGroupBytes(f, g.size)
+ 	if err != nil {
+ 		f.Close()
+ 		return nil, err
+@@ -167562,7 +167586,7 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			b, err := agReadGroupBytes(g.f, fi.Size())
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -168121,7 +168145,7 @@
+ 	var frames [][]byte
+ 	var legacy [][32]byte
+ 	for _, g := range victims {
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		b, err := agReadGroupBytes(g.f, g.end)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -168323,7 +168347,7 @@
+ 		for _, d := range g.damaged {
+ 			res.addIssue("corrupt", "authority groups", d)
+ 		}
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		b, err := agReadGroupBytes(g.f, g.end)
+ 		if err != nil {
+ 			res.addIssue("corrupt", fmt.Sprintf("authority group %016x", q), err.Error())
+ 			continue

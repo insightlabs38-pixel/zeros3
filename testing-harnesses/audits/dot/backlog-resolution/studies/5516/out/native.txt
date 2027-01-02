@@ -1,0 +1,40 @@
+=== RUN   TestDelayedSIMDKernels5516
+    reference_test.go:166: vectorBits512 emulatedfalse
+distance variant0 round0 pairs409600 checksum121656076886 ns40265235
+degree variant0 round0 validOps231846 checksum705875 ns2045582
+distance variant1 round0 pairs409600 checksum121656076886 ns13186992
+degree variant1 round0 validOps231846 checksum705875 ns1526232
+distance variant2 round0 pairs409600 checksum121656076886 ns9107941
+degree variant2 round0 validOps231846 checksum705875 ns369207
+distance variant1 round1 pairs409600 checksum121656076886 ns13242620
+degree variant1 round1 validOps231846 checksum705875 ns1507525
+distance variant2 round1 pairs409600 checksum121656076886 ns10478648
+degree variant2 round1 validOps231846 checksum705875 ns372242
+distance variant0 round1 pairs409600 checksum121656076886 ns41951063
+degree variant0 round1 validOps231846 checksum705875 ns2153732
+distance variant2 round2 pairs409600 checksum121656076886 ns8032617
+degree variant2 round2 validOps231846 checksum705875 ns353985
+distance variant0 round2 pairs409600 checksum121656076886 ns45116836
+degree variant0 round2 validOps231846 checksum705875 ns2978144
+distance variant1 round2 pairs409600 checksum121656076886 ns12803389
+degree variant1 round2 validOps231846 checksum705875 ns1942229
+distance variant0 round3 pairs409600 checksum121656076886 ns58671919
+degree variant0 round3 validOps231846 checksum705875 ns2721985
+distance variant1 round3 pairs409600 checksum121656076886 ns14217094
+degree variant1 round3 validOps231846 checksum705875 ns2386186
+distance variant2 round3 pairs409600 checksum121656076886 ns12673716
+degree variant2 round3 validOps231846 checksum705875 ns356098
+distance variant1 round4 pairs409600 checksum121656076886 ns18280637
+degree variant1 round4 validOps231846 checksum705875 ns1561545
+distance variant2 round4 pairs409600 checksum121656076886 ns9929198
+degree variant2 round4 validOps231846 checksum705875 ns317190
+distance variant0 round4 pairs409600 checksum121656076886 ns49910343
+degree variant0 round4 validOps231846 checksum705875 ns2104229
+distance variant2 round5 pairs409600 checksum121656076886 ns10947246
+degree variant2 round5 validOps231846 checksum705875 ns364670
+distance variant0 round5 pairs409600 checksum121656076886 ns51478728
+degree variant0 round5 validOps231846 checksum705875 ns1609165
+distance variant1 round5 pairs409600 checksum121656076886 ns22128381
+degree variant1 round5 validOps231846 checksum705875 ns1722543
+--- PASS: TestDelayedSIMDKernels5516 (0.74s)
+PASS
