@@ -1,0 +1,75 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -370804,8 +370804,9 @@
+ 
+ // bagHeads is runs that are merged, each at its next row.
+ type bagHeads struct {
+-	l    []*bagReader
+-	rows [][]byte
++	l      []*bagReader
++	rows   [][]byte
++	second int // cached least child of root; 0 until known
+ }
+ 
+ func (h *bagHeads) Len() int { return len(h.l) }
+@@ -370827,9 +370828,11 @@
+ 		x.close()
+ 	}
+ 	h.l, h.rows = nil, nil
++	h.second = 0
+ }
+ 
+ func (h *bagHeads) begin(runs []*bagRun) error {
++	h.second = 0
+ 	for _, r := range runs {
+ 		x := &bagReader{r: r, eat: true}
+ 		row, err := x.next()
+@@ -370853,10 +370856,47 @@
+ 	}
+ 	if h.rows[0] = row; row == nil {
+ 		h.l[0].close()
++		h.second = 0
+ 		heap.Pop(h)
+ 		return nil
+ 	}
+-	heap.Fix(h, 0)
++	n := h.Len()
++	if n < 2 {
++		return nil
++	}
++	// Only root advanced. All other reader rows, including the least child,
++	// stay valid until the root changes. The minimum may advance many rows
++	// in its current run without rebuilding the same sibling comparison.
++	j := h.second
++	if j == 0 {
++		j = 1
++		if n > 2 && h.Less(2, 1) {
++			j = 2
++		}
++	}
++	if !h.Less(j, 0) {
++		h.second = j
++		return nil
++	}
++	h.second = 0
++	h.Swap(0, j)
++	// The new root is already fixed. Sift the advanced row down from j,
++	// with the identical child and tie comparisons as heap.Fix at root.
++	for {
++		left := 2*j + 1
++		if left >= n {
++			break
++		}
++		child := left
++		if right := left + 1; right < n && h.Less(right, left) {
++			child = right
++		}
++		if !h.Less(child, j) {
++			break
++		}
++		h.Swap(j, child)
++		j = child
++	}
+ 	return nil
+ }
+ 
