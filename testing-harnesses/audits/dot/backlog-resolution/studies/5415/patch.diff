@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18048,7 +18048,10 @@
+ }
+ 
+ // rows looks for the distance of the row above: the residual of lag l at fixed places against the one m before it.
+-func (e *nxEncoder) rows(x []uint64, s nxShape) (best nxShape) {
++// rows consumes the original input workspace: remap has already populated y,
++// and any subsequent refinement or encoding reloads x from its source.
++func (e *nxEncoder) rows(s nxShape) (best nxShape) {
++	x := e.y
+ 	best = s
+ 	best.est = math.Inf(1)
+ 	n := len(x)
+@@ -18065,7 +18068,7 @@
+ 	const pts = 48
+ 	var at [pts]int
+ 	var d [pts]uint64
+-	r := make([]uint64, n) // residuals of lag l, at the top of the word
++	r := e.x[:n] // reuse the now-dead original input for lag residuals
+ 	for i := s.l; i < n; i++ {
+ 		r[i] = (x[i] - x[i-s.l]) << sh
+ 	}
+@@ -18287,7 +18290,7 @@
+ 			s := best
+ 			remap(&s)
+ 		}
+-		r := e.rows(e.y, best)
++		r := e.rows(best)
+ 		if r.est = (r.est + extra) / float64(r.w); r.est < best.est*0.99 {
+ 			best = r
+ 		}
