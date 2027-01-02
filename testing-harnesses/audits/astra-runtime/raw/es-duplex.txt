@@ -1,0 +1,28 @@
+TestAstraDigestHandoff
+TestAstraDigestAbort
+TestDF60PipelineKnownSpans
+TestP1A_PipelinedIngestMatchesSerial
+TestP1A_PipelinedIngestReadErrorAndCleanup
+TestP1A_PipelinedSinkFailureStopsEverything
+TestP1A_PipelinedPrematureEOFAndSlowReaders
+TestP1A_PipelinedCancellationMidChunk
+TestP1A_ConcurrentPipelinedPutsRoundTrip
+=== RUN   TestAstraDigestHandoff
+--- PASS: TestAstraDigestHandoff (0.00s)
+=== RUN   TestAstraDigestAbort
+--- PASS: TestAstraDigestAbort (0.00s)
+=== RUN   TestDF60PipelineKnownSpans
+--- PASS: TestDF60PipelineKnownSpans (0.70s)
+=== RUN   TestP1A_PipelinedIngestMatchesSerial
+--- PASS: TestP1A_PipelinedIngestMatchesSerial (1.24s)
+=== RUN   TestP1A_PipelinedIngestReadErrorAndCleanup
+--- PASS: TestP1A_PipelinedIngestReadErrorAndCleanup (0.13s)
+=== RUN   TestP1A_PipelinedSinkFailureStopsEverything
+--- PASS: TestP1A_PipelinedSinkFailureStopsEverything (0.12s)
+=== RUN   TestP1A_PipelinedPrematureEOFAndSlowReaders
+--- PASS: TestP1A_PipelinedPrematureEOFAndSlowReaders (0.13s)
+=== RUN   TestP1A_PipelinedCancellationMidChunk
+--- PASS: TestP1A_PipelinedCancellationMidChunk (0.09s)
+=== RUN   TestP1A_ConcurrentPipelinedPutsRoundTrip
+--- PASS: TestP1A_ConcurrentPipelinedPutsRoundTrip (0.80s)
+PASS
