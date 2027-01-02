@@ -1,0 +1,2 @@
+# Genuine multi-stage spill and disconnected control
+5546 full road network spill exact at64/256KiB, but real maximum fan-in only four. Same algorithm/source and predeclared PA global pair17, use 1/4KiB candidate buffers to force >16 initial runs, multi-stage bounded merge and exact witness. Also a real disconnected source component vs largest component absent answer and source==target control. No change to algorithm or source proof; logical run/witness reads/writes and actual allocated blocks reported. This is stress geometry, not suggested default.

@@ -1,0 +1,1 @@
+Same exact source projections and prior5537 receipts, verify input SHA then python studies/5545/inverted.py > studies/5545/out/inverted.txt. Compare actual result hashes and reuse counts to5537; aggregate-only outputs.
