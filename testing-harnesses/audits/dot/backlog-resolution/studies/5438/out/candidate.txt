@@ -1,0 +1,53 @@
+=== RUN   TestNativeRangeAggregate5438
+    reference_test.go:317: case layoutnatural epoch0 cohortall pathfalse scans1 groups8 leaves784 full0 empty0 decoded784 rows21559 logical3210251 matching21336 factNs7029767 nativeNs13638606
+    reference_test.go:317: case layoutnatural epoch0 cohortbroad pathfalse scans1 groups8 leaves784 full0 empty0 decoded784 rows21559 logical3210251 matching17072 factNs15105058 nativeNs21924856
+    reference_test.go:317: case layoutnatural epoch0 cohortmiddle pathfalse scans1 groups8 leaves784 full0 empty0 decoded784 rows21559 logical3210251 matching64 factNs6013309 nativeNs5613078
+    reference_test.go:317: case layoutnatural epoch0 cohortone pathfalse scans1 groups8 leaves784 full0 empty302 decoded482 rows15836 logical2347882 matching1 factNs4670829 nativeNs4032918
+    reference_test.go:317: case layoutnatural epoch0 cohortnone pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs240214 nativeNs208297
+    reference_test.go:317: case layoutnatural epoch0 cohortinverted pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs36494 nativeNs216930
+    reference_test.go:317: case layoutnatural epoch1 cohortall pathtrue scans0 groups8 leaves784 full784 empty0 decoded0 rows0 logical0 matching21336 factNs211512 nativeNs662227
+    reference_test.go:317: case layoutnatural epoch1 cohortbroad pathfalse scans1 groups8 leaves784 full356 empty7 decoded421 rows13756 logical2050771 matching17072 factNs5688920 nativeNs7156165
+    reference_test.go:317: case layoutnatural epoch1 cohortmiddle pathfalse scans1 groups8 leaves784 full0 empty276 decoded508 rows16098 logical2389279 matching64 factNs5218046 nativeNs8114568
+    reference_test.go:317: case layoutnatural epoch1 cohortone pathfalse scans1 groups8 leaves784 full0 empty302 decoded482 rows15836 logical2347882 matching1 factNs5229313 nativeNs5933611
+    reference_test.go:317: case layoutnatural epoch1 cohortnone pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs1651245 nativeNs249888
+    reference_test.go:317: case layoutnatural epoch1 cohortinverted pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs43214 nativeNs779970
+    reference_test.go:317: case layoutnatural epoch2 cohortall pathfalse scans1 groups8 leaves784 full12 empty0 decoded772 rows21349 logical3178632 matching21336 factNs18540615 nativeNs20562808
+    reference_test.go:317: case layoutnatural epoch2 cohortbroad pathfalse scans1 groups8 leaves784 full5 empty0 decoded779 rows21472 logical3197351 matching17072 factNs9585237 nativeNs9843902
+    reference_test.go:317: case layoutnatural epoch2 cohortmiddle pathfalse scans1 groups8 leaves784 full0 empty7 decoded777 rows21448 logical3193381 matching64 factNs9974717 nativeNs8814502
+    reference_test.go:317: case layoutnatural epoch2 cohortone pathfalse scans1 groups8 leaves784 full0 empty299 decoded485 rows15904 logical2357553 matching1 factNs8130122 nativeNs6461086
+    reference_test.go:317: case layoutnatural epoch2 cohortnone pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs1180764 nativeNs252673
+    reference_test.go:317: case layoutnatural epoch2 cohortinverted pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs24957 nativeNs113397
+    reference_test.go:317: case layoutnatural epoch3 cohortall pathtrue scans0 groups8 leaves784 full784 empty0 decoded0 rows0 logical0 matching21336 factNs372831 nativeNs139076
+    reference_test.go:317: case layoutnatural epoch3 cohortbroad pathfalse scans1 groups8 leaves784 full356 empty7 decoded421 rows13756 logical2050771 matching17072 factNs5334271 nativeNs10189653
+    reference_test.go:317: case layoutnatural epoch3 cohortmiddle pathfalse scans1 groups8 leaves784 full0 empty276 decoded508 rows16098 logical2389279 matching64 factNs8728245 nativeNs9103719
+    reference_test.go:317: case layoutnatural epoch3 cohortone pathfalse scans1 groups8 leaves784 full0 empty302 decoded482 rows15836 logical2347882 matching1 factNs7642059 nativeNs5853417
+    reference_test.go:317: case layoutnatural epoch3 cohortnone pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs622339 nativeNs524114
+    reference_test.go:317: case layoutnatural epoch3 cohortinverted pathtrue scans0 groups8 leaves784 full0 empty784 decoded0 rows0 logical0 matching0 factNs60048 nativeNs185965
+    reference_test.go:317: case layoutordered-value epoch0 cohortall pathfalse scans1 groups8 leaves774 full0 empty0 decoded774 rows21559 logical3210100 matching21336 factNs9543309 nativeNs17716753
+    reference_test.go:317: case layoutordered-value epoch0 cohortbroad pathfalse scans1 groups8 leaves774 full0 empty0 decoded774 rows21559 logical3210100 matching17072 factNs10587291 nativeNs9729854
+    reference_test.go:317: case layoutordered-value epoch0 cohortmiddle pathfalse scans1 groups8 leaves774 full0 empty0 decoded774 rows21559 logical3210100 matching64 factNs12847550 nativeNs18019565
+    reference_test.go:317: case layoutordered-value epoch0 cohortone pathtrue scans0 groups8 leaves774 full0 empty773 decoded1 rows114 logical15547 matching1 factNs179595 nativeNs556563
+    reference_test.go:317: case layoutordered-value epoch0 cohortnone pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs69162 nativeNs115411
+    reference_test.go:317: case layoutordered-value epoch0 cohortinverted pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs38377 nativeNs109582
+    reference_test.go:317: case layoutordered-value epoch1 cohortall pathtrue scans0 groups8 leaves774 full774 empty0 decoded0 rows0 logical0 matching21336 factNs1330906 nativeNs387182
+    reference_test.go:317: case layoutordered-value epoch1 cohortbroad pathtrue scans0 groups8 leaves774 full612 empty160 decoded2 rows111 logical17055 matching17072 factNs1927307 nativeNs544364
+    reference_test.go:317: case layoutordered-value epoch1 cohortmiddle pathtrue scans0 groups8 leaves774 full2 empty770 decoded2 rows79 logical11334 matching64 factNs373682 nativeNs437446
+    reference_test.go:317: case layoutordered-value epoch1 cohortone pathtrue scans0 groups8 leaves774 full0 empty773 decoded1 rows114 logical15547 matching1 factNs1241199 nativeNs327263
+    reference_test.go:317: case layoutordered-value epoch1 cohortnone pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs177723 nativeNs508040
+    reference_test.go:317: case layoutordered-value epoch1 cohortinverted pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs54230 nativeNs250791
+    reference_test.go:317: case layoutordered-value epoch2 cohortall pathfalse scans1 groups8 leaves774 full12 empty0 decoded762 rows21349 logical3177961 matching21336 factNs8874860 nativeNs17926894
+    reference_test.go:317: case layoutordered-value epoch2 cohortbroad pathfalse scans1 groups8 leaves774 full0 empty12 decoded762 rows21349 logical3177961 matching17073 factNs20988181 nativeNs11810017
+    reference_test.go:317: case layoutordered-value epoch2 cohortmiddle pathfalse scans1 groups8 leaves774 full0 empty12 decoded762 rows21349 logical3177961 matching64 factNs13342610 nativeNs24170137
+    reference_test.go:317: case layoutordered-value epoch2 cohortone pathtrue scans0 groups8 leaves774 full0 empty763 decoded11 rows500 logical72217 matching1 factNs1251253 nativeNs478707
+    reference_test.go:317: case layoutordered-value epoch2 cohortnone pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs69022 nativeNs111074
+    reference_test.go:317: case layoutordered-value epoch2 cohortinverted pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs438568 nativeNs110163
+    reference_test.go:317: case layoutordered-value epoch3 cohortall pathtrue scans0 groups8 leaves774 full774 empty0 decoded0 rows0 logical0 matching21336 factNs1229547 nativeNs1462972
+    reference_test.go:317: case layoutordered-value epoch3 cohortbroad pathtrue scans0 groups8 leaves774 full612 empty160 decoded2 rows111 logical17055 matching17072 factNs637732 nativeNs301446
+    reference_test.go:317: case layoutordered-value epoch3 cohortmiddle pathtrue scans0 groups8 leaves774 full2 empty770 decoded2 rows79 logical11334 matching64 factNs256149 nativeNs231733
+    reference_test.go:317: case layoutordered-value epoch3 cohortone pathtrue scans0 groups8 leaves774 full0 empty773 decoded1 rows114 logical15547 matching1 factNs151714 nativeNs170361
+    reference_test.go:317: case layoutordered-value epoch3 cohortnone pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs93408 nativeNs143212
+    reference_test.go:317: case layoutordered-value epoch3 cohortinverted pathtrue scans0 groups8 leaves774 full0 empty774 decoded0 rows0 logical0 matching0 factNs52067 nativeNs120128
+    reference_test.go:324: promoted 28
+--- PASS: TestNativeRangeAggregate5438 (5.10s)
+PASS
+ok  	command-line-arguments	5.135s
