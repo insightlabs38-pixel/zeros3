@@ -394,6 +394,31 @@ func TestDF261Pages(t *testing.T) {
 	}
 }
 
+// Forms that no writer makes, one by one.
+func TestDF261Forms(t *testing.T) {
+	for what, b := range map[string][]byte{
+		"two lists of one vertex without a label": {0, 2, 2, 10, 0, 1, 0, 0, 1, 0, 0}, "a label that is 0": {0, 1, 1, 11, 0, 0, 1, 0}, "no list": {0, 0, 0}, "edges that no list has": {0, 2, 1, 10, 0, 1, 0},
+		"an edit of no kind": {1, 1, 1, 10, 0, 1, 0, 3}, "edits after the last edge": {1, 1, 1, 10, 0, 1, 0, 1 | 1<<2}, "flags": {4, 1, 1, 10, 0, 1, 0}, "more after the end": {0, 1, 1, 10, 0, 1, 0, 0},
+		"texts longer than they say": {2, 1, 1, 10, 0, 1, 0, 1, 3, 2, 'a', 'b'}, "an other end below 0": {0, 1, 1, 2, 0, 1, 7},
+	} {
+		p, err := adjPageOf(b, b[0]&1 != 0, 0)
+		if err == nil {
+			_, err = (&AdjReader{}).ents(p)
+		}
+		if !errors.Is(err, errAdjCorrupt) {
+			t.Errorf("%s: %v", what, err)
+		}
+	}
+	if _, err := adjPageOf([]byte{0, 1, 1, 10, 0, 1, 0}, false, 0); err != nil {
+		t.Error(err) // a page that is right
+	}
+	for _, l := range [][]string{{"b", "a"}, {"a", "a"}, {""}} {
+		if _, err := adjNamesOf(adjPutTexts([]byte{0, byte(len(l))}, len(l), func(i int) string { return l[i] })); !errors.Is(err, errAdjCorrupt) {
+			t.Errorf("names %q: %v", l, err)
+		}
+	}
+}
+
 func df261Ents(r *rand.Rand) (l []adjEnt, edits bool) {
 	edits = r.IntN(2) == 0
 	word := func() string {
@@ -556,6 +581,52 @@ func TestDF261Typed(t *testing.T) {
 	mustOK(t, op.Close())
 	if d, _ := y.Degree(true, p1, y.Labels([]IndexValue{IndexText("knows")})); int(d) != n || n < 10 {
 		t.Fatalf("%d edges, degree %d", n, d)
+	}
+}
+
+// Ends and labels may be elements of the key, as in graphs that are one root: then no value is read, and pages leave them out.
+func TestDF261Keys(t *testing.T) {
+	s, _ := OpenStore(t.TempDir())
+	defer s.Close()
+	src := df245Must(s.RecordsCreate(""))(t).ID
+	key := func(from, typ, to, id uint64) string {
+		return string(IndexInt(false, from) + IndexInt(false, typ) + IndexInt(false, to) + IndexInt(false, id))
+	}
+	b := &RecordBatch{}
+	for i := range uint64(500) {
+		b.Ops = append(b.Ops, df246Put(key(i%5, i%3, i%13*1000, i), "no JSON"))
+	}
+	df245Must(s.RecordsCommit(src, b))(t)
+	u := func(n int) IndexField { return IndexField{Path: fmt.Sprint("$key/", n), Type: "uint"} }
+	label := u(2)
+	d := AdjacencyDef{Source: src, From: u(1), To: u(3), Label: &label}
+	id := df245Must(s.AdjCreate(d, AdjRefreshOptions{}))(t).ID
+	df245Must(s.AdjVerify(t.Context(), id, 0))(t)
+	x := df245Must(s.AdjOpen(id, 0))(t)
+	defer x.Close()
+	if !slices.Equal(x.def.KeyParts, []string{"from", "label", "to"}) || x.read {
+		t.Fatalf("%+v", x.def)
+	}
+	for _, plan := range []string{"index", "scan"} {
+		n := 0
+		df245Must(s.AdjSelect(t.Context(), id, 0, AdjQuery{Vertex: IndexInt(false, 5000), In: true, Labels: []IndexValue{IndexInt(false, 2)}, Plan: plan}, func(e AdjEdge) error {
+			n++
+			if !strings.HasPrefix(e.Key, string(e.From+e.Label+e.To)) || e.To != IndexInt(false, 5000) || e.Label != IndexInt(false, 2) {
+				t.Fatalf("%+v", e)
+			}
+			return nil
+		}))(t)
+		want := 0
+		for i := range 500 {
+			want += b2i(i%13 == 5 && i%3 == 2)
+		}
+		if n != want {
+			t.Fatalf("%s: %d edges, want %d", plan, n, want)
+		}
+	}
+	df245Must(s.RecordsCommit(src, &RecordBatch{Ops: []RecordOp{df246Put("bad", "")}}))(t)
+	if err := df261Err(s.AdjRefresh(id, AdjRefreshOptions{})); !errors.Is(err, errAdjValue) {
+		t.Fatal(err)
 	}
 }
 
@@ -789,6 +860,28 @@ func TestDF261Damage(t *testing.T) {
 	if len(kinds) < 6 {
 		t.Fatalf("kinds of rows: %v", kinds)
 	}
+	// A page in another's place: who asks for a vertex there learns of it.
+	x := df245Must(s.AdjOpen(id, 0))(t)
+	defer x.Close()
+	prefix, last, met := adjPrefix(0, 0), "", 0
+	for _, k := range keys {
+		if !strings.HasPrefix(k, prefix) {
+			continue
+		}
+		at, _ := adjPlaceOf(k[len(prefix):])
+		if before, _ := adjPlaceOf(last); last != "" && before.a < at.a && !strings.HasPrefix(k[len(prefix):], adjPlace(&before, 1)) {
+			bad := df245Must(s.RecordsFork(id, 0, ""))(t)
+			df245Must(s.RecordsCommit(bad.ID, &RecordBatch{index: true, Note: rd.root.Note, Ops: []RecordOp{{Op: "put", Key: k, Value: rows[prefix+last]}}}))(t)
+			if err := df261Err(s.AdjSelect(t.Context(), bad.ID, 0, AdjQuery{Vertex: df245Must(x.Name(at.a))(t)}, func(AdjEdge) error { return nil })); !errors.Is(err, errAdjCorrupt) {
+				t.Fatalf("the page of %x at %x: %v", last, k, err)
+			}
+			met++
+		}
+		last = k[len(prefix):]
+	}
+	if met < 5 {
+		t.Fatal(met)
+	}
 }
 
 // Questions, refreshes and bridges at the same time: each answer is that of the generation it names.
@@ -978,4 +1071,112 @@ func TestDF261CLI(t *testing.T) {
 	run(0, "prune", res.ID)
 	run(1, "edges", src, "1")
 	run(2, "edges", res.ID)
+}
+
+// Where packs are remote the pages of many vertices are read before the first of them is given, in few requests, and damage on the way ends the answer.
+func TestDF261Remote(t *testing.T) {
+	df261Set(t, 1200, 1200, 1<<19)
+	dir := t.TempDir()
+	s := df245Must(OpenStore(dir))(t)
+	r := rand.New(rand.NewPCG(261, 10))
+	m := df261Model{}
+	src := df245Must(s.RecordsCreate(""))(t).ID
+	df245Must(s.RecordsCommit(src, df261Batch(r, m, "text", 6000, 4000)))(t)
+	id := df245Must(s.AdjCreate(df261Def(src, "text"), AdjRefreshOptions{}))(t).ID
+	mustOK(t, s.Close())
+	net := df255Cold(t, dir, true)
+	s = df255Fresh(t, dir, net)
+	defer func() { s.Close(); closeRemoteStore(dir) }()
+	x := df245Must(s.AdjOpen(id, 0))(t)
+	defer x.Close()
+	var nums []uint64
+	want, edges := 0, 0
+	for n := uint64(0); n < uint64(x.st.Named) && len(nums) < adjAhead; n += 5 {
+		nums = append(nums, n)
+	}
+	names := df245Must(x.Names(t.Context(), nums))(t)
+	for _, e := range m {
+		want += b2i(slices.Contains(names, IndexText(e.from.(string))))
+	}
+	pages, before := x.Pages.Load(), int64(0) // read when the first vertex is given
+	ask := func() error {
+		edges, before = 0, 0
+		return x.Expand(t.Context(), false, nums, nil, func(i int, it *AdjIter) error {
+			if edges == 0 {
+				before = x.Pages.Load() - pages
+			}
+			for it.Next() {
+				edges++
+			}
+			return nil
+		})
+	}
+	mustOK(t, ask())
+	if gets := net.gets.Load(); edges != want || before < 20 || gets == 0 || gets > 15 {
+		t.Fatalf("%d edges, want %d; %d of %d pages were read ahead, %d requests", edges, want, before, x.Pages.Load()-pages, gets)
+	}
+	closeRemoteStore(dir)
+	s.purgeReadCaches()
+	s.vols.adj = adjCache{}
+	net.bad.Store(true)
+	if err := ask(); err == nil {
+		t.Fatal("damage on the way is not seen")
+	}
+	net.bad.Store(false)
+	closeRemoteStore(dir)
+	mustOK(t, ask())
+	if edges != want {
+		t.Fatalf("%d edges, want %d", edges, want)
+	}
+}
+
+// An end that is no small number turns an index by numbers into one by names; a difference as large as the source is built anew; and when most names came one by one, they get numbers in order again.
+func TestDF261Anew(t *testing.T) {
+	s := df245Must(OpenStore(t.TempDir()))(t)
+	defer s.Close()
+	r := rand.New(rand.NewPCG(261, 11))
+	m := df261Model{}
+	src := df245Must(s.RecordsCreate(""))(t).ID
+	df245Must(s.RecordsCommit(src, df261Batch(r, m, "small", 400, 60)))(t)
+	id := df245Must(s.AdjCreate(df261Def(src, "int"), AdjRefreshOptions{}))(t).ID
+	put := func(ops ...RecordOp) { df245Must(s.RecordsCommit(src, &RecordBatch{Ops: ops}))(t) }
+	m["far"] = df261Edge{from: int64(-5), to: int64(6), label: nil, weight: 1, note: nil}
+	put(df246Put("far", string(m["far"].json())))
+	if _, err := s.AdjSelect(t.Context(), id, 0, AdjQuery{Vertex: IndexInt64(6)}, func(AdjEdge) error { return nil }); !errors.Is(err, errAdjStale) {
+		t.Fatalf("a bridge to an end that is no number: %v", err)
+	}
+	res := df245Must(s.AdjRefresh(id, AdjRefreshOptions{}))(t)
+	if res.How != "rebuilt" || res.State.Form != adjNames || res.State.New != 0 {
+		t.Fatalf("%+v", res)
+	}
+	df261Agree(t, "by names", s, id, 0, m, "wide", r, "index")
+	var ops []RecordOp
+	for i := range 600 {
+		k := fmt.Sprint("more", i)
+		m[k] = df261Edge{from: int64(1000 + i), to: int64(-i), label: "x", weight: 1, note: nil}
+		ops = append(ops, df246Put(k, string(m[k].json())))
+	}
+	put(ops...)
+	if res = df245Must(s.AdjRefresh(id, AdjRefreshOptions{}))(t); res.How != "rebuilt" {
+		t.Fatalf("%+v", res)
+	}
+	df261Agree(t, "after many", s, id, 0, m, "wide", r, "index")
+	put(df246Put("far", string(m["far"].json())), RecordOp{Op: "delete", Key: "more1"})
+	delete(m, "more1")
+	if res = df245Must(s.AdjRefresh(id, AdjRefreshOptions{Rebuild: true}))(t); res.How != "rebuilt" || res.State.Records != int64(len(m)) {
+		t.Fatalf("%+v", res)
+	}
+	df245Must(s.AdjVerify(t.Context(), id, 0))(t)
+	// Everything goes, and something comes.
+	ops = nil
+	for k := range m {
+		ops = append(ops, RecordOp{Op: "delete", Key: k})
+	}
+	put(ops...)
+	df245Must(s.AdjRefresh(id, AdjRefreshOptions{}))(t)
+	df245Must(s.AdjVerify(t.Context(), id, 0))(t)
+	m = df261Model{"one": {from: int64(3), to: int64(3), label: "self", weight: 2, note: nil}}
+	put(df246Put("one", string(m["one"].json())))
+	df245Must(s.AdjRefresh(id, AdjRefreshOptions{}))(t)
+	df261Agree(t, "one loop", s, id, 0, m, "wide", r, "index")
 }

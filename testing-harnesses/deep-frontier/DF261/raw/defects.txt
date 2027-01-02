@@ -1,0 +1,39 @@
+passes no defect (Model|Small|Resume|Pages|Forms|Places|Typed|Keys|Refusals|Lifecycle|Transaction|Damage|Server|Remote): 
+caught a merge gives what a newer run took away (Model): zeros3_df261_test.go:289: {Vertex:( In:false Labels:[] Where:<nil> Limit:6 After: Values:true Plan: Bridge:0 Fall
+caught the older of two edits wins (Model): zeros3_df261_test.go:289: round 1, bridged: v043 in true: 1 edges, want 1
+caught older edits of an edge are given, too (Model): zeros3_df261_test.go:289: round 1, bridged: v055 in true: 2 edges, want 1
+caught parallel edges are one (Model): zeros3_df261_test.go:289: round 1, bridged: 1152921504606846976 in true: 10 edges, want 11
+caught the label before is not taken off (Pages): zeros3_df261_test.go:379: 020f0d01010002030100020107000101ffffffff0f00011301000218000121ffffffff0f0002b30107000101ffffff
+caught came and went is a loss (Model|Small): zeros3_df261_test.go:297: round 10: adjacency: corrupt: an edit of an edge that is not there
+caught went and came is new (Model|Small): zeros3_df261_test.go:294: adjacency: corrupt: an edit does not fit the edges that there are: build the index again
+caught a fold forgets the page it reads (Small|Resume|Model): zeros3_df261_test.go:297: round 1: adjacency: corrupt: the order of pages
+caught a fold goes past the next page's place (Small|Resume): zeros3_df261_test.go:294: adjacency: corrupt: an edit does not fit the edges that there are: build the index
+caught a fold that goes on begins anew (Resume): zeros3_df261_test.go:247: in a fold at 0 : degree 236 of , want 118
+caught runs in a fold count from the start (Resume): zeros3_df261_test.go:247: in a fold at 0 010101010065363835303436: degree 236 of , want 118
+caught runs count in the direction that is done (Resume): zeros3_df261_test.go:247: in a fold at 1 010401020103656467652f776974682f612f6c6f6e672f7368617265642f70726566697
+caught runs that are folded stay (Small|Resume|Model): zeros3_df261_test.go:297: round 1: adjacency: corrupt: a row that is of no run
+caught a build goes on at the record it saw last (Resume): zeros3_df261_test.go:365: 0 generations in a fold, 15 partial, adjacency: corrupt: 713 edges for 700 records: b
+caught other included values are no change (Model): zeros3_df261_test.go:289: round 1, bridged: v035 in false: 1 edges, want 1
+caught an index answers for other contents (Lifecycle|Model): zeros3_df261_test.go:289: round 1, bridged: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+caught a partial generation answers (Resume): zeros3_df261_test.go:341: a partial generation answers: <nil>
+caught a bridge forgets its limit (Lifecycle): zeros3_df261_test.go:725: <nil>
+caught a bridge names no new vertex (Model): zeros3_df261_test.go:289: round 1, bridged: v039 in false: 0 edges, want 1
+caught new vertices begin at 0 again (Model): zeros3_df261_test.go:297: round 1: adjacency: corrupt: no vertex 39
+caught a token is of any question (Refusals): zeros3_df261_test.go:679: a token of another question: {Vertex:a In:true Labels:[] Where:<nil> Limit:1 After:UDw50fb8tcEAAAE
+caught a page after a token repeats an edge (Model): panic: test timed out after 1m40s
+caught labels that no edge has are all labels (Model|Server): zeros3_df261_test.go:299: round 7: b in false with map[absent:true]: 2 edges, want 0
+caught a degree counts edges that went (Model): zeros3_df261_test.go:247: round 1, bridged: degree 3 of , want 2
+caught a place may be before the last edge (Places|Small): zeros3_df261_test.go:289: round 1, bridged: a in false: 84 edges, want 86
+caught pages may begin before their place (Damage): zeros3_df261_test.go:876: the page of 0001080109 at 0600000000000101: <nil>
+caught neighbours are not checked (Pages): zeros3_df261_test.go:464: 030c0a0000010307000111070001ec01000102000201ffffffff0f000580beffff3f010601ffffffff0f0005feffffffbffff
+caught lists out of order pass (Forms): zeros3_df261_test.go:409: two lists of one vertex without a label: <nil>
+caught names out of order pass (Forms): zeros3_df261_test.go:417: names ["b" "a"]: <nil>
+caught a name leads to another vertex's number (Damage): zeros3_df261_test.go:853: way 0 on 03057630323600 is not found
+caught the proof does not compare (Damage): zeros3_df261_test.go:853: way 2 on 060000000000 is not found
+caught an end that is null is one (Refusals): zeros3_df261_test.go:660: {"s":"a","w":1}: adjacency: invalid argument: a vertex is a value of type text
+caught a key part that is not there is left out (Typed|Keys): zeros3_df261_test.go:526: adjacency: a record is not an edge of the definition: record "\x05p0\x00\x05knows\
+caught a record is not compared with its edge (Model|Typed): zeros3_df261_test.go:289: {Vertex:!N In:true Labels:[] Where:<nil> Limit:14 After: Values:true Plan: Bridge:0
+caught another owner's source is read (Server): zeros3_df261_test.go:1025: an index that names another owner's collection: not refused
+caught a transaction leaves a part behind (Transaction): zeros3_df261_test.go:804: <nil>
+caught nothing is asked for ahead (Remote): zeros3_df261_test.go:1116: 749 edges, want 749; 0 of 80 pages were read ahead, 8 requests
+37 planted, 37 caught

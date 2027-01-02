@@ -383497,7 +383497,8 @@ func sqlRemote(ctx context.Context, cfg syncClientConfig, req *SQLRequest, head 
 //
 // A page is a value of the map, so it is a chunk with a name by its digest, read and checked as any other. It needs no other page: lists that are coded as differences
 // from lists elsewhere (WebGraph) would make one page's reading, keeping and rewriting depend on others, and save nothing where numbers have no locality (DF261 raw/model.txt).
-// Where a record's key begins with its ends and label (a typed collection with such a primary key), key_parts says so and pages leave that part out.
+// Where a record's key begins with its ends and label (a typed collection with such a primary key), key_parts says so and pages leave that part out. A field may also be an element of the
+// key itself, by the path "$key/N"; if all are and nothing is included, no record's value is read.
 //
 // Changes. The difference of two source generations gives edits: an edge is there, is gone, or has other included values. They are sorted for both directions and written as a run, in pages of the same form.
 // A reader merges the base and the runs, the newest first. A new run takes in the newest ones while they are at most adjTier times as large, so there are few. Edits go into the base
@@ -383530,6 +383531,7 @@ const (
 	adjLabelMax  = 1 << 16 // labels
 	adjPlaceMax  = 1 << 10 // bytes of an edge's key in a place
 
+	adjGraph                  = "graph.edges" // the format of graphs that are one root (section 16zz22): $key/1 to $key/3 are from, type and to, and the definition may leave them out
 	adjNumbers, adjNames      = "number", "name"
 	adjGone, adjAdded, adjSet = 0, 1, 2 // what an edit does: the edge goes, it was not there, it has other included values
 )
@@ -383587,13 +383589,40 @@ func (d *AdjacencyDef) Hash() [32]byte {
 	return sha256.Sum256(b)
 }
 
-// index is the definition as one of section 16zz7, which says how records are read.
-func (d *AdjacencyDef) index() IndexDef {
-	x := IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Fields: []IndexField{d.From, d.To}, Include: d.Include}
-	if d.Label != nil {
-		x.Fields = append(x.Fields, *d.Label)
+// adjElement is the place in a record's key, from 1, that a field names by the path "$key/N": the key begins with a tuple, as section 16zz7 codes values, and the field is
+// its Nth element. 0: it is no such field.
+func adjElement(f *IndexField) int {
+	n, ok := strings.CutPrefix(f.Path, idxKeyField+"/")
+	if i, err := strconv.Atoi(n); ok && err == nil && i > 0 && i <= idxFieldsMax && f.ID == 0 && strconv.Itoa(i) == n {
+		return i
 	}
-	return x
+	return 0
+}
+
+// own are the fields of the ends and the label.
+func (d *AdjacencyDef) own() []*IndexField {
+	l := []*IndexField{&d.From, &d.To}
+	if d.Label != nil {
+		l = append(l, d.Label)
+	}
+	return l
+}
+
+// index is the definition as one of section 16zz7, which says how records are read; of are the fields that are not elements of the key. If there are none, and nothing is included, no value is read.
+func (d *AdjacencyDef) index() (x IndexDef, of []*IndexField) {
+	x = IndexDef{Source: d.Source, Format: d.Format, Schema: d.Schema, Include: d.Include}
+	for _, f := range d.own() {
+		if adjElement(f) == 0 {
+			x.Fields, of = append(x.Fields, *f), append(of, f)
+		}
+	}
+	if of == nil { // an index has a field
+		x.Fields = []IndexField{{Path: idxKeyField, Type: "binary"}}
+		if d.Format == adjGraph {
+			x.Fields = []IndexField{{Path: "_key", Type: "text"}}
+		}
+	}
+	return x, of
 }
 
 // adjPlan is a definition made ready.
@@ -383601,6 +383630,9 @@ type adjPlan struct {
 	def  AdjacencyDef
 	hash [32]byte
 	rows *idxPlan
+	at   [3]int // of from, to and label: the element of the key, or less 1 the field of rows
+	most int    // elements of a key that are read
+	read bool   // rows are read
 }
 
 func (d AdjacencyDef) plan() (*adjPlan, error) {
@@ -383609,7 +383641,8 @@ func (d AdjacencyDef) plan() (*adjPlan, error) {
 	if d.Version != adjVersion {
 		return nil, bad("definition of version %d (this build speaks %d)", d.Version, adjVersion)
 	}
-	rows, err := d.index().plan()
+	x, of := d.index()
+	rows, err := x.plan()
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", errAdj, err)
 	}
@@ -383639,20 +383672,48 @@ func (d AdjacencyDef) plan() (*adjPlan, error) {
 			return nil, bad("key_parts are from, to and label, each once")
 		}
 	}
-	return &adjPlan{def: d, hash: d.Hash(), rows: rows}, nil
+	p := &adjPlan{def: d, hash: d.Hash(), rows: rows, read: len(of)+len(d.Include) > 0}
+	from := 0
+	for i, f := range d.own() {
+		if p.at[i] = adjElement(f); p.at[i] == 0 {
+			p.at[i] = -1 - from
+			from++
+		} else if _, ok := idxTypes[f.Type]; !ok {
+			return nil, bad("an element of the key has a type")
+		}
+		p.most = max(p.most, p.at[i])
+	}
+	return p, nil
 }
 
 func (p *adjPlan) binding(r *RecordsRoot) IndexBinding { return p.rows.binding(r) }
 
 // adjDefOf completes a definition by a generation of its source: fields of a typed collection may go by name, and its primary key says what keys begin with.
 func (s *Store) adjDefOf(d AdjacencyDef, gen uint64) (AdjacencyDef, error) {
-	x := d.index()
+	if d.Label != nil {
+		l := *d.Label
+		d.Label = &l
+	}
+	if d.Format == adjGraph && d.From == (IndexField{}) && d.To == (IndexField{}) && d.Label == nil {
+		d.From, d.Label, d.To = IndexField{Path: "$key/1", Type: "uint"}, &IndexField{Path: "$key/2", Type: "uint"}, IndexField{Path: "$key/3", Type: "uint"}
+	}
+	x, of := d.index()
 	if err := s.idxTypedDef(&x, gen); err != nil {
 		return d, err
 	}
-	d.Format, d.Schema, d.From, d.To, d.Include = x.Format, x.Schema, x.Fields[0], x.Fields[1], x.Include
-	if d.Label != nil {
-		d.Label = &x.Fields[2]
+	d.Format, d.Schema, d.Include = x.Format, x.Schema, x.Include
+	for i, f := range of {
+		*f = x.Fields[i]
+	}
+	if d.KeyParts != nil {
+		return d, nil
+	}
+	for n := 1; n <= 3; n++ {
+		for i, f := range d.own() {
+			if adjElement(f) == n && len(d.KeyParts) == n-1 {
+				d.KeyParts = append(d.KeyParts, []string{"from", "to", "label"}[i])
+			}
+		}
 	}
 	if d.Format != "typed" || d.KeyParts != nil {
 		return d, nil
@@ -383691,7 +383752,7 @@ func (p *adjPlan) raw(src *RecordsReader, key string, row []byte) (r adjRaw, err
 		return r, fmt.Errorf("%w: record %q: %s", errAdjValue, key, fmt.Sprintf(f, a...))
 	}
 	var val []byte
-	if p.rows.val {
+	if p.read && p.rows.val {
 		v, err := recDecode(row)
 		if err == nil {
 			val, err = src.s.recValue(&v)
@@ -383702,21 +383763,37 @@ func (p *adjPlan) raw(src *RecordsReader, key string, row []byte) (r adjRaw, err
 	}
 	var buf [idxFieldsMax]IndexValue
 	vs := buf[:len(p.rows.types)]
-	if err := p.rows.extract(src, key, val, vs); err != nil {
-		return bad("%v", err)
-	}
 	size := 0
-	for i, v := range vs {
-		if !v.is(p.rows.types[i]) {
-			return bad("field %d is not a canonical value of its type", i)
+	if p.read {
+		if err := p.rows.extract(src, key, val, vs); err != nil {
+			return bad("%v", err)
 		}
-		size += len(v)
+		for i, v := range vs {
+			if !v.is(p.rows.types[i]) {
+				return bad("field %d is not a canonical value of its type", i)
+			}
+			size += len(v)
+		}
 	}
-	if r.from, r.to, r.label = vs[0], vs[1], IndexMissing; r.from.Absent() || r.to.Absent() {
+	var el [idxFieldsMax]IndexValue
+	for i, at := 0, 0; i < p.most; i++ {
+		n := idxLen(key[at:], 0)
+		if n == 0 {
+			return bad("its key has no element %d", i+1)
+		}
+		el[i] = IndexValue(key[at : at+n])
+		at += n
+	}
+	r.label = IndexMissing
+	for i, to := range []*IndexValue{&r.from, &r.to, &r.label}[:len(p.def.own())] {
+		if n := p.at[i]; n < 0 {
+			*to = vs[-1-n]
+		} else if *to = el[n-1]; !to.is(p.def.own()[i].Type) {
+			return bad("element %d of its key is no %s", n, p.def.own()[i].Type)
+		}
+	}
+	if r.from.Absent() || r.to.Absent() {
 		return bad("an end is missing or null")
-	}
-	if p.def.Label != nil {
-		r.label = vs[2]
 	}
 	if max(len(r.from), len(r.to), len(r.label)) > adjNameMax {
 		return bad("an end or the label has more than %d bytes", adjNameMax)
@@ -383857,7 +383934,7 @@ type adjTexts struct {
 func adjTakeTexts(r *ftReader, n int) (*adjTexts, bool) {
 	t := &adjTexts{n: n, total: int(r.uint(recMaxValue))}
 	t.code = r.take(int(r.uint(recMaxValue)))
-	return t, !r.bad && (t.total > 0) == (len(t.code) > 0) && t.total <= n*(recMaxValue/max(n, 1))+recMaxValue
+	return t, !r.bad && (t.total > 0) == (len(t.code) > 0)
 }
 
 func (t *adjTexts) at(i int) (string, error) {
@@ -384992,14 +385069,12 @@ func (it *AdjIter) Next() bool {
 			if !fresh {
 				c.next()
 			}
-			if it.in(c) && c.p.ops == nil {
-				return true
-			}
-			for it.in(c) {
-				if c.op() != adjGone {
-					return true
+			if it.in(c) {
+				if c.p.ops != nil && c.op() == adjGone {
+					it.err = adjBad("an edge is gone that was not there")
+					return false
 				}
-				c.next()
+				return true
 			}
 			if it.err = c.err; it.err != nil {
 				return false
@@ -387037,6 +387112,15 @@ func (x *AdjReader) proof(ctx context.Context, src *RecordsReader) (int64, error
 		return 0, err
 	}
 	if err := x.proveNames(ctx); err != nil {
+		return 0, err
+	}
+	it = x.rd.view.iter(adjRunKey)
+	for it.next() {
+		if k := it.key; len(k) < 6 || k[5] > 1 || !slices.ContainsFunc(x.runs, func(r *adjRunOf) bool { return r.mem[0] == nil && strings.HasPrefix(k, adjPrefix(r.n, int(k[5]))) }) {
+			return 0, adjBad("a row that is of no run")
+		}
+	}
+	if err := it.err(); err != nil {
 		return 0, err
 	}
 	name := map[uint64]IndexValue{}
