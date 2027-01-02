@@ -64,7 +64,7 @@ func (a *df270Arm) put(doc []byte) {
 	t0 := time.Now()
 	var res *RecordBatchResult
 	if a.doc() {
-		res = must2(a.s.DocCommit(labCtx, a.id, &DocBatch{Docs: []DocEdit{{Key: "d", Put: doc}}})).RecordBatchResult
+		res = must2(a.s.JSONCommit(labCtx, a.id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Put: doc}}})).RecordBatchResult
 	} else {
 		b := RecordBatch{Ops: []RecordOp{{Op: "put", Key: "d", Value: must2(sdCanonical(doc))}}}
 		for i := range a.pend {
@@ -87,7 +87,7 @@ func (a *df270Arm) patch(p []byte) {
 	t0 := time.Now()
 	switch {
 	case a.doc():
-		a.did(t0, must2(a.s.DocCommit(labCtx, a.id, &DocBatch{Docs: []DocEdit{{Key: "d", Patch: p}}})).RecordBatchResult)
+		a.did(t0, must2(a.s.JSONCommit(labCtx, a.id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Patch: p}}})).RecordBatchResult)
 	case a.name == "log":
 		if len(a.pend) < 32 {
 			a.did(t0, must2(a.s.RecordsCommit(a.id, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: fmt.Sprintf("d\x00%04d", len(a.pend)), Value: p}}})))
@@ -140,7 +140,7 @@ func (a *df270Arm) get(path string) []byte {
 	var v []byte
 	if a.doc() {
 		rd := must2(a.s.RecordsOpen(a.id, 0))
-		v = must2(rd.DocGet("d", path)).Value
+		v = must2(rd.JSONGet("d", path)).Value
 		rd.Close()
 	} else {
 		v = must2(sdText(a.now(nil)).get(path))
@@ -358,7 +358,7 @@ func TestDF270Lab(t *testing.T) {
 				}
 				b = append(b, "}}"...)
 				if name == "doc" {
-					must2(a.s.DocCommit(labCtx, a.id, &DocBatch{Docs: []DocEdit{{Key: fmt.Sprint(i), Put: b}}}))
+					must2(a.s.JSONCommit(labCtx, a.id, &JSONBatch{Docs: []JSONEdit{{Key: fmt.Sprint(i), Put: b}}}))
 				} else {
 					must2(a.s.RecordsCommit(a.id, &RecordBatch{Ops: []RecordOp{{Op: "put", Key: fmt.Sprint(i), Value: must2(sdCanonical(b))}}}))
 				}
@@ -371,7 +371,7 @@ func TestDF270Lab(t *testing.T) {
 				p := json.RawMessage(fmt.Sprintf(`[{"op":"set","path":"/info/rank","value":%d},{"op":"set","path":"/api/zz%d","value":{"a":[1,2,3]}}]`, 100+i, i))
 				k := fmt.Sprint(i % 24)
 				if name == "doc" {
-					must2(a.s.DocCommit(labCtx, a.id, &DocBatch{Docs: []DocEdit{{Key: k, Patch: p}}}))
+					must2(a.s.JSONCommit(labCtx, a.id, &JSONBatch{Docs: []JSONEdit{{Key: k, Patch: p}}}))
 				} else {
 					rd := must2(a.s.RecordsOpen(a.id, 0))
 					v, _, err := rd.Get(k)
@@ -389,7 +389,7 @@ func TestDF270Lab(t *testing.T) {
 				if name == "doc" {
 					p := json.RawMessage(fmt.Sprintf(`[{"op":"set","path":"/info/rank","value":%d}]`, 1000+i))
 					t0 = time.Now()
-					must2(a.s.DocCommit(labCtx, a.id, &DocBatch{Docs: []DocEdit{{Key: k, Patch: p}}, Indexes: []string{ix}}))
+					must2(a.s.JSONCommit(labCtx, a.id, &JSONBatch{Docs: []JSONEdit{{Key: k, Patch: p}}, Indexes: []string{ix}}))
 					one = append(one, time.Since(t0))
 				}
 			}

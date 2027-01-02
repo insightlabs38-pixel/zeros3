@@ -264,9 +264,9 @@ func df270Op(r *rand.Rand, m *any) string {
 
 // df270Small makes segments, groups and plain values small, so that little text has many.
 func df270Small(t testing.TB) {
-	a, b, c, d, e, f := sdSegment, sdGroup, sdDirect, sdStrRun, sdPieceMax, docPlain
-	t.Cleanup(func() { sdSegment, sdGroup, sdDirect, sdStrRun, sdPieceMax, docPlain = a, b, c, d, e, f })
-	sdSegment, sdGroup, sdDirect, sdStrRun, sdPieceMax, docPlain = 48, 12, 2, 20, 700, 200
+	a, b, c, d, e, f := sdSegment, sdGroup, sdDirect, sdStrRun, sdPieceMax, sdocPlain
+	t.Cleanup(func() { sdSegment, sdGroup, sdDirect, sdStrRun, sdPieceMax, sdocPlain = a, b, c, d, e, f })
+	sdSegment, sdGroup, sdDirect, sdStrRun, sdPieceMax, sdocPlain = 48, 12, 2, 20, 700, 200
 }
 
 func df270Same(t *testing.T, s *Store, id string, gen uint64, m map[string]any) {
@@ -300,20 +300,20 @@ func TestDF270Model(t *testing.T) {
 		s := must2(OpenStore(dir))
 		id := must2(s.RecordsCreate("")).ID
 		m := map[string]any{}
-		b := DocBatch{}
+		b := JSONBatch{}
 		for i := range 8 {
 			k := fmt.Sprintf("doc%d", i)
 			m[k] = df270Gen(r, 2+i%5, 6)
-			b.Docs = append(b.Docs, DocEdit{Key: k, Put: df270Text(m[k])})
+			b.Docs = append(b.Docs, JSONEdit{Key: k, Put: df270Text(m[k])})
 		}
-		must2(s.DocCommit(t.Context(), id, &b))
+		must2(s.JSONCommit(t.Context(), id, &b))
 		past := map[uint64]map[string]any{2: m}
 		for gen := uint64(3); gen < 28; gen++ {
 			n := map[string]any{}
 			for k, v := range m {
 				n[k] = df270Clone(v)
 			}
-			b := DocBatch{Expect: gen - 1}
+			b := JSONBatch{Expect: gen - 1}
 			for _, i := range r.Perm(8)[:1+r.IntN(3)] {
 				k := fmt.Sprintf("doc%d", i)
 				v := n[k]
@@ -323,15 +323,15 @@ func TestDF270Model(t *testing.T) {
 				}
 				if n[k] = v; len(df270Text(v)) > 40<<10 {
 					n[k] = df270Gen(r, 4, 6)
-					b.Docs = append(b.Docs, DocEdit{Key: k, Put: df270Text(n[k])})
+					b.Docs = append(b.Docs, JSONEdit{Key: k, Put: df270Text(n[k])})
 					continue
 				}
-				b.Docs = append(b.Docs, DocEdit{Key: k, Patch: json.RawMessage("[" + strings.Join(l, ",") + "]")})
+				b.Docs = append(b.Docs, JSONEdit{Key: k, Patch: json.RawMessage("[" + strings.Join(l, ",") + "]")})
 			}
 			// what stays as it was may leave no new generation; a record beside makes one
 			n["beside"] = strconv.Itoa(int(gen))
 			b.Ops = []RecordOp{{Op: "put", Key: "beside", Value: []byte(n["beside"].(string))}}
-			res, err := s.DocCommit(t.Context(), id, &b)
+			res, err := s.JSONCommit(t.Context(), id, &b)
 			if err != nil {
 				t.Fatalf("seed %d generation %d: %v", seed, gen, err)
 			}
@@ -343,7 +343,7 @@ func TestDF270Model(t *testing.T) {
 				ps := df270Places(n[e.Key])
 				for range 4 {
 					p := ps[r.IntN(len(ps))]
-					got, err := rd.DocGet(e.Key, p.path)
+					got, err := rd.JSONGet(e.Key, p.path)
 					if err != nil || !bytes.Equal(got.Value, df270Text(p.val)) || got.Version != res.Docs[i].Version {
 						t.Fatalf("seed %d: %q at %q: %v %+v", seed, e.Key, p.path, err, got)
 					}
@@ -359,12 +359,12 @@ func TestDF270Model(t *testing.T) {
 			}
 		}
 		other := must2(OpenStore(t.TempDir()))
-		once := DocBatch{}
+		once := JSONBatch{}
 		for k, v := range m {
-			once.Docs = append(once.Docs, DocEdit{Key: k, Put: df270Text(v)})
+			once.Docs = append(once.Docs, JSONEdit{Key: k, Put: df270Text(v)})
 		}
 		oid := must2(other.RecordsCreate("")).ID
-		if a, b := must2(other.DocCommit(t.Context(), oid, &once)).Root, must2(s.RecordsRootAt(id, 0)); a.Contents() != b.Contents() {
+		if a, b := must2(other.JSONCommit(t.Context(), oid, &once)).Root, must2(s.RecordsRootAt(id, 0)); a.Contents() != b.Contents() {
 			t.Fatalf("seed %d: the map depends on how the documents came to be", seed)
 		}
 		var whole, half, rest bytes.Buffer
@@ -385,7 +385,7 @@ func TestDF270Model(t *testing.T) {
 			if v := must2(d.Verify(true)); !v.OK() || v.UnreachableChunks != 0 {
 				t.Fatalf("after an import: %+v", v)
 			}
-			if !d.hasFeature(docFeature) {
+			if !d.hasFeature(sdocFeature) {
 				t.Fatal("the store does not say that it has structured documents")
 			}
 			d.Close()
@@ -394,7 +394,7 @@ func TestDF270Model(t *testing.T) {
 		for _, g := range must2(s.RecordsGenerations(id))[1:] {
 			df270Same(t, s, id, g, past[g])
 			if g%9 == 0 {
-				if c := must2(s.DocCheck(t.Context(), id, g)); c.Structured == 0 || c.Structured+c.Canonical != c.Root.Records {
+				if c := must2(s.JSONCheck(t.Context(), id, g)); c.Structured == 0 || c.Structured+c.Canonical != c.Root.Records {
 					t.Fatalf("check: %+v", c)
 				}
 			}
@@ -481,7 +481,7 @@ func TestDF270Shapes(t *testing.T) {
 					t.Errorf("%.60s: %v", p.path, err)
 				}
 			}
-			if _, err := df270Open(l, store).get("/" + strings.Repeat("n", 3000) + "15"); !errors.Is(err, errDocPath) {
+			if _, err := df270Open(l, store).get("/" + strings.Repeat("n", 3000) + "15"); !errors.Is(err, errSdocPath) {
 				t.Errorf("a name between two: %v", err)
 			}
 		}
@@ -642,6 +642,16 @@ func TestDF270Oracle(t *testing.T) {
 				if (err != nil) != (c.Want == nil) || err == nil && string(got) != *c.Want {
 					t.Fatalf("case %d: %s\n%s%s\n got %s %v\nwant %v", n, doc, c.Patch, c.Merge, got, err, c.Want)
 				}
+				var pure []byte
+				var perr error
+				if c.Merge != "" {
+					pure, perr = JSONMergePatch([]byte(c.Doc), []byte(c.Merge), false)
+				} else {
+					pure, _, perr = JSONPatch([]byte(c.Doc), []byte(c.Patch), false)
+				}
+				if (perr != nil) != (err != nil) || !bytes.Equal(pure, got) {
+					t.Fatalf("case %d: by text alone %s %v", n, pure, perr)
+				}
 				if err != nil {
 					continue
 				}
@@ -696,7 +706,7 @@ func TestDF270Canonical(t *testing.T) {
 	must2(sdCanonical([]byte(deep)))
 	for _, in := range []string{"", " ", "{", "[1,]", `{"a":1,}`, `{"a":1,"a":2}`, `{"b":1,"a":1,"\u0062":2}`, `"\ud800"`, `"\udc00\ud800"`, `"\x"`, "\"\n\"", "\"\xff\"", "01", "1.", ".5", "+1", "1e", "-", "tru", "nul",
 		"1 2", "'a'", `{"a" 1}`, `{1:2}`, "[" + deep + "]", "1" + strings.Repeat("0", 1025), "1e99999999999", "NaN", `"`, `"\`, `"\u12`, "\ufeff1"} {
-		if got, err := sdCanonical([]byte(in)); !errors.Is(err, errDocText) {
+		if got, err := sdCanonical([]byte(in)); !errors.Is(err, errSdocText) {
 			t.Errorf("%.40q is taken: %s %v", in, got, err)
 		}
 	}
@@ -716,9 +726,9 @@ func TestDF270Batch(t *testing.T) {
 	}
 	big = append(big[:len(big)-1], `],"n":2000,"null":null}`...)
 	text := "{ \"b\" : 1.50, \"a\" : \"\\u0041\" }"
-	do := func(b DocBatch) (*DocBatchResult, error) { return s.DocCommit(t.Context(), id, &b) }
-	one := func(e DocEdit) (*DocBatchResult, error) { return do(DocBatch{Docs: []DocEdit{e}}) }
-	res := must2(do(DocBatch{Docs: []DocEdit{{Key: "big", Put: big}, {Key: "as it is", Exact: &text}}, Ops: []RecordOp{{Op: "put", Key: "raw", Value: []byte{0, 1, 255}}}}))
+	do := func(b JSONBatch) (*JSONBatchResult, error) { return s.JSONCommit(t.Context(), id, &b) }
+	one := func(e JSONEdit) (*JSONBatchResult, error) { return do(JSONBatch{Docs: []JSONEdit{e}}) }
+	res := must2(do(JSONBatch{Docs: []JSONEdit{{Key: "big", Put: big}, {Key: "as it is", Exact: &text}}, Ops: []RecordOp{{Op: "put", Key: "raw", Value: []byte{0, 1, 255}}}}))
 	if !res.Root.Docs || res.New != 3 {
 		t.Fatalf("%+v", res)
 	}
@@ -727,7 +737,7 @@ func TestDF270Batch(t *testing.T) {
 	if b, _, _ := rd.Get("as it is"); string(b) != text {
 		t.Fatalf("exact bytes: %s", b)
 	}
-	if p := must2(rd.DocGet("as it is", "/b")); string(p.Value) != "1.5" || p.Canonical {
+	if p := must2(rd.JSONGet("as it is", "/b")); string(p.Value) != "1.5" || p.Canonical {
 		t.Fatalf("%+v", p)
 	}
 	canon := must2(sdCanonical(big))
@@ -735,71 +745,71 @@ func TestDF270Batch(t *testing.T) {
 		t.Fatal("the document is not its canonical text")
 	}
 	for path, want := range map[string]string{"/items/1999/id": "1999", "/items/0/tags/1": `"b"`, "/n": "2000", "/null": "null"} {
-		if p := must2(rd.DocGet("big", path)); string(p.Value) != want || p.Read > 20<<10 || p.Size != int64(len(canon)) {
+		if p := must2(rd.JSONGet("big", path)); string(p.Value) != want || p.Read > 20<<10 || p.Size != int64(len(canon)) {
 			t.Fatalf("%s: %s, %d bytes read", path, p.Value, p.Read)
 		}
 	}
-	for path, base := range map[string]error{"/items/2000": errDocPath, "/x": errDocPath, "/n/x": errDocPath, "/items/-": errDocPath, "/items/01": errDocPath, "x": errDoc, "/~2": errDoc} {
-		if _, err := rd.DocGet("big", path); !errors.Is(err, base) {
+	for path, base := range map[string]error{"/items/2000": errSdocPath, "/x": errSdocPath, "/n/x": errSdocPath, "/items/-": errSdocPath, "/items/01": errSdocPath, "x": errSdoc, "/~2": errSdoc} {
+		if _, err := rd.JSONGet("big", path); !errors.Is(err, base) {
 			t.Errorf("%s: %v", path, err)
 		}
 	}
-	if _, err := rd.DocGet("raw", ""); !errors.Is(err, errDocText) {
+	if _, err := rd.JSONGet("raw", ""); !errors.Is(err, errSdocText) {
 		t.Errorf("raw: %v", err)
 	}
 	head := must2(s.RecordsRootAt(id, 0))
 	was := res.Docs[0].Version
-	good := DocEdit{Key: "as it is", Patch: json.RawMessage(`[{"op":"add","path":"/c","value":1}]`)}
-	patch := func(s string) DocEdit { return DocEdit{Key: "big", Patch: json.RawMessage(s)} }
+	good := JSONEdit{Key: "as it is", Patch: json.RawMessage(`[{"op":"add","path":"/c","value":1}]`)}
+	patch := func(s string) JSONEdit { return JSONEdit{Key: "big", Patch: json.RawMessage(s)} }
 	for name, c := range map[string]struct {
-		e    DocEdit
+		e    JSONEdit
 		base error
 		op   int
 	}{
-		"a test":             {patch(`[{"op":"add","path":"/x","value":1},{"op":"test","path":"/n","value":2001}]`), errDocTest, 1},
-		"null is not absent": {patch(`[{"op":"absent","path":"/null"}]`), errDocTest, 0},
-		"absent is not null": {patch(`[{"op":"test","path":"/no","value":null}]`), errDocPath, 0},
-		"no place":           {patch(`[{"op":"replace","path":"/no","value":1}]`), errDocPath, 0},
-		"past the end":       {patch(`[{"op":"add","path":"/items/2001","value":1}]`), errDocPath, 0},
-		"no parent":          {patch(`[{"op":"add","path":"/no/x","value":1}]`), errDocPath, 0},
-		"into itself":        {patch(`[{"op":"move","from":"/items","path":"/items/0"}]`), errDoc, 0},
-		"away with it":       {patch(`[{"op":"remove","path":""}]`), errDoc, 0},
-		"no operation":       {patch(`[{"op":"del","path":"/n"}]`), errDoc, -1},
-		"no value":           {patch(`[{"op":"add","path":"/n"}]`), errDoc, -1},
-		"no patch":           {patch(`{"op":"add"}`), errDoc, -1},
-		"two operations":     {patch(`[{"op":"remove","path":"/n","op":"add"}]`), errDocText, -1},
-		"splice too many":    {patch(`[{"op":"splice","path":"/items/1999","remove":2}]`), errDocPath, 0},
-		"splice no array":    {patch(`[{"op":"splice","path":"/n","remove":1}]`), errDocPath, 0},
-		"no document":        {DocEdit{Key: "raw", Patch: json.RawMessage(`[]`)}, errDocText, -1},
-		"no record":          {DocEdit{Key: "none", Patch: json.RawMessage(`[]`)}, errNoSuchRecord, -1},
-		"twice a name":       {DocEdit{Key: "x", Put: json.RawMessage(`{"a":1,"a":2}`)}, errDocText, -1},
-		"stale":              {DocEdit{Key: "big", Merge: json.RawMessage(`{"n":1}`), IfVersion: strings.Repeat("0", 64)}, errRecordsCheck, -1},
-		"there":              {DocEdit{Key: "big", Put: json.RawMessage(`1`), If: "absent"}, errRecordsCheck, -1},
-		"not there":          {DocEdit{Key: "x", Put: json.RawMessage(`1`), If: "present"}, errRecordsCheck, -1},
-		"too deep":           {patch(`[{"op":"add","path":"/items/0/id","value":` + strings.Repeat("[", 510) + strings.Repeat("]", 510) + `}]`), errDocSize, 0},
+		"a test":             {patch(`[{"op":"add","path":"/x","value":1},{"op":"test","path":"/n","value":2001}]`), errSdocTest, 1},
+		"null is not absent": {patch(`[{"op":"absent","path":"/null"}]`), errSdocTest, 0},
+		"absent is not null": {patch(`[{"op":"test","path":"/no","value":null}]`), errSdocPath, 0},
+		"no place":           {patch(`[{"op":"replace","path":"/no","value":1}]`), errSdocPath, 0},
+		"past the end":       {patch(`[{"op":"add","path":"/items/2001","value":1}]`), errSdocPath, 0},
+		"no parent":          {patch(`[{"op":"add","path":"/no/x","value":1}]`), errSdocPath, 0},
+		"into itself":        {patch(`[{"op":"move","from":"/items","path":"/items/0"}]`), errSdoc, 0},
+		"away with it":       {patch(`[{"op":"remove","path":""}]`), errSdoc, 0},
+		"no operation":       {patch(`[{"op":"del","path":"/n"}]`), errSdoc, -1},
+		"no value":           {patch(`[{"op":"add","path":"/n"}]`), errSdoc, -1},
+		"no patch":           {patch(`{"op":"add"}`), errSdoc, -1},
+		"two operations":     {patch(`[{"op":"remove","path":"/n","op":"add"}]`), errSdocText, -1},
+		"splice too many":    {patch(`[{"op":"splice","path":"/items/1999","remove":2}]`), errSdocPath, 0},
+		"splice no array":    {patch(`[{"op":"splice","path":"/n","remove":1}]`), errSdocPath, 0},
+		"no document":        {JSONEdit{Key: "raw", Patch: json.RawMessage(`[]`)}, errSdocText, -1},
+		"no record":          {JSONEdit{Key: "none", Patch: json.RawMessage(`[]`)}, errNoSuchRecord, -1},
+		"twice a name":       {JSONEdit{Key: "x", Put: json.RawMessage(`{"a":1,"a":2}`)}, errSdocText, -1},
+		"stale":              {JSONEdit{Key: "big", Merge: json.RawMessage(`{"n":1}`), IfVersion: strings.Repeat("0", 64)}, errRecordsCheck, -1},
+		"there":              {JSONEdit{Key: "big", Put: json.RawMessage(`1`), If: "absent"}, errRecordsCheck, -1},
+		"not there":          {JSONEdit{Key: "x", Put: json.RawMessage(`1`), If: "present"}, errRecordsCheck, -1},
+		"too deep":           {patch(`[{"op":"add","path":"/items/0/id","value":` + strings.Repeat("[", 510) + strings.Repeat("]", 510) + `}]`), errSdocSize, 0},
 	} {
-		_, err := do(DocBatch{Docs: []DocEdit{good, c.e}, Ops: []RecordOp{{Op: "delete", Key: "raw"}}})
-		var at *DocFailed
+		_, err := do(JSONBatch{Docs: []JSONEdit{good, c.e}, Ops: []RecordOp{{Op: "delete", Key: "raw"}}})
+		var at *JSONFailed
 		if name == "no document" {
-			_, err = do(DocBatch{Docs: []DocEdit{good, c.e}})
+			_, err = do(JSONBatch{Docs: []JSONEdit{good, c.e}})
 		}
 		if !errors.Is(err, c.base) || !errors.As(err, &at) || at.Edit != 1 || at.Operation != c.op || at.Key != c.e.Key {
 			t.Errorf("%s: %v %+v", name, err, at)
 		}
 	}
-	for name, b := range map[string]DocBatch{
-		"nothing": {}, "two things": {Docs: []DocEdit{{Key: "a", Put: json.RawMessage("1"), Delete: true}}}, "no thing": {Docs: []DocEdit{{Key: "a"}}},
-		"a key twice": {Docs: []DocEdit{good, good}}, "a key in both": {Docs: []DocEdit{good}, Ops: []RecordOp{{Op: "delete", Key: good.Key}}},
-		"no key": {Docs: []DocEdit{{Put: json.RawMessage("1")}}}, "version": {Version: 9, Docs: []DocEdit{good}},
+	for name, b := range map[string]JSONBatch{
+		"nothing": {}, "two things": {Docs: []JSONEdit{{Key: "a", Put: json.RawMessage("1"), Delete: true}}}, "no thing": {Docs: []JSONEdit{{Key: "a"}}},
+		"a key twice": {Docs: []JSONEdit{good, good}}, "a key in both": {Docs: []JSONEdit{good}, Ops: []RecordOp{{Op: "delete", Key: good.Key}}},
+		"no key": {Docs: []JSONEdit{{Put: json.RawMessage("1")}}}, "version": {Version: 9, Docs: []JSONEdit{good}},
 	} {
 		if _, err := do(b); err == nil {
 			t.Errorf("%s is taken", name)
 		}
 	}
-	if _, err := do(DocBatch{Expect: 1, Docs: []DocEdit{good}}); !errors.Is(err, errRecordsConflict) {
+	if _, err := do(JSONBatch{Expect: 1, Docs: []JSONEdit{good}}); !errors.Is(err, errRecordsConflict) {
 		t.Errorf("another head: %v", err)
 	}
-	if _, err := do(DocBatch{Docs: []DocEdit{good}, Ops: []RecordOp{{Op: "check", Key: "raw", If: "absent"}}}); !errors.Is(err, errRecordsCheck) {
+	if _, err := do(JSONBatch{Docs: []JSONEdit{good}, Ops: []RecordOp{{Op: "check", Key: "raw", If: "absent"}}}); !errors.Is(err, errRecordsCheck) {
 		t.Errorf("a check beside: %v", err)
 	}
 	if now := must2(s.RecordsRootAt(id, 0)); now.Commitment() != head.Commitment() {
@@ -809,18 +819,18 @@ func TestDF270Batch(t *testing.T) {
 	if r := must2(one(patch(`[{"op":"add","path":"/x","value":1},{"op":"remove","path":"/x"}]`))); r.Unchanged != 1 || r.Docs[0].Version != was {
 		t.Fatalf("there and back: %+v", r)
 	}
-	r := must2(one(DocEdit{Key: "big", IfVersion: was, Patch: json.RawMessage(`[{"op":"add","path":"/items/0","value":"first"},{"op":"move","from":"/items/2000","path":"/items/1"},{"op":"set","path":"/null","value":{}}]`)}))
+	r := must2(one(JSONEdit{Key: "big", IfVersion: was, Patch: json.RawMessage(`[{"op":"add","path":"/items/0","value":"first"},{"op":"move","from":"/items/2000","path":"/items/1"},{"op":"set","path":"/null","value":{}}]`)}))
 	if r.ChunkBytes > 30<<10 || r.Docs[0].Read > 40<<10 || r.Docs[0].Was != was || r.Docs[0].Respelled {
 		t.Fatalf("a little change: %+v %+v", r.RecordBatchResult, r.Docs)
 	}
 	if r := must2(one(good)); !r.Docs[0].Respelled || r.Docs[0].Size != 23 {
 		t.Fatalf("the first edit: %+v", r.Docs)
 	}
-	at, b, err := s.DocOriginal(t.Context(), id, "as it is", 0)
+	at, b, err := s.JSONOriginal(t.Context(), id, "as it is", 0)
 	if err != nil || at != r.Root.Gen || string(b) != text {
 		t.Fatalf("original: %d %s %v", at, b, err)
 	}
-	if _, _, err := s.DocOriginal(t.Context(), id, "big", 0); !errors.Is(err, errNoSuchRecord) {
+	if _, _, err := s.JSONOriginal(t.Context(), id, "big", 0); !errors.Is(err, errNoSuchRecord) {
 		t.Fatalf("original of a document without one: %v", err)
 	}
 	// An ordinary put of the same bytes changes nothing; of others it makes an ordinary value.
@@ -838,7 +848,7 @@ func TestDF270Batch(t *testing.T) {
 		t.Fatal("canonical again")
 	}
 	// A merge makes a document; null takes away; delete.
-	must2(do(DocBatch{Docs: []DocEdit{{Key: "new", Merge: json.RawMessage(`{"a":{"b":null,"c":1}}`)}, {Key: "big", Merge: json.RawMessage(`{"items":null,"null":null,"n":{"x":null}}`)}, {Key: "as it is", Delete: true}}}))
+	must2(do(JSONBatch{Docs: []JSONEdit{{Key: "new", Merge: json.RawMessage(`{"a":{"b":null,"c":1}}`)}, {Key: "big", Merge: json.RawMessage(`{"items":null,"null":null,"n":{"x":null}}`)}, {Key: "as it is", Delete: true}}}))
 	last := must2(s.RecordsOpen(id, 0))
 	defer last.Close()
 	if a, _, _ := last.Get("new"); string(a) != `{"a":{"c":1}}` {
@@ -851,17 +861,17 @@ func TestDF270Batch(t *testing.T) {
 		t.Fatal("deleted")
 	}
 	// A field gets another name in every document that has it, in one generation; those that do not stay.
-	var many []DocEdit
+	var many []JSONEdit
 	for i := range 300 {
 		v := fmt.Sprintf(`{"old":%d}`, i)
 		if i%3 == 0 {
 			v = fmt.Sprintf(`{"other":%d}`, i)
 		}
-		many = append(many, DocEdit{Key: fmt.Sprintf("m/%03d", i), Put: json.RawMessage(v)})
+		many = append(many, JSONEdit{Key: fmt.Sprintf("m/%03d", i), Put: json.RawMessage(v)})
 	}
-	many = append(many, DocEdit{Key: "m/big", Put: json.RawMessage(fmt.Sprintf(`{"old":"big","rest":%s}`, canon))})
-	must2(do(DocBatch{Docs: many}))
-	all := DocEdit{Each: &RecordsRange{Prefix: "m/"}, Patch: json.RawMessage(`[{"op":"test","path":"/other","value":0},{"op":"move","from":"/old","path":"/new"}]`)}
+	many = append(many, JSONEdit{Key: "m/big", Put: json.RawMessage(fmt.Sprintf(`{"old":"big","rest":%s}`, canon))})
+	must2(do(JSONBatch{Docs: many}))
+	all := JSONEdit{Each: &RecordsRange{Prefix: "m/"}, Patch: json.RawMessage(`[{"op":"test","path":"/other","value":0},{"op":"move","from":"/old","path":"/new"}]`)}
 	all.Patch = json.RawMessage(strings.Replace(string(all.Patch), `"value":0`, `"value":-1`, 1))
 	if r := must2(one(all)); r.Committed || r.Docs[0].Matched != 0 || r.Docs[0].Skipped != 301 {
 		t.Fatalf("no document has it: %+v %+v", r.RecordBatchResult, r.Docs)
@@ -872,17 +882,17 @@ func TestDF270Batch(t *testing.T) {
 	}
 	renamed := must2(s.RecordsOpen(id, 0))
 	defer renamed.Close()
-	if p := must2(renamed.DocGet("m/big", "/new")); string(p.Value) != `"big"` {
+	if p := must2(renamed.JSONGet("m/big", "/new")); string(p.Value) != `"big"` {
 		t.Fatalf("%s", p.Value)
 	}
-	var which *DocFailed
-	if _, err := one(all); !errors.Is(err, errDocPath) || !errors.As(err, &which) || which.Key != "m/001" || which.Operation != 1 {
+	var which *JSONFailed
+	if _, err := one(all); !errors.Is(err, errSdocPath) || !errors.As(err, &which) || which.Key != "m/001" || which.Operation != 1 {
 		t.Fatalf("a path that is not there is an error, a test that fails is none: %v", err)
 	}
-	must2(do(DocBatch{Docs: []DocEdit{{Each: &RecordsRange{Prefix: "m/"}, Merge: json.RawMessage(`{"new":null,"seen":true}`)}}}))
+	must2(do(JSONBatch{Docs: []JSONEdit{{Each: &RecordsRange{Prefix: "m/"}, Merge: json.RawMessage(`{"new":null,"seen":true}`)}}}))
 	var drop []RecordOp
 	for _, e := range many {
-		if p := must2(must2(s.RecordsOpen(id, 0)).DocGet(e.Key, "/seen")); string(p.Value) != "true" {
+		if p := must2(must2(s.RecordsOpen(id, 0)).JSONGet(e.Key, "/seen")); string(p.Value) != "true" {
 			t.Fatalf("%s: %s", e.Key, p.Value)
 		}
 		drop = append(drop, RecordOp{Op: "delete", Key: e.Key})
@@ -890,11 +900,11 @@ func TestDF270Batch(t *testing.T) {
 	must2(s.RecordsCommit(id, &RecordBatch{Ops: drop}))
 	// Differences between generations are patches that do it.
 	n := 0
-	mustOK(t, s.DocDiff(t.Context(), id, 2, "", 0, "", func(c *DocChange) error {
+	mustOK(t, s.JSONDiff(t.Context(), id, 2, "", 0, "", func(c *JSONChange) error {
 		if n++; c.Key == "big" {
 			c.Key = "again"
-			must2(one(DocEdit{Key: "again", Put: big}))
-			must2(one(DocEdit{Key: "again", Patch: c.Patch}))
+			must2(one(JSONEdit{Key: "again", Put: big}))
+			must2(one(JSONEdit{Key: "again", Patch: c.Patch}))
 			if b, _, _ := must2(s.RecordsOpen(id, 0)).Get("again"); string(b) != `{"n":{}}` {
 				t.Fatalf("patched: %s", b)
 			}
@@ -908,7 +918,7 @@ func TestDF270Batch(t *testing.T) {
 	}
 	// Collections that keep promises of their own take no edits.
 	typed := must2(s.TypedCreate(df244Schema(t, `{"fields":[{"id":1,"name":"id","type":"int64"}],"key":["id"]}`), ""))
-	if _, err := s.DocCommit(t.Context(), typed.ID, &DocBatch{Docs: []DocEdit{{Key: "a", Put: json.RawMessage("1")}}}); !errors.Is(err, errRecordsTyped) {
+	if _, err := s.JSONCommit(t.Context(), typed.ID, &JSONBatch{Docs: []JSONEdit{{Key: "a", Put: json.RawMessage("1")}}}); !errors.Is(err, errRecordsTyped) {
 		t.Fatalf("typed: %v", err)
 	}
 }
@@ -926,7 +936,7 @@ func TestDF270Interrupted(t *testing.T) {
 		a = append(a, df270Obj{"id": strconv.Itoa(i), "text": df270Quote(strings.Repeat("t", i%50))})
 	}
 	v = df270Obj{"list": &a}
-	must2(s.DocCommit(t.Context(), id, &DocBatch{Docs: []DocEdit{{Key: "d", Put: df270Text(v)}}}))
+	must2(s.JSONCommit(t.Context(), id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Put: df270Text(v)}}}))
 	cut := errors.New("cut off")
 	for _, point := range []string{hookVolumeRootStaged} {
 		func() {
@@ -940,7 +950,7 @@ func TestDF270Interrupted(t *testing.T) {
 					panic(cut)
 				}
 			})
-			s.DocCommit(t.Context(), id, &DocBatch{Docs: []DocEdit{{Key: "d", Patch: json.RawMessage(`[{"op":"add","path":"/list/7","value":"lost lost lost"}]`)}, {Key: "e", Put: df270Text(v)}}})
+			s.JSONCommit(t.Context(), id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Patch: json.RawMessage(`[{"op":"add","path":"/list/7","value":"lost lost lost"}]`)}, {Key: "e", Put: df270Text(v)}}})
 		}()
 		testHook = nil
 		s.Close()
@@ -971,9 +981,9 @@ func TestDF270Interrupted(t *testing.T) {
 					t.Error(err)
 					return
 				}
-				p, err := rd.DocGet("d", "/n")
+				p, err := rd.JSONGet("d", "/n")
 				if rd.root.Gen > 2 {
-					q, err2 := rd.DocGet("d", "/list/0")
+					q, err2 := rd.JSONGet("d", "/list/0")
 					if err != nil || err2 != nil || string(p.Value) != strings.TrimSuffix(strings.TrimPrefix(string(q.Value), `{"n":`), "}") {
 						t.Errorf("reader %d: generation %d is not whole: %v %v", w, rd.root.Gen, err, err2)
 					}
@@ -983,7 +993,7 @@ func TestDF270Interrupted(t *testing.T) {
 		})
 	}
 	for i := range 40 {
-		must2(s.DocCommit(t.Context(), id, &DocBatch{Docs: []DocEdit{{Key: "d", Patch: json.RawMessage(fmt.Sprintf(`[{"op":"set","path":"/n","value":%d},{"op":"add","path":"/list/0","value":{"n":%d}}]`, i, i))}}}))
+		must2(s.JSONCommit(t.Context(), id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Patch: json.RawMessage(fmt.Sprintf(`[{"op":"set","path":"/n","value":%d},{"op":"add","path":"/list/0","value":{"n":%d}}]`, i, i))}}}))
 		if i%10 == 9 {
 			must2(s.RecordsRetain(id, 3))
 		}
@@ -1003,12 +1013,12 @@ func TestDF270Life(t *testing.T) {
 		a = append(a, df270Obj{"id": strconv.Itoa(i), "text": df270Quote(strings.Repeat("<&t>", i%50))})
 	}
 	v := df270Obj{"list": &a}
-	must2(s.DocCommit(t.Context(), id, &DocBatch{Docs: []DocEdit{{Key: "d", Put: df270Text(v)}, {Key: "e", Put: df270Text(v)}}}))
+	must2(s.JSONCommit(t.Context(), id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Put: df270Text(v)}, {Key: "e", Put: df270Text(v)}}}))
 	m2 := map[string]any{"d": df270Clone(v), "e": df270Clone(v)}
 	req := CaptureRequest{Version: captureVersion, Series: newUUIDv7(), New: true, Operation: newUUIDv7(), Name: "app", Members: []CaptureMember{{Name: "docs", Kind: "records", ID: id}}}
 	c := must2(s.CaptureTake(req, nil))
 	fork := must2(s.RecordsFork(id, 0, "")).ID
-	must2(s.DocCommit(t.Context(), id, &DocBatch{Docs: []DocEdit{{Key: "d", Patch: json.RawMessage(`[{"op":"remove","path":"/list/0"}]`)}}}))
+	must2(s.JSONCommit(t.Context(), id, &JSONBatch{Docs: []JSONEdit{{Key: "d", Patch: json.RawMessage(`[{"op":"remove","path":"/list/0"}]`)}}}))
 	a = a[1:]
 	m3 := map[string]any{"d": v, "e": m2["e"]}
 	df270Same(t, s, id, 2, m2)
@@ -1018,7 +1028,7 @@ func TestDF270Life(t *testing.T) {
 		t.Fatalf("a document of %d bytes lost one element; %+v", size, d)
 	}
 	// Merged by key: the fork changed the other document.
-	must2(s.DocCommit(t.Context(), fork, &DocBatch{Docs: []DocEdit{{Key: "e", Merge: json.RawMessage(`{"list":1}`)}}}))
+	must2(s.JSONCommit(t.Context(), fork, &JSONBatch{Docs: []JSONEdit{{Key: "e", Merge: json.RawMessage(`{"list":1}`)}}}))
 	must2(s.RecordsMerge(id, &RecordsMergeRequest{From: RecordsAt{ID: fork}}))
 	m4 := map[string]any{"d": v, "e": df270Obj{"list": "1"}}
 	df270Same(t, s, id, 4, m4)
@@ -1055,7 +1065,7 @@ func TestDF270Life(t *testing.T) {
 			t.Fatal("another commitment")
 		}
 	}
-	must2(d.DocCheck(t.Context(), id, 0))
+	must2(d.JSONCheck(t.Context(), id, 0))
 	// Files, below an owner: a generation, then what came since.
 	exp := func(base, gen uint64) []byte {
 		var w bytes.Buffer
@@ -1114,13 +1124,13 @@ func TestDF270Life(t *testing.T) {
 		if v := must2(e.Verify(true)); v.OK() {
 			t.Fatalf("damage %d is not reported", i)
 		}
-		if _, err := rd.DocGet("d", ""); err == nil {
+		if _, err := rd.JSONGet("d", ""); err == nil {
 			t.Fatalf("damage %d is read", i)
 		}
 		if rr := must2(e.computeReachability(false)); slices.Contains(rr.volumeNodesUnread, c.sum) != (i == 1) {
 			t.Fatalf("damage %d: what the group names is not known, and that is said: %x", i, rr.volumeNodesUnread)
 		}
-		if p, err := rd.DocGet("d", "/list/0/id"); err != nil || string(p.Value) != "0" {
+		if p, err := rd.JSONGet("d", "/list/0/id"); err != nil || string(p.Value) != "0" {
 			t.Fatalf("damage %d elsewhere: %v", i, err)
 		}
 	}
@@ -1132,7 +1142,7 @@ func df270Forge(t *testing.T, s *Store, id string) error {
 	defer rd.Close()
 	row, _, _ := rd.row("d")
 	l := slices.Clone(row.parts)
-	g := slices.Clone(must2(s.docGroup(&l[1], nil)))
+	g := slices.Clone(must2(s.sdocGroup(&l[1], nil)))
 	i := slices.IndexFunc(g, func(p sdPart) bool { return p.commas > 0 })
 	g[i].commas++ // an element more, for those who count
 	all := g[0]
@@ -1168,22 +1178,22 @@ func TestDF270Index(t *testing.T) {
 	doc := func(i int) json.RawMessage {
 		return json.RawMessage(fmt.Sprintf(`{"info":{"name":"n%03d","at":{"n":%d}},"body":%s,"rank":%d}`, i, i%7, must2(json.Marshal(strings.Repeat(fmt.Sprintf("text %d ", i), 9000))), i))
 	}
-	b := DocBatch{}
+	b := JSONBatch{}
 	for i := range 20 {
-		b.Docs = append(b.Docs, DocEdit{Key: fmt.Sprintf("d%02d", i), Put: doc(i)})
+		b.Docs = append(b.Docs, JSONEdit{Key: fmt.Sprintf("d%02d", i), Put: doc(i)})
 	}
-	must2(s.DocCommit(t.Context(), id, &b))
+	must2(s.JSONCommit(t.Context(), id, &b))
 	ix := must2(s.IndexCreate(IndexDef{Source: id, Format: "json", Fields: []IndexField{{Path: "/info/name", Type: "text"}}, Include: []IndexField{{Path: "/info/at/n", Type: "int"}, {Path: "/gone", Type: "text"}}, Unique: true}, IndexRefreshOptions{}))
 	answers := func(name string) (keys []string) {
 		t.Helper()
 		must2(s.IndexSelect(t.Context(), ix.Root.ID, 0, IndexQuery{Eq: []IndexValue{IndexText(name)}, Plan: "index"}, func(e IndexEntry) error { keys = append(keys, e.Key); return nil }))
 		return keys
 	}
-	edit := func(indexes []string, l ...DocEdit) (*DocBatchResult, error) {
-		return s.DocCommit(t.Context(), id, &DocBatch{Docs: l, Indexes: indexes})
+	edit := func(indexes []string, l ...JSONEdit) (*JSONBatchResult, error) {
+		return s.JSONCommit(t.Context(), id, &JSONBatch{Docs: l, Indexes: indexes})
 	}
-	rename := func(k, to string) DocEdit {
-		return DocEdit{Key: k, Patch: json.RawMessage(fmt.Sprintf(`[{"op":"replace","path":"/info/name","value":%q}]`, to))}
+	rename := func(k, to string) JSONEdit {
+		return JSONEdit{Key: k, Patch: json.RawMessage(fmt.Sprintf(`[{"op":"replace","path":"/info/name","value":%q}]`, to))}
 	}
 	r, err := edit([]string{ix.Root.ID}, rename("d03", "other"), rename("d04", "n003"))
 	if err != nil || len(r.Indexes) != 1 || r.Put != 2 || r.Root == nil {
@@ -1196,7 +1206,7 @@ func TestDF270Index(t *testing.T) {
 	if _, err := edit([]string{ix.Root.ID}, rename("d05", "other")); !errors.Is(err, errIndexUnique) {
 		t.Fatalf("a name twice: %v", err)
 	}
-	if _, err := edit([]string{ix.Root.ID}, DocEdit{Key: "d05", Patch: json.RawMessage(`[{"op":"replace","path":"/info/name","value":5}]`)}); !errors.Is(err, errIndexValue) {
+	if _, err := edit([]string{ix.Root.ID}, JSONEdit{Key: "d05", Patch: json.RawMessage(`[{"op":"replace","path":"/info/name","value":5}]`)}); !errors.Is(err, errIndexValue) {
 		t.Fatalf("a name of another type: %v", err)
 	}
 	if must2(s.RecordsRootAt(id, 0)).Gen != head {
@@ -1218,7 +1228,7 @@ func TestDF270Index(t *testing.T) {
 	defer rd.Close()
 	row, _, _ := rd.row("d07")
 	paths := [][]string{{"info", "name"}, {"info", "at"}, {"info", "at", "n"}, {"rank"}, {"rank", "x"}, {"none"}, {"info", "none"}, nil}
-	part := must2(s.docFields(&row, paths))
+	part := must2(s.sdocFields(&row, paths))
 	if string(part) != `{"info":{"at":{"n":0},"name":"n007"},"rank":7}` {
 		t.Fatalf("%s", part)
 	}
@@ -1229,8 +1239,8 @@ func TestDF270Index(t *testing.T) {
 	}
 	// Two collections, an object and an index in one transaction.
 	other := must2(s.RecordsCreate("")).ID
-	tx := TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: id, Expect: must2(s.RecordsRootAt(id, 0)).Gen, Indexes: []string{ix.Root.ID}, Docs: &DocBatch{Docs: []DocEdit{rename("d08", "moved")}}},
-		{Records: other, Expect: 1, Docs: &DocBatch{Docs: []DocEdit{{Key: "log", Merge: json.RawMessage(`{"last":"d08"}`)}}}}}}
+	tx := TransactionRequest{Version: 3, Roots: []TransactionRoot{{Records: id, Expect: must2(s.RecordsRootAt(id, 0)).Gen, Indexes: []string{ix.Root.ID}, Docs: &JSONBatch{Docs: []JSONEdit{rename("d08", "moved")}}},
+		{Records: other, Expect: 1, Docs: &JSONBatch{Docs: []JSONEdit{{Key: "log", Merge: json.RawMessage(`{"last":"d08"}`)}}}}}}
 	done, err := s.Transact(t.Context(), tx)
 	if err != nil || done.Roots[0].Docs.Docs[0].Version == "" || done.Roots[0].Docs.Root == nil || done.Roots[1].Docs.New != 1 {
 		t.Fatalf("%+v %v", done, err)
@@ -1268,7 +1278,7 @@ func TestDF270Server(t *testing.T) {
 		}
 		return q
 	}
-	var res DocBatchResult
+	var res JSONBatchResult
 	call(team, "POST", "doc/edit", id, `{"docs":[{"key":"k","exact":"{ \"b\":[1,2], \"a\":\"<&>\" }"},{"key_base64":"AP8=","put":{"x":null}}]}`, 200, &res)
 	if len(res.Docs) != 2 || res.Root.Gen != 2 {
 		t.Fatalf("%+v", res)
@@ -1277,7 +1287,7 @@ func TestDF270Server(t *testing.T) {
 	call(rival, "GET", "doc/get", with("key", "k"), "", 404, nil)
 	var failed struct {
 		Code   string
-		Failed DocFailed
+		Failed JSONFailed
 	}
 	for body, want := range map[string]struct {
 		status int
@@ -1300,17 +1310,17 @@ func TestDF270Server(t *testing.T) {
 	if !res.Docs[0].Respelled || res.Docs[0].Operations != 1 {
 		t.Fatalf("%+v", res.Docs)
 	}
-	var p DocPart
+	var p JSONPart
 	call(team, "GET", "doc/get", with("key", "k", "path", "/b"), "", 200, &p)
 	if string(p.Value) != "[1,2,3]" || p.Generation != 3 {
 		t.Fatalf("%+v", p)
 	}
-	var o docBytes
+	var o sdocBytes
 	call(team, "GET", "doc/original", with("key", "k"), "", 200, &o)
 	if o.Value == nil || *o.Value != `{ "b":[1,2], "a":"<&>" }` || o.Generation != 2 {
 		t.Fatalf("%+v", o)
 	}
-	var d DocDiffReply
+	var d JSONDiffReply
 	call(team, "GET", "doc/diff", with("gen", "2"), "", 200, &d)
 	if len(d.Changes) != 1 || string(d.Changes[0].Patch) != `[{"op":"add","path":"/b/2","value":3}]` {
 		t.Fatalf("%+v", d.Changes)
@@ -1393,7 +1403,7 @@ func FuzzDF270Decode(f *testing.F) {
 		if c, err := sdCanonical([]byte(s)); err == nil {
 			l, _ := df270Parts(sdText(c), map[[32]byte]any{})
 			f.Add(sdNode(l))
-			if int64(len(c)) > int64(docPlain) {
+			if int64(len(c)) > int64(sdocPlain) {
 				f.Add((&recVal{size: int64(len(c)), parts: l}).encode())
 			}
 		}

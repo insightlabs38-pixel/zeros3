@@ -148516,7 +148516,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature && x != docFeature // so do volume, file tree and record roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature && x != sdocFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -184631,7 +184631,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature && x != docFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature && x != sdocFeature {
 			return x
 		}
 	}
@@ -306188,7 +306188,7 @@ type TransactionRoot struct {
 	// Of a record collection, instead of from and batch: typed rows, or a merge; and its indexes that go on with it (section 16zz9).
 	Typed   *TypedBatch          `json:"typed,omitempty"`
 	Graph   *GraphBatch          `json:"graph,omitempty"` // or of a graph (section 16zz22)
-	Docs    *DocBatch            `json:"docs,omitempty"`  // or of documents (section 16zz32)
+	Docs    *JSONBatch           `json:"docs,omitempty"`  // or of documents (section 16zz32)
 	Bring   *RecordsMergeRequest `json:"bring,omitempty"`
 	Indexes []string             `json:"indexes,omitempty"`
 	did     *recDid
@@ -306235,7 +306235,7 @@ type TransactionRooted struct {
 	Typed  *TypedBatchResult `json:"typed,omitempty"`
 	Merged *RecordsMerged    `json:"merged,omitempty"`
 	Graph  *GraphResult      `json:"graph,omitempty"`
-	Docs   *DocBatchResult   `json:"docs,omitempty"`
+	Docs   *JSONBatchResult  `json:"docs,omitempty"`
 
 	root *bundleRoot
 }
@@ -329279,7 +329279,7 @@ const (
 	recMaxNote     = 1 << 10
 	recFormInline  = 0
 	recFormChunked = 1
-	recFormDoc     = 2 // a structured document (section 16zz32)
+	recFormParts   = 2 // a structured document (section 16zz32)
 	recAPIVersion  = 1
 	recExportMagic = "ZS3RECX1\n"
 	recExportEnd   = "ZS3RECXE"
@@ -329346,7 +329346,7 @@ func (v *recVal) length() int64 {
 
 func (v *recVal) encode() []byte {
 	if v.parts != nil {
-		return recEncodeDoc(v)
+		return recEncodeParts(v)
 	}
 	if !v.chunked() {
 		return append([]byte{recFormInline}, v.inline...)
@@ -329376,8 +329376,8 @@ func recDecode(b []byte) (v recVal, err error) {
 		}
 		return recVal{inline: b[1:]}, nil
 	case recFormChunked:
-	case recFormDoc:
-		return recDecodeDoc(b)
+	case recFormParts:
+		return recDecodeParts(b)
 	default:
 		return bad("form")
 	}
@@ -329428,7 +329428,7 @@ func (s *Store) recParseEdges(b []byte, level uint8, h *packHandles) (p volParse
 				return p, err
 			}
 			p.blocks = append(p.blocks, v.chunks...)
-		} else if len(raw) > 0 && raw[0] == recFormDoc {
+		} else if len(raw) > 0 && raw[0] == recFormParts {
 			v, err := recDecode(raw)
 			if err != nil {
 				return p, err
@@ -329700,7 +329700,7 @@ func (s *Store) recFeatures(r *RecordsRoot) error {
 		}
 	}
 	if r.Docs {
-		if err := s.ensureFeature(docFeature); err != nil {
+		if err := s.ensureFeature(sdocFeature); err != nil {
 			return err
 		}
 	}
@@ -329970,7 +329970,7 @@ func (s *Store) recValue(v *recVal) ([]byte, error) {
 		return v.inline, nil
 	}
 	if v.parts != nil {
-		return s.docValue(v, 0, v.size)
+		return s.sdocValue(v, 0, v.size)
 	}
 	out := make([]byte, 0, v.size)
 	for _, c := range v.chunks {
@@ -331886,7 +331886,7 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
 	if strings.Contains(op, " doc/") { // section 16zz32
-		return s.docOp(ctx, op, rawQuery, body)
+		return s.sdocOp(ctx, op, rawQuery, body)
 	}
 	if strings.Contains(op, " graph/temporal/") { // section 16zz28
 		return s.temporalOp(ctx, op, rawQuery, body)
@@ -331933,11 +331933,11 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errAnaPartial, http.StatusUnprocessableEntity, "NotConverged"},
 		{errAnaProof, http.StatusInternalServerError, "DamagedResult"},
 		{errAna, http.StatusBadRequest, "InvalidArgument"},
-		{errDocText, http.StatusUnprocessableEntity, "NotADocument"}, // section 16zz32
-		{errDocPath, http.StatusConflict, "NoSuchPath"},
-		{errDocTest, http.StatusPreconditionFailed, "TestFailed"},
-		{errDocSize, http.StatusBadRequest, "DocumentTooLarge"},
-		{errDoc, http.StatusBadRequest, "InvalidArgument"},
+		{errSdocText, http.StatusUnprocessableEntity, "NotADocument"}, // section 16zz32
+		{errSdocPath, http.StatusConflict, "NoSuchPath"},
+		{errSdocTest, http.StatusPreconditionFailed, "TestFailed"},
+		{errSdocSize, http.StatusBadRequest, "DocumentTooLarge"},
+		{errSdoc, http.StatusBadRequest, "InvalidArgument"},
 		{errRecordsBase, http.StatusConflict, "NoMergeBase"},
 		{errRecordsMerge, http.StatusConflict, "RecordsMergeConflict"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
@@ -332084,7 +332084,7 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 			writeSyncJSON(w, http.StatusPreconditionFailed, map[string]any{"code": "RecordsConditionFailed", "message": err.Error(), "failed": failed})
 			return
 		}
-		var edit *DocFailed
+		var edit *JSONFailed
 		if status, code := recordsErrorCode(err); status != 0 && errors.As(err, &edit) {
 			writeSyncJSON(w, status, map[string]any{"code": code, "message": err.Error(), "failed": edit})
 			return
@@ -332156,7 +332156,7 @@ func runRecords(args []string) {
 		return
 	}
 	if cmd == "doc" { // section 16zz32
-		runDoc(args[1:])
+		runSdoc(args[1:])
 		return
 	}
 	if cmd == "adjacency" { // section 16zz23
@@ -334791,7 +334791,7 @@ func (s *Store) recValuePart(v *recVal, off, end int64) ([]byte, error) {
 		return v.inline[off:end], nil
 	}
 	if v.parts != nil {
-		return s.docValue(v, off, end)
+		return s.sdocValue(v, off, end)
 	}
 	part, at, skip := recVal{}, int64(0), int64(0)
 	for _, c := range v.chunks {
@@ -335872,7 +335872,7 @@ func (s *Store) recAdmit(r *RecordsRoot) error {
 		}
 	}
 	if r.Schema == 0 {
-		return s.docAdmit(r, base)
+		return s.sdocAdmit(r, base)
 	}
 	_, err = s.typedAdmit(r, base)
 	return err
@@ -338141,7 +338141,7 @@ func (ix *IndexReader) edits(pend []idxEdit, key string, from *RecordsReader, x 
 		} else if ix.val {
 			v, err := recDecode(raw)
 			if err == nil {
-				vals[i], err = ix.rd.s.docFields(&v, ix.paths)
+				vals[i], err = ix.rd.s.sdocFields(&v, ix.paths)
 			}
 			if err != nil {
 				return pend, err
@@ -342254,7 +342254,7 @@ func (x *tqJSONRows) decode(b *tqBatch, sel []int32, fields []int) error {
 			if err != nil {
 				return err
 			}
-			raw, err := x.rd.s.docFields(&v, paths)
+			raw, err := x.rd.s.sdocFields(&v, paths)
 			if err != nil {
 				return err
 			}
@@ -343108,7 +343108,7 @@ func (q *TransactionRequest) compose(s *Store) error {
 			if r.Docs.Expect != 0 || r.Docs.Note != "" || r.Docs.Indexes != nil {
 				return bad("expect, note and indexes of edits are the root's")
 			}
-			roots[i].next = docsNext(s, r.Docs, did)
+			roots[i].next = sdocsNext(s, r.Docs, did)
 		case r.Bring != nil:
 			if err := r.Bring.check(); err != nil {
 				return fmt.Errorf("root %d: %w", i, err)
@@ -343134,7 +343134,7 @@ type recDid struct {
 	typed  *TypedBatchResult
 	merged *RecordsMerged
 	graph  *GraphResult
-	docs   *DocBatchResult
+	docs   *JSONBatchResult
 }
 
 type rootNext = func(head *RecordsReader, made []TransactionRooted, sink *volSink) (*RecordsRoot, error)
@@ -419556,7 +419556,7 @@ func runRDF(args []string) {
 // Original bytes. An ordinary put, and `exact` here, keeps the bytes it was given. The first edit makes canonical text of them, and says so
 // (respelled); the generation before still has them, and `original` finds them there. So there are two exports: the document, and the bytes it came as.
 //
-// Segments. Text of more than docPlain bytes is cut, after one of , { [ } ] or inside a long string, where a rolling hash of it says so, and the
+// Segments. Text of more than sdocPlain bytes is cut, after one of , { [ } ] or inside a long string, where a rolling hash of it says so, and the
 // segments into groups where a digest says so. Both cuts are functions of what lies since the cut before. So the parts of a document are a function of
 // its text alone, whatever edits led to it, equal documents have equal rows in any store, and an edit changes the segments it touches, mostly one, and the
 // group over them. A row is form 2 | uvarint bytes | 0 or 1 | uvarint parts | parts; up to sdDirect segments are its parts themselves, else groups are:
@@ -419577,7 +419577,7 @@ func runRDF(args []string) {
 // one decision, and indexes of section 16zz7 that are named go on in it, or refuse it. Such an index, and queries over JSON records, read of a
 // structured document only what they ask for.
 //
-// Trust. What comes from elsewhere is cut again from its own text before its root gets a name (docAdmit): a row that says something else of its text is
+// Trust. What comes from elsewhere is cut again from its own text before its root gets a name (sdocAdmit): a row that says something else of its text is
 // refused. The roots of collections that have, or had, such documents are of version 4, and the store feature "recordsdocs" is recorded before the
 // first, so builds that do not know them refuse the store. Reachability lists groups and segments as chunks that the map's leaf names.
 //
@@ -419593,11 +419593,11 @@ const (
 )
 
 var (
-	errDoc     = errors.New("document: invalid argument")
-	errDocText = errors.New("document: not JSON that has one meaning")
-	errDocPath = errors.New("document: no such place")
-	errDocTest = errors.New("document: a test does not hold")
-	errDocSize = errors.New("document: too large")
+	errSdoc     = errors.New("document: invalid argument")
+	errSdocText = errors.New("document: not JSON that has one meaning")
+	errSdocPath = errors.New("document: no such place")
+	errSdocTest = errors.New("document: a test does not hold")
+	errSdocSize = errors.New("document: too large")
 )
 
 func sdErr(base error, format string, a ...any) error {
@@ -419643,7 +419643,7 @@ func sdCanonical(b []byte) ([]byte, error) {
 func (c *sdCanon) whole() error {
 	b := c.in
 	if !utf8.Valid(b) {
-		return sdErr(errDocText, "not UTF-8")
+		return sdErr(errSdocText, "not UTF-8")
 	}
 	c.out = make([]byte, 0, len(b))
 	if err := c.value(0); err != nil {
@@ -419655,7 +419655,7 @@ func (c *sdCanon) whole() error {
 	return nil
 }
 
-func (c *sdCanon) bad(why string) error { return sdErr(errDocText, "%s at byte %d", why, c.i) }
+func (c *sdCanon) bad(why string) error { return sdErr(errSdocText, "%s at byte %d", why, c.i) }
 
 func (c *sdCanon) space() {
 	for c.i < len(c.in) && (c.in[c.i] == ' ' || c.in[c.i] == '\n' || c.in[c.i] == '\t' || c.in[c.i] == '\r') {
@@ -420572,16 +420572,16 @@ func sdPath(p string) ([]string, error) {
 		return nil, nil
 	}
 	if p[0] != '/' {
-		return nil, sdErr(errDoc, "a path is empty or begins with a slash: %.80q", p)
+		return nil, sdErr(errSdoc, "a path is empty or begins with a slash: %.80q", p)
 	}
 	l := strings.Split(p[1:], "/")
 	if len(l) > sdMaxDepth {
-		return nil, sdErr(errDoc, "a path of more than %d steps", sdMaxDepth)
+		return nil, sdErr(errSdoc, "a path of more than %d steps", sdMaxDepth)
 	}
 	for i, x := range l {
 		for j := 0; j < len(x); j++ {
 			if x[j] == '~' && (j+1 == len(x) || x[j+1] != '0' && x[j+1] != '1') {
-				return nil, sdErr(errDoc, "in a path ~ is ~0, a slash ~1: %.80q", p)
+				return nil, sdErr(errSdoc, "in a path ~ is ~0, a slash ~1: %.80q", p)
 			}
 		}
 		l[i] = strings.ReplaceAll(strings.ReplaceAll(x, "~1", "/"), "~0", "~")
@@ -420639,7 +420639,7 @@ func (d *sdDoc) follow(path string) (x sdSpot, err error) {
 			x.array = true
 			n, ok := sdIndex(name)
 			if !ok && name != "-" {
-				return x, sdErr(errDocPath, "%.80q: %.80q is no index", path, name)
+				return x, sdErr(errSdocPath, "%.80q: %.80q is no index", path, name)
 			}
 			if name == "-" {
 				n = -1
@@ -420647,13 +420647,13 @@ func (d *sdDoc) follow(path string) (x sdSpot, err error) {
 			x.sdChild = d.child(a, "", n)
 			x.last = !x.found && (n < 0 || n == x.n)
 		default:
-			return x, sdErr(errDocPath, "%.80q: step %d goes into a value that has no members", path, i)
+			return x, sdErr(errSdocPath, "%.80q: step %d goes into a value that has no members", path, i)
 		}
 		if d.err != nil {
 			return x, d.err
 		}
 		if a = x.val; !x.found && i < len(l)-1 {
-			return x, sdErr(errDocPath, "%.80q: nothing at step %d, %.80q", path, i, name)
+			return x, sdErr(errSdocPath, "%.80q: nothing at step %d, %.80q", path, i, name)
 		}
 		if a = d.norm(a); x.found && len(d.way) == i {
 			d.way = append(d.way, sdWay{name, a})
@@ -420665,7 +420665,7 @@ func (d *sdDoc) follow(path string) (x sdSpot, err error) {
 func (d *sdDoc) get(path string) ([]byte, error) {
 	x, err := d.find(path)
 	if err == nil && !x.found {
-		err = sdErr(errDocPath, "%.80q", path)
+		err = sdErr(errSdocPath, "%.80q", path)
 	}
 	if err != nil {
 		return nil, err
@@ -420680,10 +420680,10 @@ func (d *sdDoc) remove(path string) error {
 		return err
 	}
 	if !x.found {
-		return sdErr(errDocPath, "%.80q", path)
+		return sdErr(errSdocPath, "%.80q", path)
 	}
 	if x.root {
-		return sdErr(errDoc, "a document cannot be taken out of itself: delete the record")
+		return sdErr(errSdoc, "a document cannot be taken out of itself: delete the record")
 	}
 	from, to := x.val, d.norm(d.end(x.val))
 	if !x.array {
@@ -420718,7 +420718,7 @@ func (d *sdDoc) add(path string, val []byte) error {
 	case x.array && x.found:
 		d.put(x.val, x.val, val, []byte{','})
 	case x.array && !x.last:
-		return sdErr(errDocPath, "%.80q: the array has %d elements", path, x.n)
+		return sdErr(errSdocPath, "%.80q: the array has %d elements", path, x.n)
 	case x.array:
 		if x.empty {
 			d.put(x.at, x.at, val)
@@ -420747,7 +420747,7 @@ func (d *sdDoc) replace(path string, val []byte) error {
 		return err
 	}
 	if !x.found {
-		return sdErr(errDocPath, "%.80q", path)
+		return sdErr(errSdocPath, "%.80q", path)
 	}
 	if x.root {
 		return d.add(path, val)
@@ -420937,13 +420937,13 @@ func sdOps(b []byte) ([]sdOp, error) {
 		return nil, err
 	}
 	if b[0] != '[' {
-		return nil, sdErr(errDoc, "a patch is an array of operations")
+		return nil, sdErr(errSdoc, "a patch is an array of operations")
 	}
 	var l []sdOp
 	err = sdEach(b, func(_, v []byte) error {
 		at := len(l)
 		if v[0] != '{' {
-			return sdErr(errDoc, "operation %d is no object", at)
+			return sdErr(errSdoc, "operation %d is no object", at)
 		}
 		m := map[string][]byte{}
 		sdEach(v, func(key, v []byte) error {
@@ -420953,7 +420953,7 @@ func sdOps(b []byte) ([]sdOp, error) {
 		var o sdOp
 		need := func(name string, to *string) error {
 			if v := m[name]; v == nil || v[0] != '"' {
-				return sdErr(errDoc, "operation %d: %s is a text that it needs", at, name)
+				return sdErr(errSdoc, "operation %d: %s is a text that it needs", at, name)
 			} else {
 				*to = sdUnquote(v)
 			}
@@ -420968,7 +420968,7 @@ func sdOps(b []byte) ([]sdOp, error) {
 		switch o.op {
 		case "add", "replace", "test", "set":
 			if o.val = m["value"]; o.val == nil {
-				return sdErr(errDoc, "operation %d: %s needs a value", at, o.op)
+				return sdErr(errSdoc, "operation %d: %s needs a value", at, o.op)
 			}
 		case "move", "copy":
 			if err := need("from", &o.from); err != nil {
@@ -420979,17 +420979,17 @@ func sdOps(b []byte) ([]sdOp, error) {
 			if v := m["remove"]; v != nil {
 				n, ok := sdIndex(string(v))
 				if !ok {
-					return sdErr(errDoc, "operation %d: remove is a number of elements", at)
+					return sdErr(errSdoc, "operation %d: remove is a number of elements", at)
 				}
 				o.n = n
 			}
 			if o.val = m["insert"]; o.val == nil {
 				o.val = []byte("[]")
 			} else if o.val[0] != '[' {
-				return sdErr(errDoc, "operation %d: insert is an array", at)
+				return sdErr(errSdoc, "operation %d: insert is an array", at)
 			}
 		default:
-			return sdErr(errDoc, "operation %d: op is add, remove, replace, move, copy or test, or, beyond RFC 6902, absent, set or splice: %.40q", at, o.op)
+			return sdErr(errSdoc, "operation %d: op is add, remove, replace, move, copy or test, or, beyond RFC 6902, absent, set or splice: %.40q", at, o.op)
 		}
 		l = append(l, o)
 		return nil
@@ -421013,10 +421013,10 @@ func (d *sdDoc) carry(o *sdOp, most int64) error {
 	}
 	room := func(val []byte) error {
 		if d.size+int64(len(val)) > most {
-			return sdErr(errDocSize, "more than %d bytes", most)
+			return sdErr(errSdocSize, "more than %d bytes", most)
 		}
 		if len(steps) > 0 && len(steps)+sdDepth(val) > sdMaxDepth {
-			return sdErr(errDocSize, "more than %d levels", sdMaxDepth)
+			return sdErr(errSdocSize, "more than %d levels", sdMaxDepth)
 		}
 		return nil
 	}
@@ -421047,13 +421047,13 @@ func (d *sdDoc) carry(o *sdOp, most int64) error {
 			return err
 		}
 		if !bytes.Equal(v, o.val) {
-			return sdErr(errDocTest, "%.80q is %.80s", o.path, v)
+			return sdErr(errSdocTest, "%.80q is %.80s", o.path, v)
 		}
 		return nil
 	case "absent":
 		if x, err := d.find(o.path); err == nil && x.found {
-			return sdErr(errDocTest, "%.80q is there", o.path)
-		} else if err != nil && !errors.Is(err, errDocPath) {
+			return sdErr(errSdocTest, "%.80q is there", o.path)
+		} else if err != nil && !errors.Is(err, errSdocPath) {
 			return err
 		}
 		return d.err
@@ -421067,7 +421067,7 @@ func (d *sdDoc) carry(o *sdOp, most int64) error {
 		}
 		if o.op == "move" {
 			if len(o.path) > len(o.from) && o.path[:len(o.from)] == o.from && o.path[len(o.from)] == '/' {
-				return sdErr(errDoc, "%.80q cannot move into itself", o.from)
+				return sdErr(errSdoc, "%.80q cannot move into itself", o.from)
 			}
 			if err := d.remove(o.from); err != nil {
 				return err
@@ -421080,7 +421080,7 @@ func (d *sdDoc) carry(o *sdOp, most int64) error {
 		}
 		return d.splice(o.path, o.n, o.val)
 	}
-	return sdErr(errDoc, "operation %q", o.op)
+	return sdErr(errSdoc, "operation %q", o.op)
 }
 
 // splice takes n elements away from the one at path on, and puts those of the array val there.
@@ -421090,12 +421090,12 @@ func (d *sdDoc) splice(path string, n int64, val []byte) error {
 		return err
 	}
 	if !x.array || !x.found && !x.last {
-		return sdErr(errDocPath, "%.80q is no place in an array", path)
+		return sdErr(errSdocPath, "%.80q is no place in an array", path)
 	}
 	val = val[1 : len(val)-1]
 	if x.last {
 		if n > 0 {
-			return sdErr(errDocPath, "%.80q: %d elements more than there are", path, n)
+			return sdErr(errSdocPath, "%.80q: %d elements more than there are", path, n)
 		}
 		if len(val) == 0 {
 			return nil
@@ -421117,7 +421117,7 @@ func (d *sdDoc) splice(path string, n int64, val []byte) error {
 	for i := range n { // to is the end of an element
 		if i > 0 {
 			if d.at(to) != ',' {
-				return sdErr(errDocPath, "%.80q: %d elements, and %d are to go", path, i, n)
+				return sdErr(errSdocPath, "%.80q: %d elements, and %d are to go", path, i, n)
 			}
 			to = d.norm(sdAt{d.norm(to).i, d.norm(to).off + 1})
 		}
@@ -421340,13 +421340,13 @@ func (o *sdOp) appendJSON(b []byte) []byte {
 // ---- documents in records --------------------------------------------------------------------
 
 const (
-	docFeature = "recordsdocs"
+	sdocFeature = "recordsdocs"
 )
 
-// docPlain is the most bytes that a document has as an ordinary value; a part of the format, a variable for the lab.
-var docPlain = 4 << 10
+// sdocPlain is the most bytes that a document has as an ordinary value; a part of the format, a variable for the lab.
+var sdocPlain = 4 << 10
 
-func docBad(format string, a ...any) error {
+func sdocBad(format string, a ...any) error {
 	return fmt.Errorf("%w: document: "+format, append([]any{errRecordsNode}, a...)...)
 }
 
@@ -421440,19 +421440,19 @@ func sdNode(l []sdPart) []byte {
 
 func sdParseNode(b []byte, p *sdPart) ([]sdPart, error) {
 	if len(b) < 8 || string(b[:4]) != sdNodeMagic || len(b) != int(p.node) {
-		return nil, docBad("a group's node")
+		return nil, sdocBad("a group's node")
 	}
 	r := ftReader{b: b[8:]}
 	l, all := sdReadParts(&r, int(binary.LittleEndian.Uint32(b[4:])), false)
 	if r.bad || all.n != p.n || all.segs != p.segs || all.sdSum != p.sdSum {
-		return nil, docBad("a group's node is not what names it")
+		return nil, sdocBad("a group's node is not what names it")
 	}
 	return l, nil
 }
 
-// recEncodeDoc is the row of a structured document: form 2 | uvarint bytes | 0 segments or 1 groups | uvarint parts | the parts.
-func recEncodeDoc(v *recVal) []byte {
-	b := binary.AppendUvarint([]byte{recFormDoc}, uint64(v.size))
+// recEncodeParts is the row of a structured document: form 2 | uvarint bytes | 0 segments or 1 groups | uvarint parts | the parts.
+func recEncodeParts(v *recVal) []byte {
+	b := binary.AppendUvarint([]byte{recFormParts}, uint64(v.size))
 	b = binary.AppendUvarint(append(b, byte(b2i(v.parts[0].segs > 0))), uint64(len(v.parts)))
 	for i := range v.parts {
 		b = v.parts[i].append(b)
@@ -421460,21 +421460,21 @@ func recEncodeDoc(v *recVal) []byte {
 	return b
 }
 
-func recDecodeDoc(b []byte) (v recVal, err error) {
+func recDecodeParts(b []byte) (v recVal, err error) {
 	r := ftReader{b: b[1:]}
 	v.size = int64(r.uint(recMaxValue))
 	groups := r.uint(1) == 1
 	n := int(r.uint(recMaxValue))
 	l, all := sdReadParts(&r, n, groups)
-	if r.bad || all.n != v.size || v.size <= int64(docPlain) || groups != (all.segs > int64(sdDirect)) || all.up|all.open|all.commas != 0 || all.mid || all.solid {
-		return recVal{}, docBad("a row")
+	if r.bad || all.n != v.size || v.size <= int64(sdocPlain) || groups != (all.segs > int64(sdDirect)) || all.up|all.open|all.commas != 0 || all.mid || all.solid {
+		return recVal{}, sdocBad("a row")
 	}
 	v.parts = l
 	return v, nil
 }
 
-// docGroup reads the segments of a group.
-func (s *Store) docGroup(p *sdPart, h *packHandles) ([]sdPart, error) {
+// sdocGroup reads the segments of a group.
+func (s *Store) sdocGroup(p *sdPart, h *packHandles) ([]sdPart, error) {
 	if v, ok := s.vols.cache.get(p.sum); ok && v.doc != nil {
 		return v.doc, nil
 	}
@@ -421489,13 +421489,13 @@ func (s *Store) docGroup(p *sdPart, h *packHandles) ([]sdPart, error) {
 	return l, err
 }
 
-func (s *Store) docSegment(p *sdPart) ([]byte, error) {
+func (s *Store) sdocSegment(p *sdPart) ([]byte, error) {
 	b, err := s.casReadH(p.sum, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("records: a document's segment %x: %w", p.sum, err)
 	}
 	if int64(len(b)) != p.n {
-		return nil, docBad("segment %x is %d bytes, %d are named", p.sum, len(b), p.n)
+		return nil, sdocBad("segment %x is %d bytes, %d are named", p.sum, len(b), p.n)
 	}
 	return b, nil
 }
@@ -421518,7 +421518,7 @@ func (s *Store) recContent(v *recVal, h *packHandles, held map[[32]byte][]byte) 
 		if b, ok := held[p.sum]; ok {
 			l, gerr = sdParseNode(b, p)
 		} else {
-			l, gerr = s.docGroup(p, h)
+			l, gerr = s.sdocGroup(p, h)
 		}
 		if gerr != nil {
 			err = cmp.Or(err, error(&volBaseError{volRef{sum: p.sum, n: p.node}, gerr}))
@@ -421531,15 +421531,15 @@ func (s *Store) recContent(v *recVal, h *packHandles, held map[[32]byte][]byte) 
 	return groups, chunks, err
 }
 
-// docAt is a structured value as a document that is read as it is needed.
-func (s *Store) docAt(v *recVal) *sdDoc {
-	return sdOpen(v.parts, s.docSegment, func(p *sdPart) ([]sdPart, error) { return s.docGroup(p, nil) })
+// sdocAt is a structured value as a document that is read as it is needed.
+func (s *Store) sdocAt(v *recVal) *sdDoc {
+	return sdOpen(v.parts, s.sdocSegment, func(p *sdPart) ([]sdPart, error) { return s.sdocGroup(p, nil) })
 }
 
-// docOpen is a value as a document. own: its bytes are the canonical ones.
-func (s *Store) docOpen(v *recVal, last bool) (d *sdDoc, own bool, err error) {
+// sdocOpen is a value as a document. own: its bytes are the canonical ones.
+func (s *Store) sdocOpen(v *recVal, last bool) (d *sdDoc, own bool, err error) {
 	if v.parts != nil {
-		return s.docAt(v), true, nil
+		return s.sdocAt(v), true, nil
 	}
 	b, err := s.recValue(v)
 	if err != nil {
@@ -421552,8 +421552,8 @@ func (s *Store) docOpen(v *recVal, last bool) (d *sdDoc, own bool, err error) {
 	return sdText(c.out), bytes.Equal(c.out, b), nil
 }
 
-// docValue reads a structured document whole, or from off to end.
-func (s *Store) docValue(v *recVal, off, end int64) ([]byte, error) {
+// sdocValue reads a structured document whole, or from off to end.
+func (s *Store) sdocValue(v *recVal, off, end int64) ([]byte, error) {
 	out := make([]byte, 0, end-off)
 	at := int64(0)
 	var walk func(l []sdPart) error
@@ -421564,7 +421564,7 @@ func (s *Store) docValue(v *recVal, off, end int64) ([]byte, error) {
 				at += p.n
 				continue
 			} else if p.segs > 0 {
-				below, err := s.docGroup(p, nil)
+				below, err := s.sdocGroup(p, nil)
 				if err == nil {
 					err = walk(below)
 				}
@@ -421572,7 +421572,7 @@ func (s *Store) docValue(v *recVal, off, end int64) ([]byte, error) {
 					return err
 				}
 				continue
-			} else if b, err := s.docSegment(p); err != nil {
+			} else if b, err := s.sdocSegment(p); err != nil {
 				return err
 			} else {
 				out = append(out, b[max(0, off-from):min(p.n, end-from)]...)
@@ -421604,9 +421604,9 @@ func (s *Store) recSumOf(v *recVal, b []byte) ([32]byte, error) {
 	return s.recSum(v)
 }
 
-// docCut makes the value that a document is, a function of its canonical text alone.
-func (s *Store) docCut(k *volSink, d *sdDoc) (recVal, error) {
-	if d.size <= int64(docPlain) {
+// sdocCut makes the value that a document is, a function of its canonical text alone.
+func (s *Store) sdocCut(k *volSink, d *sdDoc) (recVal, error) {
+	if d.size <= int64(sdocPlain) {
 		b := d.text(sdAt{}, sdAt{len(d.p), 0})
 		if d.err != nil {
 			return recVal{}, d.err
@@ -421625,13 +421625,13 @@ func (s *Store) docCut(k *volSink, d *sdDoc) (recVal, error) {
 	return recVal{size: d.size, parts: l}, err
 }
 
-// docFields is a JSON value with no more in it than what is at these paths through objects (nil: all of it), for those who look for nothing
+// sdocFields is a JSON value with no more in it than what is at these paths through objects (nil: all of it), for those who look for nothing
 // else: of a structured document only what holds them is read.
-func (s *Store) docFields(v *recVal, paths [][]string) ([]byte, error) {
+func (s *Store) sdocFields(v *recVal, paths [][]string) ([]byte, error) {
 	if v.parts == nil || paths == nil {
 		return s.recValue(v)
 	}
-	d := s.docAt(v)
+	d := s.sdocAt(v)
 	if d.at(sdAt{}) != '{' {
 		return []byte("0"), d.err // no object, and that is what is said of it
 	}
@@ -421679,8 +421679,8 @@ func (s *Store) docFields(v *recVal, paths [][]string) ([]byte, error) {
 	return out, d.err
 }
 
-// docVersion names what a row says of a document: equal versions are equal bytes, and a document that was written as one has one version.
-func docVersion(raw []byte) string {
+// sdocVersion names what a row says of a document: equal versions are equal bytes, and a document that was written as one has one version.
+func sdocVersion(raw []byte) string {
 	h := sha256.New()
 	h.Write([]byte("zeros3.document/1\n"))
 	h.Write(raw)
@@ -421689,8 +421689,8 @@ func docVersion(raw []byte) string {
 
 // ---- edits -----------------------------------------------------------------------------------
 
-// DocEdit changes one document, the value of a key: one of Put, Exact, Patch, Merge and Delete. In JSON the key is text or base64.
-type DocEdit struct {
+// JSONEdit changes one document, the value of a key: one of Put, Exact, Patch, Merge and Delete. In JSON the key is text or base64.
+type JSONEdit struct {
 	Key    string
 	Put    json.RawMessage // the document from now on
 	Exact  *string         // or: these bytes, kept as they are until the first edit, and not as canonical text
@@ -421707,7 +421707,7 @@ type DocEdit struct {
 	Each *RecordsRange
 }
 
-type docEditJSON struct {
+type sdocEditJSON struct {
 	Key       *string         `json:"key,omitempty"`
 	Key64     []byte          `json:"key_base64,omitempty"`
 	Put       json.RawMessage `json:"put,omitempty"`
@@ -421721,25 +421721,25 @@ type docEditJSON struct {
 	Each      *RecordsRange   `json:"each,omitempty"`
 }
 
-func (e *DocEdit) UnmarshalJSON(b []byte) error {
-	var v docEditJSON
+func (e *JSONEdit) UnmarshalJSON(b []byte) error {
+	var v sdocEditJSON
 	dec := json.NewDecoder(bytes.NewReader(b))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&v); err != nil {
-		return sdErr(errDoc, "%v", err)
+		return sdErr(errSdoc, "%v", err)
 	}
 	if b2i(v.Key != nil)+b2i(v.Key64 != nil)+b2i(v.Each != nil) != 1 {
-		return sdErr(errDoc, "an edit has key, key_base64 or each")
+		return sdErr(errSdoc, "an edit has key, key_base64 or each")
 	}
-	*e = DocEdit{string(v.Key64), v.Put, v.Exact, v.Patch, v.Merge, v.Delete, v.If, v.IfVersion, v.Last, v.Each}
+	*e = JSONEdit{string(v.Key64), v.Put, v.Exact, v.Patch, v.Merge, v.Delete, v.If, v.IfVersion, v.Last, v.Each}
 	if v.Key != nil {
 		e.Key = *v.Key
 	}
 	return nil
 }
 
-func (e DocEdit) MarshalJSON() ([]byte, error) {
-	v := docEditJSON{nil, nil, e.Put, e.Exact, e.Patch, e.Merge, e.Delete, e.If, e.IfVersion, e.Last, e.Each}
+func (e JSONEdit) MarshalJSON() ([]byte, error) {
+	v := sdocEditJSON{nil, nil, e.Put, e.Exact, e.Patch, e.Merge, e.Delete, e.If, e.IfVersion, e.Last, e.Each}
 	if e.Each != nil {
 	} else if utf8.ValidString(e.Key) {
 		v.Key = &e.Key
@@ -421749,42 +421749,42 @@ func (e DocEdit) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v)
 }
 
-// DocBatch is a change of documents, and of other records of their collection, that takes effect as one generation or not at all.
-type DocBatch struct {
+// JSONBatch is a change of documents, and of other records of their collection, that takes effect as one generation or not at all.
+type JSONBatch struct {
 	Version int        `json:"version,omitempty"`
 	Expect  uint64     `json:"expect,omitempty"`
 	Note    string     `json:"note,omitempty"`
-	Docs    []DocEdit  `json:"docs"`
+	Docs    []JSONEdit `json:"docs"`
 	Ops     []RecordOp `json:"ops,omitempty"`     // of other keys
 	Indexes []string   `json:"indexes,omitempty"` // indexes (section 16zz7) that go on in the same decision, or refuse it
 }
 
-const docAPIVersion = 1
+const sdocAPIVersion = 1
 
-func (b *DocBatch) check() error {
-	if b.Version != 0 && b.Version != docAPIVersion {
-		return sdErr(errDoc, "version %d (this build speaks %d)", b.Version, docAPIVersion)
+func (b *JSONBatch) check() error {
+	if b.Version != 0 && b.Version != sdocAPIVersion {
+		return sdErr(errSdoc, "version %d (this build speaks %d)", b.Version, sdocAPIVersion)
 	}
 	if len(b.Docs) == 0 || len(b.Docs) > recBatchOps {
-		return sdErr(errDoc, "a batch edits 1 to %d documents", recBatchOps)
+		return sdErr(errSdoc, "a batch edits 1 to %d documents", recBatchOps)
 	}
 	for i := range b.Docs {
 		e := &b.Docs[i]
 		if e.Each != nil && (e.Patch == nil && e.Merge == nil || e.Key != "" || e.If != "" || e.IfVersion != "") {
-			return sdErr(errDoc, "edit %d: each has a patch or a merge, and no key nor condition beside it", i)
+			return sdErr(errSdoc, "edit %d: each has a patch or a merge, and no key nor condition beside it", i)
 		}
 		if b2i(e.Put != nil)+b2i(e.Exact != nil)+b2i(e.Patch != nil)+b2i(e.Merge != nil)+b2i(e.Delete) != 1 {
-			return sdErr(errDoc, "edit %d: one of put, exact, patch, merge and delete", i)
+			return sdErr(errSdoc, "edit %d: one of put, exact, patch, merge and delete", i)
 		}
 		if e.If != "" && e.If != "absent" && e.If != "present" || e.IfVersion != "" && (e.If == "absent" || !isHexDigest(e.IfVersion)) || e.If == "absent" && (e.Patch != nil || e.Delete) {
-			return sdErr(errDoc, "edit %d: if is absent or present, if_version 64 hexadecimal digits, and what is patched or deleted is not absent", i)
+			return sdErr(errSdoc, "edit %d: if is absent or present, if_version 64 hexadecimal digits, and what is patched or deleted is not absent", i)
 		}
 	}
 	return nil
 }
 
-// DocEdited says what became of one document.
-type DocEdited struct {
+// JSONEdited says what became of one document.
+type JSONEdited struct {
 	Key        string `json:"key"`
 	Was        string `json:"was,omitempty"`     // its version before
 	Version    string `json:"version,omitempty"` // and now (none: deleted)
@@ -421797,15 +421797,15 @@ type DocEdited struct {
 	Skipped    int    `json:"skipped,omitempty"`    // and those that a test left as they were
 }
 
-// DocBatchResult says what a batch did.
-type DocBatchResult struct {
+// JSONBatchResult says what a batch did.
+type JSONBatchResult struct {
 	*RecordBatchResult
-	Docs    []DocEdited         `json:"docs"`
+	Docs    []JSONEdited        `json:"docs"`
 	Indexes []TransactionRooted `json:"indexes,omitempty"` // their generations
 }
 
-// DocFailed is an edit that could not be made; nothing was done.
-type DocFailed struct {
+// JSONFailed is an edit that could not be made; nothing was done.
+type JSONFailed struct {
 	Edit      int    `json:"edit"`
 	Operation int    `json:"operation"` // of its patch; -1: not one of them
 	Key       string `json:"key"`
@@ -421813,14 +421813,14 @@ type DocFailed struct {
 	err       error
 }
 
-func (e *DocFailed) Error() string {
+func (e *JSONFailed) Error() string {
 	if e.Operation < 0 {
 		return fmt.Sprintf("%v (edit %d, key %q)", e.err, e.Edit, e.Key)
 	}
 	return fmt.Sprintf("%v (edit %d, key %q, operation %d)", e.err, e.Edit, e.Key, e.Operation)
 }
 
-func (e *DocFailed) Unwrap() error { return e.err }
+func (e *JSONFailed) Unwrap() error { return e.err }
 
 // recMade is a value that a batch makes when it is applied, instead of one that it was given.
 type recMade struct {
@@ -421828,8 +421828,8 @@ type recMade struct {
 	cut  func(k *volSink) (recVal, error)
 }
 
-// docStager makes records of edits, each on what rd has; it writes nothing.
-type docStager struct {
+// sdocStager makes records of edits, each on what rd has; it writes nothing.
+type sdocStager struct {
 	ctx   context.Context
 	s     *Store
 	rd    *RecordsReader
@@ -421839,9 +421839,9 @@ type docStager struct {
 }
 
 // canonical is the text of a value that an edit brings.
-func (g *docStager) canonical(x *DocEdited, b []byte, last bool) ([]byte, error) {
+func (g *sdocStager) canonical(x *JSONEdited, b []byte, last bool) ([]byte, error) {
 	if len(b) > 4*recMaxValue {
-		return nil, sdErr(errDocSize, "%d bytes", len(b))
+		return nil, sdErr(errSdocSize, "%d bytes", len(b))
 	}
 	c := sdCanon{in: b, last: last}
 	err := c.whole()
@@ -421849,17 +421849,17 @@ func (g *docStager) canonical(x *DocEdited, b []byte, last bool) ([]byte, error)
 	return c.out, err
 }
 
-func (g *docStager) put(key string, size int64, cut func(k *volSink) (recVal, error)) {
+func (g *sdocStager) put(key string, size int64, cut func(k *volSink) (recVal, error)) {
 	g.out.Ops = append(g.out.Ops, RecordOp{Op: "put", Key: key, made: &recMade{size, cut}})
 }
 
 // edit stages one edit that names its document. x is filled in when the batch is applied. at is the operation that failed.
-func (g *docStager) edit(e *DocEdit, x *DocEdited) (at int, err error) {
+func (g *sdocStager) edit(e *JSONEdit, x *JSONEdited) (at int, err error) {
 	if g.given += int64(len(e.Put) + len(e.Patch) + len(e.Merge)); e.Exact != nil {
 		g.given += int64(len(*e.Exact))
 	}
 	if g.given > recBatchBytes {
-		return -1, sdErr(errDocSize, "a batch of more than %d bytes", recBatchBytes)
+		return -1, sdErr(errSdocSize, "a batch of more than %d bytes", recBatchBytes)
 	}
 	if err := cmp.Or(g.ctx.Err(), recKeyOK(e.Key)); err != nil {
 		return -1, err
@@ -421870,7 +421870,7 @@ func (g *docStager) edit(e *DocEdit, x *DocEdited) (at int, err error) {
 	}
 	x.Key = e.Key
 	if had {
-		x.Was = docVersion(raw)
+		x.Was = sdocVersion(raw)
 	}
 	switch {
 	case e.If == "absent" && had:
@@ -421893,12 +421893,12 @@ func (g *docStager) edit(e *DocEdit, x *DocEdited) (at int, err error) {
 			return -1, err
 		}
 		if len(c) > recMaxValue || e.Exact != nil && len(text) > recMaxValue {
-			return -1, sdErr(errDocSize, "more than %d bytes", recMaxValue)
+			return -1, sdErr(errSdocSize, "more than %d bytes", recMaxValue)
 		}
 		if e.Exact != nil {
 			g.put(e.Key, int64(len(text)), func(k *volSink) (recVal, error) {
 				v, err := recCut(k, text)
-				x.Version, x.Size = docVersion(v.encode()), int64(len(text))
+				x.Version, x.Size = sdocVersion(v.encode()), int64(len(text))
 				return v, err
 			})
 			return -1, nil
@@ -421922,7 +421922,7 @@ func (g *docStager) edit(e *DocEdit, x *DocEdited) (at int, err error) {
 }
 
 // change stages what a merge patch or operations make of the document of row raw (none: an empty object).
-func (g *docStager) change(e *DocEdit, x *DocEdited, raw, patch []byte, ops []sdOp) (at int, err error) {
+func (g *sdocStager) change(e *JSONEdit, x *JSONEdited, raw, patch []byte, ops []sdOp) (at int, err error) {
 	d := sdText([]byte("{}"))
 	if raw != nil {
 		v, err := recDecode(raw)
@@ -421930,7 +421930,7 @@ func (g *docStager) change(e *DocEdit, x *DocEdited, raw, patch []byte, ops []sd
 			return -1, err
 		}
 		own := false
-		if d, own, err = g.s.docOpen(&v, e.Last); err != nil {
+		if d, own, err = g.s.sdocOpen(&v, e.Last); err != nil {
 			return -1, err
 		}
 		if x.Respelled = !own; v.parts == nil {
@@ -421953,18 +421953,18 @@ func (g *docStager) change(e *DocEdit, x *DocEdited, raw, patch []byte, ops []sd
 	return -1, g.document(e, x, d)
 }
 
-func (g *docStager) document(e *DocEdit, x *DocEdited, d *sdDoc) error {
+func (g *sdocStager) document(e *JSONEdit, x *JSONEdited, d *sdDoc) error {
 	size := int64(0)
 	for i := range d.p {
 		size += int64(len(d.p[i].b))
 	}
 	if g.held += size; g.held > 4*recBatchBytes {
-		return sdErr(errDocSize, "the edits need more than %d bytes of documents at once: make several batches", 4*recBatchBytes)
+		return sdErr(errSdocSize, "the edits need more than %d bytes of documents at once: make several batches", 4*recBatchBytes)
 	}
 	g.put(e.Key, size, func(k *volSink) (recVal, error) {
-		v, err := g.s.docCut(k, d)
+		v, err := g.s.sdocCut(k, d)
 		if err == nil {
-			x.Version, x.Size, x.Read = docVersion(v.encode()), d.size, x.Read+d.read
+			x.Version, x.Size, x.Read = sdocVersion(v.encode()), d.size, x.Read+d.read
 		}
 		return v, err
 	})
@@ -421972,9 +421972,9 @@ func (g *docStager) document(e *DocEdit, x *DocEdited, d *sdDoc) error {
 }
 
 // each stages an edit of all records of a range. What became of them is added up in x when the batch has been applied.
-func (g *docStager) each(e *DocEdit, x *DocEdited) (key string, at int, err error) {
+func (g *sdocStager) each(e *JSONEdit, x *JSONEdited) (key string, at int, err error) {
 	if g.given += int64(len(e.Patch) + len(e.Merge)); g.given > recBatchBytes {
-		return "", -1, sdErr(errDocSize, "a batch of more than %d bytes", recBatchBytes)
+		return "", -1, sdErr(errSdocSize, "a batch of more than %d bytes", recBatchBytes)
 	}
 	var patch []byte
 	var ops []sdOp
@@ -421993,11 +421993,11 @@ func (g *docStager) each(e *DocEdit, x *DocEdited) (key string, at int, err erro
 			return it.key, -1, err
 		}
 		if len(g.out.Ops) >= recBatchOps {
-			return it.key, -1, sdErr(errDocSize, "more than %d records: edit a part of them at a time", recBatchOps)
+			return it.key, -1, sdErr(errSdocSize, "more than %d records: edit a part of them at a time", recBatchOps)
 		}
-		one, y := &DocEdit{Key: it.key, Last: e.Last}, &DocEdited{}
+		one, y := &JSONEdit{Key: it.key, Last: e.Last}, &JSONEdited{}
 		at, err := g.change(one, y, it.val, patch, ops)
-		if at >= 0 && (ops[at].op == "test" || ops[at].op == "absent") && (errors.Is(err, errDocTest) || errors.Is(err, errDocPath)) {
+		if at >= 0 && (ops[at].op == "test" || ops[at].op == "absent") && (errors.Is(err, errSdocTest) || errors.Is(err, errSdocPath)) {
 			x.Skipped++
 			continue
 		}
@@ -422018,10 +422018,10 @@ func (g *docStager) each(e *DocEdit, x *DocEdited) (key string, at int, err erro
 	return "", -1, it.err()
 }
 
-// docStage makes a batch of records of a batch of edits. The result is filled in when it is applied.
-func (s *Store) docStage(ctx context.Context, rd *RecordsReader, b *DocBatch) (*RecordBatch, []DocEdited, error) {
-	g := &docStager{ctx: ctx, s: s, rd: rd, out: &RecordBatch{Expect: b.Expect, Note: b.Note}}
-	did := make([]DocEdited, len(b.Docs))
+// sdocStage makes a batch of records of a batch of edits. The result is filled in when it is applied.
+func (s *Store) sdocStage(ctx context.Context, rd *RecordsReader, b *JSONBatch) (*RecordBatch, []JSONEdited, error) {
+	g := &sdocStager{ctx: ctx, s: s, rd: rd, out: &RecordBatch{Expect: b.Expect, Note: b.Note}}
+	did := make([]JSONEdited, len(b.Docs))
 	for i := range b.Docs {
 		e := &b.Docs[i]
 		key, at := e.Key, -1
@@ -422035,7 +422035,7 @@ func (s *Store) docStage(ctx context.Context, rd *RecordsReader, b *DocBatch) (*
 			if ctx.Err() != nil {
 				return nil, nil, err
 			}
-			return nil, nil, &DocFailed{i, at, key, err.Error(), err}
+			return nil, nil, &JSONFailed{i, at, key, err.Error(), err}
 		}
 	}
 	if g.out.Ops = append(g.out.Ops, b.Ops...); len(g.out.Ops) == 0 {
@@ -422044,8 +422044,8 @@ func (s *Store) docStage(ctx context.Context, rd *RecordsReader, b *DocBatch) (*
 	return g.out, did, g.out.check()
 }
 
-// DocCommit changes documents of a collection. With indexes the generation and theirs are one decision (section 16zx).
-func (s *Store) DocCommit(ctx context.Context, id string, b *DocBatch) (*DocBatchResult, error) {
+// JSONCommit changes documents of a collection. With indexes the generation and theirs are one decision (section 16zx).
+func (s *Store) JSONCommit(ctx context.Context, id string, b *JSONBatch) (*JSONBatchResult, error) {
 	if err := b.check(); err != nil {
 		return nil, err
 	}
@@ -422087,28 +422087,28 @@ func (s *Store) DocCommit(ctx context.Context, id string, b *DocBatch) (*DocBatc
 		return nil, fmt.Errorf("%w: the head is %d, the batch is for %d", errRecordsConflict, rd.root.Gen, b.Expect)
 	}
 	defer s.beginRead()()
-	batch, did, err := s.docStage(ctx, rd, b)
+	batch, did, err := s.sdocStage(ctx, rd, b)
 	if err != nil {
 		return nil, err
 	}
 	if batch == nil {
-		return &DocBatchResult{RecordBatchResult: &RecordBatchResult{Root: rd.root}, Docs: did}, nil
+		return &JSONBatchResult{RecordBatchResult: &RecordBatchResult{Root: rd.root}, Docs: did}, nil
 	}
 	res, err := s.recApply(rd, batch, nil)
 	if err != nil {
 		return nil, err
 	}
-	return &DocBatchResult{RecordBatchResult: res, Docs: did}, nil
+	return &JSONBatchResult{RecordBatchResult: res, Docs: did}, nil
 }
 
-// docsNext is the generation that edits make of the head in a transaction (section 16zx).
-func docsNext(s *Store, q *DocBatch, to *recDid) rootNext {
+// sdocsNext is the generation that edits make of the head in a transaction (section 16zx).
+func sdocsNext(s *Store, q *JSONBatch, to *recDid) rootNext {
 	return func(head *RecordsReader, _ []TransactionRooted, sink *volSink) (*RecordsRoot, error) {
 		if err := head.root.plain(false); err != nil {
 			return nil, err
 		}
 		defer s.beginRead()()
-		b, did, err := s.docStage(context.Background(), head, q)
+		b, did, err := s.sdocStage(context.Background(), head, q)
 		if err != nil {
 			return nil, err
 		}
@@ -422124,15 +422124,57 @@ func docsNext(s *Store, q *DocBatch, to *recDid) rootNext {
 			return nil, err
 		}
 		c := &p.RecordsChanged
-		to.docs = &DocBatchResult{RecordBatchResult: &RecordBatchResult{Committed: true, Put: c.Put, New: c.New, Unchanged: c.Unchanged, Deleted: c.Deleted, Absent: c.Absent}, Docs: did}
+		to.docs = &JSONBatchResult{RecordBatchResult: &RecordBatchResult{Committed: true, Put: c.Put, New: c.New, Unchanged: c.Unchanged, Deleted: c.Deleted, Absent: c.Absent}, Docs: did}
 		return r, nil
 	}
 }
 
 // ---- reads -------------------------------------------------------------------------------------
 
-// DocPart is a document at one generation, or what it has at a path, in canonical text.
-type DocPart struct {
+// JSONPatch is what the operations of a patch (RFC 6902, and absent, set and splice) make of a JSON value, as canonical text: for documents that are kept
+// in another form than this section's. An error is that of an operation, whose place in the patch is at (-1: of none).
+func JSONPatch(doc, patch []byte, last bool) (out []byte, at int, err error) {
+	c := sdCanon{in: doc, last: last}
+	if err := c.whole(); err != nil {
+		return nil, -1, err
+	}
+	l, err := sdOps(patch)
+	if err != nil {
+		return nil, -1, err
+	}
+	d := sdText(c.out)
+	for i := range l {
+		if err := d.do(&l[i], recMaxValue); err != nil {
+			return nil, i, err
+		}
+	}
+	return d.text(sdAt{}, sdAt{len(d.p), 0}), -1, nil
+}
+
+// JSONMergePatch is the same for a merge patch of RFC 7396.
+func JSONMergePatch(doc, patch []byte, last bool) ([]byte, error) {
+	a, b := sdCanon{in: doc, last: last}, sdCanon{in: patch, last: last}
+	if err := cmp.Or(a.whole(), b.whole()); err != nil {
+		return nil, err
+	}
+	d := sdText(a.out)
+	if err := d.merge("", b.out, recMaxValue); err != nil {
+		return nil, err
+	}
+	return d.text(sdAt{}, sdAt{len(d.p), 0}), nil
+}
+
+// JSONPatchOf is a patch of RFC 6902 that makes the second value of the first.
+func JSONPatchOf(from, to []byte) ([]byte, error) {
+	a, b := sdCanon{in: from, last: true}, sdCanon{in: to, last: true}
+	if err := cmp.Or(a.whole(), b.whole()); err != nil {
+		return nil, err
+	}
+	return sdPatchJSON(sdDiff(nil, "", a.out, b.out)), nil
+}
+
+// JSONPart is a document at one generation, or what it has at a path, in canonical text.
+type JSONPart struct {
 	Generation uint64          `json:"generation"`
 	Version    string          `json:"version"`
 	Size       int64           `json:"size"` // of the document
@@ -422141,8 +422183,8 @@ type DocPart struct {
 	Value      json.RawMessage `json:"value"`
 }
 
-// DocGet reads what a document has at a path of RFC 6901 ("": all of it).
-func (rd *RecordsReader) DocGet(key, path string) (*DocPart, error) {
+// JSONGet reads what a document has at a path of RFC 6901 ("": all of it).
+func (rd *RecordsReader) JSONGet(key, path string) (*JSONPart, error) {
 	defer rd.s.beginRead()()
 	if err := recKeyOK(key); err != nil {
 		return nil, err
@@ -422158,7 +422200,7 @@ func (rd *RecordsReader) DocGet(key, path string) (*DocPart, error) {
 	if err != nil {
 		return nil, err
 	}
-	d, own, err := rd.s.docOpen(&v, true)
+	d, own, err := rd.s.sdocOpen(&v, true)
 	if err != nil {
 		return nil, err
 	}
@@ -422166,16 +422208,16 @@ func (rd *RecordsReader) DocGet(key, path string) (*DocPart, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := &DocPart{rd.root.Gen, docVersion(raw), v.length(), own, d.read, b}
+	out := &JSONPart{rd.root.Gen, sdocVersion(raw), v.length(), own, d.read, b}
 	if v.parts == nil {
 		out.Read = v.length()
 	}
 	return out, nil
 }
 
-// DocOriginal finds the bytes that a document was given as, if edits or a put replaced them by canonical text: those of the newest
+// JSONOriginal finds the bytes that a document was given as, if edits or a put replaced them by canonical text: those of the newest
 // generation up to gen (0: the head), and of this life of the key, whose value is not canonical. They are there as long as that generation is.
-func (s *Store) DocOriginal(ctx context.Context, id, key string, gen uint64) (at uint64, val []byte, err error) {
+func (s *Store) JSONOriginal(ctx context.Context, id, key string, gen uint64) (at uint64, val []byte, err error) {
 	gens, err := s.RecordsGenerations(id)
 	if err != nil {
 		return 0, nil, err
@@ -422223,8 +422265,8 @@ func (s *Store) DocOriginal(ctx context.Context, id, key string, gen uint64) (at
 	return 0, nil, fmt.Errorf("%w: no generation that is kept has %q in other bytes than canonical ones", errNoSuchRecord, key)
 }
 
-// DocChange is how one record differs between two generations: a patch of RFC 6902 that makes the second document of the first.
-type DocChange struct {
+// JSONChange is how one record differs between two generations: a patch of RFC 6902 that makes the second document of the first.
+type JSONChange struct {
 	Key    string          `json:"key"`
 	Key64  []byte          `json:"key_base64,omitempty"`
 	Change string          `json:"change"` // put, delete, patch; value: one of both is no document
@@ -422233,8 +422275,8 @@ type DocChange struct {
 	Patch  json.RawMessage `json:"patch,omitempty"`
 }
 
-// DocDiff gives the records that differ between two generations, of one collection or of two, in the order of their keys. only: one key.
-func (s *Store) DocDiff(ctx context.Context, id string, from uint64, toID string, to uint64, only string, fn func(*DocChange) error) error {
+// JSONDiff gives the records that differ between two generations, of one collection or of two, in the order of their keys. only: one key.
+func (s *Store) JSONDiff(ctx context.Context, id string, from uint64, toID string, to uint64, only string, fn func(*JSONChange) error) error {
 	ra, err := s.RecordsOpen(id, from)
 	if err != nil {
 		return err
@@ -422250,7 +422292,7 @@ func (s *Store) DocDiff(ctx context.Context, id string, from uint64, toID string
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		c := &DocChange{Key: key, Change: "patch"}
+		c := &JSONChange{Key: key, Change: "patch"}
 		if !utf8.ValidString(key) {
 			c.Key, c.Key64 = "", []byte(key)
 		}
@@ -422259,7 +422301,7 @@ func (s *Store) DocDiff(ctx context.Context, id string, from uint64, toID string
 			if raw == nil {
 				continue
 			}
-			*[]*string{&c.From, &c.To}[i] = docVersion(raw)
+			*[]*string{&c.From, &c.To}[i] = sdocVersion(raw)
 			if x == nil || y == nil {
 				continue
 			}
@@ -422305,8 +422347,8 @@ func (s *Store) DocDiff(ctx context.Context, id string, from uint64, toID string
 	return s.recDiffTrees(ra.root.tree, rb.root.tree, &RecordsDiffResult{}, one)
 }
 
-// DocCheck counts the records of a generation by what they are and reads every structured document whole.
-type DocCheckResult struct {
+// JSONCheck counts the records of a generation by what they are and reads every structured document whole.
+type JSONCheckResult struct {
 	Root       *RecordsRoot `json:"root"`
 	Structured int64        `json:"structured"` // documents in segments
 	Canonical  int64        `json:"canonical"`  // others whose bytes are canonical text
@@ -422315,14 +422357,14 @@ type DocCheckResult struct {
 	Bytes      int64        `json:"bytes"` // of the structured ones
 }
 
-func (s *Store) DocCheck(ctx context.Context, id string, gen uint64) (*DocCheckResult, error) {
+func (s *Store) JSONCheck(ctx context.Context, id string, gen uint64) (*JSONCheckResult, error) {
 	rd, err := s.RecordsOpen(id, gen)
 	if err != nil {
 		return nil, err
 	}
 	defer rd.Close()
 	defer s.beginRead()()
-	res := &DocCheckResult{Root: rd.root}
+	res := &JSONCheckResult{Root: rd.root}
 	it := rd.view.iter("")
 	for it.next() {
 		if err := ctx.Err(); err != nil {
@@ -422333,7 +422375,7 @@ func (s *Store) DocCheck(ctx context.Context, id string, gen uint64) (*DocCheckR
 			return nil, err
 		}
 		if v.parts != nil {
-			if err := s.docProve(&v); err != nil {
+			if err := s.sdocProve(&v); err != nil {
 				return nil, fmt.Errorf("key %q: %w", it.key, err)
 			}
 			res.Structured, res.Bytes = res.Structured+1, res.Bytes+v.size
@@ -422360,18 +422402,18 @@ func (s *Store) DocCheck(ctx context.Context, id string, gen uint64) (*DocCheckR
 	return res, nil
 }
 
-// docProve reads a structured document and cuts it again: its bytes are canonical text, its parts are those that this text has.
-func (s *Store) docProve(v *recVal) error {
+// sdocProve reads a structured document and cuts it again: its bytes are canonical text, its parts are those that this text has.
+func (s *Store) sdocProve(v *recVal) error {
 	b, err := s.recValue(v)
 	if err != nil {
 		return err
 	}
 	c, err := sdCanonical(b)
 	if err != nil {
-		return docBad("%v", err)
+		return sdocBad("%v", err)
 	}
 	if !bytes.Equal(b, c) {
-		return docBad("its text is not canonical")
+		return sdocBad("its text is not canonical")
 	}
 	var groups [][]sdPart
 	l, err := sdText(c).parts(func(b []byte) ([32]byte, error) { return sha256.Sum256(b), nil }, func(l []sdPart) ([32]byte, uint32, error) {
@@ -422383,17 +422425,17 @@ func (s *Store) docProve(v *recVal) error {
 		return err
 	}
 	if !slices.Equal(l, v.parts) {
-		return docBad("its parts are not those of its text")
+		return sdocBad("its parts are not those of its text")
 	}
 	return nil
 }
 
-// docAdmit checks the structured documents of a root that comes from elsewhere, all of them or those that base does not have.
-func (s *Store) docAdmit(r, base *RecordsRoot) error {
+// sdocAdmit checks the structured documents of a root that comes from elsewhere, all of them or those that base does not have.
+func (s *Store) sdocAdmit(r, base *RecordsRoot) error {
 	if !r.Docs {
 		return nil
 	}
-	if err := s.ensureFeature(docFeature); err != nil {
+	if err := s.ensureFeature(sdocFeature); err != nil {
 		return err
 	}
 	defer s.beginRead()()
@@ -422402,12 +422444,12 @@ func (s *Store) docAdmit(r, base *RecordsRoot) error {
 		was = base.tree
 	}
 	return s.recDiffTrees(was, r.tree, &RecordsDiffResult{}, func(key string, _, raw []byte) error {
-		if len(raw) == 0 || raw[0] != recFormDoc {
+		if len(raw) == 0 || raw[0] != recFormParts {
 			return nil
 		}
 		v, err := recDecode(raw)
 		if err == nil {
-			err = s.docProve(&v)
+			err = s.sdocProve(&v)
 		}
 		if err != nil {
 			return fmt.Errorf("key %q: %w", key, err)
@@ -422418,29 +422460,29 @@ func (s *Store) docAdmit(r, base *RecordsRoot) error {
 
 // ---- the API ------------------------------------------------------------------------------------
 
-func init() { // below an owner's prefix too; ownRecords checks the collection that id names, docOp the indexes
+func init() { // below an owner's prefix too; ownRecords checks the collection that id names, sdocOp the indexes
 	for _, op := range []string{"POST edit", "GET get", "GET original", "GET diff", "GET check"} {
 		method, name, _ := strings.Cut(op, " ")
 		ownerOps[method+" "+zeros3RecordsPrefix+"doc/"+name] = true
 	}
 }
 
-// DocDiffReply is what differs between two generations.
-type DocDiffReply struct {
-	Changes []*DocChange `json:"changes"`
+// JSONDiffReply is what differs between two generations.
+type JSONDiffReply struct {
+	Changes []*JSONChange `json:"changes"`
 }
 
-// docBytes is a value as it was given, in JSON as text or as base64.
-type docBytes struct {
+// sdocBytes is a value as it was given, in JSON as text or as base64.
+type sdocBytes struct {
 	Generation uint64  `json:"generation"`
 	Value      *string `json:"value,omitempty"`
 	Value64    []byte  `json:"value_base64,omitempty"`
 }
 
-const docDiffMax = 64 << 20 // bytes of patches in one answer
+const sdocDiffMax = 64 << 20 // bytes of patches in one answer
 
-// docOp carries out an operation below zeros3RecordsPrefix + "doc/". Indexes that a batch names are the owner's, if there is one.
-func (s *Store) docOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
+// sdocOp carries out an operation below zeros3RecordsPrefix + "doc/". Indexes that a batch names are the owner's, if there is one.
+func (s *Store) sdocOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
 	q, id, gen := recordsQuery(rawQuery, "key", "path", "to", "to_id")
 	to := uint64(q.num("to", false))
 	if q.err != nil {
@@ -422449,7 +422491,7 @@ func (s *Store) docOp(ctx context.Context, op, rawQuery string, body []byte) (an
 	key := q.q.Get("key")
 	switch op {
 	case "POST doc/edit":
-		var b DocBatch
+		var b JSONBatch
 		if err := volJSON(body, &b); err != nil {
 			return nil, err
 		}
@@ -422459,42 +422501,42 @@ func (s *Store) docOp(ctx context.Context, op, rawQuery string, body []byte) (an
 				return nil, err
 			}
 		}
-		return s.DocCommit(ctx, id, &b)
+		return s.JSONCommit(ctx, id, &b)
 	case "GET doc/get":
 		rd, err := s.RecordsOpen(id, gen)
 		if err != nil {
 			return nil, err
 		}
 		defer rd.Close()
-		return rd.DocGet(key, q.q.Get("path"))
+		return rd.JSONGet(key, q.q.Get("path"))
 	case "GET doc/original":
-		at, b, err := s.DocOriginal(ctx, id, key, gen)
+		at, b, err := s.JSONOriginal(ctx, id, key, gen)
 		if err != nil {
 			return nil, err
 		}
 		if t := string(b); utf8.ValidString(t) {
-			return &docBytes{Generation: at, Value: &t}, nil
+			return &sdocBytes{Generation: at, Value: &t}, nil
 		}
-		return &docBytes{Generation: at, Value64: b}, nil
+		return &sdocBytes{Generation: at, Value64: b}, nil
 	case "GET doc/diff":
-		out, size := &DocDiffReply{Changes: []*DocChange{}}, 0
-		err := s.DocDiff(ctx, id, gen, q.q.Get("to_id"), to, key, func(c *DocChange) error {
-			if size += len(c.Patch) + len(c.Key) + 200; size > docDiffMax {
-				return sdErr(errDocSize, "more than %d bytes of differences: ask for one key at a time", docDiffMax)
+		out, size := &JSONDiffReply{Changes: []*JSONChange{}}, 0
+		err := s.JSONDiff(ctx, id, gen, q.q.Get("to_id"), to, key, func(c *JSONChange) error {
+			if size += len(c.Patch) + len(c.Key) + 200; size > sdocDiffMax {
+				return sdErr(errSdocSize, "more than %d bytes of differences: ask for one key at a time", sdocDiffMax)
 			}
 			out.Changes = append(out.Changes, c)
 			return nil
 		})
 		return out, err
 	case "GET doc/check":
-		return s.DocCheck(ctx, id, gen)
+		return s.JSONCheck(ctx, id, gen)
 	}
 	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
 }
 
 // ---- the command ----------------------------------------------------------------------------------
 
-const docUsage = `usage: zeros3 records doc COMMAND [-store DIR | -endpoint URL] ...
+const sdocUsage = `usage: zeros3 records doc COMMAND [-store DIR | -endpoint URL] ...
 Records whose values are JSON documents, changed in parts; the rest of a document is neither written again nor, if it is large, read.
   put ID KEY [JSON] [-file F] [-exact]   the document from now on, as canonical text (RFC 8785, numbers by their exact decimal value),
                                          or -exact: its bytes as they are, until the first edit
@@ -422515,7 +422557,7 @@ Records whose values are JSON documents, changed in parts; the rest of a documen
 Changes take -if absent|present, -if-version V, -last (of members that have one name the last counts), -expect N, -note TEXT, and
 -index ID1,ID2: indexes that go on in the same decision. Flags may come anywhere; after -- everything is an argument.`
 
-func runDoc(args []string) {
+func runSdoc(args []string) {
 	fail := func(err error) {
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "zeros3: records doc: %s\n", strings.TrimPrefix(strings.TrimPrefix(err.Error(), "records: "), "document: "))
@@ -422523,7 +422565,7 @@ func runDoc(args []string) {
 		}
 	}
 	usage := func() {
-		fmt.Fprintln(os.Stderr, docUsage)
+		fmt.Fprintln(os.Stderr, sdocUsage)
 		os.Exit(2)
 	}
 	if len(args) == 0 {
@@ -422535,7 +422577,7 @@ func runDoc(args []string) {
 		usage()
 	}
 	f := flag.NewFlagSet("records doc "+cmd, flag.ExitOnError)
-	f.Usage = func() { fmt.Fprintln(f.Output(), docUsage) }
+	f.Usage = func() { fmt.Fprintln(f.Output(), sdocUsage) }
 	dir := f.String("store", "./zeros3-data", "path to an offline store")
 	online := snapshotExportFlags(f)
 	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
@@ -422569,7 +422611,7 @@ func runDoc(args []string) {
 		return data
 	}
 	if edits {
-		b := DocBatch{Version: docAPIVersion, Expect: *expect, Note: *note}
+		b := JSONBatch{Version: sdocAPIVersion, Expect: *expect, Note: *note}
 		if *indexes != "" {
 			b.Indexes = strings.Split(*indexes, ",")
 		}
@@ -422589,7 +422631,7 @@ func runDoc(args []string) {
 		}
 		if cmd == "batch" {
 			for i, l := range bytes.Split(read(arg[1]), []byte("\n")) {
-				var e DocEdit
+				var e JSONEdit
 				if len(bytes.TrimSpace(l)) == 0 {
 					continue
 				}
@@ -422600,7 +422642,7 @@ func runDoc(args []string) {
 				b.Docs = append(b.Docs, e)
 			}
 		} else {
-			e := DocEdit{Key: arg[1], If: *cond, IfVersion: *version, Last: *last}
+			e := JSONEdit{Key: arg[1], If: *cond, IfVersion: *version, Last: *last}
 			var val []byte
 			if takes && *file != "" {
 				val = read(*file)
@@ -422609,14 +422651,14 @@ func runDoc(args []string) {
 			}
 			if (cmd == "patch" || cmd == "merge" || cmd == "put" && !*exact) && !json.Valid(val) {
 				closeStore()
-				fail(sdErr(errDocText, "the argument or file is not JSON"))
+				fail(sdErr(errSdocText, "the argument or file is not JSON"))
 			}
 			switch cmd {
 			case "put":
 				if e.Put = val; *exact {
 					if !utf8.Valid(val) { // an envelope of JSON would change them
 						closeStore()
-						fail(sdErr(errDocText, "not UTF-8"))
+						fail(sdErr(errSdocText, "not UTF-8"))
 					}
 					text := string(val)
 					e.Put, e.Exact = nil, &text
@@ -422640,7 +422682,7 @@ func runDoc(args []string) {
 			if all {
 				e.Each = &RecordsRange{Prefix: *each}
 			}
-			b.Docs = []DocEdit{e}
+			b.Docs = []JSONEdit{e}
 		}
 		body, err := json.Marshal(&b)
 		if err != nil {
@@ -422667,13 +422709,13 @@ func runDoc(args []string) {
 		if len(arg) > 2 {
 			q.Set("path", arg[2])
 		}
-		var r DocPart
+		var r JSONPart
 		fail(json.Unmarshal(ask("GET doc/get", nil), &r))
 		c, err := sdCanonical(r.Value) // the envelope's encoder writes some characters in another way
 		fail(err)
 		w.Write(append(c, '\n'))
 	case "original":
-		var r docBytes
+		var r sdocBytes
 		fail(json.Unmarshal(ask("GET doc/original", nil), &r))
 		if r.Value != nil {
 			r.Value64 = []byte(*r.Value)
