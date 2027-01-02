@@ -1,0 +1,45 @@
+// tqTemporalRows exposes immutable temporal result records as their fixed
+// typed vertex relation, without copying them to a second collection.
+// A result is sparse: vertices with no active edge have no row.
+type tqTemporalRows struct{r *TemporalReader;fs []tqField}
+func tqTemporalSource(rd *RecordsReader,q *RecordsQuery)(tqSource,error){
+ x,e:=tgrRead(rd);if e!=nil{return nil,e}
+ if x.d.Kind!="result"{return rd.s.tqJSONSource(rd,q.Fields)}
+ if len(q.Fields)!=0{return nil,tqErr("a temporal result has a fixed schema")}
+ t:=&tqTemporalRows{r:x,fs:[]tqField{
+ {Name:"id",Type:TypedType{Kind:TypedUint64},Key:1},
+ {Name:"outdegree",Type:TypedType{Kind:TypedInt64}},
+ {Name:"indegree",Type:TypedType{Kind:TypedInt64}},
+ {Name:"neighbours",Type:TypedType{Kind:TypedInt64}},
+ }}
+ if x.d.Triangles{t.fs=append(t.fs,tqField{Name:"triangles",Type:TypedType{Kind:TypedInt64}})}
+ if x.d.Components{t.fs=append(t.fs,tqField{Name:"component",Type:TypedType{Kind:TypedUint64}})}
+ for i:=range t.fs{t.fs[i].seal()};return t,nil
+}
+func(x *tqTemporalRows)fields()[]tqField{return x.fs}
+func(x *tqTemporalRows)count()int64{return x.r.sums.Vertices}
+func(x *tqTemporalRows)whole()tqRange{return tqRange{tgrVert,tqKeyEnd(tgrVert)}}
+func(x *tqTemporalRows)tuple(prefix []byte,field int,v *TypedValue,part bool)(tqRange,[]byte,bool){
+ if field!=0||part||v.State!=TypedPresent||!bytes.Equal(prefix,[]byte(tgrVert)){return tqRange{},nil,false}
+ k:=tgrVertKey(v.Uint());return tqRange{k,k+"\x00"},[]byte(k),true
+}
+func(x *tqTemporalRows)scan(ctx context.Context,r tqRange,reverse bool,max int,fn func(*tqBatch)(bool,error))error{return x.r.rd.s.recBatches(x.r.rd,r,reverse,max,fn)}
+func(x *tqTemporalRows)row(key string,raw []byte)([6]TypedValue,error){
+ var a [6]TypedValue
+ if !strings.HasPrefix(key,tgrVert){return a,tgrBad("not a temporal vertex row")}
+ v,e:=x.r.d.vertexOf(key,raw);if e!=nil{return a,e}
+ a[0],a[1],a[2],a[3]=TypedUint(v.ID),TypedInt(v.Out),TypedInt(v.In),TypedInt(v.Neighbours)
+ i:=4;if x.r.d.Triangles{a[i]=TypedInt(v.Triangles);i++};if x.r.d.Components{a[i]=TypedUint(v.Component)}
+ return a,nil
+}
+func(x *tqTemporalRows)decode(b *tqBatch,sel []int32,fields []int)error{
+ for _,f:=range fields{b.cols[f].reset(x.fs[f].class,len(b.keys))}
+ for _,r:=range sel{v,e:=x.row(b.keys[r],b.rows[r]);if e!=nil{return e};for _,f:=range fields{b.cols[f].set(x.fs[f].class,int(r),&v[f])}}
+ return nil
+}
+func(x *relRecords)temporalRows(t *tqTemporalRows,fields []int,b *RelBatch,sel []int32)(int,error){
+ forms:=make([]byte,len(fields));for i,f:=range fields{forms[i]=relForm(x.t.fields[f].Type);b.Cols[f].reset(forms[i],b.N)}
+ left:=x.most
+ for k,r:=range sel{v,e:=t.row(x.keys[r],x.rows[r]);if e!=nil{return 0,e};n:=int64(len(x.rows[r]));if left-=n;left<0&&k>0{return k,nil};x.st.BytesRead+=n;x.st.Values+=int64(len(fields));for i,f:=range fields{x.put(f,&b.Cols[f],forms[i],r,b.N,&v[f])}}
+ return len(sel),nil
+}

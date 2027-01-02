@@ -8361,3 +8361,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual12:18 verified1c0c10bc5af35ab7e5bfaeea842e9510987ef1c1 tree1eaf2ea7c363ae00fca456876ee6cd8223556dd7 raw15/15+live exact parent/identity. Accepted1111. Native5657 direct integrated DF267 candidate launched.
 
 - 12:22 UTC:5657 original native build0, candidate building. 5658 direct independent native planner moments source ready, catalog1222 native5657/5658. Latest verified1c0c10bc raw15/15+live accepted1111. Last user milestone12:19.
+
+- Actual12:27 verified0e826318d78c29aea3cf988fb9196484841fee03 tree1f4848a64983592a0b609e796f545c2229d1938e raw11/11+live exact identity/parent. Accepted1111. Native5658 queued. 5657 stock/candidate actual and controls0, race active; candidate lower RSS but ~1.8x slower, HOLD default pending alternate.
+
+- 12:32 UTC:5657 terminal1 compiler killed race, actual/control0 but time adverse; held. 5659 native temporal relation independent and5660 refined RDF candidate on DF267 ready. Catalog1232 native5658/5659/5660. Latest verified0e826318 raw11/11+live accepted1111.
