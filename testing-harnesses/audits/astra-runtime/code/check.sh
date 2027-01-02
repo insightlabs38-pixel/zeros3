@@ -91,6 +91,7 @@ case "$2" in
  pickup-count) sel='^(TestAstraTaskPickup|TestPackRun_RangeFetchesOnlyNeededChunks)$'; n=2;;
  pickup) sel='^(TestAstraTaskPickup|TestAstraPipeBudget|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes|TestPackRun_ConcurrentReadersAndHTTP)$'; n=7;;
  pickup-race) sel='^(TestAstraTaskPickup|TestAstraPipeBudget|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=4;;
+ pages-only) sel='^TestAstraSerialPages$'; n=1;;
  pages) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestAstraRunFlight|TestP2_PipelinedStreamsFailSafeAndLeakNothing|TestP2_PipeReaderCloseSemantics|TestPackRun_ConcurrentReadersAndHTTP)$'; n=6;;
  pages-retired) sel='^(TestAstraSerialWindow|TestDF42ServedReadsExact)$'; n=2; export ZEROS3_G1_RETIRE_ALL=1;;
  pages-race) sel='^(TestAstraSerialPages|TestAstraSerialWindow|TestPackRun_ConcurrentReadersAndHTTP)$'; n=3;;
