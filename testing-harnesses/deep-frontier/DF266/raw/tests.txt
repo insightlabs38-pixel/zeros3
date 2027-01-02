@@ -1,0 +1,38 @@
+# go1.27.5, 4 vCPU. zeros3.go 6afbdf96, zeros3_df266_test.go 0c4603b0. Seconds, normal mode, beside the other lane; 64 s each lane, of which 62 s build the binary of the CLI test.
+--- PASS: TestDF266Model (1.01s)
+--- PASS: TestDF266Nodes (0.14s)
+--- PASS: TestDF266Shapes (0.29s)
+--- PASS: TestDF266Events (0.40s)
+--- PASS: TestDF266Rules (0.03s)
+--- PASS: TestDF266Interrupted (0.06s)
+--- PASS: TestDF266Concurrent (0.36s)
+--- PASS: TestDF266Life (0.06s)
+--- PASS: TestDF266Series (0.11s)
+--- PASS: TestDF266Server (0.04s)
+--- PASS: TestDF266CLI (60.83s)
+--- PASS: FuzzDF266Decode (0.00s)
+## ZEROS3_G1_RETIRE_ALL=1: 12 of 12 pass, none skipped
+## existing tests of what changed beside the section (derived notes, graph routes and command, owners), 19 of 19 in both modes (82 s with the builds of CLI tests, 8 s), on the blob before the last edit, which is in temporal series alone:
+'^Test(DF260(Server|CLI|Lifecycle|Transaction|Model)|DF263\w*(Life|Merge|Archive|CLI|Serv)\w*|DF245Index(Refusals|Lifecycle|Server)|DF261\w*(Refus|Own|Serv)\w*|DF236Records(BatchConditions|Lifecycle|Server)|DF239Owners|DF247Owners)$'
+--- PASS: TestDF236RecordsBatchConditions (0.04s)
+--- PASS: TestDF236RecordsLifecycle (0.23s)
+--- PASS: TestDF236RecordsServer (0.05s)
+--- PASS: TestDF239Owners (0.13s)
+--- PASS: TestDF245IndexRefusals (0.07s)
+--- PASS: TestDF245IndexLifecycle (1.07s)
+--- PASS: TestDF245IndexServer (0.07s)
+--- PASS: TestDF247Owners (0.13s)
+--- PASS: TestDF260Model (0.00s)
+--- PASS: TestDF260Lifecycle (0.08s)
+--- PASS: TestDF260Transaction (0.03s)
+--- PASS: TestDF260Server (0.04s)
+--- PASS: TestDF260CLI (73.33s)
+--- PASS: TestDF261Refusals (0.10s)
+--- PASS: TestDF261Server (0.06s)
+--- PASS: TestDF263Serve (0.10s)
+--- PASS: TestDF263Archive (0.10s)
+--- PASS: TestDF263Merge (5.70s)
+--- PASS: TestDF263MergeKeys (0.06s)
+## race: TestDF266Concurrent on blob c99d571b; Server, Life, Interrupted, Shapes, Rules on the build before it: pass, no race
+## FuzzDF266Decode: 40 s, 125,062 executions, nothing found
+## not run, by assignment: scripts/validate.sh in any form

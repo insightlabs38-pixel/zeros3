@@ -403222,7 +403222,7 @@ func (s *Store) adjIfAny(ctx context.Context, id string, r *RecordsRoot) (*AdjRe
 // falls apart in the middle costs a walk over one half, and the worst case is never worse than both together by more than that bound.
 //
 // Events. TemporalApply takes statements "this element is so, by revision r" in any order and any number of times. Of each element the greatest revision counts, one that is less is late and changes nothing, one that is equal must say the same
-// (a repetition) or the batch fails. So every order of the same events gives the same elements. A retraction is a statement too and keeps its place, without validity. Who sends events chooses revisions; commit order is none.
+// (a repetition) or the batch fails. So every order of the same events gives the same elements; only a vertex that nothing was said of, made because a lesser revision of an edge named it (Make), may be there or not. A retraction is a statement too and keeps its place, without validity. Who sends events chooses revisions; commit order is none.
 // =============================================================================
 
 const (
@@ -405241,7 +405241,7 @@ func (x *tgrGraph) toggles(ctx context.Context, ix *TemporalReader, a, b int64, 
 	})
 }
 
-// index opens the index that a result is to use.
+// by opens the index that a result is to use.
 func (x *tgrGraph) by(index string) (*TemporalReader, error) {
 	if index == "" {
 		return nil, nil
@@ -405675,6 +405675,9 @@ func (s *Store) TemporalSeries(ctx context.Context, id string, gen uint64, since
 	if err != nil {
 		return err
 	}
+	if t[0] < t[1] && (uint64(t[1])-uint64(t[0])-1)/uint64(by) >= tgrSteps {
+		return gphErr("a series has at most %d steps", tgrSteps)
+	}
 	g, err := s.GraphOpen(x.b.Graph, x.b.Generation)
 	if err != nil {
 		return fmt.Errorf("the graph that it was made of: %w", err)
@@ -405694,11 +405697,8 @@ func (s *Store) TemporalSeries(ctx context.Context, id string, gen uint64, since
 	if ix != nil {
 		defer ix.Close()
 	}
-	y, was, steps := x.goOn(), t[2], 0
+	y, was := x.goOn(), t[2]
 	for at := t[0]; at < t[1]; at += by {
-		if steps++; steps > tgrSteps {
-			return gphErr("a series has at most %d steps", tgrSteps)
-		}
 		out := TemporalStep{At: x.d.text(at), How: "differences"}
 		if out.Changed, err = y.change(ctx, nil, to, ix, was, at); err == nil {
 			err = y.settle(ctx)
@@ -405800,7 +405800,7 @@ func (q *TemporalQuery) window(d *tgrDef) (a, b int64, err error) {
 	return a, b, nil
 }
 
-// temporalEdges calls fn for the edges that q asks for, in the canonical order (of those at a vertex: of Adjacent), after a place, and says which way it took: index, scan or vertex. What a callback gets is lent.
+// asked calls fn for the edges that q asks for, in the canonical order (of those at a vertex: of Adjacent), after a place, and says which way it took: index, scan or vertex. What a callback gets is lent. An index by vertex is asked once a vertex turns out to have more than tgrHub edges over all time.
 func (x *tgrGraph) asked(ctx context.Context, q *TemporalQuery, ix *TemporalReader, v uint64, after string, fn func(e *tgrEdge, place string) error) (way string, err error) {
 	a, b, err := q.window(x.d)
 	if err != nil {
@@ -406420,7 +406420,7 @@ func (g *GraphReader) event(d *tgrDef, bounds [2][2]uint32, rev [2]uint32, n int
 	return x, nil
 }
 
-// values are the properties that cells give an element that has no others.
+// valuesOf are the properties of an element that has what cells give it and no others.
 func (g *GraphReader) valuesOf(side int, cells []TypedCell) ([]TypedValue, error) {
 	out := make([]TypedValue, len(g.def.side[side].vals))
 	return out, g.def.set(side, out, slices.Clone(cells))
