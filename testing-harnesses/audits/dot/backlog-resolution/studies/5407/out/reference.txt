@@ -1,0 +1,24 @@
+=== RUN   TestWireIdenticalFastSpill5407
+    codec_test.go:40: source0 size7717936 SHA870052fb6063e2e3c83f7b37394233f81c036aaecd0682991c9b0f81f65a4ba0
+    codec_test.go:106: source0 page16384 slots2048 trials340 admitted160 oldEnc165.963824ms newEnc48.092947ms oldDec13.827794ms newDec7.881384ms
+    codec_test.go:106: source0 page16384 slots4096 trials340 admitted160 oldEnc56.029023ms newEnc35.761714ms oldDec7.177617ms newDec7.214612ms
+    codec_test.go:106: source0 page65536 slots2048 trials590 admitted340 oldEnc421.86064ms newEnc171.909586ms oldDec48.809253ms newDec39.926735ms
+    codec_test.go:106: source0 page65536 slots4096 trials590 admitted445 oldEnc573.215199ms newEnc273.386587ms oldDec93.613136ms newDec86.629095ms
+    codec_test.go:40: source1 size13184583 SHA1fa7a834dc1f0efcc67ce6dafde2d5472fd407f0e95d89e05fd421b46f013f49
+    codec_test.go:106: source1 page16384 slots2048 trials340 admitted340 oldEnc54.303128ms newEnc31.228313ms oldDec18.133801ms newDec14.546111ms
+    codec_test.go:106: source1 page16384 slots4096 trials340 admitted340 oldEnc51.420129ms newEnc31.209139ms oldDec18.534429ms newDec15.498096ms
+    codec_test.go:106: source1 page65536 slots2048 trials340 admitted340 oldEnc203.641161ms newEnc115.348075ms oldDec77.203939ms newDec61.746817ms
+    codec_test.go:106: source1 page65536 slots4096 trials340 admitted340 oldEnc409.87151ms newEnc247.258846ms oldDec153.283036ms newDec138.59467ms
+    codec_test.go:40: source2 size6130747 SHAb525e10318b0ce2f295c5102be24950ac5539fe469b1a351409a865871dc4199
+    codec_test.go:106: source2 page16384 slots2048 trials375 admitted375 oldEnc78.619805ms newEnc43.847931ms oldDec12.047908ms newDec8.479254ms
+    codec_test.go:106: source2 page16384 slots4096 trials375 admitted375 oldEnc78.487748ms newEnc42.708506ms oldDec15.545636ms newDec9.345362ms
+    codec_test.go:106: source2 page65536 slots2048 trials470 admitted470 oldEnc374.850852ms newEnc152.800389ms oldDec55.219063ms newDec33.032648ms
+    codec_test.go:106: source2 page65536 slots4096 trials470 admitted470 oldEnc372.581565ms newEnc170.720172ms oldDec68.615282ms newDec42.55259ms
+    codec_test.go:40: source3 size59158238 SHA9af277e4c0d3f9deb30644da822981e1e7df6af58313170fd3aa8a474485488a
+    codec_test.go:106: source3 page16384 slots2048 trials325 admitted0 oldEnc145.108838ms newEnc66.201947ms oldDec0s newDec0s
+    codec_test.go:106: source3 page16384 slots4096 trials325 admitted0 oldEnc185.956773ms newEnc82.494903ms oldDec0s newDec0s
+    codec_test.go:106: source3 page65536 slots2048 trials325 admitted0 oldEnc414.875129ms newEnc130.849583ms oldDec0s newDec0s
+    codec_test.go:106: source3 page65536 slots4096 trials325 admitted0 oldEnc548.380701ms newEnc196.149832ms oldDec0s newDec0s
+--- PASS: TestWireIdenticalFastSpill5407 (8.02s)
+PASS
+ok  	command-line-arguments	8.050s

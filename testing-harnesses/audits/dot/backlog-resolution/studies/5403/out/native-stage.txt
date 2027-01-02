@@ -1,0 +1,56 @@
+=== RUN   TestActualSlabRetention5403
+    reference_test.go:65: slab64 initial logicalAdj553304 allocatedAdj653728 stockCacheCharge952933 exactSlackCharge1053357
+    reference_test.go:123: slab64 changed0 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor653728 unmodifiedStock553304 retainedSlab653728 newStock0 newSlab0
+    reference_test.go:123: slab64 changed0 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor653728 unmodifiedStock553304 retainedSlab653728 newStock0 newSlab0
+    reference_test.go:123: slab64 changed1 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor662288 unmodifiedStock544744 retainedSlab653728 newStock8560 newSlab8560
+    reference_test.go:123: slab64 changed1 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor662412 unmodifiedStock544620 retainedSlab653728 newStock8684 newSlab8684
+    reference_test.go:123: slab64 changed10 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor713004 unmodifiedStock492488 retainedSlab652188 newStock60816 newSlab60816
+    reference_test.go:123: slab64 changed10 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor650968 unmodifiedStock492320 retainedSlab589984 newStock60984 newSlab60984
+    reference_test.go:123: slab64 changed50 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor859488 unmodifiedStock276552 retainedSlab582736 newStock276752 newSlab276752
+    reference_test.go:123: slab64 changed50 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor617116 unmodifiedStock276828 retainedSlab340640 newStock276476 newSlab276476
+    reference_test.go:123: slab64 changed90 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor682932 unmodifiedStock51724 retainedSlab181352 newStock501580 newSlab501580
+    reference_test.go:123: slab64 changed90 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor572796 unmodifiedStock52348 retainedSlab71840 newStock500956 newSlab500956
+    reference_test.go:123: slab64 changed100 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:123: slab64 changed100 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:65: slab128 initial logicalAdj553304 allocatedAdj590260 stockCacheCharge952933 exactSlackCharge989889
+    reference_test.go:123: slab128 changed0 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor590260 unmodifiedStock553304 retainedSlab590260 newStock0 newSlab0
+    reference_test.go:123: slab128 changed0 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor590260 unmodifiedStock553304 retainedSlab590260 newStock0 newSlab0
+    reference_test.go:123: slab128 changed1 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor598820 unmodifiedStock544744 retainedSlab590260 newStock8560 newSlab8560
+    reference_test.go:123: slab128 changed1 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor598944 unmodifiedStock544620 retainedSlab590260 newStock8684 newSlab8684
+    reference_test.go:123: slab128 changed10 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor650540 unmodifiedStock492488 retainedSlab589724 newStock60816 newSlab60816
+    reference_test.go:123: slab128 changed10 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor596460 unmodifiedStock492320 retainedSlab535476 newStock60984 newSlab60984
+    reference_test.go:123: slab128 changed50 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor860684 unmodifiedStock276552 retainedSlab583932 newStock276752 newSlab276752
+    reference_test.go:123: slab128 changed50 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor605616 unmodifiedStock276828 retainedSlab329140 newStock276476 newSlab276476
+    reference_test.go:123: slab128 changed90 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor807300 unmodifiedStock51724 retainedSlab305720 newStock501580 newSlab501580
+    reference_test.go:123: slab128 changed90 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor583312 unmodifiedStock52348 retainedSlab82356 newStock500956 newSlab500956
+    reference_test.go:123: slab128 changed100 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:123: slab128 changed100 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:65: slab256 initial logicalAdj553304 allocatedAdj581560 stockCacheCharge952933 exactSlackCharge981189
+    reference_test.go:123: slab256 changed0 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor581560 unmodifiedStock553304 retainedSlab581560 newStock0 newSlab0
+    reference_test.go:123: slab256 changed0 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor581560 unmodifiedStock553304 retainedSlab581560 newStock0 newSlab0
+    reference_test.go:123: slab256 changed1 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor590120 unmodifiedStock544744 retainedSlab581560 newStock8560 newSlab8560
+    reference_test.go:123: slab256 changed1 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor590244 unmodifiedStock544620 retainedSlab581560 newStock8684 newSlab8684
+    reference_test.go:123: slab256 changed10 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor642252 unmodifiedStock492488 retainedSlab581436 newStock60816 newSlab60816
+    reference_test.go:123: slab256 changed10 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor642544 unmodifiedStock492320 retainedSlab581560 newStock60984 newSlab60984
+    reference_test.go:123: slab256 changed50 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor856980 unmodifiedStock276552 retainedSlab580228 newStock276752 newSlab276752
+    reference_test.go:123: slab256 changed50 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor598964 unmodifiedStock276828 retainedSlab322488 newStock276476 newSlab276476
+    reference_test.go:123: slab256 changed90 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor956268 unmodifiedStock51724 retainedSlab454688 newStock501580 newSlab501580
+    reference_test.go:123: slab256 changed90 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor620692 unmodifiedStock52348 retainedSlab119736 newStock500956 newSlab500956
+    reference_test.go:123: slab256 changed100 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:123: slab256 changed100 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:65: slab512 initial logicalAdj553304 allocatedAdj571792 stockCacheCharge952933 exactSlackCharge971421
+    reference_test.go:123: slab512 changed0 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor571792 unmodifiedStock553304 retainedSlab571792 newStock0 newSlab0
+    reference_test.go:123: slab512 changed0 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor571792 unmodifiedStock553304 retainedSlab571792 newStock0 newSlab0
+    reference_test.go:123: slab512 changed1 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor580352 unmodifiedStock544744 retainedSlab571792 newStock8560 newSlab8560
+    reference_test.go:123: slab512 changed1 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor580476 unmodifiedStock544620 retainedSlab571792 newStock8684 newSlab8684
+    reference_test.go:123: slab512 changed10 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor632608 unmodifiedStock492488 retainedSlab571792 newStock60816 newSlab60816
+    reference_test.go:123: slab512 changed10 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor632776 unmodifiedStock492320 retainedSlab571792 newStock60984 newSlab60984
+    reference_test.go:123: slab512 changed50 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor847152 unmodifiedStock276552 retainedSlab570400 newStock276752 newSlab276752
+    reference_test.go:123: slab512 changed50 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor606604 unmodifiedStock276828 retainedSlab330128 newStock276476 newSlab276476
+    reference_test.go:123: slab512 changed90 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor1043220 unmodifiedStock51724 retainedSlab541640 newStock501580 newSlab501580
+    reference_test.go:123: slab512 changed90 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor712300 unmodifiedStock52348 retainedSlab211344 newStock500956 newSlab500956
+    reference_test.go:123: slab512 changed100 clusteredfalse logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+    reference_test.go:123: slab512 changed100 clusteredtrue logical553304 stock-only-successor553304 slab-only-successor553304 unmodifiedStock0 retainedSlab0 newStock553304 newSlab553304
+--- PASS: TestActualSlabRetention5403 (0.51s)
+PASS
+ok  	command-line-arguments	0.545s
