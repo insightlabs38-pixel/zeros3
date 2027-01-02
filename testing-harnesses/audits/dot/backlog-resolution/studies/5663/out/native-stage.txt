@@ -1,0 +1,9 @@
+=== RUN   TestNativeWarm5663
+    reference_test.go:269: proof analytics: the result is not what its graph gives: the note says {Seed:0xec415cfc0c0 End:converged Vertices:21314 Edges:83640 Rows:21314 Groups:0 Largest:0 Most:0 Rounds:61 Change:1.537993655977184e-08 Error:8.715315637209372e-08}, the rows {Seed:<nil> End:converged Vertices:21314 Edges:83640 Rows:21314 Groups:0 Largest:0 Most:0 Rounds:61 Change:1.537993655977184e-08 Error:8.715315637209372e-08} &{0xec416250000 {01a2d683-0762-75c8-8e0e-15c54972ab7d 3 545bfa1875c48473ed234a7f5f8ec29c683b695557a75257cffbb4996e8147d4 4c504df6d6a7412da6c3cde219476e1a4fc5fa8f4fe4642bff4b714ad78d773e 272237} {0xec415cfc0c0 converged 21314 83640 21314 0 0 0 61 1.537993655977184e-08 8.715315637209372e-08} 21314 83640 8.441638701510692e-08}
+--- FAIL: TestNativeWarm5663 (3.56s)
+=== RUN   TestWarmControls5663
+    reference_test.go:331: proof analytics: the result is not what its graph gives: the note says {Seed:0xec40f6c9d40 End:converged Vertices:2 Edges:2 Rows:2 Groups:0 Largest:0 Most:0 Rounds:129 Change:1.7092052569285534e-09 Error:9.685496464602094e-09}, the rows {Seed:<nil> End:converged Vertices:2 Edges:2 Rows:2 Groups:0 Largest:0 Most:0 Rounds:129 Change:1.7092052569285534e-09 Error:9.685496464602094e-09} &{0xec410876dc0 {01a2d683-14c6-7cce-8ec3-933b3aa5773f 3 2b6bfef44b95700369a2331eafee4c54c553da015f82da8fc8c147b87f7f422c 78cf956a3884d18e5a980010c9039aa4917da6f0385a448e13a2d0fac5afb9d1 11} {0xec40f6c9d40 converged 2 2 2 0 0 0 129 1.7092052569285534e-09 9.685496464602094e-09} 2 2 9.685496478913553e-09}
+--- FAIL: TestWarmControls5663 (0.00s)
+FAIL
+FAIL	command-line-arguments	3.595s
+FAIL

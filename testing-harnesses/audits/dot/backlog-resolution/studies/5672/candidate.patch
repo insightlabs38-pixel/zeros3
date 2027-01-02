@@ -1,0 +1,383 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -403809,23 +403809,25 @@
+ 
+ // anaRun is a run that has its graph open.
+ type anaRun struct {
+-	ctx     context.Context
+-	s       *Store
+-	g       *GraphReader
+-	ix      *AdjReader
+-	def     *AnalyticsDef
+-	ids     anaIDs
+-	n       int
+-	m       *anaMem
+-	all     bool   // no labels: an end that is no vertex is damage
+-	want    []bool // by type; nil: all
+-	two     []bool // by type: leads both ways
+-	some    bool   // one does
+-	compact bool   // partitions that stay are coded
+-	flip    bool   // edges lead to their first end
+-	typ     []uint32
+-	bits    uint // of a number within its partition
+-	part    int  // partitions
++	ctx         context.Context
++	s           *Store
++	g           *GraphReader
++	ix          *AdjReader
++	seed        *TypedReader
++	seedBinding *IndexBinding
++	def         *AnalyticsDef
++	ids         anaIDs
++	n           int
++	m           *anaMem
++	all         bool   // no labels: an end that is no vertex is damage
++	want        []bool // by type; nil: all
++	two         []bool // by type: leads both ways
++	some        bool   // one does
++	compact     bool   // partitions that stay are coded
++	flip        bool   // edges lead to their first end
++	typ         []uint32
++	bits        uint // of a number within its partition
++	part        int  // partitions
+ 
+ 	out, in *anaLists
+ 	sc      []*anaScratch
+@@ -405269,6 +405271,75 @@
+ 	return math.Nextafter((float64(hi)*(1<<64)+float64(lo))/anaOne, math.Inf(1))
+ }
+ 
++// warmRanks starts from the retained seed's rank representation, not its
++// unrounded internal Q63 vector. Each surviving stable vertex contributes
++// floor(rank*2^63); exact integer normalization redistributes lost mass.
++// It never substitutes a seed for the ordinary convergence proof.
++func (r *anaRun) warmRanks(x []uint64, src []uint32) (bool, error) {
++	t := r.seed
++	if t == nil {
++		return false, nil
++	}
++	defer r.s.beginRead()()
++	sel, err := t.pick(nil, false)
++	if err != nil {
++		return false, err
++	}
++	var row TypedRow
++	var sum uint64
++	it := t.rd.view.iter(typedPartRow)
++	for n := 0; it.next(); n++ {
++		if n&0xffff == 0 && r.ctx.Err() != nil {
++			return false, r.ctx.Err()
++		}
++		if err := sel.row(it.key, it.val, &row); err != nil {
++			return false, err
++		}
++		f := row.Values[1].F
++		if !(f >= 0 && f <= 1) || math.Signbit(f) {
++			return false, anaErr("invalid seed rank")
++		}
++		v, ok := r.ids.of(row.Values[0].Num.lo)
++		if !ok {
++			continue
++		}
++		q := uint64(f * anaOne)
++		var carry uint64
++		sum, carry = bits.Add64(sum, q, 0)
++		if carry != 0 {
++			return false, anaErr("seed mass exceeds normalization range")
++		}
++		x[v] = q
++	}
++	if err := it.err(); err != nil {
++		return false, err
++	}
++	if sum == 0 {
++		return false, nil
++	}
++	var used uint64
++	for i, v := range x {
++		hi, lo := bits.Mul64(v, uint64(anaOne))
++		x[i], _ = bits.Div64(hi, lo, sum)
++		used += x[i]
++	}
++	to := uint64(len(x))
++	if src != nil {
++		to = uint64(len(src))
++	}
++	rem := uint64(anaOne) - used
++	if src == nil {
++		for i := range x {
++			x[i] += rem/to + uint64(b2i(uint64(i) < rem%to))
++		}
++	} else {
++		for i, v := range src {
++			x[v] += rem/to + uint64(b2i(uint64(i) < rem%to))
++		}
++	}
++	return true, nil
++}
++
+ func (r *anaRun) pagerank(o *AnalyticsOutcome) ([]uint64, error) {
+ 	x, err := anaMake[uint64](r.m, r.n)
+ 	if err != nil || r.n == 0 {
+@@ -405339,13 +405410,22 @@
+ 		to = uint64(len(src))
+ 	}
+ 	extra := func(i, sum uint64) uint64 { return (anaOne-sum)/to + uint64(b2i(i < (anaOne-sum)%to)) }
+-	if src == nil {
+-		for v := range x {
+-			x[v] = extra(uint64(v), 0)
+-		}
++	warm, err := r.warmRanks(x, src)
++	if err != nil {
++		return nil, err
+ 	}
+-	for i, v := range src {
+-		x[v] = extra(uint64(i), 0)
++	if warm {
++		b := anaBinding(r.seed.rd.root)
++		r.seedBinding = &b
++	} else {
++		if src == nil {
++			for v := range x {
++				x[v] = extra(uint64(v), 0)
++			}
++		}
++		for i, v := range src {
++			x[v] = extra(uint64(i), 0)
++		}
+ 	}
+ 	sums := make([]struct{ in, hi, lo uint64 }, r.part)
+ 	for {
+@@ -405715,6 +405795,7 @@
+ 
+ // AnalyticsRun is a computed answer.
+ type AnalyticsRun struct {
++	Seed    *IndexBinding // exact initialization input, if used
+ 	Def     AnalyticsDef
+ 	Source  IndexBinding
+ 	Outcome AnalyticsOutcome
+@@ -405880,11 +405961,16 @@
+ }
+ 
+ func (s *Store) anaCompute(ctx context.Context, g *GraphReader, d *AnalyticsDef, o AnalyticsOptions, fn func(*AnalyticsRun) error) error {
++	return s.anaComputeSeed(ctx, g, d, o, nil, fn)
++}
++
++func (s *Store) anaComputeSeed(ctx context.Context, g *GraphReader, d *AnalyticsDef, o AnalyticsOptions, seed *TypedReader, fn func(*AnalyticsRun) error) error {
+ 	r, err := s.anaOpen(ctx, g, d, o)
+ 	if err != nil {
+ 		return err
+ 	}
+ 	defer r.close()
++	r.seed = seed
+ 	a := &AnalyticsRun{Def: *d, Source: anaBinding(g.rd.root), r: r}
+ 	a.Outcome.End = "exact"
+ 	switch d.Algorithm {
+@@ -405908,6 +405994,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	a.Seed = r.seedBinding
+ 	a.finish()
+ 	return fn(a)
+ }
+@@ -406079,6 +406166,7 @@
+ 	Def     AnalyticsDef     `json:"def"`
+ 	Source  IndexBinding     `json:"source"`
+ 	Outcome AnalyticsOutcome `json:"outcome"`
++	Seed    *IndexBinding    `json:"seed,omitempty"`
+ }
+ 
+ func (k *anaKept) note() string {
+@@ -406110,6 +406198,7 @@
+ 
+ // AnalyticsResult says what a result is, or became.
+ type AnalyticsResult struct {
++	Seed      *IndexBinding    `json:"seed,omitempty"`
+ 	Root      *RecordsRoot     `json:"root"`
+ 	Def       AnalyticsDef     `json:"definition"`
+ 	Source    IndexBinding     `json:"source"`
+@@ -406123,7 +406212,7 @@
+ 
+ // anaStore writes a run as the generation after root, which has an ID and if it is 0 no generation yet.
+ func (s *Store) anaStore(ctx context.Context, a *AnalyticsRun, head *RecordsRoot) (*AnalyticsResult, error) {
+-	k := &anaKept{a.Def, a.Source, a.Outcome}
++	k := &anaKept{Def: a.Def, Source: a.Source, Outcome: a.Outcome, Seed: a.Seed}
+ 	note := k.note()
+ 	if len(note) > recMaxNote {
+ 		return nil, anaErr("too many types, labels and sources for the note of a result")
+@@ -406185,7 +406274,7 @@
+ 	if err := s.recPublish(r); err != nil {
+ 		return nil, err
+ 	}
+-	return &AnalyticsResult{Root: r, Def: a.Def, Source: a.Source, Outcome: a.Outcome, Work: &a.Work, Committed: true, NodeBytes: st.NodeBytes}, nil
++	return &AnalyticsResult{Root: r, Def: a.Def, Source: a.Source, Outcome: a.Outcome, Seed: a.Seed, Work: &a.Work, Committed: true, NodeBytes: st.NodeBytes}, nil
+ }
+ 
+ // behind asks whether the graph has a newer generation than the result.
+@@ -406221,7 +406310,19 @@
+ }
+ 
+ // AnalyticsRefresh makes the next generation of a result, for generation gen of its graph (0: the head). If it answers for that already nothing is computed, and nothing is written if it was made from it.
+-func (s *Store) AnalyticsRefresh(ctx context.Context, id string, gen uint64, o AnalyticsOptions) (out *AnalyticsResult, err error) {
++func (s *Store) AnalyticsRefresh(ctx context.Context, id string, gen uint64, o AnalyticsOptions) (*AnalyticsResult, error) {
++	return s.analyticsRefresh(ctx, id, gen, o, false)
++}
++
++// AnalyticsRefreshWarm explicitly uses the retained converged ranks of this
++// result as initialization for a newer graph generation. Its result may have
++// different rank bits from a cold run but has the same independently checked
++// error bound. Old results and ordinary refreshes retain their original format.
++func (s *Store) AnalyticsRefreshWarm(ctx context.Context, id string, gen uint64, o AnalyticsOptions) (*AnalyticsResult, error) {
++	return s.analyticsRefresh(ctx, id, gen, o, true)
++}
++
++func (s *Store) analyticsRefresh(ctx context.Context, id string, gen uint64, o AnalyticsOptions, warm bool) (out *AnalyticsResult, err error) {
+ 	if s.sharedOpen {
+ 		return nil, errors.New("records: the store is open read-only")
+ 	}
+@@ -406239,13 +406340,16 @@
+ 		return nil, err
+ 	}
+ 	defer g.Close()
++	if warm && (k.Def.Algorithm != anaPagerank || k.Outcome.End != "converged" || g.rd.root.Gen < k.Source.Gen) {
++		return nil, anaErr("warm refresh requires converged ranks and a nonolder graph generation")
++	}
+ 	how, err := s.anaAnswers(ctx, k, g.rd.root)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	switch now := anaBinding(g.rd.root); how {
+ 	case "generation":
+-		return s.anaBehind(&AnalyticsResult{Root: head, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Answers: how}), nil
++		return s.anaBehind(&AnalyticsResult{Root: head, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Seed: k.Seed, Answers: how}), nil
+ 	case "contents", "unchanged":
+ 		defer s.beginOp()()
+ 		k.Source = now
+@@ -406253,12 +406357,29 @@
+ 		if err := s.recPublish(r); err != nil {
+ 			return nil, err
+ 		}
+-		return s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: now, Outcome: k.Outcome, Work: &AnalyticsWork{Bound: true}, Committed: true, Answers: how}), nil
++		return s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: now, Outcome: k.Outcome, Seed: k.Seed, Work: &AnalyticsWork{Bound: true}, Committed: true, Answers: how}), nil
+ 	}
+ 	if err := k.Def.check(g); err != nil {
+ 		return nil, err
+ 	}
+-	if err := s.anaCompute(ctx, g, &k.Def, o, func(a *AnalyticsRun) error {
++	var seed *TypedReader
++	if warm {
++		if k.Def.Algorithm != anaPagerank || k.Outcome.End != "converged" || g.rd.root.Gen <= k.Source.Gen {
++			return nil, anaErr("warm refresh requires converged ranks and a newer graph generation")
++		}
++		seed, err = s.TypedOpen(id, head.Gen)
++		if err != nil {
++			return nil, err
++		}
++		defer seed.Close()
++		if anaBinding(seed.rd.root) != anaBinding(head) {
++			return nil, anaErr("seed root changed")
++		}
++		if err := func() error { defer s.beginRead()(); _, err := s.typedAdmit(seed.rd.root, nil); return err }(); err != nil {
++			return nil, err
++		}
++	}
++	if err := s.anaComputeSeed(ctx, g, &k.Def, o, seed, func(a *AnalyticsRun) error {
+ 		out, err = s.anaStore(ctx, a, head)
+ 		return err
+ 	}); err != nil {
+@@ -406286,6 +406407,17 @@
+ 	if !ok {
+ 		return nil, fmt.Errorf("%w: %s: the note of a result", errRecordsRoot, volKey(r.ID, r.Gen))
+ 	}
++	if b := k.Seed; b != nil {
++		if k.Def.Algorithm != anaPagerank || !validSnapshotID(b.Source) || b.Gen == 0 || (b.Source == r.ID && b.Gen >= r.Gen) || b.Records <= 0 || len(b.Commitment) != 64 || len(b.Contents) != 64 {
++			return nil, fmt.Errorf("%w: invalid rank seed binding", errRecordsRoot)
++		}
++		if _, err := hex.DecodeString(b.Commitment); err != nil {
++			return nil, errRecordsRoot
++		}
++		if _, err := hex.DecodeString(b.Contents); err != nil {
++			return nil, errRecordsRoot
++		}
++	}
+ 	if x, err := k.Def.schema(); err != nil || r.Schema != 1 || r.SchemaHash != x.hash || uint64(r.Rows) != k.Outcome.Rows {
+ 		return nil, fmt.Errorf("%w: %s: rows or schema are not those of its definition", errRecordsRoot, volKey(r.ID, r.Gen))
+ 	}
+@@ -406451,7 +406583,7 @@
+ 			return nil, err
+ 		}
+ 		if graph == "" || k.Def.Graph == graph {
+-			out = append(out, s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: k.Source, Outcome: k.Outcome}))
++			out = append(out, s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Seed: k.Seed}))
+ 		}
+ 	}
+ 	return out, nil
+@@ -406461,12 +406593,14 @@
+ 
+ // AnalyticsProof says what a proof looked at.
+ type AnalyticsProof struct {
+-	Root     *RecordsRoot     `json:"root"`
+-	Source   IndexBinding     `json:"source"`
+-	Outcome  AnalyticsOutcome `json:"outcome"`
+-	Vertices uint64           `json:"vertices"`
+-	Edges    uint64           `json:"edges"`
+-	Error    float64          `json:"error,omitempty"` // of ranks, as it was found here
++	Seed          *IndexBinding    `json:"seed,omitempty"`
++	SeedAvailable bool             `json:"seed_available,omitempty"` // retained root has the recorded identity; not its numerical proof
++	Root          *RecordsRoot     `json:"root"`
++	Source        IndexBinding     `json:"source"`
++	Outcome       AnalyticsOutcome `json:"outcome"`
++	Vertices      uint64           `json:"vertices"`
++	Edges         uint64           `json:"edges"`
++	Error         float64          `json:"error,omitempty"` // of ranks, as it was found here
+ }
+ 
+ // anaProver has a result and its graph in hand. It reads the graph by its own order alone, in one goroutine, and uses nothing of the code that computes.
+@@ -406536,7 +406670,27 @@
+ 	if err := p.rows(t); err != nil {
+ 		return nil, err
+ 	}
+-	out := &AnalyticsProof{Root: t.rd.root, Source: k.Source, Outcome: k.Outcome, Vertices: uint64(len(p.ids))}
++	out := &AnalyticsProof{Root: t.rd.root, Source: k.Source, Outcome: k.Outcome, Seed: k.Seed, Vertices: uint64(len(p.ids))}
++	if b := k.Seed; b != nil {
++		seed, err := s.RecordsRootAt(b.Source, b.Gen)
++		if err == nil {
++			prior, e := anaAdmit(seed)
++			if e != nil || anaBinding(seed) != *b || prior.Def.Algorithm != anaPagerank || prior.Outcome.End != "converged" || prior.Source.Source != k.Source.Source || prior.Source.Gen > k.Source.Gen {
++				return nil, p.bad("the retained rank seed does not match its binding")
++			}
++			// The ring's fixed point depends on graph and definition; the old seed
++			// was from the same definition. Its binding is checked, not its numerical proof.
++			x, _ := json.Marshal(prior.Def)
++			y, _ := json.Marshal(k.Def)
++			if !bytes.Equal(x, y) {
++				return nil, p.bad("rank seed definition differs")
++			}
++			out.SeedAvailable = true
++		} else if !errors.Is(err, errNoSuchRecords) {
++			return nil, err
++		}
++		// If the old result was pruned, the final numerical proof is still complete.
++	}
+ 	switch k.Def.Algorithm {
+ 	case anaWeak:
+ 		err = p.weak()
+@@ -407198,7 +407352,7 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: k.Source, Outcome: k.Outcome}), nil
++		return s.anaBehind(&AnalyticsResult{Root: r, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Seed: k.Seed}), nil
+ 	case "GET analytics/for":
+ 		_, k, err := s.anaRoot(id, 0)
+ 		if err != nil {
+@@ -407217,7 +407371,7 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return &AnalyticsResult{Root: t.rd.root, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Answers: how}, nil
++		return &AnalyticsResult{Root: t.rd.root, Def: k.Def, Source: k.Source, Outcome: k.Outcome, Seed: k.Seed, Answers: how}, nil
+ 	case "GET analytics/verify":
+ 		return s.AnalyticsVerify(ctx, id, gen, opt)
+ 	}

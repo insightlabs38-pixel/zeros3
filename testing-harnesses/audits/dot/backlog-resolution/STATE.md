@@ -8387,3 +8387,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - 13:05 UTC:5669 actual0 dual-source join factorization external, 5670 native captured multi-source reference ready. Accepted1111, latest verified9fd36615 raw42/42+live. Last user milestone13:00.
 
 - 13:06 UTC:5662 terminal0 same exact5658 patch confirmed, actual8 balanced native processes all exact; accepted independent #1112 pending publication readback. Native5663 ongoing; 5660/5661/5664/5667/5668 queued. Native5670 source ready.
+
+- Actual13:08 UTC verifiedc02e371e7c806d45d80177710df911070de54696 treeef87b04e692e8f3c3adb3ce54c367398c98bdbd6 raw35/35+live exact identity/parent. Accepted1112. Native5670 queued. Native5663 terminal1 actual numerical proof bound valid but outcome metadata comparison seed field mismatch; preserve failed candidate and prepare separate metadata proof correction.
+
+- 13:10 UTC:5663 normal1 exact seed provenance vs numerical outcome mismatch; 5672 corrected separate provenance source ready. 5671 external0, high-cardinality controls disprove generic persistent join. Accepted1112, verifiedc02e371e raw35/35+live.
