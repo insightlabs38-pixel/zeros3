@@ -1,0 +1,1 @@
+Use Go1.27.5 standalone layout.go, exact original 5538 SNAP caches and fixture hashes. Build to a temporary executable with writable GOCACHE; run against PA then CA. Compare final distance hashes to5538. Only aggregate metrics/hashes published; packed carrier is deterministically reconstructed, not a native format.
