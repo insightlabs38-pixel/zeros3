@@ -1,0 +1,22 @@
+=== RUN   TestJournalGrowth5600
+    journal_test.go:189: profile0 rep0 mode0 groups208 bytes7828056 largest77225 frames21559 alloc7075216 ns13596642 exact
+    journal_test.go:189: profile0 rep0 mode1 groups208 bytes7828056 largest77225 frames21559 alloc1374592 ns15862921 exact
+    journal_test.go:189: profile0 rep1 mode1 groups208 bytes7828056 largest77225 frames21559 alloc1374592 ns20344740 exact
+    journal_test.go:189: profile0 rep1 mode0 groups208 bytes7828056 largest77225 frames21559 alloc7075200 ns20821054 exact
+    journal_test.go:189: profile1 rep0 mode0 groups227 bytes7830488 largest69836 frames21559 alloc1591296 ns17418798 exact
+    journal_test.go:189: profile1 rep0 mode1 groups227 bytes7830488 largest69836 frames21559 alloc1239040 ns20328665 exact
+    journal_test.go:189: profile1 rep1 mode1 groups227 bytes7830488 largest69836 frames21559 alloc1239040 ns19095873 exact
+    journal_test.go:189: profile1 rep1 mode0 groups227 bytes7830488 largest69836 frames21559 alloc1591296 ns19939824 exact
+    journal_test.go:189: profile2 rep0 mode0 groups6 bytes7802200 largest1498512 frames21559 alloc7004448 ns15603047 exact
+    journal_test.go:189: profile2 rep0 mode1 groups6 bytes7802200 largest1498512 frames21559 alloc4718880 ns16306749 exact
+    journal_test.go:189: profile2 rep1 mode1 groups6 bytes7802200 largest1498512 frames21559 alloc4718880 ns17871027 exact
+    journal_test.go:189: profile2 rep1 mode0 groups6 bytes7802200 largest1498512 frames21559 alloc7004448 ns14297061 exact
+    journal_test.go:189: profile3 rep0 mode0 groups274 bytes7836504 largest1474195 frames21559 alloc2621728 ns17756793 exact
+    journal_test.go:189: profile3 rep0 mode1 groups274 bytes7836504 largest1474195 frames21559 alloc2580768 ns19448880 exact
+    journal_test.go:189: profile3 rep1 mode1 groups274 bytes7836504 largest1474195 frames21559 alloc2580768 ns20166816 exact
+    journal_test.go:189: profile3 rep1 mode0 groups274 bytes7836504 largest1474195 frames21559 alloc2621728 ns19964190 exact
+--- PASS: TestJournalGrowth5600 (1.01s)
+=== RUN   TestNativeJournalOpen5600
+--- PASS: TestNativeJournalOpen5600 (0.38s)
+PASS
+ok  	command-line-arguments	1.403s

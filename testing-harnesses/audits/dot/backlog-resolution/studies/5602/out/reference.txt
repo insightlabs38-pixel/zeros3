@@ -1,0 +1,111 @@
+ntriples-langdir-1.nt expected True ox True cv True exactDual True dag (1, 3, 0, 125, 317)
+ntriples-langdir-2.nt expected True ox True cv True exactDual True dag (1, 3, 0, 125, 317)
+ntriples-langdir-bad-1.nt expected False ox False cv False exactDual False dag 
+ntriples-langdir-bad-2.nt expected False ox False cv False exactDual False dag 
+ntriples-langdir-bad-3.nt expected False ox False cv False exactDual False dag 
+ntriples-langdir-bad-4.nt expected False ox False cv False exactDual False dag 
+ntriples-langdir-bad-5.nt expected False ox False cv False exactDual False dag 
+ntriples-version-1.nt expected True ox False cv True exactDual False dag 
+ntriples-version-bad-1.nt expected False ox False cv False exactDual False dag 
+ntriples-version-bad-2.nt expected False ox False cv False exactDual False dag 
+ntriples-version-bad-3.nt expected False ox False cv False exactDual False dag 
+ntriples-version-bad-4.nt expected False ox False cv False exactDual False dag 
+ntriples12-syntax-01.nt expected True ox True cv True exactDual True dag (1, 6, 1, 140, 524)
+ntriples12-syntax-02.nt expected True ox True cv True exactDual True dag (1, 6, 1, 143, 527)
+ntriples12-syntax-03.nt expected True ox True cv True exactDual True dag (1, 9, 2, 188, 764)
+ntriples12-bad-syntax-01.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-02.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-03.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-04.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-05.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-06.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-07.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-08.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-09.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-syntax-10.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-iri-1.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-reified-syntax-1.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-reified-syntax-2.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-reified-syntax-3.nt expected False ox False cv False exactDual False dag 
+ntriples12-bad-reified-syntax-4.nt expected False ox False cv False exactDual False dag 
+ntriples12-bnode-1.nt expected True ox True cv True exactDual True dag (2, 6, 1, 299, 684)
+ntriples12-bnode-bad-annotated-syntax-1.nt expected False ox False cv False exactDual False dag 
+ntriples12-bnode-bad-annotated-syntax-2.nt expected False ox False cv False exactDual False dag 
+ntriples12-nested-1.nt expected True ox True cv True exactDual True dag (3, 16, 3, 427, 1405)
+nquads-langdir-1.nq expected True ox True cv True exactDual True dag (1, 4, 0, 146, 402)
+nquads-langdir-2.nq expected True ox True cv True exactDual True dag (1, 4, 0, 146, 402)
+nquads-langdir-bad-1.nq expected False ox False cv False exactDual False dag 
+nquads-langdir-bad-2.nq expected False ox False cv False exactDual False dag 
+nquads-langdir-bad-3.nq expected False ox False cv False exactDual False dag 
+nquads-langdir-bad-4.nq expected False ox False cv False exactDual False dag 
+nquads-langdir-bad-5.nq expected False ox False cv False exactDual False dag 
+nquads12-syntax-01.nq expected True ox True cv True exactDual True dag (1, 7, 1, 161, 609)
+nquads12-syntax-02.nq expected True ox True cv True exactDual True dag (1, 7, 1, 164, 612)
+nquads12-syntax-03.nq expected True ox True cv True exactDual True dag (1, 10, 2, 209, 849)
+nquads12-bad-syntax-01.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-02.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-03.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-04.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-05.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-06.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-07.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-08.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-09.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-syntax-10.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-iri-1.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-reified-syntax-1.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-reified-syntax-2.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-reified-syntax-3.nq expected False ox False cv False exactDual False dag 
+nquads12-bad-reified-syntax-4.nq expected False ox False cv False exactDual False dag 
+nquads12-bnode-1.nq expected True ox True cv True exactDual True dag (2, 7, 1, 308, 761)
+nquads12-bnode-bad-annotated-syntax-1.nq expected False ox False cv False exactDual False dag 
+nquads12-bnode-bad-annotated-syntax-2.nq expected False ox False cv False exactDual False dag 
+nquads12-nested-1.nq expected True ox True cv True exactDual True dag (3, 17, 3, 448, 1490)
+nquads12-nested-bad-annotated-syntax-1.nq expected False ox False cv False exactDual False dag 
+nquads12-nested-bad-annotated-syntax-2.nq expected False ox False cv False exactDual False dag 
+comment_following_triple.nt expected True ox True cv True exactDual True dag (1, 3, 0, 63, 255) canonicalSemantic=True
+dirlangtagged_string.nt expected True ox True cv True exactDual True dag (1, 3, 0, 131, 323) canonicalSemantic=True
+extra_whitespace-01.nt expected True ox True cv True exactDual True dag (1, 3, 0, 63, 255) canonicalSemantic=True
+extra_whitespace-02.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+extra_whitespace-03.nt expected True ox True cv True exactDual True dag (1, 3, 0, 119, 311) canonicalSemantic=True
+extra_whitespace-04.nt expected True ox True cv True exactDual True dag (1, 3, 0, 100, 292) canonicalSemantic=True
+langtagged_string.nt expected True ox True cv True exactDual True dag (1, 3, 0, 122, 314) canonicalSemantic=True
+literal_all_controls.nt expected True ox True cv True exactDual True dag (1, 3, 0, 132, 324) canonicalSemantic=True
+literal_all_punctuation.nt expected True ox True cv True exactDual True dag (1, 3, 0, 127, 319) canonicalSemantic=True
+literal_ascii_boundaries.nt expected True ox True cv True exactDual True dag (1, 3, 0, 112, 304) canonicalSemantic=True
+literal_needing_uchar_escaping-01.nt expected True ox True cv True exactDual True dag (1, 3, 0, 136, 328) canonicalSemantic=True
+literal_needing_uchar_escaping-02.nt expected True ox True cv True exactDual True dag (1, 3, 0, 136, 328) canonicalSemantic=True
+literal_with_2_dquotes.nt expected True ox True cv True exactDual True dag (1, 3, 0, 106, 298) canonicalSemantic=True
+literal_with_2_squotes.nt expected True ox True cv True exactDual True dag (1, 3, 0, 106, 298) canonicalSemantic=True
+literal_with_BACKSPACE.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+literal_with_CARRIAGE_RETURN.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+literal_with_CHARACTER_TABULATION.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+literal_with_FORM_FEED.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+literal_with_LINE_FEED.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+literal_with_REVERSE_SOLIDUS.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+literal_with_REVERSE_SOLIDUS2.nt expected True ox True cv True exactDual True dag (1, 3, 0, 119, 311) canonicalSemantic=True
+literal_with_UTF8_boundaries.nt expected True ox True cv True exactDual True dag (1, 3, 0, 154, 346) canonicalSemantic=True
+literal_with_dquote.nt expected True ox True cv True exactDual True dag (1, 3, 0, 105, 297) canonicalSemantic=True
+literal_with_extra_whitespace.nt expected True ox True cv True exactDual True dag (1, 3, 0, 118, 310) canonicalSemantic=True
+literal_with_numeric_escape4.nt expected True ox True cv True exactDual True dag (2, 4, 0, 206, 480) canonicalSemantic=True
+literal_with_numeric_escape8.nt expected True ox True cv True exactDual True dag (2, 4, 0, 206, 480) canonicalSemantic=True
+literal_with_squote.nt expected True ox True cv True exactDual True dag (1, 3, 0, 105, 297) canonicalSemantic=True
+literal_with_string_dt.nt expected True ox True cv True exactDual True dag (1, 3, 0, 101, 293) canonicalSemantic=True
+minimal_whitespace-01.nt expected True ox True cv True exactDual True dag (1, 3, 0, 63, 255) canonicalSemantic=True
+minimal_whitespace-02.nt expected True ox True cv True exactDual True dag (1, 3, 0, 103, 295) canonicalSemantic=True
+nt-syntax-str-esc-01.nt expected True ox True cv True exactDual True dag (1, 3, 0, 100, 292) canonicalSemantic=True
+nt-syntax-str-esc-02.nt expected True ox True cv True exactDual True dag (1, 3, 0, 101, 293) canonicalSemantic=True
+nt-syntax-str-esc-03.nt expected True ox True cv True exactDual True dag (1, 3, 0, 101, 293) canonicalSemantic=True
+nt-syntax-uri-01.nt expected True ox True cv True exactDual True dag (1, 3, 0, 63, 255) canonicalSemantic=True
+nt-syntax-uri-02.nt expected True ox True cv True exactDual True dag (1, 3, 0, 63, 255) canonicalSemantic=True
+nt-syntax-uri-03.nt expected True ox True cv True exactDual True dag (1, 3, 0, 63, 255) canonicalSemantic=True
+nt-syntax-uri-04.nt expected True ox True cv True exactDual True dag (1, 3, 0, 138, 330) canonicalSemantic=True
+triple-term-01.nt expected True ox True cv True exactDual True dag (1, 6, 1, 129, 513) canonicalSemantic=True
+triple-term-02.nt expected True ox True cv True exactDual True dag (1, 6, 1, 150, 534) canonicalSemantic=True
+triple-term-03.nt expected True ox True cv True exactDual True dag (1, 6, 1, 161, 545) canonicalSemantic=True
+triple-term-04.nt expected True ox True cv True exactDual True dag (1, 9, 2, 214, 790) canonicalSemantic=True
+synthetic-reuse 1 (1, 6, 1, 147, 531)
+synthetic-reuse 16 (16, 52, 12, 2785, 5456)
+synthetic-reuse 128 (128, 164, 12, 22378, 23068)
+synthetic-reuse 1024 (1024, 1060, 12, 179818, 164660)
+summary {'fixtures': 106, 'oxExpected': 105, 'cvExpected': 106, 'bothPositiveExact': 55, 'dagExact': 55, 'canonicalSemantic': 41} sourceTripleTerms 16
