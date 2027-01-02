@@ -1,0 +1,20 @@
+=== RUN   TestNativeDynamicJoinFactRange5428
+    reference_test.go:322: layoutnatural epoch0 cohortcluster groups8 known8 unknown0 leaves784 coarseSkip276 exactSkip276 decoded508 rows16098 logical2389279 matching64 probeNs6155098 nativeJoinNs12266502
+    reference_test.go:322: layoutnatural epoch0 cohortscattered groups8 known8 unknown0 leaves784 coarseSkip0 exactSkip3 decoded781 rows21526 logical3205806 matching64 probeNs12138606 nativeJoinNs13653910
+    reference_test.go:322: layoutnatural epoch0 cohortduplicate groups8 known8 unknown0 leaves784 coarseSkip302 exactSkip302 decoded482 rows15836 logical2347882 matching4 probeNs11695896 nativeJoinNs16915436
+    reference_test.go:322: layoutnatural epoch0 cohortempty groups8 known8 unknown0 leaves784 coarseSkip784 exactSkip784 decoded0 rows0 logical0 matching0 probeNs270751 nativeJoinNs4847629
+    reference_test.go:322: layoutnatural epoch1 cohortcluster groups8 known1 unknown7 leaves784 coarseSkip7 exactSkip7 decoded777 rows21448 logical3193381 matching64 probeNs8765300 nativeJoinNs9973401
+    reference_test.go:322: layoutnatural epoch1 cohortscattered groups8 known1 unknown7 leaves784 coarseSkip0 exactSkip1 decoded783 rows21548 logical3208731 matching64 probeNs11001782 nativeJoinNs13050500
+    reference_test.go:322: layoutnatural epoch1 cohortduplicate groups8 known1 unknown7 leaves784 coarseSkip7 exactSkip7 decoded777 rows21448 logical3193381 matching4 probeNs8983062 nativeJoinNs15902494
+    reference_test.go:322: layoutnatural epoch1 cohortempty groups8 known1 unknown7 leaves784 coarseSkip784 exactSkip784 decoded0 rows0 logical0 matching0 probeNs183262 nativeJoinNs10950290
+    reference_test.go:322: layoutordered-value epoch0 cohortcluster groups8 known8 unknown0 leaves774 coarseSkip770 exactSkip770 decoded4 rows98 logical14067 matching64 probeNs306845 nativeJoinNs10271093
+    reference_test.go:322: layoutordered-value epoch0 cohortscattered groups8 known8 unknown0 leaves774 coarseSkip0 exactSkip710 decoded64 rows2609 logical381386 matching64 probeNs2345844 nativeJoinNs13940125
+    reference_test.go:322: layoutordered-value epoch0 cohortduplicate groups8 known8 unknown0 leaves774 coarseSkip773 exactSkip773 decoded1 rows114 logical15547 matching4 probeNs652157 nativeJoinNs10747239
+    reference_test.go:322: layoutordered-value epoch0 cohortempty groups8 known8 unknown0 leaves774 coarseSkip774 exactSkip774 decoded0 rows0 logical0 matching0 probeNs159947 nativeJoinNs2972497
+    reference_test.go:322: layoutordered-value epoch1 cohortcluster groups8 known1 unknown7 leaves774 coarseSkip12 exactSkip12 decoded762 rows21349 logical3177961 matching64 probeNs26396448 nativeJoinNs15883627
+    reference_test.go:322: layoutordered-value epoch1 cohortscattered groups8 known1 unknown7 leaves774 coarseSkip0 exactSkip11 decoded763 rows21356 logical3178981 matching62 probeNs7733440 nativeJoinNs11563019
+    reference_test.go:322: layoutordered-value epoch1 cohortduplicate groups8 known1 unknown7 leaves774 coarseSkip12 exactSkip12 decoded762 rows21349 logical3177961 matching4 probeNs14766946 nativeJoinNs10529547
+    reference_test.go:322: layoutordered-value epoch1 cohortempty groups8 known1 unknown7 leaves774 coarseSkip774 exactSkip774 decoded0 rows0 logical0 matching0 probeNs258894 nativeJoinNs1270464
+--- PASS: TestNativeDynamicJoinFactRange5428 (2.51s)
+PASS
+ok  	command-line-arguments	2.544s
