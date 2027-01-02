@@ -1,0 +1,266 @@
+[
+  {
+    "dataset": "CAIDA",
+    "direction": 0,
+    "mode": "ordinal",
+    "vertices": 77,
+    "curves": 308,
+    "queries": 19712,
+    "scan_event_steps": 272546,
+    "prepared_event_entries": 5900,
+    "sweep_event_steps": 5592,
+    "prefix_binary_queries": 39424,
+    "prefix_retained_scalar_entries": 23600,
+    "exact_aggregate": [
+      51984709,
+      263905
+    ],
+    "median_reference_ns": {
+      "scan": 126446607,
+      "prefix": 16702414,
+      "sweep": 24514428
+    }
+  },
+  {
+    "dataset": "CAIDA",
+    "direction": 0,
+    "mode": "elapsed-step-hold",
+    "vertices": 77,
+    "curves": 308,
+    "queries": 19712,
+    "scan_event_steps": 233431,
+    "prepared_event_entries": 5898,
+    "sweep_event_steps": 5590,
+    "prefix_binary_queries": 39424,
+    "prefix_retained_scalar_entries": 23592,
+    "exact_aggregate": [
+      51327526992548,
+      245202278840
+    ],
+    "median_reference_ns": {
+      "scan": 220458483,
+      "prefix": 46666631,
+      "sweep": 84214192
+    }
+  },
+  {
+    "dataset": "CAIDA",
+    "direction": 1,
+    "mode": "ordinal",
+    "vertices": 77,
+    "curves": 308,
+    "queries": 19712,
+    "scan_event_steps": 308108,
+    "prepared_event_entries": 6659,
+    "sweep_event_steps": 6351,
+    "prefix_binary_queries": 39424,
+    "prefix_retained_scalar_entries": 26636,
+    "exact_aggregate": [
+      53532544,
+      279751
+    ],
+    "median_reference_ns": {
+      "scan": 131229271,
+      "prefix": 16928004,
+      "sweep": 24115511
+    }
+  },
+  {
+    "dataset": "CAIDA",
+    "direction": 1,
+    "mode": "elapsed-step-hold",
+    "vertices": 77,
+    "curves": 308,
+    "queries": 19712,
+    "scan_event_steps": 262263,
+    "prepared_event_entries": 6657,
+    "sweep_event_steps": 6349,
+    "prefix_binary_queries": 39424,
+    "prefix_retained_scalar_entries": 26628,
+    "exact_aggregate": [
+      49663464369650,
+      260168110685
+    ],
+    "median_reference_ns": {
+      "scan": 119709207,
+      "prefix": 21827191,
+      "sweep": 30147015
+    }
+  },
+  {
+    "dataset": "CollegeMsg.txt.gz",
+    "direction": 0,
+    "mode": "ordinal",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 125282,
+    "prepared_event_entries": 2448,
+    "sweep_event_steps": 2144,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 9792,
+    "exact_aggregate": [
+      344201,
+      38992
+    ],
+    "median_reference_ns": {
+      "scan": 63877508,
+      "prefix": 11732459,
+      "sweep": 18572950
+    }
+  },
+  {
+    "dataset": "CollegeMsg.txt.gz",
+    "direction": 0,
+    "mode": "elapsed-step-hold",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 125425,
+    "prepared_event_entries": 2448,
+    "sweep_event_steps": 2144,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 9792,
+    "exact_aggregate": [
+      46855240832,
+      5410278827
+    ],
+    "median_reference_ns": {
+      "scan": 75043722,
+      "prefix": 20900504,
+      "sweep": 33760853
+    }
+  },
+  {
+    "dataset": "CollegeMsg.txt.gz",
+    "direction": 1,
+    "mode": "ordinal",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 143203,
+    "prepared_event_entries": 2762,
+    "sweep_event_steps": 2458,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 11048,
+    "exact_aggregate": [
+      251531,
+      48505
+    ],
+    "median_reference_ns": {
+      "scan": 69589528,
+      "prefix": 14627077,
+      "sweep": 26887072
+    }
+  },
+  {
+    "dataset": "CollegeMsg.txt.gz",
+    "direction": 1,
+    "mode": "elapsed-step-hold",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 143939,
+    "prepared_event_entries": 2762,
+    "sweep_event_steps": 2458,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 11048,
+    "exact_aggregate": [
+      33048718814,
+      6619095557
+    ],
+    "median_reference_ns": {
+      "scan": 155504438,
+      "prefix": 35490921,
+      "sweep": 63449153
+    }
+  },
+  {
+    "dataset": "email-Eu-core-temporal.txt.gz",
+    "direction": 0,
+    "mode": "ordinal",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 412310,
+    "prepared_event_entries": 7566,
+    "sweep_event_steps": 7262,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 30264,
+    "exact_aggregate": [
+      878767,
+      102886
+    ],
+    "median_reference_ns": {
+      "scan": 196295498,
+      "prefix": 15787814,
+      "sweep": 37189339
+    }
+  },
+  {
+    "dataset": "email-Eu-core-temporal.txt.gz",
+    "direction": 0,
+    "mode": "elapsed-step-hold",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 413302,
+    "prepared_event_entries": 7566,
+    "sweep_event_steps": 7262,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 30264,
+    "exact_aggregate": [
+      504787206914,
+      59896130580
+    ],
+    "median_reference_ns": {
+      "scan": 398215988,
+      "prefix": 29511004,
+      "sweep": 32170033
+    }
+  },
+  {
+    "dataset": "email-Eu-core-temporal.txt.gz",
+    "direction": 1,
+    "mode": "ordinal",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 464761,
+    "prepared_event_entries": 8478,
+    "sweep_event_steps": 8174,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 33912,
+    "exact_aggregate": [
+      723012,
+      129576
+    ],
+    "median_reference_ns": {
+      "scan": 241530955,
+      "prefix": 27885354,
+      "sweep": 81385814
+    }
+  },
+  {
+    "dataset": "email-Eu-core-temporal.txt.gz",
+    "direction": 1,
+    "mode": "elapsed-step-hold",
+    "vertices": 76,
+    "curves": 304,
+    "queries": 19456,
+    "scan_event_steps": 465635,
+    "prepared_event_entries": 8478,
+    "sweep_event_steps": 8174,
+    "prefix_binary_queries": 38912,
+    "prefix_retained_scalar_entries": 33912,
+    "exact_aggregate": [
+      404741533742,
+      72561934383
+    ],
+    "median_reference_ns": {
+      "scan": 192838761,
+      "prefix": 20547627,
+      "sweep": 27739197
+    }
+  }
+]

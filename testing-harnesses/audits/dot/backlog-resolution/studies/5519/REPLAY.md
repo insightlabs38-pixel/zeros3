@@ -1,0 +1,1 @@
+Restore exact earlier degree carrier and source manifests, public SNAP event archives (see 5517 replay), and official CAIDA archive. Verify out/input.sha256, run python studies/5519/range.py. Only aggregate outcomes are persisted.
