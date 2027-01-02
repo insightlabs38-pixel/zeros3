@@ -1,0 +1,64 @@
+arm=C set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=137.001 wallMS=137.007
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=266.1 wallMS=567.48 cpuUSop=32196 p50=54925 p95=101150 p99=115889 max=115889 heapBop=776249 allocOp=958 rssKiB=198804 diskR=0 diskW=0 writes=5475
+PASS
+process utime=1.970843 stime=1.035571 maxrss=390376 minflt=93585 majflt=0 inblock=0 oublock=0 nvcsw=1899 nivcsw=1042
+guestCPUs=3 endCPUs=3 ticks=678 stealTicks=45
+probe=after zlib=1.3.2 MiB=96 cpuMS=217.406 wallMS=223.758
+arm=T set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=140.214 wallMS=140.226
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=276.4 wallMS=546.37 cpuUSop=31672 p50=55037 p95=96051 p99=99846 max=99846 heapBop=840659 allocOp=960 rssKiB=200388 diskR=0 diskW=0 writes=5467
+PASS
+process utime=1.957005 stime=0.662577 maxrss=394656 minflt=96717 majflt=0 inblock=0 oublock=0 nvcsw=2489 nivcsw=1498
+guestCPUs=3 endCPUs=3 ticks=566 stealTicks=38
+probe=after zlib=1.3.2 MiB=96 cpuMS=153.674 wallMS=153.742
+arm=A set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=158.850 wallMS=158.854
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=262.1 wallMS=576.15 cpuUSop=33316 p50=63040 p95=105859 p99=106604 max=106604 heapBop=790237 allocOp=957 rssKiB=198932 diskR=0 diskW=0 writes=5473
+PASS
+process utime=2.1324009999999998 stime=0.6931849999999999 maxrss=390556 minflt=93789 majflt=0 inblock=0 oublock=0 nvcsw=1893 nivcsw=1156
+guestCPUs=3 endCPUs=3 ticks=620 stealTicks=63
+probe=after zlib=1.3.2 MiB=96 cpuMS=147.053 wallMS=147.477
+arm=B set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=218.342 wallMS=218.633
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=216.8 wallMS=696.54 cpuUSop=38277 p50=66680 p95=121840 p99=164870 max=164870 heapBop=737240 allocOp=960 rssKiB=197124 diskR=0 diskW=0 writes=5468
+PASS
+process utime=2.187967 stime=1.04531 maxrss=384936 minflt=93494 majflt=0 inblock=0 oublock=0 nvcsw=2551 nivcsw=1458
+guestCPUs=3 endCPUs=3 ticks=715 stealTicks=73
+probe=after zlib=1.3.2 MiB=96 cpuMS=143.588 wallMS=143.636
+arm=B set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=146.744 wallMS=147.247
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=276.2 wallMS=546.77 cpuUSop=31300 p50=54934 p95=86306 p99=97661 max=97661 heapBop=779678 allocOp=959 rssKiB=198660 diskR=0 diskW=0 writes=5470
+PASS
+process utime=1.973703 stime=0.5938829999999999 maxrss=386764 minflt=92857 majflt=0 inblock=0 oublock=0 nvcsw=2175 nivcsw=1437
+guestCPUs=3 endCPUs=3 ticks=557 stealTicks=41
+probe=after zlib=1.3.2 MiB=96 cpuMS=166.356 wallMS=166.813
+arm=A set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=157.771 wallMS=157.905
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=267.9 wallMS=563.59 cpuUSop=31636 p50=62181 p95=93118 p99=133429 max=133429 heapBop=783923 allocOp=961 rssKiB=198676 diskR=0 diskW=0 writes=5481
+PASS
+process utime=2.094618 stime=0.537547 maxrss=388920 minflt=93885 majflt=0 inblock=0 oublock=0 nvcsw=2155 nivcsw=1392
+guestCPUs=3 endCPUs=3 ticks=569 stealTicks=42
+probe=after zlib=1.3.2 MiB=96 cpuMS=153.553 wallMS=153.801
+arm=T set=burst schedule=on
+probe=before zlib=1.3.2 MiB=96 cpuMS=153.271 wallMS=153.507
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=294.9 wallMS=512.04 cpuUSop=28889 p50=49670 p95=82319 p99=89949 max=89949 heapBop=786972 allocOp=959 rssKiB=198916 diskR=0 diskW=0 writes=5477
+PASS
+process utime=2.0024 stime=0.5991489999999999 maxrss=390548 minflt=94656 majflt=0 inblock=0 oublock=0 nvcsw=2045 nivcsw=1018
+guestCPUs=3 endCPUs=3 ticks=579 stealTicks=43
+probe=after zlib=1.3.2 MiB=96 cpuMS=144.478 wallMS=144.511
+arm=C set=burst schedule=off
+probe=before zlib=1.3.2 MiB=96 cpuMS=168.695 wallMS=169.273
+source=1ff28b0979671d0bb7910426153c99de6c9246ad7303387712f5131bd2dffd75 bytes=150994944 mode=fresh cpus=3 switch=
+upload=4/4/36 mode=fresh MBs=228.2 wallMS=661.57 cpuUSop=37792 p50=64630 p95=153332 p99=252133 max=252133 heapBop=782879 allocOp=958 rssKiB=198804 diskR=0 diskW=0 writes=5481
+PASS
+process utime=2.078416 stime=1.032215 maxrss=390792 minflt=93556 majflt=0 inblock=0 oublock=0 nvcsw=2306 nivcsw=1330
+guestCPUs=3 endCPUs=3 ticks=671 stealTicks=60
+probe=after zlib=1.3.2 MiB=96 cpuMS=182.619 wallMS=183.171
