@@ -1,0 +1,22 @@
+=== RUN   TestNativeTemporalRunReference5601
+=== RUN   TestNativeTemporalRunReference5601/CollegeMsg.txt.gz/0
+    reference_test.go:338: sourceCollegeMsg.txt.gz width0 events96 nodeBytes3321764 chunkBytes0 commitsNs64906190 maxRuns0 exact historical and current
+=== RUN   TestNativeTemporalRunReference5601/CollegeMsg.txt.gz/16
+    reference_test.go:338: sourceCollegeMsg.txt.gz width16 events96 nodeBytes2162814 chunkBytes0 commitsNs52121393 maxRuns15 exact historical and current
+=== RUN   TestNativeTemporalRunReference5601/CollegeMsg.txt.gz/64
+    reference_test.go:338: sourceCollegeMsg.txt.gz width64 events96 nodeBytes1526477 chunkBytes0 commitsNs50483366 maxRuns63 exact historical and current
+=== RUN   TestNativeTemporalRunReference5601/email-Eu-core-temporal.txt.gz/0
+    reference_test.go:338: sourceemail-Eu-core-temporal.txt.gz width0 events96 nodeBytes3117669 chunkBytes0 commitsNs99729886 maxRuns0 exact historical and current
+=== RUN   TestNativeTemporalRunReference5601/email-Eu-core-temporal.txt.gz/16
+    reference_test.go:338: sourceemail-Eu-core-temporal.txt.gz width16 events96 nodeBytes1920669 chunkBytes0 commitsNs65126055 maxRuns15 exact historical and current
+=== RUN   TestNativeTemporalRunReference5601/email-Eu-core-temporal.txt.gz/64
+    reference_test.go:338: sourceemail-Eu-core-temporal.txt.gz width64 events96 nodeBytes1532036 chunkBytes0 commitsNs58198277 maxRuns63 exact historical and current
+--- PASS: TestNativeTemporalRunReference5601 (7.97s)
+    --- PASS: TestNativeTemporalRunReference5601/CollegeMsg.txt.gz/0 (0.52s)
+    --- PASS: TestNativeTemporalRunReference5601/CollegeMsg.txt.gz/16 (2.83s)
+    --- PASS: TestNativeTemporalRunReference5601/CollegeMsg.txt.gz/64 (0.65s)
+    --- PASS: TestNativeTemporalRunReference5601/email-Eu-core-temporal.txt.gz/0 (2.61s)
+    --- PASS: TestNativeTemporalRunReference5601/email-Eu-core-temporal.txt.gz/16 (0.71s)
+    --- PASS: TestNativeTemporalRunReference5601/email-Eu-core-temporal.txt.gz/64 (0.65s)
+PASS
+ok  	command-line-arguments	7.998s

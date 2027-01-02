@@ -8235,3 +8235,7 @@ Hourly 17:04:15 recovery wake delivered 17:10, saved context version c208240c ve
 - Actual10:05 verified4dbf7652dcf0f56aa403d7fbc6a4136220dd10c3 treea1c535d70c0c868330b0b5316e59f361f51593dd raw8/8+live,8 changed, exact identity/parent. Accepted1110. 5600 native normal1.403s/replay0 and race underway; 5601 queued behind.
 
 - 10:11 UTC:5600 independent native normal1.403s/race19.793s/replay0, accepted #1111 pending publication. 5601 actual native temporal event runs active. 5602 official W3C producer reference0, 5603 actual WordNet source spool/sort active. Catalog1011 removes terminal5600, native5601 only, external5603 source pinned. Last verified4dbf7652 raw8/8+live count1110. No cumulative.
+
+- Actual10:12 verifiedb33ae877f91999695b18280ab55e75909c045746 tree6803937b0d13b21345d8eecf816829c0bcd4d21c raw26/26+live,24 changed, exact identity/parent. Accepted1111. 5603 actual producer and two sort arms0; 5601 native active.
+
+- 10:16 UTC:5601 actual native0 all six temporal small-event histories, correct lower node writes;5603 actual both external sort arms0 with472k+ genuine triples, full source5606 producer active after5604 setup/5605 compile-only receipts preserved. Catalog1016 removes terminal5601/5603, active native none, external5606 exact source. Latest verifiedb33ae877 raw26/26+live accepted1111. No cumulative.
