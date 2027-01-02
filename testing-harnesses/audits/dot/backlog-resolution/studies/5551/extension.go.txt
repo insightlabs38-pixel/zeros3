@@ -1,0 +1,189 @@
+// Narrow guarded star grouping: exact weighted partial states on the same three
+// immutable leased scans that define the ordinary query. A budget decline takes
+// the ordinary operator before a row can be emitted.
+type sqlFGStat struct{ n uint64; sum [24]byte; lo,hi int64 }
+func(a *sqlFGStat) add(v TypedValue,w uint64)bool{
+ if v.State==TypedUnread{return false}
+ if v.State!=TypedPresent||w==0{return true}
+ if w>math.MaxInt64-a.n{return false}
+ q:=v.Int();hi,lo:=bits.Mul64(uint64(q),w);var top uint64;if q<0{hi-=w;top=math.MaxUint64}
+ bagAdd192(a.sum[:],lo,hi,top)
+ if a.n==0{a.lo,a.hi=q,q}else{a.lo=min(a.lo,q);a.hi=max(a.hi,q)};a.n+=w;return true
+}
+func(a *sqlFGStat)merge(b *sqlFGStat,w uint64)bool{
+ if b.n==0||w==0{return true}
+ top,n:=bits.Mul64(b.n,w);if top!=0||n>math.MaxInt64-a.n{return false}
+ x:=binary.LittleEndian.Uint64(b.sum[:]);y:=binary.LittleEndian.Uint64(b.sum[8:]);z:=binary.LittleEndian.Uint64(b.sum[16:])
+ hi0,lo:=bits.Mul64(x,w);hi1,lo1:=bits.Mul64(y,w);_,lo2:=bits.Mul64(z,w)
+ mid,carry:=bits.Add64(hi0,lo1,0)
+ bagAdd192(a.sum[:],lo,mid,hi1+lo2+carry)
+ if a.n==0{a.lo,a.hi=b.lo,b.hi}else{a.lo=min(a.lo,b.lo);a.hi=max(a.hi,b.hi)};a.n+=n;return true
+}
+func(a *sqlFGStat)value(op string)TypedValue{
+ if op=="count"{return TypedInt(int64(a.n))}
+ if a.n==0{return TypedValue{State:TypedNull}}
+ switch op{
+ case "min":return TypedInt(a.lo)
+ case "max":return TypedInt(a.hi)
+ case "sum":return TypedValue{State:TypedPresent,Num:typedI128{int64(binary.LittleEndian.Uint64(a.sum[8:])),binary.LittleEndian.Uint64(a.sum[:])}}
+ case "avg":
+  // Total count and int64 inputs bound the absolute sum below 2^127.
+  x:=typedI128{int64(binary.LittleEndian.Uint64(a.sum[8:])),binary.LittleEndian.Uint64(a.sum[:])}
+  return TypedValue{State:TypedPresent,F:bagMean(tqBig(x),a.n,0)}
+ }
+ panic("factor group aggregate")
+}
+type sqlFGLeaf struct{ r *sqlRel;key int; fields []int }
+type sqlFGShape struct{leaves [3]sqlFGLeaf;midKeys [2]int;chainKey int;chain bool;group int; aggs []sqlFGAgg}
+type sqlFGAgg struct{op string; side,field int}
+func sqlFGPlan(q *sqlQuestion)(z sqlFGShape,ok bool){
+ if len(q.before)!=0{return z,false};r:=q.plan
+ if r.op!="project"||len(r.in)!=1{return z,false}
+ g:=r.in[0]
+ if g.op!="group"||len(g.exprs)!=1||g.exprs[0].op!="col"||len(g.aggs)==0||len(g.aggs)>16||len(g.in)!=1||len(g.out)!=len(r.exprs)||len(g.out)!=len(g.aggs)+1{return z,false}
+ for i,e:=range r.exprs{if e.op!="col"||e.col!=g.out[i]{return z,false}}
+ z.group=g.exprs[0].col
+ if t:=g.exprs[0].typ.Kind;t!=TypedText&&t!=TypedInt64{return z,false}
+ var scans []*sqlRel;var eqs [][2]*sqlExpr;var visit func(*sqlRel)bool
+ visit=func(r *sqlRel)bool{
+  if r.op=="scan"{
+   if r.ask||r.src==nil||r.est<=0{return false}
+   t,yes:=r.src.handle.(*Relation);if !yes||t.rd==nil||t.typed==nil{return false}
+   for _,c:=range r.conj{if c.risky{return false}}
+   scans=append(scans,r);return true
+  }
+  if r.op!="join"||r.kind!="inner"||len(r.in)!=2||len(r.eq)!=1||len(r.conj)!=0{return false}
+  eqs=append(eqs,r.eq[0]);return visit(r.in[0])&&visit(r.in[1])
+ }
+ if !visit(g.in[0])||len(scans)!=3||len(eqs)!=2{return z,false}
+ var scanRows float64
+ for _,l:=range scans{scanRows+=l.est;if slices.Contains(l.out,z.group){if z.leaves[0].r!=nil{return z,false};z.leaves[0].r=l}}
+ if z.leaves[0].r==nil||!(g.in[0].est>=100000&&g.in[0].est>=16*scanRows){return z,false}
+ guard:=z.leaves[0].r
+ type joinEdge struct{a,b *sqlExpr;sa,sb *sqlRel}
+ var edges [2]joinEdge
+ for i,e:=range eqs{
+  a,b:=e[0],e[1];if a.op!="col"||b.op!="col"||a.typ!=b.typ||a.typ.Kind!=TypedText&&a.typ.Kind!=TypedInt64{return z,false}
+  var sa,sb *sqlRel
+  for _,l:=range scans{if slices.Contains(l.out,a.col){if sa!=nil{return z,false};sa=l};if slices.Contains(l.out,b.col){if sb!=nil{return z,false};sb=l}}
+  if sa==nil||sb==nil||sa==sb{return z,false};edges[i]=joinEdge{a,b,sa,sb}
+ }
+ orient:=func(e joinEdge,l *sqlRel)(joinEdge,bool){if e.sa==l{return e,true};if e.sb==l{return joinEdge{e.b,e.a,e.sb,e.sa},true};return e,false}
+ first,ok:=orient(edges[0],guard);second:=edges[1];if !ok{first,ok=orient(edges[1],guard);second=edges[0]};if !ok{return z,false}
+ z.midKeys[0]=first.a.col;z.leaves[1]=sqlFGLeaf{r:first.sb,key:first.b.col}
+ if edge,yes:=orient(second,guard);yes{
+  if edge.sb==first.sb{return z,false};z.midKeys[1]=edge.a.col;z.leaves[2]=sqlFGLeaf{r:edge.sb,key:edge.b.col}
+ }else{
+  edge,yes:=orient(second,first.sb);if !yes||edge.sb==guard{return z,false}
+  z.chain=true;z.chainKey=edge.a.col;z.leaves[2]=sqlFGLeaf{r:edge.sb,key:edge.b.col}
+ }
+ for i,a:=range g.aggs{
+  if a.distinct{return z,false};p:=sqlFGAgg{op:a.op,side:-1,field:-1}
+  if a.arg==nil{if a.op!="count"{return z,false};z.aggs=append(z.aggs,p);continue}
+  if a.arg.op!="col"||a.arg.typ.Kind!=TypedInt64{return z,false}
+  switch a.op{case "count","sum","min","max","avg":default:return z,false}
+  for j:=range z.leaves{if slices.Contains(z.leaves[j].r.out,a.arg.col){if p.side>=0{return z,false};p.side=j}}
+  if p.side<0{return z,false}
+  l:=&z.leaves[p.side];p.field=slices.Index(l.fields,a.arg.col)
+  if p.field<0{if len(l.fields)>=4{return z,false};p.field=len(l.fields);l.fields=append(l.fields,a.arg.col)}
+  t:=q.b.cols[g.out[i+1]].typ
+  switch a.op{
+  case "sum":if t!=(TypedType{Kind:TypedDecimal,Precision:38}){return z,false}
+  case "avg":if t.Kind!=TypedFloat64{return z,false}
+  default:if t.Kind!=TypedInt64{return z,false}
+  }
+  z.aggs=append(z.aggs,p)
+ }
+ return z,true
+}
+type sqlFGKey struct{ null bool; number int64; text string }
+func sqlFGKeyOf(v TypedValue,t TypedType,group bool)(sqlFGKey,bool,error){
+ if v.State==TypedUnread{return sqlFGKey{},false,errSQLFactorDeclined}
+ if v.State!=TypedPresent{return sqlFGKey{null:true},group,nil}
+ if t.Kind==TypedInt64{return sqlFGKey{number:v.Int()},true,nil}
+ if v.Size>int64(len(v.B))||len(v.B)>1<<20{return sqlFGKey{},false,errSQLFactorDeclined}
+ return sqlFGKey{text:string(v.B)},true,nil
+}
+type sqlFGSide struct{rows uint64;stats [4]sqlFGStat}
+type sqlFGGroup struct{rows uint64;stats [3][4]sqlFGStat}
+type sqlFGChain struct{rows uint64;stats [2][4]sqlFGStat}
+func(x *sqlExec)factorGrouped(q *sqlQuestion)(_ *BagStats,_ func(func([]TypedValue)error)error,err error){
+ z,ok:=sqlFGPlan(q);if !ok{return nil,nil,nil}
+ var held int64;transfer:=false
+ defer func(){if !transfer{x.m.charge(-held)}}()
+ take:=func(n int64)bool{if n<0||held>x.m.limit/4-n||!x.m.take(n){return false};held+=n;return true}
+ st:=&BagStats{Op:"group",How:"factorized-guarded-star"}
+ dt:=[2]TypedType{x.b.cols[z.leaves[1].key].typ,x.b.cols[z.leaves[2].key].typ}
+ var ds [2]map[sqlFGKey]*sqlFGSide
+ makeSide:=func(i int)error{
+  l:=z.leaves[i+1];ds[i]=make(map[sqlFGKey]*sqlFGSide)
+  ids:=append([]int{l.key},l.fields...)
+  part,e:=x.factorScan(l.r,ids,func(v []TypedValue)error{
+   k,present,e:=sqlFGKeyOf(v[0],dt[i],false);if e!=nil{return e};if !present{return nil}
+   a:=ds[i][k];if a==nil{if !take(384+2*int64(len(k.text))){return errSQLFactorDeclined};a=new(sqlFGSide);ds[i][k]=a}
+   if a.rows==math.MaxInt64{return errSQLFactorDeclined};a.rows++
+   for j:=range l.fields{if !a.stats[j].add(v[j+1],1){return errSQLFactorDeclined}}
+   return nil
+  });if e!=nil{return e};st.Inputs=append(st.Inputs,part);st.Built+=int64(len(ds[i]));return nil
+ }
+ var chain map[sqlFGKey]*sqlFGChain
+ if !z.chain{
+  for i:=range 2{if e:=makeSide(i);e!=nil{return nil,nil,e}}
+ }else{
+  st.How="factorized-guarded-chain"
+  if e:=makeSide(1);e!=nil{return nil,nil,e}
+  chain=make(map[sqlFGKey]*sqlFGChain);l:=z.leaves[1]
+  ids:=append([]int{l.key,z.chainKey},l.fields...)
+  part,e:=x.factorScan(l.r,ids,func(v []TypedValue)error{
+   k,p,e:=sqlFGKeyOf(v[0],dt[0],false);if e!=nil{return e}
+   j,q,e:=sqlFGKeyOf(v[1],dt[1],false);if e!=nil{return e};if !p||!q{return nil}
+   b:=ds[1][j];if b==nil{return nil}
+   a:=chain[k];if a==nil{if !take(768+2*int64(len(k.text))){return errSQLFactorDeclined};a=new(sqlFGChain);chain[k]=a}
+   if b.rows>math.MaxInt64-a.rows{return errSQLFactorDeclined};a.rows+=b.rows
+   for j:=range l.fields{if !a.stats[0][j].add(v[j+2],b.rows){return errSQLFactorDeclined}}
+   for j:=range z.leaves[2].fields{if !a.stats[1][j].merge(&b.stats[j],1){return errSQLFactorDeclined}}
+   return nil
+  });if e!=nil{return nil,nil,e};st.Inputs=append(st.Inputs,part);st.Built+=int64(len(chain))
+ }
+ groups:=map[sqlFGKey]*sqlFGGroup{};gt:=x.b.cols[z.group].typ
+ var groupAt int
+ var ids []int
+ if z.chain{groupAt=1;ids=append([]int{z.midKeys[0],z.group},z.leaves[0].fields...)}else{groupAt=2;ids=append([]int{z.midKeys[0],z.midKeys[1],z.group},z.leaves[0].fields...)}
+ part,e:=x.factorScan(z.leaves[0].r,ids,func(v []TypedValue)error{
+  k0,p0,e:=sqlFGKeyOf(v[0],dt[0],false);if e!=nil{return e};if !p0{return nil}
+  var a,b *sqlFGSide;var c *sqlFGChain;var w uint64
+  if z.chain{c=chain[k0];if c==nil{return nil};w=c.rows}else{
+   k1,p1,e:=sqlFGKeyOf(v[1],dt[1],false);if e!=nil{return e};if !p1{return nil}
+   a,b=ds[0][k0],ds[1][k1];if a==nil||b==nil{return nil}
+   hi,n:=bits.Mul64(a.rows,b.rows);if hi!=0||n>math.MaxInt64{return errSQLFactorDeclined};w=n
+  }
+  k,_,e:=sqlFGKeyOf(v[groupAt],gt,true);if e!=nil{return e}
+  g:=groups[k];if g==nil{if !take(1024+2*int64(len(k.text))){return errSQLFactorDeclined};g=new(sqlFGGroup);groups[k]=g}
+  if w>math.MaxInt64-g.rows{return errSQLFactorDeclined};g.rows+=w
+  for j:=range z.leaves[0].fields{if !g.stats[0][j].add(v[groupAt+1+j],w){return errSQLFactorDeclined}}
+  if z.chain{
+   for j:=range z.leaves[1].fields{if !g.stats[1][j].merge(&c.stats[0][j],1){return errSQLFactorDeclined}}
+   for j:=range z.leaves[2].fields{if !g.stats[2][j].merge(&c.stats[1][j],1){return errSQLFactorDeclined}}
+  }else{
+   for j:=range z.leaves[1].fields{if !g.stats[1][j].merge(&a.stats[j],b.rows){return errSQLFactorDeclined}}
+   for j:=range z.leaves[2].fields{if !g.stats[2][j].merge(&b.stats[j],a.rows){return errSQLFactorDeclined}}
+  }
+  return nil
+ });if e!=nil{return nil,nil,e};st.Inputs=append(st.Inputs,part)
+ st.Rows=int64(len(groups));if st.Rows>0{st.Batches=1}
+ // No user-visible rows until the entire exact result has been built. The
+ // charged group ownership is transferred to the single synchronous emit.
+ keys:=make([]sqlFGKey,0,len(groups));for k:=range groups{keys=append(keys,k)}
+ slices.SortFunc(keys,func(a,b sqlFGKey)int{if a.null!=b.null{if a.null{return -1};return 1};if gt.Kind==TypedInt64{return cmp.Compare(a.number,b.number)};return strings.Compare(a.text,b.text)})
+ transfer=true
+ return st,func(emit func([]TypedValue)error)error{
+  defer x.m.charge(-held)
+  vals:=make([]TypedValue,len(z.aggs)+1)
+  for _,k:=range keys{
+   if e:=x.ctx.Err();e!=nil{return e}
+   v:=TypedValue{State:TypedNull};if !k.null{if gt.Kind==TypedInt64{v=TypedInt(k.number)}else{v=TypedValue{State:TypedPresent,B:[]byte(k.text),Size:int64(len(k.text))}}};vals[0]=v
+   g:=groups[k];for i,a:=range z.aggs{if a.side<0{vals[i+1]=TypedInt(int64(g.rows))}else{vals[i+1]=g.stats[a.side][a.field].value(a.op)}}
+   if e:=emit(vals);e!=nil{return e}
+  };return nil
+ },nil
+}

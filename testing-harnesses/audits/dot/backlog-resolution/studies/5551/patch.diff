@@ -1,0 +1,299 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -426284,10 +426284,12 @@
+ 	fields []int
+ }
+ type sqlFGShape struct {
+-	leaves  [3]sqlFGLeaf
+-	midKeys [2]int
+-	group   int
+-	aggs    []sqlFGAgg
++	leaves   [3]sqlFGLeaf
++	midKeys  [2]int
++	chainKey int
++	chain    bool
++	group    int
++	aggs     []sqlFGAgg
+ }
+ type sqlFGAgg struct {
+ 	op          string
+@@ -426357,29 +426359,71 @@
+ 	if z.leaves[0].r == nil || !(g.in[0].est >= 100000 && g.in[0].est >= 16*scanRows) {
+ 		return z, false
+ 	}
+-	mid := z.leaves[0].r
++	guard := z.leaves[0].r
++	type joinEdge struct {
++		a, b   *sqlExpr
++		sa, sb *sqlRel
++	}
++	var edges [2]joinEdge
+ 	for i, e := range eqs {
+ 		a, b := e[0], e[1]
+ 		if a.op != "col" || b.op != "col" || a.typ != b.typ || a.typ.Kind != TypedText && a.typ.Kind != TypedInt64 {
+ 			return z, false
+ 		}
+-		if !slices.Contains(mid.out, a.col) {
+-			a, b = b, a
++		var sa, sb *sqlRel
++		for _, l := range scans {
++			if slices.Contains(l.out, a.col) {
++				if sa != nil {
++					return z, false
++				}
++				sa = l
++			}
++			if slices.Contains(l.out, b.col) {
++				if sb != nil {
++					return z, false
++				}
++				sb = l
++			}
+ 		}
+-		if !slices.Contains(mid.out, a.col) || slices.Contains(mid.out, b.col) {
++		if sa == nil || sb == nil || sa == sb {
+ 			return z, false
+ 		}
+-		var side *sqlRel
+-		for _, l := range scans {
+-			if l != mid && slices.Contains(l.out, b.col) {
+-				side = l
+-			}
++		edges[i] = joinEdge{a, b, sa, sb}
++	}
++	orient := func(e joinEdge, l *sqlRel) (joinEdge, bool) {
++		if e.sa == l {
++			return e, true
++		}
++		if e.sb == l {
++			return joinEdge{e.b, e.a, e.sb, e.sa}, true
+ 		}
+-		if side == nil || i > 0 && side == z.leaves[1].r {
++		return e, false
++	}
++	first, ok := orient(edges[0], guard)
++	second := edges[1]
++	if !ok {
++		first, ok = orient(edges[1], guard)
++		second = edges[0]
++	}
++	if !ok {
++		return z, false
++	}
++	z.midKeys[0] = first.a.col
++	z.leaves[1] = sqlFGLeaf{r: first.sb, key: first.b.col}
++	if edge, yes := orient(second, guard); yes {
++		if edge.sb == first.sb {
+ 			return z, false
+ 		}
+-		z.midKeys[i] = a.col
+-		z.leaves[i+1] = sqlFGLeaf{r: side, key: b.col}
++		z.midKeys[1] = edge.a.col
++		z.leaves[2] = sqlFGLeaf{r: edge.sb, key: edge.b.col}
++	} else {
++		edge, yes := orient(second, first.sb)
++		if !yes || edge.sb == guard {
++			return z, false
++		}
++		z.chain = true
++		z.chainKey = edge.a.col
++		z.leaves[2] = sqlFGLeaf{r: edge.sb, key: edge.b.col}
+ 	}
+ 	for i, a := range g.aggs {
+ 		if a.distinct {
+@@ -426471,6 +426515,10 @@
+ 	rows  uint64
+ 	stats [3][4]sqlFGStat
+ }
++type sqlFGChain struct {
++	rows  uint64
++	stats [2][4]sqlFGStat
++}
+ 
+ func (x *sqlExec) factorGrouped(q *sqlQuestion) (_ *BagStats, _ func(func([]TypedValue) error) error, err error) {
+ 	z, ok := sqlFGPlan(q)
+@@ -426494,7 +426542,7 @@
+ 	st := &BagStats{Op: "group", How: "factorized-guarded-star"}
+ 	dt := [2]TypedType{x.b.cols[z.leaves[1].key].typ, x.b.cols[z.leaves[2].key].typ}
+ 	var ds [2]map[sqlFGKey]*sqlFGSide
+-	for i := range 2 {
++	makeSide := func(i int) error {
+ 		l := z.leaves[i+1]
+ 		ds[i] = make(map[sqlFGKey]*sqlFGSide)
+ 		ids := append([]int{l.key}, l.fields...)
+@@ -426526,35 +426574,120 @@
+ 			return nil
+ 		})
+ 		if e != nil {
+-			return nil, nil, e
++			return e
+ 		}
+ 		st.Inputs = append(st.Inputs, part)
+ 		st.Built += int64(len(ds[i]))
++		return nil
++	}
++	var chain map[sqlFGKey]*sqlFGChain
++	if !z.chain {
++		for i := range 2 {
++			if e := makeSide(i); e != nil {
++				return nil, nil, e
++			}
++		}
++	} else {
++		st.How = "factorized-guarded-chain"
++		if e := makeSide(1); e != nil {
++			return nil, nil, e
++		}
++		chain = make(map[sqlFGKey]*sqlFGChain)
++		l := z.leaves[1]
++		ids := append([]int{l.key, z.chainKey}, l.fields...)
++		part, e := x.factorScan(l.r, ids, func(v []TypedValue) error {
++			k, p, e := sqlFGKeyOf(v[0], dt[0], false)
++			if e != nil {
++				return e
++			}
++			j, q, e := sqlFGKeyOf(v[1], dt[1], false)
++			if e != nil {
++				return e
++			}
++			if !p || !q {
++				return nil
++			}
++			b := ds[1][j]
++			if b == nil {
++				return nil
++			}
++			a := chain[k]
++			if a == nil {
++				if !take(768 + 2*int64(len(k.text))) {
++					return errSQLFactorDeclined
++				}
++				a = new(sqlFGChain)
++				chain[k] = a
++			}
++			if b.rows > math.MaxInt64-a.rows {
++				return errSQLFactorDeclined
++			}
++			a.rows += b.rows
++			for j := range l.fields {
++				if !a.stats[0][j].add(v[j+2], b.rows) {
++					return errSQLFactorDeclined
++				}
++			}
++			for j := range z.leaves[2].fields {
++				if !a.stats[1][j].merge(&b.stats[j], 1) {
++					return errSQLFactorDeclined
++				}
++			}
++			return nil
++		})
++		if e != nil {
++			return nil, nil, e
++		}
++		st.Inputs = append(st.Inputs, part)
++		st.Built += int64(len(chain))
+ 	}
+ 	groups := map[sqlFGKey]*sqlFGGroup{}
+ 	gt := x.b.cols[z.group].typ
+-	ids := append([]int{z.midKeys[0], z.midKeys[1], z.group}, z.leaves[0].fields...)
++	var groupAt int
++	var ids []int
++	if z.chain {
++		groupAt = 1
++		ids = append([]int{z.midKeys[0], z.group}, z.leaves[0].fields...)
++	} else {
++		groupAt = 2
++		ids = append([]int{z.midKeys[0], z.midKeys[1], z.group}, z.leaves[0].fields...)
++	}
+ 	part, e := x.factorScan(z.leaves[0].r, ids, func(v []TypedValue) error {
+ 		k0, p0, e := sqlFGKeyOf(v[0], dt[0], false)
+ 		if e != nil {
+ 			return e
+ 		}
+-		k1, p1, e := sqlFGKeyOf(v[1], dt[1], false)
+-		if e != nil {
+-			return e
+-		}
+-		if !p0 || !p1 {
++		if !p0 {
+ 			return nil
+ 		}
+-		a, b := ds[0][k0], ds[1][k1]
+-		if a == nil || b == nil {
+-			return nil
+-		}
+-		hi, w := bits.Mul64(a.rows, b.rows)
+-		if hi != 0 || w > math.MaxInt64 {
+-			return errSQLFactorDeclined
++		var a, b *sqlFGSide
++		var c *sqlFGChain
++		var w uint64
++		if z.chain {
++			c = chain[k0]
++			if c == nil {
++				return nil
++			}
++			w = c.rows
++		} else {
++			k1, p1, e := sqlFGKeyOf(v[1], dt[1], false)
++			if e != nil {
++				return e
++			}
++			if !p1 {
++				return nil
++			}
++			a, b = ds[0][k0], ds[1][k1]
++			if a == nil || b == nil {
++				return nil
++			}
++			hi, n := bits.Mul64(a.rows, b.rows)
++			if hi != 0 || n > math.MaxInt64 {
++				return errSQLFactorDeclined
++			}
++			w = n
+ 		}
+-		k, _, e := sqlFGKeyOf(v[2], gt, true)
++		k, _, e := sqlFGKeyOf(v[groupAt], gt, true)
+ 		if e != nil {
+ 			return e
+ 		}
+@@ -426571,18 +426704,31 @@
+ 		}
+ 		g.rows += w
+ 		for j := range z.leaves[0].fields {
+-			if !g.stats[0][j].add(v[3+j], w) {
++			if !g.stats[0][j].add(v[groupAt+1+j], w) {
+ 				return errSQLFactorDeclined
+ 			}
+ 		}
+-		for j := range z.leaves[1].fields {
+-			if !g.stats[1][j].merge(&a.stats[j], b.rows) {
+-				return errSQLFactorDeclined
++		if z.chain {
++			for j := range z.leaves[1].fields {
++				if !g.stats[1][j].merge(&c.stats[0][j], 1) {
++					return errSQLFactorDeclined
++				}
+ 			}
+-		}
+-		for j := range z.leaves[2].fields {
+-			if !g.stats[2][j].merge(&b.stats[j], a.rows) {
+-				return errSQLFactorDeclined
++			for j := range z.leaves[2].fields {
++				if !g.stats[2][j].merge(&c.stats[1][j], 1) {
++					return errSQLFactorDeclined
++				}
++			}
++		} else {
++			for j := range z.leaves[1].fields {
++				if !g.stats[1][j].merge(&a.stats[j], b.rows) {
++					return errSQLFactorDeclined
++				}
++			}
++			for j := range z.leaves[2].fields {
++				if !g.stats[2][j].merge(&b.stats[j], a.rows) {
++					return errSQLFactorDeclined
++				}
+ 			}
+ 		}
+ 		return nil
