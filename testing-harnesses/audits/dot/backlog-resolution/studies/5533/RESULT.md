@@ -1,0 +1,2 @@
+# Initial test build failure
+Exact DF263 unchanged owner. Test source declared local MemStats variable named new, shadowing builtin new in two map allocation branches. Native compilation failed before any experiment (exit1). Preserve exact initial source and output; 5535 corrects only variable name and retains all source, wide, overflow, mean and paired allocation controls. No native result or accepted patch.

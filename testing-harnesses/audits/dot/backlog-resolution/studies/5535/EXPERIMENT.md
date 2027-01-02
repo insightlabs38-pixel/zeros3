@@ -1,0 +1,2 @@
+# Correct test-only shadowed variable in native signed weighted bag reference
+5533 initial compile exit1 (MemStats local new shadows builtin) preserved. Exact same DF263 owner, same fixture, native bagAdd192 and bagMean versus independently computed big.Int/Rat, actual PyPI frequency weighted states and signed/null/overflow controls. Changes only test identifiers and MemStats variable, no engine patch, no test weakening. Normal/reference qualification required before declaring any result.
