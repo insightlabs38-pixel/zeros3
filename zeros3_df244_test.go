@@ -990,7 +990,7 @@ func TestDF244Admission(t *testing.T) {
 	}
 	float = binary.LittleEndian.AppendUint64(append(float[:len(float)-2], 0xff), math.Float64bits(0.5))
 	put := func(k string, v []byte) RecordOp { return RecordOp{Op: "put", Key: k, Value: v} }
-	same := recTyped{1, schema.hash, 2, false}
+	same := recTyped{1, schema.hash, 2, false, false}
 	rows := func(n int64) recTyped { m := same; m.rows = n; return m }
 	largeKey := typedLargeKey(7, tuple(1))
 	cases := []struct {
@@ -999,7 +999,7 @@ func TestDF244Admission(t *testing.T) {
 		mark recTyped
 	}{
 		{"rows miscounted", []RecordOp{put("\x10"+tuple(3), r2)}, same},
-		{"another schema's digest", []RecordOp{put("\x10"+tuple(3), r2)}, recTyped{1, two.hash, 3, false}},
+		{"another schema's digest", []RecordOp{put("\x10"+tuple(3), r2)}, recTyped{1, two.hash, 3, false, false}},
 		{"a schema that is not there", []RecordOp{put("\x10"+tuple(3), r2)}, recTyped{2, two.hash, 3, false}},
 		{"a schema that may not follow", []RecordOp{put(typedSchemaKey(2), shrunk.raw)}, recTyped{2, shrunk.hash, 2, false}},
 		{"a schema beyond the root's", []RecordOp{put(typedSchemaKey(2), two.raw)}, same},

@@ -1,7 +1,7 @@
 # DF268 state
 
 - Status: ACTIVE. Contributor slot 1 of DF268-DF271; DF271 integrates, qualifies and publishes. Not the final qualifier.
-- Owner token: df268-. Lease claimed 2027-01-02T12:02:08Z, expires 2027-01-02T16:02:08Z.
+- Owner token: df268-bdf863ac268f. Lease claimed 2027-01-02T12:02:08Z, expires 2027-01-02T16:02:08Z.
 - Baseline pin: research/next cd62e7e792a79ee058d6b00142d87c5ba508c3fa (DF264_COMPLETE DF265_COMPLETE DF266_COMPLETE DF267_COMPLETE DF264_DF265_DF266_DF267_INTEGRATED, all leases released),
   engine blob 08ae5dfe8dfbe46c8d827c5d97676c5ae8282722. Gates there (DF267 raw/gate.txt): fast 217 s and authority 1149 s, both PASS on d4848e63.
 - Predecessor slot DF264: DF264_READY 65326a2c, released, integrated in the pin. No recovery needed. Launched 2027-01-02 (America/New_York), within EX-2026-12-22-01.

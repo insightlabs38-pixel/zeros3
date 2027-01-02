@@ -87353,6 +87353,8 @@ type syncDiscoveryResponse struct {
 	TypedRecords int `json:"typed_records,omitempty"`
 	// Graphs (DF260) is the version of the operations on property graphs below zeros3RecordsPrefix + "graph/" (section 16zz22).
 	Graphs int `json:"graphs,omitempty"`
+	// Documents (DF268) is the version of the operations on documents below zeros3RecordsPrefix + "document/" (section 16zz30).
+	Documents int `json:"documents,omitempty"`
 	// Analytics (DF264) is the version of the operations on results of graph analytics below zeros3RecordsPrefix + "analytics/" (section 16zz26).
 	Analytics int `json:"analytics,omitempty"`
 	// Images (DF198) is the version of messages zeros3ImagesPath speaks (section 16zt).
@@ -88767,7 +88769,7 @@ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter, o *owner) {
 	d.Capture, d.Pool, d.Replica, d.Decision = captureAPI, poolVersion, replicaVersion, decisionVersion
 	d.Derive = deriveAPI
 	d.Gocache, d.TreeObjects, d.TreeAPI, d.Images, d.Tables, d.Arrays = 1, true, treeAPIVersion, imagesVersion, tableAPIVersion, arrayAPIVersion
-	d.Records, d.TypedRecords, d.Graphs, d.Analytics = recAPIVersion, typedAPIVersion, gphAPIVersion, anaAPIVersion
+	d.Records, d.TypedRecords, d.Graphs, d.Analytics, d.Documents = recAPIVersion, typedAPIVersion, gphAPIVersion, anaAPIVersion, docAPIVersion
 	d.Actions = actionsVersion
 	d.CheckpointGroups = 1
 	d.Lifecycle, d.Stage, d.Views, d.GenLifecycle = 1, stageVersion, viewSelectVersion, 1
@@ -148500,7 +148502,7 @@ func (s *Store) authLowerFloor() (int, error) {
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
 			x != journalCompact2Feature && x != journalFoldFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != manifestBinFeature && x != manifestCompactFeature && // manifest records stay too (DF71)
 			x != manifestPagesFeature && x != snapCatFeature && // and chunk list nodes (DF145) and snapshots (DF182)
-			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature // so do volume, file tree and record roots and logs, which no body record concerns
+			x != volumeFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != fileTreeFeature && x != ftWeaveFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != docFeature && x != gphFeature && x != rdfFeature // so do volume, file tree and record roots and logs, which no body record concerns
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -184615,7 +184617,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != gphFeature && x != rdfFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authXD5Feature && x != authJointFeature && x != authStackFeature && x != packStaticFeature && x != packNumFeature && x != packTableFeature && x != packCodeFeature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packRefFeature && x != packRef2Feature && x != packRef3Feature && x != packJoinFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != zipSeekFeature && x != dfxFeature && x != authExePclnFeature && x != authManagedFeature && x != parquetExtFeature && x != sourceFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompact2Feature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != packRootFeature && x != txnPubFeature && x != handoffFeature && x != volumeFeature && x != fileTreeFeature && x != ftWeaveFeature && x != volExtFeature && x != volNoteFeature && x != volLogFeature && x != journalFoldFeature && x != manifestPagesFeature && x != snapCatFeature && x != transactionFeature && x != rootTxnFeature && x != recTxnFeature && x != objectVersionsFeature && x != objectLifecycleFeature && x != lifecycleShiftFeature && x != ftMetaFeature && x != ftMergeFeature && x != recFeature && x != recTypedFeature && x != recVectorFeature && x != docFeature && x != gphFeature && x != rdfFeature {
 			return x
 		}
 	}
@@ -282996,6 +282998,7 @@ var ownerOps = map[string]bool{
 	"POST " + zeros3RecordsPrefix + "adjacency/refresh": true, "POST " + zeros3RecordsPrefix + "adjacency/prune": true,
 	"POST " + zeros3RecordsPrefix + "typed/create": true, "POST " + zeros3RecordsPrefix + "typed/batch": true, "POST " + zeros3RecordsPrefix + "typed/nearest": true, "GET " + zeros3RecordsPrefix + "typed/schema": true,
 	"GET " + zeros3RecordsPrefix + "typed/get": true, "GET " + zeros3RecordsPrefix + "typed/scan": true, "GET " + zeros3RecordsPrefix + "typed/field": true,
+	"POST " + zeros3RecordsPrefix + "document/create": true, "POST " + zeros3RecordsPrefix + "document/batch": true, "GET " + zeros3RecordsPrefix + "document/get": true, "GET " + zeros3RecordsPrefix + "document/scan": true, "GET " + zeros3RecordsPrefix + "document/export": true, "GET " + zeros3RecordsPrefix + "document/check": true, // 16zz30, DF268
 	"GET " + zeros3RecordsPrefix + "typed/diff": true, "GET " + zeros3RecordsPrefix + "typed/check": true, // of typed ones (16zz6, DF244)
 	"POST " + zeros3RecordsPrefix + "graph/create": true, "POST " + zeros3RecordsPrefix + "graph/batch": true, "POST " + zeros3RecordsPrefix + "graph/load": true, "POST " + zeros3RecordsPrefix + "graph/import": true, "GET " + zeros3RecordsPrefix + "graph/show": true, "GET " + zeros3RecordsPrefix + "graph/get": true, "GET " + zeros3RecordsPrefix + "graph/scan": true, "GET " + zeros3RecordsPrefix + "graph/adjacent": true, "GET " + zeros3RecordsPrefix + "graph/diff": true, "GET " + zeros3RecordsPrefix + "graph/check": true, "GET " + zeros3RecordsPrefix + "graph/export": true, // graphs (16zz22, DF260)
 	"POST " + zeros3RecordsPrefix + "rdf/create": true, "POST " + zeros3RecordsPrefix + "rdf/load": true, "POST " + zeros3RecordsPrefix + "rdf/apply": true, "POST " + zeros3RecordsPrefix + "rdf/drop": true, "GET " + zeros3RecordsPrefix + "rdf/show": true, // 16zz29, DF267
@@ -283080,7 +283083,7 @@ func (s *Store) ownRecords(o *owner, op, rawQuery string) error {
 	}
 	q, _ := url.ParseQuery(rawQuery)
 	switch op {
-	case "GET list", "POST create", "POST import", "POST typed/create", "POST graph/create", "POST graph/import", "POST rdf/create":
+	case "GET list", "POST create", "POST import", "POST typed/create", "POST document/create", "POST graph/create", "POST graph/import", "POST rdf/create":
 		return nil
 	case "GET index-list", "GET adjacency/list", "GET analytics/list", "GET vectors/loads", "GET vectors/snapshots": // answers with the owner's alone (indexOp, which also checks the collections that indexes name)
 		if q.Get("id") == "" {
@@ -329218,7 +329221,8 @@ func arrayHuffLiterals(lits []byte) ([]byte, bool) {
 //	"ZS3RECRT" | u16 version | 6 zero bytes | UUID | u64 generation | i64 created (Unix ns) | u64 parent generation |
 //	its commitment | origin UUID | u64 origin generation | its commitment | u64 records | u64 key bytes | u64 value bytes |
 //	tree reference (digest, u32 bytes, u8 level) | version 2, a typed collection (section 16zz6): u32 schema number, schema digest, u64 rows |
-//	u16 note bytes | note | CRC32C of everything before it. Version 3 is version 2 of a collection with vectors (section 16zz10).
+//	u16 note bytes | note | CRC32C of everything before it. Versions 3 to 5 are version 2 of a collection with vectors (section 16zz10), with
+//	documents (section 16zz30), and with both.
 //
 // Batch. A batch is a list of puts, deletes and checks, at most recBatchOps of them and recBatchBytes of keys and values,
 // each key once, and optionally the head it is for. Checks (absent, present, a value's SHA-256) are read at the head under
@@ -329418,8 +329422,9 @@ type RecordsRoot struct {
 	Note       string    `json:"note,omitempty"`
 	Schema     uint32    `json:"schema,omitempty"` // the number of its schema: a typed collection (section 16zz6, DF244); 0: opaque
 	SchemaHash [32]byte  `json:"-"`
-	Rows       int64     `json:"rows,omitempty"`    // of a typed one; Records counts its schemas and large values too
-	Vectors    bool      `json:"vectors,omitempty"` // a schema of it has, or had, a field of vectors (section 16zz10)
+	Rows       int64     `json:"rows,omitempty"`      // of a typed one; Records counts its schemas and large values too
+	Vectors    bool      `json:"vectors,omitempty"`   // a schema of it has, or had, a field of vectors (section 16zz10)
+	Documents  bool      `json:"documents,omitempty"` // ... of documents (section 16zz30)
 
 	tree   volRef
 	raw    []byte
@@ -329503,7 +329508,7 @@ func (r *RecordsRoot) seal() {
 	le := binary.LittleEndian
 	b := make([]byte, 0, recRootFixed+recTypedFixed+len(r.Note))
 	b = append(b, recRootMagic...)
-	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors))), 0, 0, 0, 0, 0, 0)
+	b = append(le.AppendUint16(b, recRootVersion+uint16(b2i(r.Schema > 0)+b2i(r.Vectors)+2*b2i(r.Documents))), 0, 0, 0, 0, 0, 0)
 	u := volUUIDBytes(r.ID)
 	b = append(b, u[:]...)
 	b = le.AppendUint64(b, r.Gen)
@@ -329540,8 +329545,8 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 		return bad("checksum")
 	}
 	version := le.Uint16(b[8:])
-	if version < recRootVersion || version > recRootVersion+2 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
-		return bad(fmt.Sprintf("version %d (this build reads %d to %d)", version, recRootVersion, recRootVersion+2))
+	if version < recRootVersion || version > recRootVersion+4 || version != recRootVersion && len(b) < recRootFixed+recTypedFixed {
+		return bad(fmt.Sprintf("version %d (this build reads %d to %d)", version, recRootVersion, recRootVersion+4))
 	}
 	p := b[16 : len(b)-4]
 	take := func(n int) []byte { x := p[:n]; p = p[n:]; return x }
@@ -329560,7 +329565,7 @@ func parseRecordsRoot(b []byte) (*RecordsRoot, error) {
 	copy(r.tree.sum[:], take(32))
 	r.tree.n, r.tree.level = le.Uint32(take(4)), take(1)[0]
 	if version != recRootVersion {
-		r.Vectors = version == recRootVersion+2
+		r.Vectors, r.Documents = (version-recRootVersion-1)&1 != 0, version > recRootVersion+2 // 2 typed, 3 with vectors, 4 with documents, 5 with both
 		r.Schema = le.Uint32(take(4))
 		copy(r.SchemaHash[:], take(32))
 		r.Rows = int64(u64())
@@ -329657,6 +329662,11 @@ func (s *Store) recFeatures(r *RecordsRoot) error {
 			return err
 		}
 	}
+	if r.Documents {
+		if err := s.ensureFeature(docFeature); err != nil {
+			return err
+		}
+	}
 	return s.ensureFeature(recFeature)
 }
 
@@ -329745,7 +329755,7 @@ func (s *Store) recordsForkAs(to, id string, gen uint64, note string) (*RecordsR
 	}
 	r := &RecordsRoot{ID: to, Gen: 1, Created: time.Now().UTC(), OriginID: src.ID, OriginGen: src.Gen, Origin: src.commit,
 		Records: src.Records, KeyBytes: src.KeyBytes, ValueBytes: src.ValueBytes, Note: note, tree: src.tree,
-		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows, Vectors: src.Vectors}
+		Schema: src.Schema, SchemaHash: src.SchemaHash, Rows: src.Rows, Vectors: src.Vectors, Documents: src.Documents}
 	return r, s.recPublish(r)
 }
 
@@ -330371,7 +330381,8 @@ type recTyped struct {
 	hash   [32]byte
 	rows   int64
 
-	vectors bool // it or a schema before it has vectors
+	vectors   bool // it or a schema before it has vectors
+	documents bool // ... documents
 }
 
 // recApply makes the generation after the one rd reads, the head, by a batch that was checked. Held: the collection's lock.
@@ -330394,7 +330405,7 @@ func (s *Store) recApply(rd *RecordsReader, b *RecordBatch, typed *recTyped) (*R
 	r := head.succeed(b.Note)
 	r.tree, r.Records, r.KeyBytes, r.ValueBytes = from.tree, from.Records, from.KeyBytes, from.ValueBytes
 	if typed != nil {
-		r.Schema, r.SchemaHash, r.Rows, r.Vectors = typed.schema, typed.hash, typed.rows, typed.vectors
+		r.Schema, r.SchemaHash, r.Rows, r.Vectors, r.Documents = typed.schema, typed.hash, typed.rows, typed.vectors, typed.documents
 	}
 	if err := p.apply(s, k, r); err != nil {
 		return nil, err
@@ -331439,7 +331450,7 @@ func (s *Store) recImportChecked(in *recImport, asNew bool) error {
 		if asNew {
 			n := &RecordsRoot{ID: id, Gen: uint64(i + 1), Created: r.Created, OriginID: r.ID, OriginGen: r.Gen, Origin: r.commit,
 				Records: r.Records, KeyBytes: r.KeyBytes, ValueBytes: r.ValueBytes, Note: r.Note, tree: r.tree,
-				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows, Vectors: r.Vectors}
+				Schema: r.Schema, SchemaHash: r.SchemaHash, Rows: r.Rows, Vectors: r.Vectors, Documents: r.Documents}
 			if i > 0 {
 				n.ParentGen, n.Parent = uint64(i), renumber[uint64(i)]
 			}
@@ -331787,6 +331798,9 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
+	if strings.Contains(op, " document/") { // section 16zz30
+		return s.documentOp(ctx, op, rawQuery, body)
+	}
 	if strings.Contains(op, " graph/temporal/") { // section 16zz28
 		return s.temporalOp(ctx, op, rawQuery, body)
 	}
@@ -331832,6 +331846,8 @@ func recordsErrorCode(err error) (status int, code string) {
 		{errAnaPartial, http.StatusUnprocessableEntity, "NotConverged"},
 		{errAnaProof, http.StatusInternalServerError, "DamagedResult"},
 		{errAna, http.StatusBadRequest, "InvalidArgument"},
+		{errDocumentText, http.StatusUnprocessableEntity, "InvalidDocument"}, // section 16zz30
+		{errDocument, http.StatusBadRequest, "InvalidArgument"},
 		{errRecordsBase, http.StatusConflict, "NoMergeBase"},
 		{errRecordsMerge, http.StatusConflict, "RecordsMergeConflict"},
 		{errRecordsConflict, http.StatusConflict, "RecordsConflict"},
@@ -331941,6 +331957,10 @@ func (srv *Server) handleRecords(w http.ResponseWriter, r *http.Request, rawPath
 	}
 	if op == "GET graph/export" {
 		srv.store.serveGraphExport(w, rawQuery)
+		return
+	}
+	if op == "GET document/export" { // section 16zz30
+		srv.store.serveDocumentExport(w, rawQuery)
 		return
 	}
 	if op == "GET typed/field" {
@@ -332812,11 +332832,12 @@ const (
 	TypedBinary
 	TypedTimestamp
 	TypedDecimal
-	TypedVector // Dim numbers of type Elem (section 16zz10)
-	TypedSparse // at most Dim of them, those that are not zero
+	TypedVector   // Dim numbers of type Elem (section 16zz10)
+	TypedSparse   // at most Dim of them, those that are not zero
+	TypedDocument // a JSON value, as section 16zz30 keeps it
 )
 
-var typedKinds = [...]string{"", "int32", "int64", "uint32", "uint64", "bool", "float32", "float64", "text", "binary", "timestamp", "decimal", "vector", "sparse"}
+var typedKinds = [...]string{"", "int32", "int64", "uint32", "uint64", "bool", "float32", "float64", "text", "binary", "timestamp", "decimal", "vector", "sparse", "document"}
 
 // TypedType is a field's type; a decimal has at most Precision digits, Scale of them after the point; a vector has Dim elements of type
 // Elem, float32 or float64.
@@ -332848,6 +332869,10 @@ func (t *TypedType) UnmarshalText(b []byte) error {
 		*t = TypedType{Kind: TypedKind(k + 1)}
 		return nil
 	}
+	if s == typedKinds[TypedDocument] {
+		*t = TypedType{Kind: TypedDocument}
+		return nil
+	}
 	if in, ok := strings.CutPrefix(s, "decimal("); ok && strings.HasSuffix(in, ")") {
 		p, q, _ := strings.Cut(strings.TrimSuffix(in, ")"), ",")
 		a, err := strconv.ParseUint(p, 10, 8)
@@ -332861,7 +332886,7 @@ func (t *TypedType) UnmarshalText(b []byte) error {
 		*t = x
 		return nil
 	}
-	return fmt.Errorf("%w: type %q (int32, int64, uint32, uint64, bool, float32, float64, text, binary, timestamp, decimal(precision 1-38, scale), vector(float32 or float64, dimension), sparse(the same))", errRecords, s)
+	return fmt.Errorf("%w: type %q (int32, int64, uint32, uint64, bool, float32, float64, text, binary, timestamp, decimal(precision 1-38, scale), vector(float32 or float64, dimension), sparse(the same), document)", errRecords, s)
 }
 
 func (t TypedType) valid() bool {
@@ -332878,12 +332903,18 @@ func (t TypedType) valid() bool {
 	if t.Kind == TypedDecimal {
 		return t.Precision >= 1 && t.Precision <= 38 && t.Scale <= t.Precision
 	}
-	return t.Kind >= TypedInt32 && t.Kind < TypedDecimal && t.Precision|t.Scale == 0
+	return (t.Kind >= TypedInt32 && t.Kind < TypedDecimal || t.Kind == TypedDocument) && t.Precision|t.Scale == 0
 }
 
 func (t TypedType) bytes() bool { return t.Kind == TypedText || t.Kind == TypedBinary }
 
 func (t TypedType) vector() bool { return t.Kind == TypedVector || t.Kind == TypedSparse }
+
+// stored reports whether values lie in rows, or in records of their own, as bytes with a length.
+func (t TypedType) stored() bool { return t.bytes() || t.Kind == TypedDocument }
+
+// apart reports whether values are neither compared nor ordered, as vectors and documents are not: what lies in a document is, by its path.
+func (t TypedType) apart() bool { return t.vector() || t.Kind == TypedDocument }
 
 // typedI128 is a two's complement integer of 128 bits.
 type typedI128 struct {
@@ -333002,6 +333033,8 @@ func (t TypedType) holds(v *TypedValue) error {
 		ok = typedI128{int64(hi), lo}.cmp(typedPow10[t.Precision]) < 0 && hi>>63 == 0
 	case TypedVector, TypedSparse:
 		return t.vecHolds(v.B)
+	case TypedDocument:
+		return docCheck(v.B)
 	}
 	if !ok {
 		return fmt.Errorf("%w: a value is out of the range of %s", errRecords, t)
@@ -333016,8 +333049,8 @@ func (t TypedType) equal(a, b *TypedValue) bool {
 		return sa == sb
 	}
 	switch {
-	case t.bytes() || t.vector():
-		if a.Size != b.Size {
+	case t.stored() || t.vector():
+		if a.Size != b.Size && (a.Size >= 0 || t.Kind != TypedDocument) { // a version of a document has no size (section 16zz30)
 			return false
 		}
 		if a.State == TypedPresent && b.State == TypedPresent && a.B != nil && b.B != nil {
@@ -333080,6 +333113,10 @@ func typedJSONText(b []byte) error {
 
 // parse reads a value of type t from JSON: a literal of the type, or its text as a string. null is TypedNull.
 func (t TypedType) parse(raw json.RawMessage) (v TypedValue, err error) {
+	if t.Kind == TypedDocument { // null is a document too, and the field is never null
+		b, err := DocumentOf(raw, DocRefuse)
+		return TypedBytes(b), err
+	}
 	s := string(bytes.TrimSpace(raw))
 	if s == "null" {
 		return TypedValue{State: TypedNull}, nil
@@ -333156,6 +333193,8 @@ func (t TypedType) text(s string) (v TypedValue, err error) {
 			return bad()
 		}
 		v = TypedTime(at)
+	case TypedDocument:
+		return t.parse(json.RawMessage(s))
 	case TypedDecimal:
 		n, ok := typedParseDecimal(s, int(t.Scale))
 		if !ok {
@@ -333262,6 +333301,8 @@ func (t TypedType) appendJSON(b []byte, v *TypedValue) []byte {
 		return append(append(append(b, '"'), typedDecimalText(v.Num, int(t.Scale))...), '"')
 	case TypedVector, TypedSparse:
 		return t.vecAppendJSON(b, v.B)
+	case TypedDocument: // it was checked before it was stored, and what was read is what was stored
+		b, _ = DocIn(v.B).AppendJSON(b)
 	}
 	return b
 }
@@ -333473,7 +333514,7 @@ func (t TypedType) appendValue(b []byte, v *TypedValue) []byte {
 			return typedAppendUvarint(append(b, byte(e)), typedZigzag(typedOfInt(m)))
 		}
 		return binary.LittleEndian.AppendUint64(append(b, 0xff), math.Float64bits(v.F))
-	case TypedText, TypedBinary:
+	case TypedText, TypedBinary, TypedDocument:
 		if v.State == TypedUnread {
 			sum := v.digest()
 			return append(binary.AppendUvarint(b, uint64(v.Size)<<1|1), sum[:]...)
@@ -333598,7 +333639,7 @@ func (r *typedBuf) value(t TypedType, v *TypedValue, skip bool) {
 			v.F = float64(m) / typedFloatPow[e]
 		}
 		return
-	case TypedText, TypedBinary:
+	case TypedText, TypedBinary, TypedDocument:
 		u := r.uvarint()
 		if v.Size = int64(u >> 1); u>>1 > recMaxValue {
 			r.bad = true
@@ -333720,6 +333761,9 @@ func (x *TypedSchema) seal() error {
 		}
 		if f.Type.vector() && (inKey || f.Default != nil && f.Default.State != TypedNull || f.Initial != nil && f.Initial.State != TypedNull) {
 			return bad("field %q: a vector is not in the key and has no default: it may be null or optional", f.Name)
+		}
+		if f.Type.Kind == TypedDocument && (inKey || f.Nullable) {
+			return bad("field %q: a document is not in the key, and may be missing (optional) but not null: null is a document", f.Name)
 		}
 		if f.Since > 1 && f.Initial == nil && !f.Optional {
 			return bad("field %q is younger than rows that may lack it: it is optional or has an initial value", f.Name)
@@ -334151,7 +334195,7 @@ func (x *TypedSchema) encodeRow(vals []TypedValue, load func(id uint32, v *Typed
 		if s != TypedPresent {
 			continue
 		}
-		if f.Type.bytes() {
+		if f.Type.stored() {
 			size += uvarintLen(uint64(v.Size)<<1) + int(v.Size)
 			lens = append(lens, j)
 		} else {
@@ -334540,10 +334584,10 @@ func (c *typedSel) decode(tuple string, b []byte, r *TypedRow) (err error) {
 	}
 	for k, i := range c.want {
 		if r.Values[k].State == TypedUnread {
+			if k < len(c.left) && c.left[k] {
+				continue
+			}
 			if f := &t.schema.Fields[i]; f.Type.vector() {
-				if k < len(c.left) && c.left[k] {
-					continue
-				}
 				if err := c.vector(f, r.tuple, &r.Values[k]); err != nil {
 					return err
 				}
@@ -334634,7 +334678,7 @@ func (x *TypedSchema) wholeKey(key []TypedValue) (string, error) {
 func (t *TypedReader) Part(key []TypedValue, field string, off, length int64) (b []byte, size int64, sum [32]byte, err error) {
 	defer t.rd.s.beginRead()()
 	f, ok := t.schema.Field(field)
-	if !ok || !f.Type.bytes() || slices.Contains(t.schema.Key, f.ID) {
+	if !ok || !f.Type.stored() || slices.Contains(t.schema.Key, f.ID) {
 		return nil, 0, sum, fmt.Errorf("%w: %q is not a text or binary field outside the key", errRecords, field)
 	}
 	r, ok, err := t.Get(key, []string{field}, true)
@@ -334710,6 +334754,8 @@ type TypedScan struct {
 	MaxBytes         int64 // of rows and large values, after the first row (0: typedScanBytes)
 	Sizes            bool  // large values are given by size and digest, and not read
 	After            string
+
+	full func() bool // the caller has as much as it wants, after the first row
 }
 
 // TypedScanned says what a scan read.
@@ -334798,7 +334844,7 @@ func (t *TypedReader) Scan(q TypedScan, fn func(*TypedRow) error) (st TypedScann
 	}
 	r, more := TypedRow{}, false
 	emit := func(k string, raw []byte) (bool, error) {
-		if st.Rows == limit || st.Rows > 0 && st.RowBytes+c.bytes >= most {
+		if st.Rows == limit || st.Rows > 0 && (st.RowBytes+c.bytes >= most || q.full != nil && q.full()) {
 			more = true
 			return false, nil
 		}
@@ -335183,7 +335229,7 @@ func (s *Store) typedCreateAs(id string, x *TypedSchema, note string) (*RecordsR
 	if len(note) > recMaxNote {
 		return nil, fmt.Errorf("%w: a note has at most %d bytes", errRecords, recMaxNote)
 	}
-	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0, first.vectors()})
+	res, err := s.recApply(rd, b, &recTyped{1, first.hash, 0, first.vectors(), first.documents()})
 	if err != nil {
 		return nil, err
 	}
@@ -335452,7 +335498,7 @@ func (t *TypedReader) stageRows(b *TypedBatch) (*RecordBatch, *recTyped, *TypedB
 			return none(fmt.Errorf("%w: a batch has at most %d bytes of rows", errRecords, recBatchBytes))
 		}
 	}
-	return rb, &recTyped{x.Number, x.hash, rows, head.Vectors || x.vectors()}, res, vecs, nil
+	return rb, &recTyped{x.Number, x.hash, rows, head.Vectors || x.vectors(), head.Documents || x.documents()}, res, vecs, nil
 }
 
 // larges lists the large values that a row's bytes name, by the schema that wrote it.
@@ -335520,7 +335566,7 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 		return nil, err
 	}
 	st := &TypedCheckResult{Root: r, Schemas: int(r.Schema), Rows: 0}
-	vecs := &vecCheck{t: t, types: map[uint32]TypedType{}}
+	vecs, docs := &vecCheck{t: t, types: map[uint32]TypedType{}}, false
 	var last *TypedSchema
 	for n := uint32(1); n <= r.Schema; n++ {
 		x, err := t.schemaAt(n)
@@ -335530,11 +335576,14 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 		if err != nil {
 			return bad("%v", err)
 		}
-		last = x
+		last, docs = x, docs || x.documents()
 		vecs.schema(x)
 	}
 	if r.Vectors != (len(vecs.types) > 0) {
 		return bad("its root does not say rightly whether a schema has vectors")
+	}
+	if r.Documents != docs {
+		return bad("its root does not say rightly whether a schema has documents")
 	}
 	var refs int64
 	bytesOf := func(raw []byte) ([]byte, error) {
@@ -335592,7 +335641,8 @@ func (s *Store) typedAdmit(r, base *RecordsRoot) (*TypedCheckResult, error) {
 				return err
 			}
 			i, _ := w.byID(l.id)
-			if sha256.Sum256(lb) != *l.v.SHA256 || w.Fields[i].Type.Kind == TypedText && !utf8.Valid(lb) {
+			held := TypedBytes(lb)
+			if sha256.Sum256(lb) != *l.v.SHA256 || w.Fields[i].Type.holds(&held) != nil {
 				return fmt.Errorf("row %x: the large value of field %d", tuple, l.id)
 			}
 			st.LargeBytes += int64(len(lb))
@@ -336055,7 +336105,7 @@ const typedUsage = `usage: zeros3 typed COMMAND [-store DIR | -endpoint URL] ...
   import-vectors ID FIELD FILE [-rows FILE2] [-first N] [-update] [-round] [-batch N]   vectors of .npy, .fvecs, .bvecs or (sparse) a CSR .npz;
                                     FILE2 has a JSON line per vector: the row's key and other fields; else the key is N, N+1, ..
   export-vectors ID FIELD FILE [-rows FILE2] [-gen N]   .npy or .fvecs, or of a sparse field .npz, and the rows' other fields
-Types: int32 int64 uint32 uint64 bool float32 float64 text binary timestamp decimal(P,S) vector(E,D) sparse(E,D), E being float32 or float64:
+Types: int32 int64 uint32 uint64 bool float32 float64 text binary timestamp decimal(P,S) document vector(E,D) sparse(E,D), E being float32 or float64:
 a vector of D numbers is [1,0.5], a sparse one {"17":0.5}, or the base64 of its bytes. Fields: "nullable", "optional" (a row may lack it),
 "default". Collections are listed, forked, retained, exported, imported and dropped by zeros3 records.`
 
@@ -339970,6 +340020,7 @@ func (p *recMergePlan) store(s *Store, k *volSink) (*RecordsRoot, error) {
 	r.Records, r.KeyBytes, r.ValueBytes, r.Rows = p.own.Records, p.own.KeyBytes, p.own.ValueBytes, p.own.Rows
 	if p.typed != nil {
 		r.Schema, r.SchemaHash, r.Vectors = p.typed.schema.Number, p.typed.schema.hash, p.own.Vectors || p.other.Vectors
+		r.Documents = p.own.Documents || p.other.Documents
 	}
 	view := ftView{s: s, kind: recMap, tree: p.own.tree}
 	var err error
@@ -340536,7 +340587,7 @@ const (
 	tqClassInt    = iota // int*, uint*, decimal, timestamp, bool
 	tqClassFloat         // float32, float64
 	tqClassBytes         // text, binary
-	tqClassVector        // kept as bytes; neither compared nor ordered (section 16zz10)
+	tqClassVector        // vectors and documents, kept as bytes; neither compared nor ordered (sections 16zz10, 16zz30)
 )
 
 // tqField is a field of a source.
@@ -340552,7 +340603,7 @@ func (f *tqField) seal() {
 	switch {
 	case f.Type.bytes():
 		f.class = tqClassBytes
-	case f.Type.vector():
+	case f.Type.apart():
 		f.class = tqClassVector
 	case f.Type.Kind == TypedFloat32 || f.Type.Kind == TypedFloat64:
 		f.class = tqClassFloat
@@ -342282,7 +342333,7 @@ func (s *Store) tqSourceOf(rd *RecordsReader, q *RecordsQuery) (tqSource, error)
 		y := tqField{Name: f.Name, Type: f.Type, Key: slices.Index(t.schema.key, i) + 1}
 		y.seal()
 		x.fs = append(x.fs, y)
-		x.shut = append(x.shut, f.Type.vector() && (len(q.Aggregate) > 0 || len(q.Select) > 0 && !slices.Contains(q.Select, f.Name)))
+		x.shut = append(x.shut, f.Type.apart() && (len(q.Aggregate) > 0 || len(q.Select) > 0 && !slices.Contains(q.Select, f.Name)))
 	}
 	return x, nil
 }
@@ -343010,7 +343061,7 @@ func typedNext(s *Store, q *TypedBatch, to *recDid) rootNext {
 		if err != nil {
 			return nil, err
 		}
-		r.Schema, r.SchemaHash, r.Rows, r.Vectors = mark.schema, mark.hash, mark.rows, mark.vectors
+		r.Schema, r.SchemaHash, r.Rows, r.Vectors, r.Documents = mark.schema, mark.hash, mark.rows, mark.vectors, mark.documents
 		did.Committed = true
 		return r, nil
 	}
@@ -350599,7 +350650,7 @@ func (s *Store) vlEmpty(t *TypedReader, stage, note string) (*RecordsRoot, error
 		return nil, err
 	}
 	defer rd.Close()
-	res, err := s.recApply(rd, b, &recTyped{t.schema.Number, t.schema.hash, 0, t.rd.root.Vectors})
+	res, err := s.recApply(rd, b, &recTyped{t.schema.Number, t.schema.hash, 0, t.rd.root.Vectors, t.rd.root.Documents})
 	if err != nil {
 		return nil, err
 	}
@@ -361668,7 +361719,7 @@ func relForm(t TypedType) byte {
 	switch t.Kind {
 	case TypedFloat32, TypedFloat64:
 		return 'f'
-	case TypedText, TypedBinary, TypedVector, TypedSparse:
+	case TypedText, TypedBinary, TypedVector, TypedSparse, TypedDocument:
 		return 'b'
 	case TypedUint64:
 		return 'w'
@@ -361950,7 +362001,7 @@ func (b *RelBatch) Held() (n int64) {
 //
 // Operations: eq ne lt le gt ge (two operands), in (the first is one of the others, which are literals), and or (one or more), not, is_null (null or missing),
 // is_missing, is_present, add sub mul div mod (two), neg, abs, prefix suffix contains (two texts or binaries), bytes (the length), cast and try_cast (one, and to),
-// if (condition, then, else), coalesce (one or more).
+// if (condition, then, else), coalesce (one or more); doc_value and try_doc_value (a document, a path, and to), doc_query, doc_exists, doc_kind, doc_len (section 16zz30).
 type RelExpr struct {
 	Field string          `json:"field,omitempty"`
 	Value json.RawMessage `json:"value,omitempty"` // a literal: as section 16zz6 writes values, or null
@@ -361992,6 +362043,7 @@ type relNode struct {
 	uses  []int
 	from  string // for messages
 
+	path  *DocPath                               // op "doc_.." (section 16zz30)
 	row   func([]TypedValue) (TypedValue, error) // op "row" (section 16zz21)
 	parts []sqlPart                              // op "like" (section 16zz21)
 
@@ -362135,7 +362187,7 @@ func (n *relNode) as(t TypedType) (*relNode, error) {
 	if n.raw == nil {
 		return n, nil
 	}
-	if t.vector() {
+	if t.apart() {
 		return n.settle()
 	}
 	number := n.raw[0] != '"' && n.raw[0] != 't' && n.raw[0] != 'f'
@@ -362185,7 +362237,7 @@ func (c *relCompiler) expr(e *RelExpr, depth int) (*relNode, error) {
 			return nil, relErr("%.60q is no literal", string(n.raw))
 		}
 		if e.Type != nil {
-			if !e.Type.valid() || e.Type.vector() {
+			if !e.Type.valid() || e.Type.apart() {
 				return nil, relErr("a literal of type %s", *e.Type)
 			}
 			return n.typed(*e.Type)
@@ -362240,6 +362292,8 @@ func (n *relNode) check(e *RelExpr) (err error) {
 		least, most = 3, 3
 	case "not", "is_null", "is_missing", "is_present", "neg", "abs", "bytes", "cast", "try_cast":
 		least, most = 1, 1
+	case "doc_value", "try_doc_value", "doc_query", "doc_exists", "doc_kind", "doc_len": // section 16zz30
+		return n.document(e)
 	case "eq", "ne", "lt", "le", "gt", "ge", "add", "sub", "mul", "div", "mod", "prefix", "suffix", "contains":
 	default:
 		return relErr("unknown operation %q", n.op)
@@ -362409,7 +362463,7 @@ func (n *relNode) check(e *RelExpr) (err error) {
 			}
 			t = u
 		}
-		if t.vector() {
+		if t.apart() {
 			return relErr("%s does not take %s", n.op, t)
 		}
 		for i, k := range l {
@@ -362440,7 +362494,7 @@ func relSame(class uint8, a, b *TypedValue) int {
 }
 
 func relComparable(a, b TypedType) bool {
-	return a.relNumber() && b.relNumber() || a.Kind == b.Kind && !a.vector()
+	return a.relNumber() && b.relNumber() || a.Kind == b.Kind && !a.apart()
 }
 
 // relJoin is a type that has all values of two (but floats beside integers, which round). The zero type is none yet.
@@ -362520,6 +362574,8 @@ func relCasts(from, to TypedType) (sure, ok bool) {
 	switch {
 	case from.vector() || to.vector():
 		return false, false
+	case from.Kind == TypedDocument || to.Kind == TypedDocument: // its JSON text
+		return to.Kind == TypedText, from.Kind == TypedText || to.Kind == TypedText
 	case to.Kind == TypedText || from.Kind == TypedText:
 		return to.Kind == TypedText && from.Kind != TypedBinary || to.Kind == TypedBinary, true
 	case from.relNumber() && to.relNumber():
@@ -362687,6 +362743,9 @@ func relCastValue(v TypedValue, from, to TypedType) (TypedValue, error) {
 	switch {
 	case from == to:
 		return v, nil
+	case from.Kind == TypedDocument:
+		b, err := DocIn(v.B).AppendJSON(nil)
+		return TypedBytes(b), err
 	case to.Kind == TypedText:
 		if from.Kind == TypedBinary {
 			return checked(v)
@@ -362899,6 +362958,9 @@ func (n *relNode) eval(x *relEval, b *RelBatch, sel []int32) *RelCol {
 		return out
 	case "neg", "abs":
 		n.sign(x, b, sel, a)
+		return out
+	case "doc_value", "try_doc_value", "doc_query", "doc_exists", "doc_kind", "doc_len":
+		n.follow(x, b, sel, a)
 		return out
 	}
 	n.arith(x, b, sel, a, l[1])
@@ -378602,7 +378664,7 @@ func (b *sqlBinder) cast(at int, e *sqlExpr, t TypedType) (*sqlExpr, error) {
 	f := e.typ
 	ok, risky := false, true
 	switch {
-	case t.vector() || f.vector():
+	case t.vector() || f.vector(), t.Kind == TypedDocument:
 	case sqlNumber(f) && sqlNumber(t):
 		ok = true
 		if sqlFloats(t) {
@@ -378651,8 +378713,8 @@ func (b *sqlBinder) pair(at int, l, r *sqlExpr) (*sqlExpr, *sqlExpr, error) {
 	lt, rt := l.typ, r.typ
 	var err error
 	switch {
-	case lt.vector() || rt.vector():
-		return nil, nil, b.fail(at, "vectors do not compare")
+	case lt.apart() || rt.apart():
+		return nil, nil, b.fail(at, "vectors and documents do not compare")
 	case sqlExact(lt) && sqlExact(rt), lt.Kind == rt.Kind, sqlFloats(lt) && sqlFloats(rt):
 	case sqlNumber(lt) && sqlNumber(rt):
 		if !sqlFloats(lt) {
@@ -378703,8 +378765,8 @@ func (b *sqlBinder) unite(at int, l []*sqlExpr) (TypedType, error) {
 	if !set {
 		t = sqlText
 	}
-	if t.vector() {
-		return t, b.refuse(at, "vectors here")
+	if t.apart() {
+		return t, b.refuse(at, "vectors and documents here")
 	}
 	for i, e := range l {
 		var err error
@@ -378931,8 +378993,8 @@ func (c *sqlCtx) agg(b *sqlBinder, n *sqlNode) (*sqlExpr, error) {
 		}
 		a.arg = x
 		t := x.typ
-		if t.vector() && (a.op != "count" || a.distinct) {
-			return nil, b.fail(n.at, "%s of a vector", a.op)
+		if t.apart() && (a.op != "count" || a.distinct) {
+			return nil, b.fail(n.at, "%s of a %s", a.op, sqlTypeName(t))
 		}
 		switch a.op {
 		case "sum", "avg":
@@ -379483,8 +379545,8 @@ func (b *sqlBinder) orderName(x *sqlNode, names []string, out []int) (id int, ok
 }
 
 func (b *sqlBinder) orderBy(s *sqlRel, o sqlOrder, id int) error {
-	if b.cols[id].typ.vector() {
-		return b.fail(o.x.at, "nothing is ordered by a vector")
+	if t := b.cols[id].typ; t.apart() {
+		return b.fail(o.x.at, "nothing is ordered by a %s", sqlTypeName(t))
 	}
 	if slices.ContainsFunc(s.keys, func(k sqlKey) bool { return k.col == id }) {
 		return nil
@@ -379520,7 +379582,7 @@ func (b *sqlBinder) limited(q *sqlQuery, s *sqlRel) *sqlRel {
 	}
 	if len(s.keys) > 0 && (q.limit != nil || q.offset != nil) {
 		for _, id := range s.in[0].out {
-			if !b.cols[id].typ.vector() && !slices.ContainsFunc(s.keys, func(k sqlKey) bool { return k.col == id }) {
+			if !b.cols[id].typ.apart() && !slices.ContainsFunc(s.keys, func(k sqlKey) bool { return k.col == id }) {
 				s.keys = append(s.keys, sqlKey{col: id})
 			}
 		}
@@ -379989,8 +380051,8 @@ func (b *sqlBinder) finish(q *sqlQuery, r *sqlRel, sc *sqlScope, env *sqlEnv) (*
 		if _, all := sqlUses(e, sqlSetOf(r.out)); !all {
 			return nil, nil, b.fail(g.at, "a group is made by columns of FROM, not by aggregates")
 		}
-		if e.typ.vector() {
-			return nil, nil, b.fail(g.at, "a group by a vector")
+		if e.typ.apart() {
+			return nil, nil, b.fail(g.at, "a group by a %s", sqlTypeName(e.typ))
 		}
 		if !slices.ContainsFunc(keys, func(k *sqlExpr) bool { return sqlSame(k, e) }) {
 			keys = append(keys, e)
@@ -380101,8 +380163,8 @@ func (b *sqlBinder) finish(q *sqlQuery, r *sqlRel, sc *sqlScope, env *sqlEnv) (*
 	r = p
 	if s.distinct {
 		for i, e := range vals {
-			if e.typ.vector() {
-				return nil, nil, b.fail(at0(s, i), "DISTINCT over a vector")
+			if e.typ.apart() {
+				return nil, nil, b.fail(at0(s, i), "DISTINCT over a %s", sqlTypeName(e.typ))
 			}
 		}
 		r = b.distinct(p)
@@ -382252,6 +382314,8 @@ func (x *sqlExec) node(e *sqlExpr, at map[int]int) (*relNode, error) {
 			return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) {
 				return TypedInt(floorDiv(v[0].Int(), sqlDayMicros) * sqlDayMicros), nil
 			}, kids...), nil
+		case f.Kind == TypedDocument:
+			return sqlOp("cast", &t, kids[0])
 		case e.typ.Kind == TypedText:
 			return sqlEach(t, false, func(v []TypedValue) (TypedValue, error) {
 				b := sqlAppend(nil, f, &v[0])
@@ -382716,7 +382780,7 @@ func (x *sqlExec) scan(r *sqlRel) (*sqlFlow, error) {
 func (x *sqlExec) ask(e *sqlExpr, fields []RelField, at map[int]int) (q QueryExpr, ok bool) {
 	lit := func(y *sqlExpr) (json.RawMessage, bool) {
 		n, err := x.node(y, nil)
-		if err != nil || n.op != "value" || n.val.State != TypedPresent || n.typ.vector() {
+		if err != nil || n.op != "value" || n.val.State != TypedPresent || n.typ.apart() {
 			return nil, false
 		}
 		return n.typ.appendJSON(nil, &n.val), true
@@ -384281,7 +384345,7 @@ func (d *gphDef) seal() error {
 		d.place[side] = make(map[uint32]int, len(x.vals))
 		for j, i := range x.vals {
 			f := &x.Fields[i]
-			if f.Type.vector() || !f.Optional || f.Default != nil || f.Initial != nil || gphReserved(f.Name) {
+			if f.Type.apart() || !f.Optional || f.Default != nil || f.Initial != nil || gphReserved(f.Name) {
 				return gphErr("property %q: it is optional, without a default, no vector, and not called as a part of a vertex or edge is (_id, _key, _labels, _type, _from, _to)", f.Name)
 			}
 			d.place[side][f.ID] = j
@@ -393698,7 +393762,7 @@ type trvRecords struct {
 // trvPartType is the type that stands for the values of a part of an ID: what two fields have equal codes for.
 func trvPartType(a, b TypedType) (TypedType, bool) {
 	switch {
-	case a.vector() || b.vector() || a.relFloat() || b.relFloat():
+	case a.apart() || b.apart() || a.relFloat() || b.relFloat():
 		return a, false
 	case a.relInteger() && b.relInteger():
 		signed := func(t TypedType) bool { return t.Kind == TypedInt32 || t.Kind == TypedInt64 }
@@ -397459,7 +397523,7 @@ type gtGraph struct {
 }
 
 // gtKeyType says whether values of a type can tell elements apart. Floats cannot: -0 equals 0, and has another name.
-func gtKeyType(t TypedType) bool { return t.Kind != 0 && !sqlFloats(t) && !t.vector() }
+func gtKeyType(t TypedType) bool { return t.Kind != 0 && !sqlFloats(t) && !t.apart() }
 
 // gtDeclared makes a graph of its declaration; srcs are the sources, vertices first.
 func gtDeclared(name string, d *SQLGraph, srcs []*sqlSource) (*gtGraph, error) {
@@ -402230,7 +402294,7 @@ func (s *Store) graphBuildAs(ctx context.Context, id string, q *GraphBuildReques
 			if f.why != "" {
 				return gphErr("field %q of %q: %s", f.name, t.label, f.why)
 			}
-			if gphReserved(f.name) || f.typ.vector() {
+			if gphReserved(f.name) || f.typ.apart() {
 				return gphErr("field %q of %q cannot be a property (%s)", f.name, t.label, sqlTypeName(f.typ))
 			}
 			y := typedFieldJSON{Name: f.name, Type: sqlPhys(f.typ), Optional: true, Nullable: f.null}
@@ -417340,7 +417404,7 @@ func (d *GraphSheet) check() error {
 	names := map[string]bool{}
 	for i := range d.Columns {
 		c := &d.Columns[i]
-		if c.Type.vector() || c.Type.Kind == 0 || c.Type.Kind == TypedBinary && c.Of == "" {
+		if c.Type.apart() || c.Type.Kind == 0 || c.Type.Kind == TypedBinary && c.Of == "" {
 			return sheetErr("column %q: %s is no type of a column", c.Name, c.Type)
 		}
 		if names[c.Name] || gphReserved(c.Name) {
@@ -418189,7 +418253,7 @@ func (s *Store) sheetNext(ctx context.Context, graph func(made []TransactionRoot
 		if err != nil {
 			return nil, err
 		}
-		r.Schema, r.SchemaHash, r.Rows, r.Vectors = mark.schema, mark.hash, mark.rows, mark.vectors
+		r.Schema, r.SchemaHash, r.Rows, r.Vectors, r.Documents = mark.schema, mark.hash, mark.rows, mark.vectors, mark.documents
 		return r, nil
 	}
 }
@@ -419386,6 +419450,2823 @@ func runRDF(args []string) {
 }
 
 // =============================================================================
+// 16zz30. Documents: nested values of typed collections, in a form that is followed by its directories, and paths (`zeros3 document`, DF268)
+//
+// A document is a JSON value (RFC 8259) in a field of type document of a typed collection (section 16zz6). So a document has a key that stays, generations, conditions, forks, merges by
+// field, archives, retention and transactions as every typed row has them, beside other fields; nothing here is a store of its own. What is new is the value and how a part of it is found.
+//
+// Meaning. null, true, false, numbers, strings, arrays and objects. Two documents are equal if their values are, and then their bytes are, too:
+//   - A number is its value, exactly: 1, 1.0 and 10e-1 are one number, -0 is 0, 0.1 is a tenth. It has at most docMaxDigits digits and lies between 1e-docMaxPower and 1e+docMaxPower.
+//   - A string is a sequence of Unicode characters, as given: no normalization. Half a surrogate pair, bytes that are not UTF-8 and a byte order mark are refused, not repaired.
+//   - The members of an object have no order (here they stand by the bytes of their names) and each name once. A text with a name twice is refused, unless the writer says that the first or the last counts.
+//   - null is a value. A member that is not there is missing, and that is another thing. A row without a document is an optional field without a value; the field itself is never null.
+// The text that a document was read from is another thing than the document: spaces, order, escapes and the digits of 1.50 are not in it. Who wants the bytes back keeps them beside it, in a binary
+// field "source" of the same row (-source); that it reads as the document next to it is proved whenever it is given out. Binary values have no JSON; they go to fields of their own of the row.
+//
+// Form. A value is a byte that says what it is and its payload, whose length the container (or the row) knows:
+//
+//	00 null    01 false    02 true    03 zigzag uvarint: a whole number of 64 bits    06 the string in UTF-8
+//	04 (05: negative) zigzag uvarint p | magnitude m, big-endian without zeros before it: m * 10^p, for every other number; m does not end in the digit 0
+//	08 array, 09 object: uvarint 2n | group, or uvarint 2n+1 | uvarint groups | uvarint bytes of the directory | the directory | the groups; n is the number of elements or members
+//	directory, per group: uvarint elements | uvarint bytes | of an object: uvarint length, the first name
+//	group: lengths, as uvarints (of an array: of each value; of an object: of each name and its value) | the names | the values
+//
+// Up to docGroupOne elements are one group. Beyond, a group ends, after at least docGroupMin elements, where the CRC32C of a name, or of the first 64 bytes of an element plus its length, is 0
+// modulo 64, and after docGroupMax at the latest. So where groups end follows from what they hold: an element more at the front of a long array moves the others and changes only the group that it is in, its
+// directory entry and the lengths above. No offset stands anywhere. A value is the same bytes wherever it is, so a part is a document by itself and can be put into another one as it is.
+//
+// Reading. A name is found by halving the directory and then the names of one group, an element by counting; what lies beside is passed over by its length. A large document (a large value of section 16zz6) is read by the chunks
+// that hold the bytes asked for, each checked against its digest, so a path into megabytes costs a few chunks and no more memory.
+//
+// Paths. $, .name, ['name'], [i], [-i], [*] and .* of RFC 9535, or a JSON Pointer (RFC 6901); slices, unions, filters and descendants are refused by name. A name leads nowhere in an array, and an index nowhere in an object:
+// nothing is flattened silently. For each [*] a result says which element was taken (Doc.Select). Results of several paths that begin alike belong together where these numbers agree, and only there, as the repetition levels of Dremel
+// say; "a.b = 1 and a.c = 2 in one element" is never answered out of two.
+//
+// Expressions of section 16zz18 have doc_value (a scalar as a type: exactly, or for float64 the nearest; a value of another kind is an error, and null by try_doc_value), doc_query (a part, as a document),
+// doc_exists, doc_kind and doc_len. A path that leads nowhere gives missing, the value null gives null. In SQL a column of documents is shown, counted, tested for NULL and cast to text, its JSON.
+//
+// JSON that is given out is the one form of a value: no spaces, members in order, the shortest escapes, numbers as digits with an exponent only where many zeros would stand.
+//
+// A root of a collection with such a field is of version 4, or 5 if it has vectors too, and the store feature "recordsdocument" is recorded first: a build without this section refuses the store.
+// =============================================================================
+
+const (
+	docNull   = 0
+	docFalse  = 1
+	docTrue   = 2
+	docInt    = 3
+	docPos    = 4
+	docNeg    = 5
+	docText   = 6
+	docArray  = 8
+	docObject = 9
+
+	docMaxBytes  = recMaxValue // of a document as it is stored
+	docMaxText   = 64 << 20    // of the JSON text that it is read from
+	docMaxDepth  = 256
+	docMaxName   = 64 << 10
+	docMaxDigits = 4096
+	docMaxPower  = 1_000_000_000
+	docGroupOne  = 64 // a container of so many values has one group
+	docGroupMin  = 16
+	docGroupMax  = 256
+	docGroupMask = 63
+)
+
+var (
+	errDocument     = errors.New("document: invalid argument")
+	errDocumentText = errors.New("document: not a JSON text that can be kept exactly")
+	errDocumentNode = fmt.Errorf("%w: document", errRecordsNode)
+)
+
+func docErr(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errDocument}, a...)...)
+}
+
+func docBad(why string) error { return fmt.Errorf("%w: %s", errDocumentNode, why) }
+
+// ---- writing ---------------------------------------------------------------------
+
+// docCuts says whether a group ends after a member or element, which is the n-th of its group.
+func docCuts(n int, obj bool, name, val []byte) bool {
+	if n < docGroupMin {
+		return false
+	}
+	if n >= docGroupMax {
+		return true
+	}
+	if obj {
+		return crc32.Checksum(name, castagnoliTable)&docGroupMask == 0
+	}
+	return (crc32.Checksum(val[:min(len(val), 64)], castagnoliTable)+uint32(len(val)))&docGroupMask == 0
+}
+
+// docAppendNode appends an array or object of n finished parts, those of an object in ascending order of their names.
+func docAppendNode(b []byte, obj bool, n int, part func(i int) (name, val []byte)) []byte {
+	type group struct{ from, to, size int }
+	var one [1]group
+	groups := one[:0]
+	g := group{}
+	for i := range n {
+		name, val := part(i)
+		if g.size += uvarintLen(uint64(len(val))) + len(val); obj {
+			g.size += uvarintLen(uint64(len(name))) + len(name)
+		}
+		if g.to = i + 1; n > docGroupOne && docCuts(g.to-g.from, obj, name, val) {
+			groups = append(groups, g)
+			g = group{from: i + 1, to: i + 1}
+		}
+	}
+	if g.to > g.from {
+		groups = append(groups, g)
+	}
+	if obj {
+		b = append(b, docObject)
+	} else {
+		b = append(b, docArray)
+	}
+	if len(groups) <= 1 {
+		b = binary.AppendUvarint(b, uint64(n)<<1)
+	} else {
+		b = binary.AppendUvarint(b, uint64(n)<<1|1)
+		size := 0
+		for _, g := range groups {
+			if size += uvarintLen(uint64(g.to-g.from)) + uvarintLen(uint64(g.size)); obj {
+				name, _ := part(g.from)
+				size += uvarintLen(uint64(len(name))) + len(name)
+			}
+		}
+		b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(len(groups))), uint64(size))
+		for _, g := range groups {
+			if b = binary.AppendUvarint(binary.AppendUvarint(b, uint64(g.to-g.from)), uint64(g.size)); obj {
+				name, _ := part(g.from)
+				b = append(binary.AppendUvarint(b, uint64(len(name))), name...)
+			}
+		}
+	}
+	for _, g := range groups {
+		for i := g.from; i < g.to; i++ {
+			name, val := part(i)
+			if obj {
+				b = binary.AppendUvarint(b, uint64(len(name)))
+			}
+			b = binary.AppendUvarint(b, uint64(len(val)))
+		}
+		for i := g.from; obj && i < g.to; i++ {
+			name, _ := part(i)
+			b = append(b, name...)
+		}
+		for i := g.from; i < g.to; i++ {
+			_, val := part(i)
+			b = append(b, val...)
+		}
+	}
+	return b
+}
+
+func docAppendInt(b []byte, v int64) []byte {
+	return binary.AppendUvarint(append(b, docInt), uint64(v<<1)^uint64(v>>63))
+}
+
+// docAppendNumber appends the number of a JSON text, exactly.
+func docAppendNumber(b []byte, s []byte) ([]byte, error) {
+	plain := len(s) <= 18
+	for i := 0; plain && i < len(s); i++ {
+		plain = s[i] >= '0' && s[i] <= '9' || i == 0 && s[i] == '-'
+	}
+	if plain {
+		v, neg := int64(0), s[0] == '-'
+		for _, c := range s[b2i(neg):] {
+			v = v*10 + int64(c-'0')
+		}
+		if neg {
+			v = -v
+		}
+		return docAppendInt(b, v), nil
+	}
+	neg := s[0] == '-'
+	s = s[b2i(neg):]
+	var power int64
+	wide := false // the exponent has more digits than any that is kept
+	if i := bytes.IndexAny(s, "eE"); i >= 0 {
+		e := s[i+1:]
+		down := e[0] == '-'
+		if e[0] == '-' || e[0] == '+' {
+			e = e[1:]
+		}
+		e = bytes.TrimLeft(e, "0")
+		if wide = len(e) > 10; !wide {
+			for _, c := range e {
+				power = power*10 + int64(c-'0')
+			}
+		}
+		if down {
+			power = -power
+		}
+		s = s[:i]
+	}
+	whole, frac, _ := bytes.Cut(s, []byte{'.'})
+	power -= int64(len(frac))
+	digits := whole
+	if len(frac) > 0 {
+		digits = append(append(make([]byte, 0, len(whole)+len(frac)), whole...), frac...)
+	}
+	digits = bytes.TrimLeft(digits, "0")
+	if len(digits) == 0 { // zero, whatever its sign and exponent
+		return docAppendInt(b, 0), nil
+	}
+	all := len(digits)
+	digits = bytes.TrimRight(digits, "0")
+	power += int64(all - len(digits))
+	if wide || len(digits) > docMaxDigits || power+int64(len(digits)) > docMaxPower || power+int64(len(digits)) < -docMaxPower {
+		return b, fmt.Errorf("%w: a number has at most %d digits and a magnitude from 1e-%d to 1e%d", errDocumentText, docMaxDigits, docMaxPower, docMaxPower)
+	}
+	if power >= 0 && power+int64(len(digits)) <= 19 {
+		t := append([]byte(nil), digits...)
+		if neg {
+			t = append([]byte{'-'}, digits...)
+		}
+		if v, err := strconv.ParseInt(string(append(t, bytes.Repeat([]byte{'0'}, int(power))...)), 10, 64); err == nil {
+			return docAppendInt(b, v), nil
+		}
+	}
+	tag := byte(docPos)
+	if neg {
+		tag = docNeg
+	}
+	b = binary.AppendUvarint(append(b, tag), uint64(power<<1)^uint64(power>>63))
+	if len(digits) <= 19 {
+		u, _ := strconv.ParseUint(string(digits), 10, 64)
+		var m [8]byte
+		binary.BigEndian.PutUint64(m[:], u)
+		return append(b, bytes.TrimLeft(m[:], "\x00")...), nil
+	}
+	x, _ := new(big.Int).SetString(string(digits), 10)
+	return append(b, x.Bytes()...), nil
+}
+
+// DocDuplicates says what a name that an object of a JSON text has twice means. RFC 8259 leaves it open.
+type DocDuplicates uint8
+
+const (
+	DocRefuse DocDuplicates = iota // the text is refused
+	DocFirst                       // the first value counts
+	DocLast                        // the last one, as in most languages
+)
+
+// docReader reads one JSON text. Values are appended to b as they are finished; a container is put together when it ends.
+type docReader struct {
+	in    []byte
+	i     int
+	b     []byte
+	room  []byte
+	ends  []uint32    // of the elements of the arrays that are open
+	mem   []docMember // of the objects that are open
+	dup   DocDuplicates
+	depth int
+}
+
+// docMember is a member whose name and value lie side by side in b.
+type docMember struct{ name, val, end, n uint32 }
+
+// DocumentOf reads a JSON text (RFC 8259) as a document: bytes that are equal for equal values, whatever the text looked like.
+func DocumentOf(text []byte, dup DocDuplicates) ([]byte, error) {
+	if len(text) > docMaxText {
+		return nil, fmt.Errorf("%w: a text has at most %d bytes", errDocumentText, docMaxText)
+	}
+	r := &docReader{in: text, dup: dup, b: make([]byte, 0, len(text)/2+len(text)/4+16)}
+	r.space()
+	if err := r.value(); err != nil {
+		return nil, err
+	}
+	if r.space(); r.i != len(r.in) {
+		return nil, r.fail("bytes after the value")
+	}
+	return r.b, r.fits()
+}
+
+func (r *docReader) fail(why string) error {
+	return fmt.Errorf("%w: at byte %d: %s", errDocumentText, r.i, why)
+}
+
+func (r *docReader) fits() error {
+	if len(r.b) > docMaxBytes {
+		return fmt.Errorf("%w: a document has at most %d bytes", errDocumentText, docMaxBytes)
+	}
+	return nil
+}
+
+func (r *docReader) space() {
+	for r.i < len(r.in) && (r.in[r.i] == ' ' || r.in[r.i] == '\n' || r.in[r.i] == '\r' || r.in[r.i] == '\t') {
+		r.i++
+	}
+}
+
+func (r *docReader) word(w string, tag byte) error {
+	if !bytes.HasPrefix(r.in[r.i:], []byte(w)) {
+		return r.fail("no JSON value")
+	}
+	r.i += len(w)
+	r.b = append(r.b, tag)
+	return nil
+}
+
+func (r *docReader) value() error {
+	if r.i >= len(r.in) {
+		return r.fail("the text ends before its value")
+	}
+	switch c := r.in[r.i]; c {
+	case '{':
+		return r.object()
+	case '[':
+		return r.array()
+	case '"':
+		r.b = append(r.b, docText)
+		return r.text()
+	case 't':
+		return r.word("true", docTrue)
+	case 'f':
+		return r.word("false", docFalse)
+	case 'n':
+		return r.word("null", docNull)
+	}
+	return r.number()
+}
+
+func (r *docReader) number() (err error) {
+	at, s := r.i, r.in
+	i := at
+	digits := func() bool {
+		from := i
+		for i < len(s) && s[i] >= '0' && s[i] <= '9' {
+			i++
+		}
+		return i > from
+	}
+	if i < len(s) && s[i] == '-' {
+		i++
+	}
+	if i < len(s) && s[i] == '0' {
+		i++
+	} else if !digits() {
+		return r.fail("no JSON value")
+	}
+	ok := true
+	if i < len(s) && s[i] == '.' {
+		i++
+		ok = digits()
+	}
+	if ok && i < len(s) && (s[i] == 'e' || s[i] == 'E') {
+		if i++; i < len(s) && (s[i] == '+' || s[i] == '-') {
+			i++
+		}
+		ok = digits()
+	}
+	if !ok {
+		return r.fail("a number that does not end as one")
+	}
+	if r.b, err = docAppendNumber(r.b, s[at:i]); err != nil {
+		return fmt.Errorf("%w (at byte %d)", err, at)
+	}
+	r.i = i
+	return nil
+}
+
+// text appends the characters of the string that begins at i.
+func (r *docReader) text() error {
+	s := r.in
+	i := r.i + 1
+	hex4 := func(i int) int {
+		if i+6 > len(s) || s[i] != '\\' || s[i+1] != 'u' {
+			return -1
+		}
+		n := 0
+		for _, c := range s[i+2 : i+6] {
+			switch {
+			case c >= '0' && c <= '9':
+				n = n<<4 | int(c-'0')
+			case c|32 >= 'a' && c|32 <= 'f':
+				n = n<<4 | int(c|32-'a'+10)
+			default:
+				return -1
+			}
+		}
+		return n
+	}
+	for {
+		from, high := i, false
+		for i < len(s) && s[i] >= ' ' && s[i] != '"' && s[i] != '\\' {
+			high = high || s[i] >= utf8.RuneSelf
+			i++
+		}
+		if high && !utf8.Valid(s[from:i]) {
+			r.i = from
+			return r.fail("a string that is not UTF-8")
+		}
+		r.b = append(r.b, s[from:i]...)
+		if r.i = i; i >= len(s) || s[i] < ' ' {
+			return r.fail("a string that does not end, or has a control character")
+		}
+		if s[i] == '"' {
+			r.i++
+			return r.fits()
+		}
+		if i++; i >= len(s) {
+			return r.fail("a string that does not end")
+		}
+		if s[i] == 'u' {
+			u := hex4(i - 1)
+			if i += 5; u >= 0xd800 && u < 0xdc00 {
+				low := hex4(i)
+				if i += 6; low < 0xdc00 || low >= 0xe000 {
+					u = -1
+				} else {
+					u = 0x10000 + (u-0xd800)<<10 + low - 0xdc00
+				}
+			} else if u >= 0xdc00 && u < 0xe000 {
+				u = -1
+			}
+			if u < 0 {
+				return r.fail("an escape that is no character (half a surrogate pair is none)")
+			}
+			r.b = utf8.AppendRune(r.b, rune(u))
+			continue
+		}
+		at := bytes.IndexByte([]byte(`"\/bfnrt`), s[i])
+		if at < 0 {
+			return r.fail("an escape that JSON does not have")
+		}
+		r.b = append(r.b, "\"\\/\b\f\n\r\t"[at])
+		i++
+	}
+}
+
+func (r *docReader) down() error {
+	if r.depth++; r.depth > docMaxDepth {
+		return r.fail(fmt.Sprintf("more than %d arrays and objects in each other", docMaxDepth))
+	}
+	r.i++
+	r.space()
+	return nil
+}
+
+// close replaces what was read of a container by the container.
+func (r *docReader) close(at int, obj bool, n int, part func(i int) (name, val []byte)) error {
+	r.depth--
+	r.room = docAppendNode(r.room[:0], obj, n, part)
+	r.b = append(r.b[:at], r.room...)
+	return r.fits()
+}
+
+func (r *docReader) array() error {
+	if err := r.down(); err != nil {
+		return err
+	}
+	at, base := len(r.b), len(r.ends)
+	if r.i < len(r.in) && r.in[r.i] == ']' {
+		r.i++
+		return r.close(at, false, 0, nil)
+	}
+	for {
+		if err := r.value(); err != nil {
+			return err
+		}
+		r.ends = append(r.ends, uint32(len(r.b)))
+		if r.space(); r.i >= len(r.in) || r.in[r.i] != ',' && r.in[r.i] != ']' {
+			return r.fail("an array goes on with , or ends with ]")
+		}
+		if r.i++; r.in[r.i-1] == ']' {
+			break
+		}
+		r.space()
+	}
+	l := r.ends[base:]
+	err := r.close(at, false, len(l), func(i int) (_, val []byte) {
+		if i == 0 {
+			return nil, r.b[at:l[0]]
+		}
+		return nil, r.b[l[i-1]:l[i]]
+	})
+	r.ends = r.ends[:base]
+	return err
+}
+
+func (r *docReader) object() error {
+	if err := r.down(); err != nil {
+		return err
+	}
+	at, base := len(r.b), len(r.mem)
+	if r.i < len(r.in) && r.in[r.i] == '}' {
+		r.i++
+		return r.close(at, true, 0, nil)
+	}
+	for {
+		if r.i >= len(r.in) || r.in[r.i] != '"' {
+			return r.fail("a member begins with its name, a string")
+		}
+		m := docMember{name: uint32(len(r.b)), n: uint32(len(r.mem) - base)}
+		if err := r.text(); err != nil {
+			return err
+		}
+		if m.val = uint32(len(r.b)); m.val-m.name > docMaxName {
+			return r.fail(fmt.Sprintf("a name of more than %d bytes", docMaxName))
+		}
+		if r.space(); r.i >= len(r.in) || r.in[r.i] != ':' {
+			return r.fail("a name goes on with :")
+		}
+		r.i++
+		r.space()
+		if err := r.value(); err != nil {
+			return err
+		}
+		m.end = uint32(len(r.b))
+		r.mem = append(r.mem, m)
+		if r.space(); r.i >= len(r.in) || r.in[r.i] != ',' && r.in[r.i] != '}' {
+			return r.fail("an object goes on with , or ends with }")
+		}
+		if r.i++; r.in[r.i-1] == '}' {
+			break
+		}
+		r.space()
+	}
+	l := r.mem[base:]
+	name := func(m docMember) []byte { return r.b[m.name:m.val] }
+	slices.SortFunc(l, func(a, b docMember) int {
+		if c := bytes.Compare(name(a), name(b)); c != 0 {
+			return c
+		}
+		return int(a.n) - int(b.n)
+	})
+	k := 1
+	for _, m := range l[1:] {
+		if !bytes.Equal(name(m), name(l[k-1])) {
+			l[k] = m
+			k++
+			continue
+		}
+		if r.dup == DocRefuse {
+			return r.fail(fmt.Sprintf("an object has the name %.60q twice", name(m)))
+		}
+		if r.dup == DocLast {
+			l[k-1] = m
+		}
+	}
+	l = l[:k]
+	err := r.close(at, true, len(l), func(i int) (_, val []byte) { return name(l[i]), r.b[l[i].val:l[i].end] })
+	r.mem = r.mem[:base]
+	return err
+}
+
+// ---- reading ---------------------------------------------------------------------
+
+// docSource gives bytes of a stored document.
+type docSource interface {
+	at(off, n int64) ([]byte, error)
+}
+
+type docMemory []byte
+
+func (m docMemory) at(off, n int64) ([]byte, error) {
+	if off < 0 || n < 0 || off+n > int64(len(m)) {
+		return nil, docBad("it ends early")
+	}
+	return m[off : off+n : off+n], nil
+}
+
+// DocKind is what a value of a document is.
+type DocKind uint8
+
+const (
+	DocNull DocKind = iota + 1
+	DocBool
+	DocNumber
+	DocText
+	DocArray
+	DocObject
+)
+
+var docKinds = [...]string{"", "null", "boolean", "number", "string", "array", "object"}
+
+func (k DocKind) String() string { return docKinds[k] }
+
+func docKindOf(tag byte) DocKind {
+	switch tag {
+	case docNull:
+		return DocNull
+	case docFalse, docTrue:
+		return DocBool
+	case docInt, docPos, docNeg:
+		return DocNumber
+	case docText:
+		return DocText
+	case docArray:
+		return DocArray
+	case docObject:
+		return DocObject
+	}
+	return 0
+}
+
+// Doc is a value of a document: the document itself or one within it. It is where it is; nothing of it is read before it is asked for.
+type Doc struct {
+	src    docSource
+	off, n int64
+}
+
+// DocIn is a whole document in memory.
+func DocIn(b []byte) Doc { return Doc{docMemory(b), 0, int64(len(b))} }
+
+// Bytes is the value as a document of its own: a value does not depend on what it is in.
+func (d Doc) Bytes() ([]byte, error) { return d.src.at(d.off, d.n) }
+
+func (d Doc) Kind() (DocKind, error) {
+	b, err := d.src.at(d.off, min(d.n, 1))
+	if err != nil {
+		return 0, err
+	}
+	if len(b) == 0 || docKindOf(b[0]) == 0 {
+		return 0, docBad("kind of a value")
+	}
+	return docKindOf(b[0]), nil
+}
+
+// docGroup is a run of members or elements: where it is, and the first of them.
+type docGroup struct {
+	off, size int64
+	from, n   int
+	first     []byte // an object with several: the first name
+}
+
+type docHead struct {
+	obj    bool
+	n      int
+	groups []docGroup
+	one    [1]docGroup
+}
+
+const docPeek = 512
+
+// head reads what a container says of its parts.
+func (d Doc) head(h *docHead) error {
+	peek := min(d.n, docPeek)
+	b, err := d.src.at(d.off, peek)
+	if err != nil {
+		return err
+	}
+	r := typedBuf{b: b}
+	tag := r.take(1)
+	if r.bad || tag[0] != docArray && tag[0] != docObject {
+		return docBad("no container")
+	}
+	h.obj = tag[0] == docObject
+	u := r.uvarint()
+	if r.bad || u>>1 > uint64(d.n) {
+		return docBad("count")
+	}
+	h.n = int(u >> 1)
+	if u&1 == 0 {
+		at := peek - int64(len(r.b))
+		h.one[0] = docGroup{off: d.off + at, size: d.n - at, n: h.n}
+		if h.groups = h.one[:1]; h.n == 0 {
+			if h.groups = nil; at != d.n {
+				return docBad("length")
+			}
+		}
+		return nil
+	}
+	g, size := r.uvarint(), r.uvarint()
+	at := peek - int64(len(r.b))
+	if r.bad || g < 2 || g > uint64(h.n) || size > uint64(d.n-at) || size < 2*g {
+		return docBad("groups")
+	}
+	if b, err = d.src.at(d.off+at, int64(size)); err != nil {
+		return err
+	}
+	r = typedBuf{b: b}
+	h.groups = make([]docGroup, g)
+	off, from, end := d.off+at+int64(size), 0, d.off+d.n
+	for i := range h.groups {
+		x := &h.groups[i]
+		n, bytes := r.uvarint(), r.uvarint()
+		if h.obj {
+			if l := r.uvarint(); l <= docMaxName {
+				x.first = r.take(int(l))
+			} else {
+				r.bad = true
+			}
+		}
+		if r.bad || n == 0 || n > docGroupMax || bytes > uint64(end-off) {
+			return docBad("groups")
+		}
+		x.off, x.size, x.from, x.n = off, int64(bytes), from, int(n)
+		off += x.size
+		from += x.n
+	}
+	if off != end || from != h.n || len(r.b) != 0 {
+		return docBad("groups")
+	}
+	return nil
+}
+
+// docParts is a group taken apart: the places of its names and values.
+type docParts struct {
+	names []byte
+	name  [docGroupMax + 1]uint32 // in names
+	val   [docGroupMax + 1]int64  // in the document
+}
+
+// parts reads the lengths, and the names, of a group.
+func (d Doc) parts(h *docHead, g *docGroup, p *docParts) error {
+	if g.n > docGroupMax {
+		return docBad("group")
+	}
+	for peek := min(g.size, int64(32+g.n*(4+28*b2i(h.obj)))); ; peek = min(g.size, 4*peek) {
+		b, err := d.src.at(g.off, peek)
+		if err != nil {
+			return err
+		}
+		r := typedBuf{b: b}
+		names, vals := uint64(0), uint64(0)
+		for i := range g.n {
+			if h.obj {
+				l := r.uvarint()
+				if names += l; l > docMaxName {
+					return docBad("name")
+				}
+				p.name[i+1] = uint32(names)
+			}
+			l := r.uvarint()
+			if l > docMaxBytes {
+				return docBad("length")
+			}
+			vals += l
+			p.val[i+1] = int64(vals)
+		}
+		at := peek - int64(len(r.b))
+		if !r.bad && uint64(at)+names+vals != uint64(g.size) {
+			return docBad("lengths of a group")
+		}
+		if r.bad || names > uint64(len(r.b)) {
+			if peek == g.size {
+				return docBad("group")
+			}
+			if !r.bad {
+				peek = max(peek, (at+int64(names)+3)/4)
+			}
+			continue
+		}
+		p.names = r.b[:names]
+		for i := range g.n + 1 {
+			p.val[i] += g.off + at + int64(names)
+		}
+		return nil
+	}
+}
+
+func (d Doc) part(p *docParts, i int) Doc { return Doc{d.src, p.val[i], p.val[i+1] - p.val[i]} }
+
+func (p *docParts) called(i int) []byte { return p.names[p.name[i]:p.name[i+1]] }
+
+// Len is the number of members or elements; 0 for a value that is no container.
+func (d Doc) Len() (int, error) {
+	k, err := d.Kind()
+	if err != nil || k != DocArray && k != DocObject {
+		return 0, err
+	}
+	var h docHead
+	err = d.head(&h)
+	return h.n, err
+}
+
+// Member is the member of an object with a name, and its place in their order; ok is false where there is none, or d is no object.
+func (d Doc) Member(name string) (v Doc, place int, ok bool, err error) {
+	if k, err := d.Kind(); err != nil || k != DocObject {
+		return v, 0, false, err
+	}
+	var h docHead
+	if err := d.head(&h); err != nil || h.n == 0 {
+		return v, 0, false, err
+	}
+	g := &h.groups[0]
+	if len(h.groups) > 1 {
+		i, here := slices.BinarySearchFunc(h.groups, name, func(g docGroup, name string) int { return bytes.Compare(g.first, []byte(name)) })
+		if !here {
+			if i == 0 {
+				return v, 0, false, nil
+			}
+			i--
+		}
+		g = &h.groups[i]
+	}
+	var p docParts
+	if err := d.parts(&h, g, &p); err != nil {
+		return v, 0, false, err
+	}
+	lo, hi := 0, g.n
+	for lo < hi {
+		m := (lo + hi) / 2
+		if string(p.called(m)) < name {
+			lo = m + 1
+		} else {
+			hi = m
+		}
+	}
+	if lo == g.n || string(p.called(lo)) != name {
+		return v, 0, false, nil
+	}
+	return d.part(&p, lo), g.from + lo, true, nil
+}
+
+// Element is element i of an array, from the end if i is negative.
+func (d Doc) Element(i int64) (v Doc, place int, ok bool, err error) {
+	if k, err := d.Kind(); err != nil || k != DocArray {
+		return v, 0, false, err
+	}
+	var h docHead
+	if err := d.head(&h); err != nil {
+		return v, 0, false, err
+	}
+	if i < 0 {
+		i += int64(h.n)
+	}
+	if i < 0 || i >= int64(h.n) {
+		return v, 0, false, nil
+	}
+	at, here := slices.BinarySearchFunc(h.groups, int(i), func(g docGroup, i int) int { return g.from - i })
+	if !here {
+		at--
+	}
+	g := &h.groups[at]
+	var p docParts
+	if err := d.parts(&h, g, &p); err != nil {
+		return v, 0, false, err
+	}
+	return d.part(&p, int(i)-g.from), int(i), true, nil
+}
+
+// Each calls fn for the members or elements of a container from place from on, in their order; name is nil in an array, and lent.
+func (d Doc) Each(from int, fn func(place int, name []byte, v Doc) error) error {
+	if k, err := d.Kind(); err != nil || k != DocArray && k != DocObject {
+		return err
+	}
+	var h docHead
+	if err := d.head(&h); err != nil {
+		return err
+	}
+	p := new(docParts)
+	for gi := range h.groups {
+		g := &h.groups[gi]
+		if g.from+g.n <= from {
+			continue
+		}
+		if err := d.parts(&h, g, p); err != nil {
+			return err
+		}
+		for i := max(0, from-g.from); i < g.n; i++ {
+			var name []byte
+			if h.obj {
+				name = p.called(i)
+			}
+			if err := fn(g.from+i, name, d.part(p, i)); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// docNumeric is a number: [-]mag * 10^power, or whole if it is one of 64 bits.
+type docNumeric struct {
+	whole bool
+	v     int64
+	neg   bool
+	mag   []byte // big-endian
+	power int64
+}
+
+func docNumberOf(b []byte) (x docNumeric, ok bool) {
+	r := typedBuf{b: b[1:]}
+	u := r.uvarint()
+	v := int64(u>>1) ^ -int64(u&1)
+	if b[0] == docInt {
+		return docNumeric{whole: true, v: v}, !r.bad && len(r.b) == 0
+	}
+	return docNumeric{neg: b[0] == docNeg, mag: r.b, power: v}, !r.bad && len(r.b) > 0 && len(r.b) <= docMaxDigits/2 && v <= docMaxPower && v >= -2*docMaxPower
+}
+
+func (x *docNumeric) digits() string {
+	if len(x.mag) <= 8 {
+		var m [8]byte
+		copy(m[8-len(x.mag):], x.mag)
+		return strconv.FormatUint(binary.BigEndian.Uint64(m[:]), 10)
+	}
+	return new(big.Int).SetBytes(x.mag).String()
+}
+
+// append writes a number so that it reads as the same one: its digits, with an exponent where many zeros would stand.
+func (x *docNumeric) append(b []byte) []byte {
+	if x.whole {
+		return strconv.AppendInt(b, x.v, 10)
+	}
+	if x.neg {
+		b = append(b, '-')
+	}
+	d := x.digits()
+	point := x.power + int64(len(d)) // digits before it
+	switch {
+	case x.power >= 0 && point <= 21:
+		return append(append(b, d...), "000000000000000000000"[:x.power]...)
+	case x.power < 0 && point > 0:
+		return append(append(append(b, d[:point]...), '.'), d[point:]...)
+	case x.power < 0 && point > -6:
+		return append(append(append(b, "0."...), "000000"[:-point]...), d...)
+	}
+	if b = append(b, d[0]); len(d) > 1 {
+		b = append(append(b, '.'), d[1:]...)
+	}
+	return strconv.AppendInt(append(b, 'e'), point-1, 10)
+}
+
+// docAppendText writes a string with the escapes that JSON demands and no others.
+func docAppendText(b, s []byte) []byte {
+	b = append(b, '"')
+	from := 0
+	for i, c := range s {
+		if c >= ' ' && c != '"' && c != '\\' {
+			continue
+		}
+		b = append(b, s[from:i]...)
+		from = i + 1
+		if at := bytes.IndexByte([]byte("\"\\\b\f\n\r\t"), c); at >= 0 {
+			b = append(b, '\\', `"\bfnrt`[at])
+		} else {
+			b = append(b, '\\', 'u', '0', '0', "0123456789abcdef"[c>>4], "0123456789abcdef"[c&15])
+		}
+	}
+	return append(append(b, s[from:]...), '"')
+}
+
+// AppendJSON writes the value as JSON in the one form that equal values share: no spaces, members by the bytes of their names, numbers by value.
+func (d Doc) AppendJSON(b []byte) ([]byte, error) { return d.appendJSON(b, 0) }
+
+func (d Doc) appendJSON(b []byte, depth int) ([]byte, error) {
+	k, err := d.Kind()
+	if err != nil {
+		return b, err
+	}
+	if k == DocArray || k == DocObject {
+		if depth == docMaxDepth {
+			return b, docBad("depth")
+		}
+		obj := k == DocObject
+		b = append(b, "[{"[b2i(obj)])
+		err := d.Each(0, func(i int, name []byte, v Doc) (err error) {
+			if i > 0 {
+				b = append(b, ',')
+			}
+			if obj {
+				b = append(docAppendText(b, name), ':')
+			}
+			b, err = v.appendJSON(b, depth+1)
+			return err
+		})
+		return append(b, "]}"[b2i(obj)]), err
+	}
+	s, err := d.Bytes()
+	if err != nil {
+		return b, err
+	}
+	switch {
+	case k == DocNumber:
+		x, ok := docNumberOf(s)
+		if !ok {
+			return b, docBad("number")
+		}
+		return x.append(b), nil
+	case k == DocText:
+		return docAppendText(b, s[1:]), nil
+	case k == DocNull:
+		return append(b, "null"...), nil
+	}
+	return strconv.AppendBool(b, s[0] == docTrue), nil
+}
+
+// docCheck says why b is not what DocumentOf gives for some text.
+func docCheck(b []byte) error {
+	if len(b) > docMaxBytes {
+		return docBad("size")
+	}
+	return DocIn(b).check(0)
+}
+
+func (d Doc) check(depth int) error {
+	k, err := d.Kind()
+	if err != nil {
+		return err
+	}
+	if k != DocArray && k != DocObject {
+		s, err := d.Bytes()
+		if err != nil {
+			return err
+		}
+		switch k {
+		case DocText:
+			if !utf8.Valid(s[1:]) {
+				return docBad("text")
+			}
+		case DocNumber:
+			x, ok := docNumberOf(s)
+			if !ok || !x.whole && !x.canonical() {
+				return docBad("number")
+			}
+		default:
+			if len(s) != 1 {
+				return docBad("length")
+			}
+		}
+		return nil
+	}
+	if depth == docMaxDepth {
+		return docBad("depth")
+	}
+	var h docHead
+	if err := d.head(&h); err != nil {
+		return err
+	}
+	var last []byte
+	p := new(docParts)
+	for gi := range h.groups {
+		g := &h.groups[gi]
+		if err := d.parts(&h, g, p); err != nil {
+			return err
+		}
+		if g.first != nil && !bytes.Equal(g.first, p.called(0)) {
+			return docBad("first name of a group")
+		}
+		for i := range g.n {
+			v := d.part(p, i)
+			s, err := v.Bytes()
+			if err != nil {
+				return err
+			}
+			var name []byte
+			if h.obj {
+				if name = p.called(i); g.from+i > 0 && bytes.Compare(last, name) >= 0 || !utf8.Valid(name) {
+					return docBad("names")
+				}
+				last = name
+			}
+			if end := i == g.n-1; h.n > docGroupOne && gi < len(h.groups)-1+b2i(!end) && docCuts(i+1, h.obj, name, s) != end {
+				return docBad("where a group ends")
+			}
+			if err := v.check(depth + 1); err != nil {
+				return err
+			}
+		}
+	}
+	if h.n <= docGroupOne && len(h.groups) > 1 {
+		return docBad("groups")
+	}
+	return nil
+}
+
+// canonical reports whether a number that is not whole is as docAppendNumber writes it.
+func (x *docNumeric) canonical() bool {
+	if x.mag[0] == 0 {
+		return false
+	}
+	d := x.digits()
+	n := int64(len(d))
+	if d[n-1] == '0' || n > docMaxDigits || x.power+n > docMaxPower || x.power+n < -docMaxPower {
+		return false
+	}
+	if x.power < 0 || x.power+n > 19 {
+		return true
+	}
+	s := d + "000000000000000000000"[:x.power]
+	if x.neg {
+		s = "-" + s
+	}
+	_, err := strconv.ParseInt(s, 10, 64)
+	return err != nil
+}
+
+// ---- paths -----------------------------------------------------------------------
+
+const (
+	docPathSteps = 256
+	docPathText  = 64 << 10
+
+	docStepName  = iota // a member
+	docStepIndex        // an element, from the end if negative
+	docStepAll          // every element, or every member
+	docStepToken        // of a JSON Pointer: a member of an object, an element of an array
+)
+
+// docStep is one step of a path.
+type docStep struct {
+	kind  uint8
+	name  string
+	index int64
+}
+
+// DocPath names values in documents: a part of RFC 9535 ($, .name, ['name'], [3], [-1], [*], .*), or a JSON Pointer of RFC 6901 (/a/0/b~1c).
+type DocPath struct {
+	steps []docStep
+	wild  int // steps that may lead to several values
+}
+
+// Single reports whether the path leads to one value at most.
+func (p DocPath) Single() bool { return p.wild == 0 }
+
+// ParseDocPath reads a path. What RFC 9535 has and a path here has not (slices, unions, filters, descendants) is refused as such.
+func ParseDocPath(s string) (p DocPath, err error) {
+	bad := func(i int, why string) (DocPath, error) {
+		return DocPath{}, docErr("path %.80q, at byte %d: %s", s, i, why)
+	}
+	if len(s) > docPathText || !utf8.ValidString(s) {
+		return bad(0, "a path is at most 64 KiB of UTF-8")
+	}
+	add := func(x docStep) {
+		p.steps = append(p.steps, x)
+		p.wild += b2i(x.kind == docStepAll)
+	}
+	if strings.HasPrefix(s, "/") {
+		for _, t := range strings.Split(s[1:], "/") {
+			for j := 0; j < len(t); j++ {
+				if t[j] == '~' && (j+1 == len(t) || t[j+1] != '0' && t[j+1] != '1') {
+					return bad(0, "a pointer has ~ as ~0 and / as ~1")
+				}
+			}
+			x := docStep{kind: docStepToken, name: strings.ReplaceAll(strings.ReplaceAll(t, "~1", "/"), "~0", "~"), index: -1}
+			if n, err := strconv.ParseInt(t, 10, 54); err == nil && n >= 0 && strconv.FormatInt(n, 10) == t {
+				x.index = n
+			}
+			if add(x); len(p.steps) > docPathSteps {
+				return bad(0, "too many steps")
+			}
+		}
+		return p, nil
+	}
+	if !strings.HasPrefix(s, "$") {
+		return bad(0, "a path begins with $, a pointer with /")
+	}
+	for i := 1; i < len(s); {
+		if len(p.steps) == docPathSteps {
+			return bad(i, "too many steps")
+		}
+		if s[i] == '.' {
+			i++
+			if i < len(s) && s[i] == '*' {
+				add(docStep{kind: docStepAll})
+				i++
+				continue
+			}
+			if i < len(s) && s[i] == '.' {
+				return bad(i, "descendants (..) are not offered")
+			}
+			from := i
+			for i < len(s) && (s[i] >= utf8.RuneSelf || s[i] == '_' || s[i]|32 >= 'a' && s[i]|32 <= 'z' || i > from && s[i] >= '0' && s[i] <= '9') {
+				i++
+			}
+			if i == from {
+				return bad(i, "a name goes here; names with other characters than letters, digits and _ are written ['name']")
+			}
+			add(docStep{kind: docStepName, name: s[from:i]})
+			continue
+		}
+		if s[i] != '[' {
+			return bad(i, "a step begins with . or [")
+		}
+		i++
+		switch {
+		case i < len(s) && s[i] == '*':
+			add(docStep{kind: docStepAll})
+			i++
+		case i < len(s) && (s[i] == '\'' || s[i] == '"'):
+			name, next, why := docPathName(s, i)
+			if why != "" {
+				return bad(next, why)
+			}
+			add(docStep{kind: docStepName, name: name})
+			i = next
+		default:
+			from := i
+			for i < len(s) && (s[i] == '-' || s[i] >= '0' && s[i] <= '9') {
+				i++
+			}
+			n, err := strconv.ParseInt(s[from:i], 10, 54)
+			if err != nil || strconv.FormatInt(n, 10) != s[from:i] {
+				return bad(from, "in [ ] stands a quoted name, a whole number or *")
+			}
+			add(docStep{kind: docStepIndex, index: n})
+		}
+		if i >= len(s) || s[i] != ']' {
+			return bad(i, "] ends the step (slices, unions and filters are not offered)")
+		}
+		i++
+	}
+	return p, nil
+}
+
+// docPathName reads the quoted name that begins at i, and gives the place after it.
+func docPathName(s string, i int) (name string, next int, why string) {
+	quote := s[i]
+	t := []byte{'"'} // as a JSON string
+	for i++; i < len(s) && s[i] != quote; i++ {
+		switch {
+		case s[i] == '"':
+			t = append(t, '\\', '"')
+		case s[i] == '\\' && i+1 < len(s):
+			if i++; s[i] == quote {
+				if quote == '"' {
+					t = append(t, '\\')
+				}
+				t = append(t, quote)
+			} else if s[i] == '\'' || s[i] == '"' {
+				return "", i, "the other quote is not escaped"
+			} else {
+				t = append(t, '\\', s[i])
+			}
+		default:
+			t = append(t, s[i])
+		}
+	}
+	if i >= len(s) {
+		return "", i, "the name does not end"
+	}
+	r := docReader{in: append(t, '"')}
+	if r.text() != nil {
+		return "", i, "the name has a control character or an escape that is none"
+	}
+	return string(r.b), i + 1, ""
+}
+
+// String is the path in the one form that RFC 9535 calls normalized; a step of a pointer that may be both stands as its name.
+func (p DocPath) String() string {
+	b := []byte{'$'}
+	for _, x := range p.steps {
+		switch x.kind {
+		case docStepAll:
+			b = append(b, "[*]"...)
+		case docStepIndex:
+			b = append(strconv.AppendInt(append(b, '['), x.index, 10), ']')
+		default:
+			b = docAppendStep(b, x.name)
+		}
+	}
+	return string(b)
+}
+
+func docAppendStep(b []byte, name string) []byte {
+	q := docAppendText(nil, []byte(name))
+	q = bytes.ReplaceAll(bytes.ReplaceAll(q[1:len(q)-1], []byte(`\"`), []byte(`"`)), []byte(`'`), []byte(`\'`))
+	return append(append(append(b, "['"...), q...), "']"...)
+}
+
+// Find is the value at a path that leads to one at most. Where the path does not fit the value (a name in an array, an element that is not there) ok is false.
+func (d Doc) Find(p DocPath) (v Doc, ok bool, err error) {
+	if p.wild > 0 {
+		return v, false, docErr("the path %s may lead to several values", p)
+	}
+	for i := range p.steps {
+		if d, _, ok, err = d.step(&p.steps[i]); err != nil || !ok {
+			return v, false, err
+		}
+	}
+	return d, true, nil
+}
+
+func (d Doc) step(x *docStep) (Doc, int, bool, error) {
+	kind := x.kind
+	if kind == docStepToken {
+		if k, err := d.Kind(); err != nil {
+			return d, 0, false, err
+		} else if kind = docStepName; k == DocArray {
+			if kind = docStepIndex; x.index < 0 {
+				return d, 0, false, nil
+			}
+		}
+	}
+	if kind == docStepName {
+		return d.Member(x.name)
+	}
+	return d.Element(x.index)
+}
+
+// Select calls fn for every value that the path leads to, in the order of the document. at has a number for each step that is a [*]: the
+// place of the element, or of the member in the order of names, that was taken there. Two values whose numbers agree up to some [*] are in
+// the same element there, and values of two paths that begin alike are too: what is true of one element is never put together from two.
+func (d Doc) Select(p DocPath, fn func(at []int, v Doc) error) error {
+	return d.sel(p.steps, make([]int, 0, p.wild), fn)
+}
+
+func (d Doc) sel(steps []docStep, at []int, fn func(at []int, v Doc) error) error {
+	for i := range steps {
+		if steps[i].kind == docStepAll {
+			return d.Each(0, func(n int, _ []byte, v Doc) error { return v.sel(steps[i+1:], append(at, n), fn) })
+		}
+		v, _, ok, err := d.step(&steps[i])
+		if err != nil || !ok {
+			return err
+		}
+		d = v
+	}
+	return fn(at, d)
+}
+
+// ---- documents that are stored -------------------------------------------------------
+
+// docKept is how much of chunks a document that is being read holds.
+const docKept = 4
+
+// docStored reads a large document by its chunks. One goroutine uses it at a time.
+type docStored struct {
+	s    *Store
+	v    recVal
+	ends []int64
+	kept [docKept]struct {
+		i int // the chunk's number + 1
+		b []byte
+	}
+	turn  int
+	reads int64 // chunks read, and their bytes
+	bytes int64
+}
+
+func docStoredOf(s *Store, v recVal) *docStored {
+	d := &docStored{s: s, v: v, ends: make([]int64, len(v.chunks))}
+	at := int64(0)
+	for i, c := range v.chunks {
+		at += c.n
+		d.ends[i] = at
+	}
+	return d
+}
+
+func (d *docStored) chunk(i int) ([]byte, error) {
+	for k := range d.kept {
+		if d.kept[k].i == i+1 {
+			return d.kept[k].b, nil
+		}
+	}
+	c := d.v.chunks[i]
+	b, err := d.s.casReadH(c.sum, nil, nil)
+	if err != nil {
+		return nil, fmt.Errorf("records: value chunk %x: %w", c.sum, err)
+	}
+	if int64(len(b)) != c.n || sha256.Sum256(b) != c.sum {
+		return nil, fmt.Errorf("%w: value chunk %x", errRecordsNode, c.sum)
+	}
+	d.reads++
+	d.bytes += c.n
+	d.kept[d.turn].i, d.kept[d.turn].b = i+1, b
+	d.turn = (d.turn + 1) % docKept
+	return b, nil
+}
+
+func (d *docStored) at(off, n int64) ([]byte, error) {
+	if off < 0 || n < 0 || off+n > d.v.size {
+		return nil, docBad("it ends early")
+	}
+	if n == 0 {
+		return []byte{}, nil
+	}
+	i, _ := slices.BinarySearch(d.ends, off+1)
+	from := d.ends[i] - d.v.chunks[i].n
+	b, err := d.chunk(i)
+	if err != nil {
+		return nil, err
+	}
+	if off+n <= d.ends[i] {
+		return b[off-from : off-from+n : off-from+n], nil
+	}
+	out := append(make([]byte, 0, n), b[off-from:]...)
+	for int64(len(out)) < n {
+		i++
+		if b, err = d.chunk(i); err != nil {
+			return nil, err
+		}
+		out = append(out, b[:min(int64(len(b)), n-int64(len(out)))]...)
+	}
+	return out, nil
+}
+
+func (x *TypedSchema) documents() bool {
+	return slices.ContainsFunc(x.Fields, func(f TypedField) bool { return f.Type.Kind == TypedDocument })
+}
+
+// document is the document of field f of a row that was read without its large values. What it costs to read goes to st.
+func (c *typedSel) document(f *TypedField, tuple string, v *TypedValue) (d Doc, st *docStored, err error) {
+	if v.State == TypedPresent {
+		return DocIn(v.B), nil, nil
+	}
+	key := typedLargeKey(f.ID, tuple)
+	var raw []byte
+	var ok bool
+	if c.seek != nil {
+		cur := c.seek[int(f.ID)]
+		if cur == nil {
+			cur = &recSeek{v: &c.t.rd.view}
+			c.seek[int(f.ID)] = cur
+		}
+		raw, ok, err = cur.at(key)
+	} else {
+		raw, ok, err = c.t.rd.view.get(key)
+	}
+	if err != nil {
+		return d, nil, err
+	}
+	x, err := typedLargeOf(raw, ok, f.ID, tuple, v)
+	if err != nil {
+		return d, nil, err
+	}
+	if !x.chunked() {
+		return DocIn(x.inline), nil, nil
+	}
+	st = docStoredOf(c.t.rd.s, x)
+	return Doc{st, 0, x.size}, st, nil
+}
+
+// ---- values out of documents ------------------------------------------------------------
+
+// Value is a scalar as a value of type t, if it is one: text of a string, a truth value of a boolean, a number of a number (whole and decimal types exactly, floats the nearest), a
+// timestamp of a string that is one. null gives null. fits is false for everything else; nothing is rounded to a decimal and no string read as a number.
+func (d Doc) Value(t TypedType) (v TypedValue, fits bool, err error) {
+	k, err := d.Kind()
+	if err != nil || k == DocArray || k == DocObject {
+		return v, false, err
+	}
+	b, err := d.Bytes()
+	if err != nil {
+		return v, false, err
+	}
+	switch k {
+	case DocNull:
+		return TypedValue{State: TypedNull}, true, nil
+	case DocBool:
+		return TypedBoolean(b[0] == docTrue), t.Kind == TypedBool, nil
+	case DocText:
+		switch t.Kind {
+		case TypedText:
+			return TypedBytes(b[1:]), true, nil
+		case TypedTimestamp:
+			v, err := t.text(string(b[1:]))
+			return v, err == nil, nil
+		}
+		return v, false, nil
+	}
+	x, ok := docNumberOf(b)
+	if !ok {
+		return v, false, docBad("number")
+	}
+	switch {
+	case t.relFloat():
+		f := float64(x.v)
+		if !x.whole || t.Kind == TypedFloat32 {
+			f, err = strconv.ParseFloat(string(x.append(nil)), map[bool]int{true: 32, false: 64}[t.Kind == TypedFloat32])
+		}
+		return TypedFloat(f), err == nil, nil
+	case t.relInteger():
+		if v = TypedInt(x.v); !x.whole {
+			if t.Kind != TypedUint64 || x.neg || x.power < 0 || x.power > 19 {
+				return v, false, nil
+			}
+			u, err := strconv.ParseUint(x.digits()+"0000000000000000000"[:x.power], 10, 64)
+			return TypedUint(u), err == nil, nil
+		}
+		return v, t.holds(&v) == nil, nil
+	case t.Kind == TypedDecimal:
+		digits, power := "", x.power
+		if x.whole {
+			digits = strconv.FormatInt(x.v, 10)
+			digits = strings.TrimPrefix(digits, "-")
+			power = 0
+		} else {
+			digits = x.digits()
+		}
+		if power += int64(t.Scale); power < 0 || power > 38 || int64(len(digits))+power > 39 {
+			return v, false, nil
+		}
+		n, _ := new(big.Int).SetString(digits+strings.Repeat("0", int(power)), 10)
+		if x.neg || x.whole && x.v < 0 {
+			n.Neg(n)
+		}
+		v, ok = relOfBig(n)
+		return v, ok && t.holds(&v) == nil, nil
+	}
+	return v, false, nil
+}
+
+// document checks an operation on a document: its operands are the document and, but for doc_kind and doc_len, where it may be left out, a path.
+func (n *relNode) document(e *RelExpr) (err error) {
+	value := n.op == "doc_value" || n.op == "try_doc_value"
+	least := 2
+	if n.op == "doc_kind" || n.op == "doc_len" {
+		least = 1
+	}
+	if len(n.kids) < least || len(n.kids) > 2 {
+		return relErr("%s takes a document and a path", n.op)
+	}
+	if value != (e.To != nil) || value && (!e.To.valid() || e.To.apart() || e.To.Kind == TypedBinary) {
+		return relErr("%s: doc_value and try_doc_value have a scalar type to go to, and no other operation on documents has one", n.op)
+	}
+	if n.kids[0].literal() || n.kids[0].typ.Kind != TypedDocument {
+		return relErr("%s: its first operand is no document", n.op)
+	}
+	n.path = &DocPath{}
+	if len(n.kids) == 2 {
+		k, err := n.kids[1].settle()
+		if err != nil {
+			return err
+		}
+		if k.op != "value" || k.typ.Kind != TypedText || k.val.State != TypedPresent {
+			return relErr("%s: a path is a literal text", n.op)
+		}
+		p, err := ParseDocPath(string(k.val.B))
+		if err != nil {
+			return relErr("%s: %s", n.op, strings.TrimPrefix(err.Error(), errDocument.Error()+": "))
+		}
+		n.path = &p
+	}
+	if !n.path.Single() && n.op != "doc_exists" {
+		return relErr("%s: the path %s may lead to several values", n.op, n.path)
+	}
+	n.kids = n.kids[:1]
+	switch n.op {
+	case "doc_value", "try_doc_value":
+		n.typ, n.fails = *e.To, n.op == "doc_value"
+	case "doc_query":
+		n.typ = TypedType{Kind: TypedDocument}
+	case "doc_exists":
+		n.typ = relBool
+	case "doc_kind":
+		n.typ = TypedType{Kind: TypedText}
+	case "doc_len":
+		n.typ = TypedType{Kind: TypedInt64}
+	}
+	return nil
+}
+
+var errDocFound = errors.New("found")
+
+// follow is eval of an operation on documents.
+func (n *relNode) follow(x *relEval, b *RelBatch, sel []int32, a *RelCol) {
+	n.states(b, sel, a)
+	n.out.State = nil
+	for _, r := range sel {
+		v := TypedValue{State: TypedMissing}
+		if !a.At(r) {
+			n.out.put(n.form, r, b.N, &v)
+			continue
+		}
+		d := DocIn(a.Bytes(r))
+		if n.op == "doc_exists" {
+			err := d.Select(*n.path, func([]int, Doc) error { return errDocFound })
+			if err != nil && err != errDocFound {
+				x.fail(r, "%s: %w", n.op, err)
+				return
+			}
+			v = TypedBoolean(err == errDocFound)
+			n.out.put(n.form, r, b.N, &v)
+			continue
+		}
+		d, ok, err := d.Find(*n.path)
+		if ok && err == nil {
+			switch n.op {
+			case "doc_query":
+				var p []byte
+				if p, err = d.Bytes(); err == nil {
+					v = TypedValue{State: TypedPresent, B: p, Size: int64(len(p))}
+				}
+			case "doc_kind":
+				var k DocKind
+				if k, err = d.Kind(); err == nil {
+					v = TypedBytes(k.String())
+				}
+			case "doc_len": // of an array or object
+				var k DocKind
+				if k, err = d.Kind(); err == nil && (k == DocArray || k == DocObject) {
+					var l int
+					l, err = d.Len()
+					v = TypedInt(int64(l))
+				}
+			default:
+				var fits bool
+				if v, fits, err = d.Value(n.typ); err == nil && !fits {
+					if v = (TypedValue{State: TypedNull}); n.op == "doc_value" {
+						k, _ := d.Kind()
+						err = fmt.Errorf("the %s at %s is no value of %s", k, n.path, n.typ)
+					}
+				}
+			}
+		}
+		if err != nil {
+			x.fail(r, "%s: %w", n.op, err)
+			return
+		}
+		n.out.put(n.form, r, b.N, &v)
+	}
+}
+
+// ---- collections of documents -------------------------------------------------------------
+
+const (
+	docFeature    = "recordsdocument"
+	docAPIVersion = 1
+	docFieldID    = "_id"
+	docField      = "doc"
+	docSourceName = "source"
+	docPathsMax   = 256
+	docExportMark = "zeros3.documents"
+)
+
+// DocumentSchema is the schema of a collection made for documents: a text as key, the document, and the bytes it was read from if they are kept. Any typed collection with a field of
+// type document does as well.
+func DocumentSchema() *TypedSchema {
+	return &TypedSchema{Number: 1, Next: 4, Key: []uint32{1}, Fields: []TypedField{{ID: 1, Name: docFieldID, Type: TypedType{Kind: TypedText}, Since: 1},
+		{ID: 2, Name: docField, Type: TypedType{Kind: TypedDocument}, Since: 1}, {ID: 3, Name: docSourceName, Type: TypedType{Kind: TypedBinary}, Optional: true, Since: 1}}}
+}
+
+// DocumentsReader reads the documents of one field in one generation.
+type DocumentsReader struct {
+	*TypedReader
+	doc, src *TypedField // src may be nil
+}
+
+// DocumentsOpen opens generation gen (0: the head) of a typed collection for the documents in a field ("": the only one of this type).
+func (s *Store) DocumentsOpen(id string, gen uint64, field string) (*DocumentsReader, error) {
+	t, err := s.TypedOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	d, err := docReaderOf(t, field)
+	if err != nil {
+		t.Close()
+	}
+	return d, err
+}
+
+func docReaderOf(t *TypedReader, field string) (*DocumentsReader, error) {
+	d := &DocumentsReader{TypedReader: t}
+	for i := range t.schema.Fields {
+		f := &t.schema.Fields[i]
+		if f.Type.Kind == TypedDocument && (field == "" || f.Name == field) {
+			if d.doc != nil {
+				return nil, docErr("the collection has several fields of documents: name one")
+			}
+			d.doc = f
+		}
+		if f.Name == docSourceName && f.Type.Kind == TypedBinary && f.Optional {
+			d.src = f
+		}
+	}
+	if d.doc == nil {
+		return nil, docErr("the collection has no field %q of documents", cmp.Or(field, docField))
+	}
+	return d, nil
+}
+
+// StoredDocument is a document that is there. Nothing of it is read before it is asked for; it is valid while its reader is open, and for one goroutine.
+type StoredDocument struct {
+	Doc
+	Size    int64
+	Version [32]byte // the SHA-256 of its stored form: equal for equal documents
+
+	tuple string
+	src   TypedValue
+	sel   *typedSel
+	large *docStored
+	r     *DocumentsReader
+}
+
+// Tuple is the key of its row, coded.
+func (d *StoredDocument) Tuple() string { return d.tuple }
+
+// Read says how many chunks of it were read, and their bytes. A small document came with its row.
+func (d *StoredDocument) Read() (chunks, bytes int64) {
+	if d.large == nil {
+		return 0, 0
+	}
+	return d.large.reads, d.large.bytes
+}
+
+// fields are those that a read of documents takes of a row.
+func (r *DocumentsReader) fields() []string {
+	l := []string{r.doc.Name}
+	if r.src != nil {
+		l = append(l, r.src.Name)
+	}
+	return l
+}
+
+func (r *DocumentsReader) stored(c *typedSel, row *TypedRow) (*StoredDocument, error) {
+	v := &row.Values[0]
+	if v.State < TypedPresent {
+		return nil, nil
+	}
+	d := &StoredDocument{Size: v.Size, Version: v.digest(), tuple: row.tuple, sel: c, r: r}
+	if v.State == TypedPresent {
+		d.Size = int64(len(v.B))
+	}
+	if len(row.Values) > 1 {
+		d.src = row.Values[1]
+	}
+	var err error
+	d.Doc, d.large, err = c.document(r.doc, row.tuple, v)
+	return d, err
+}
+
+// Document is the document of a key; nil: there is none.
+func (r *DocumentsReader) Document(key []TypedValue) (*StoredDocument, error) {
+	row, ok, err := r.Get(key, r.fields(), true)
+	if err != nil || !ok {
+		return nil, err
+	}
+	c, err := r.pick(r.fields(), true)
+	if err != nil {
+		return nil, err
+	}
+	return r.stored(c, row)
+}
+
+// Documents calls fn for the documents that a scan of their rows meets (Fields and Sizes of q are not used); rows without one are passed over.
+func (r *DocumentsReader) Documents(q TypedScan, fn func(*StoredDocument) error) (TypedScanned, error) {
+	q.Fields, q.Sizes = r.fields(), true
+	c, err := r.pick(q.Fields, true)
+	if err != nil {
+		return TypedScanned{}, err
+	}
+	if !q.Reverse {
+		c.seek = map[int]*recSeek{}
+	}
+	st, err := r.Scan(q, func(row *TypedRow) error {
+		d, err := r.stored(c, row)
+		if err != nil || d == nil {
+			return err
+		}
+		return fn(d)
+	})
+	return st, err
+}
+
+// Source is the text that the document was read from, as it was; ok is false if it was not kept. That it reads as this document is proved first.
+func (d *StoredDocument) Source() (text []byte, ok bool, err error) {
+	v := d.src
+	if v.State < TypedPresent {
+		return nil, false, nil
+	}
+	if v.State == TypedUnread {
+		if err := d.sel.fetch(d.r.src.ID, d.tuple, &v); err != nil {
+			return nil, false, err
+		}
+	}
+	for _, dup := range []DocDuplicates{DocRefuse, DocFirst, DocLast} {
+		b, err := DocumentOf(v.B, dup)
+		if err == nil && sha256.Sum256(b) == d.Version {
+			return bytes.Clone(v.B), true, nil
+		}
+	}
+	return nil, false, fmt.Errorf("%w: key %s: the source that is kept does not read as the document beside it", errRecordsCheck, d.r.schema.keyText(d.tuple))
+}
+
+// DocumentOp is a change of one document, or a condition.
+type DocumentOp struct {
+	Op      string          `json:"op"`                // put | insert | delete | check
+	ID      json.RawMessage `json:"id"`                // the key: its value, or an array of its values
+	Doc     json.RawMessage `json:"doc,omitempty"`     // put, insert: the document
+	Text    []byte          `json:"text,omitempty"`    // ... or the text that it is read from, byte for byte
+	Source  bool            `json:"source,omitempty"`  // keep this text beside the document
+	If      string          `json:"if,omitempty"`      // absent | present
+	Version string          `json:"version,omitempty"` // the row's document has this version
+}
+
+// DocumentBatch is one generation, or nothing.
+type DocumentBatch struct {
+	Expect     uint64       `json:"expect,omitempty"`
+	Note       string       `json:"note,omitempty"`
+	Field      string       `json:"field,omitempty"`
+	Duplicates string       `json:"duplicates,omitempty"` // names that an object has twice: refuse (default) | first | last
+	Ops        []DocumentOp `json:"ops"`
+}
+
+// DocumentResult says what a batch did, and the version of the document that each operation wrote.
+type DocumentResult struct {
+	TypedBatchResult
+	Versions []string `json:"versions"`
+}
+
+func docDuplicates(s string) (DocDuplicates, error) {
+	switch s {
+	case "", "refuse":
+		return DocRefuse, nil
+	case "first":
+		return DocFirst, nil
+	case "last":
+		return DocLast, nil
+	}
+	return 0, docErr("duplicates are refuse, first or last, not %q", s)
+}
+
+// docKey reads the key of a document: a value, or an array of the key's values.
+func (x *TypedSchema) docKey(raw json.RawMessage) ([]TypedValue, error) {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 {
+		return nil, docErr("a document has an id")
+	}
+	if raw[0] != '[' {
+		raw = slices.Concat([]byte{'['}, raw, []byte{']'})
+	}
+	if err := typedJSONText(raw); err != nil {
+		return nil, err
+	}
+	key, err := x.keyJSON(raw)
+	if err == nil && len(key) != len(x.key) {
+		err = docErr("an id has the %d values of the key", len(x.key))
+	}
+	return key, err
+}
+
+// DocumentsCommit changes documents. A put replaces the document of its row and, if the row was not there, makes one; other fields stay as they are, but for a source that the new document does not bring.
+func (s *Store) DocumentsCommit(id string, b *DocumentBatch) (*DocumentResult, error) {
+	r, err := s.DocumentsOpen(id, 0, b.Field)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	dup, err := docDuplicates(b.Duplicates)
+	if err != nil {
+		return nil, err
+	}
+	if len(b.Ops) == 0 || len(b.Ops) > typedBatchOps {
+		return nil, docErr("a batch has 1 to %d operations", typedBatchOps)
+	}
+	x := r.schema
+	t := &TypedBatch{Expect: b.Expect, Note: b.Note, Schema: hex.EncodeToString(x.hash[:]), Ops: make([]TypedOp, len(b.Ops))}
+	res := &DocumentResult{Versions: make([]string, len(b.Ops))}
+	one := func(i int) error {
+		o, to := &b.Ops[i], &t.Ops[i]
+		if to.Key, err = x.docKey(o.ID); err != nil {
+			return err
+		}
+		to.Op, to.If = o.Op, o.If
+		if o.Version != "" {
+			sum, err := decodeHexSHA256(o.Version)
+			if err != nil {
+				return docErr("a version is 64 digits of hexadecimal")
+			}
+			to.Where = []TypedCell{{r.doc.ID, TypedValue{State: TypedUnread, Size: -1, SHA256: &sum}}}
+		}
+		if o.Op != "put" && o.Op != "insert" {
+			if o.Op != "delete" && o.Op != "check" || o.Doc != nil || o.Text != nil || o.Source {
+				return docErr("op is put, insert, delete or check, and the last two have no document")
+			}
+			return nil
+		}
+		text := o.Text
+		if (o.Doc == nil) == (text == nil) || o.Source && text == nil {
+			return docErr("put and insert have a doc, or a text, which can be kept as source")
+		}
+		if text == nil {
+			text = o.Doc
+		}
+		d, err := DocumentOf(text, dup)
+		if err != nil {
+			return err
+		}
+		to.Set = []TypedCell{{r.doc.ID, TypedBytes(d)}}
+		if r.src != nil {
+			c := TypedCell{ID: r.src.ID}
+			if o.Source {
+				c.TypedValue = TypedBytes(text)
+			}
+			to.Set = append(to.Set, c)
+		} else if o.Source {
+			return docErr("the collection has no optional binary field %q to keep a source in", docSourceName)
+		}
+		sum := sha256.Sum256(d)
+		res.Versions[i] = hex.EncodeToString(sum[:])
+		return nil
+	}
+	var wg sync.WaitGroup
+	workers := min(4, runtime.GOMAXPROCS(0), 1+len(b.Ops)/256)
+	errs := make([]error, workers)
+	for w := range workers {
+		wg.Go(func() {
+			for i := w * len(b.Ops) / workers; i < (w+1)*len(b.Ops)/workers; i++ {
+				if err := one(i); err != nil {
+					errs[w] = fmt.Errorf("operation %d: %w", i, err)
+					return
+				}
+			}
+		})
+	}
+	wg.Wait()
+	if err := cmp.Or(errs...); err != nil {
+		return nil, err
+	}
+	did, err := s.TypedCommit(id, t)
+	if err != nil {
+		return nil, err
+	}
+	res.TypedBatchResult = *did
+	return res, nil
+}
+
+// ---- the API ---------------------------------------------------------------------------------
+
+// DocumentPath is a path that a read projects documents to, and the name of its values in the answer.
+type DocumentPath struct {
+	Name string `json:"name,omitempty"` // "": the path as it was given
+	Path string `json:"path"`
+
+	path DocPath
+}
+
+// documentQuery is what the reads ask for, as the parameter q.
+type documentQuery struct {
+	Field    string            `json:"field,omitempty"`
+	IDs      []json.RawMessage `json:"ids,omitempty"`    // get
+	Paths    []DocumentPath    `json:"paths,omitempty"`  // none: the whole document
+	Places   bool              `json:"places,omitempty"` // of paths with [*]: each value with the numbers of its elements
+	Source   bool              `json:"source,omitempty"` // the texts that were kept, in base64
+	From     json.RawMessage   `json:"from,omitempty"`   // scan: keys
+	To       json.RawMessage   `json:"to,omitempty"`
+	Prefix   json.RawMessage   `json:"prefix,omitempty"`
+	Reverse  bool              `json:"reverse,omitempty"`
+	Limit    int               `json:"limit,omitempty"`
+	MaxBytes int64             `json:"max_bytes,omitempty"`
+	After    string            `json:"after,omitempty"`
+}
+
+// DocumentReply answers get and scan. A document that get did not find is null.
+type DocumentReply struct {
+	Generation uint64            `json:"generation"`
+	Commitment string            `json:"commitment"`
+	Documents  []json.RawMessage `json:"documents"`
+	Next       string            `json:"next,omitempty"`
+	Chunks     int64             `json:"chunks_read"` // of large documents
+	ChunkBytes int64             `json:"chunk_bytes_read"`
+}
+
+func (q *documentQuery) seal() error {
+	if len(q.Paths) > docPathsMax {
+		return docErr("a read has at most %d paths", docPathsMax)
+	}
+	names := map[string]bool{}
+	for i := range q.Paths {
+		p := &q.Paths[i]
+		var err error
+		if p.path, err = ParseDocPath(p.Path); err != nil {
+			return err
+		}
+		if p.Name = cmp.Or(p.Name, p.Path); names[p.Name] {
+			return docErr("two paths are called %.60q", p.Name)
+		}
+		names[p.Name] = true
+	}
+	if q.Source && len(q.Paths) > 0 {
+		return docErr("a read has paths or sources")
+	}
+	return nil
+}
+
+// id appends the key of a document as it is given to this API: the value of a key of one field, or an array.
+func (r *DocumentsReader) id(b []byte, tuple string) []byte {
+	k := r.schema.keyText(tuple)
+	if len(r.schema.key) == 1 {
+		k = k[1 : len(k)-1]
+	}
+	return append(b, k...)
+}
+
+// reply appends a document as an answer has it.
+func (q *documentQuery) reply(b []byte, d *StoredDocument) (_ []byte, err error) {
+	b = d.r.id(append(b, `{"id":`...), d.tuple)
+	b = fmt.Appendf(b, `,"version":"%x","bytes":%d`, d.Version, d.Size)
+	if q.Source {
+		text, ok, err := d.Source()
+		if err != nil {
+			return b, err
+		}
+		if ok {
+			b = append(base64.StdEncoding.AppendEncode(append(b, `,"source":"`...), text), '"')
+		}
+	}
+	if len(q.Paths) == 0 {
+		if b, err = d.AppendJSON(append(b, `,"doc":`...)); err != nil {
+			return b, err
+		}
+		return append(b, '}'), nil
+	}
+	b = append(b, `,"values":{`...)
+	n := 0
+	for i := range q.Paths {
+		p := &q.Paths[i]
+		name := func() {
+			if n++; n > 1 {
+				b = append(b, ',')
+			}
+			b = append(docAppendText(b, []byte(p.Name)), ':')
+		}
+		if p.path.Single() {
+			v, ok, err := d.Find(p.path)
+			if err != nil {
+				return b, err
+			}
+			if ok {
+				name()
+				if b, err = v.AppendJSON(b); err != nil {
+					return b, err
+				}
+			}
+			continue
+		}
+		name()
+		b = append(b, '[')
+		k := 0
+		if err := d.Select(p.path, func(at []int, v Doc) (err error) {
+			if k++; k > 1 {
+				b = append(b, ',')
+			}
+			if !q.Places {
+				b, err = v.AppendJSON(b)
+				return err
+			}
+			b = append(b, `{"at":[`...)
+			for j, n := range at {
+				if j > 0 {
+					b = append(b, ',')
+				}
+				b = strconv.AppendInt(b, int64(n), 10)
+			}
+			b, err = v.AppendJSON(append(b, `],"value":`...))
+			b = append(b, '}')
+			return err
+		}); err != nil {
+			return b, err
+		}
+		b = append(b, ']')
+	}
+	return append(b, "}}"...), nil
+}
+
+func (s *Store) documentOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
+	switch op {
+	case "POST document/create":
+		q := parseVolQuery(rawQuery, "note")
+		if q.err != nil {
+			return nil, q.err
+		}
+		id := newUUIDv7()
+		if o, _ := ctx.Value(ownScopeKey{}).(*owner); o != nil { // the row first, as for any new root of an owner (DF239)
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", id}}}); err != nil {
+				return nil, err
+			}
+		}
+		return s.typedCreateAs(id, DocumentSchema(), q.q.Get("note"))
+	case "POST document/batch":
+		q := parseVolQuery(rawQuery, "id")
+		if q.err != nil {
+			return nil, q.err
+		}
+		var b DocumentBatch
+		if err := volJSON(body, &b); err != nil {
+			return nil, err
+		}
+		if !utf8.ValidString(b.Note) || !utf8.ValidString(b.Field) {
+			return nil, docErr("a note is text")
+		}
+		return s.DocumentsCommit(q.q.Get("id"), &b)
+	}
+	v, id, gen := recordsQuery(rawQuery, "q")
+	if v.err != nil {
+		return nil, v.err
+	}
+	var q documentQuery
+	if raw := v.q.Get("q"); raw != "" {
+		if err := exactJSON([]byte(raw), &q); err != nil {
+			return nil, err
+		}
+	}
+	if err := q.seal(); err != nil {
+		return nil, err
+	}
+	if op == "GET document/scan" && q.After != "" { // the generation the scan began on, whatever the head is by now
+		c, err := parseTypedCursor(q.After)
+		if err != nil {
+			return nil, err
+		}
+		if gen = cmp.Or(gen, c.gen); gen != c.gen {
+			return nil, docErr("after belongs to generation %d", c.gen)
+		}
+	}
+	r, err := s.DocumentsOpen(id, gen, q.Field)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	if op == "GET document/check" {
+		return r.check(ctx)
+	}
+	out := &DocumentReply{Generation: r.Root().Gen, Commitment: hex.EncodeToString(r.Root().commit[:]), Documents: []json.RawMessage{}}
+	size, most := int64(0), cmp.Or(q.MaxBytes, typedScanBytes)
+	if most < 0 || most > typedScanBytes {
+		return nil, docErr("max_bytes is at most %d", typedScanBytes)
+	}
+	add := func(d *StoredDocument) error {
+		b, err := q.reply(nil, d)
+		if err != nil {
+			return err
+		}
+		out.Documents = append(out.Documents, b)
+		size += int64(len(b))
+		c, n := d.Read()
+		out.Chunks += c
+		out.ChunkBytes += n
+		return ctx.Err()
+	}
+	switch op {
+	case "GET document/get":
+		if len(q.IDs) == 0 || len(q.IDs) > recScanMax {
+			return nil, docErr("get has 1 to %d ids", recScanMax)
+		}
+		for _, raw := range q.IDs {
+			key, err := r.schema.docKey(raw)
+			if err != nil {
+				return nil, err
+			}
+			d, err := r.Document(key)
+			if err != nil {
+				return nil, err
+			}
+			if d == nil {
+				out.Documents = append(out.Documents, json.RawMessage("null"))
+			} else if err := add(d); err != nil {
+				return nil, err
+			}
+			if size > 2*typedScanBytes {
+				return nil, docErr("more documents than one answer holds")
+			}
+		}
+		return out, nil
+	case "GET document/scan":
+		x := TypedScan{Reverse: q.Reverse, Limit: q.Limit, After: q.After}
+		for _, b := range []struct {
+			raw json.RawMessage
+			to  *[]TypedValue
+		}{{q.From, &x.From}, {q.To, &x.To}, {q.Prefix, &x.Prefix}} {
+			if *b.to, err = r.schema.keyJSON(b.raw); err != nil {
+				return nil, err
+			}
+		}
+		x.full = func() bool { return size >= most } // what an answer holds is known when a document was read
+		st, err := r.Documents(x, add)
+		if err != nil {
+			return nil, err
+		}
+		out.Next = st.Next
+		return out, nil
+	}
+	return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+}
+
+// serveDocumentExport answers "GET document/export". A text that lacks its end is not whole.
+func (s *Store) serveDocumentExport(w http.ResponseWriter, rawQuery string) {
+	r, source, err := s.documentExport(rawQuery)
+	if err != nil {
+		writeRecordsError(w, err)
+		return
+	}
+	defer r.Close()
+	w.Header().Set("Content-Type", "application/x-ndjson")
+	r.Export(w, source)
+}
+
+func (s *Store) documentExport(rawQuery string) (r *DocumentsReader, source bool, err error) {
+	v, id, gen := recordsQuery(rawQuery, "field", "source")
+	source = v.flag("source")
+	if v.err != nil {
+		return nil, false, v.err
+	}
+	r, err = s.DocumentsOpen(id, gen, v.q.Get("field"))
+	return r, source, err
+}
+
+// ---- files -------------------------------------------------------------------------------------
+
+// DocumentsExported is the last line of an export: what came before it.
+type DocumentsExported struct {
+	Documents int64  `json:"documents"`
+	SHA256    string `json:"sha256"` // of every byte before this line
+}
+
+type docExportHead struct {
+	Version    int    `json:"zeros3.documents"`
+	ID         string `json:"id"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Contents   string `json:"contents"`
+	Field      string `json:"field"`
+	Source     bool   `json:"source,omitempty"`
+}
+
+// docExportLine is a document of an export: its key, and it or (source) the text it was read from.
+type docExportLine struct {
+	ID     json.RawMessage `json:"id"`
+	Doc    json.RawMessage `json:"doc,omitempty"`
+	Source []byte          `json:"source,omitempty"`
+}
+
+// Export writes the documents of the generation in the order of their keys, a line of JSON each, between a line that says which generation this is and one that says that it is whole. With source
+// a document whose text was kept is given by that text, byte for byte, in base64.
+func (r *DocumentsReader) Export(w io.Writer, source bool) (*DocumentsExported, error) {
+	out, h := bufio.NewWriterSize(w, 1<<20), sha256.New()
+	root := r.Root()
+	head, err := json.Marshal(docExportHead{docAPIVersion, root.ID, root.Gen, hex.EncodeToString(root.commit[:]), hex.EncodeToString(root.tree.sum[:]), r.doc.Name, source})
+	if err != nil {
+		return nil, err
+	}
+	b := append(head, '\n')
+	done := &DocumentsExported{}
+	put := func() error {
+		h.Write(b)
+		_, err := out.Write(b)
+		b = b[:0]
+		return err
+	}
+	if err := put(); err != nil {
+		return nil, err
+	}
+	for q := (TypedScan{}); ; {
+		st, err := r.Documents(q, func(d *StoredDocument) error {
+			b = r.id(append(b, `{"id":`...), d.tuple)
+			text, ok := []byte(nil), false
+			if source {
+				var err error
+				if text, ok, err = d.Source(); err != nil {
+					return err
+				}
+			}
+			if ok {
+				b = append(base64.StdEncoding.AppendEncode(append(b, `,"source":"`...), text), "\"}\n"...)
+			} else {
+				var err error
+				if b, err = d.AppendJSON(append(b, `,"doc":`...)); err != nil {
+					return err
+				}
+				b = append(b, "}\n"...)
+			}
+			done.Documents++
+			return put()
+		})
+		if err != nil {
+			return nil, err
+		}
+		if q.After = st.Next; st.Next == "" {
+			break
+		}
+	}
+	done.SHA256 = hex.EncodeToString(h.Sum(nil))
+	if b, err = json.Marshal(done); err != nil {
+		return nil, err
+	}
+	out.Write(append(b, '\n'))
+	return done, out.Flush()
+}
+
+// DocumentsChecked says what a check proved.
+type DocumentsChecked struct {
+	*TypedCheckResult
+	Documents int64 `json:"documents"`
+	Sources   int64 `json:"sources"` // that read as the documents beside them
+}
+
+// check reads the whole generation: that every row and document is in its one form, and that every source reads as its document.
+func (r *DocumentsReader) check(ctx context.Context) (*DocumentsChecked, error) {
+	t, err := r.rd.s.TypedCheck(r.Root().ID, r.Root().Gen)
+	if err != nil {
+		return nil, err
+	}
+	out := &DocumentsChecked{TypedCheckResult: t}
+	for q := (TypedScan{}); ; {
+		st, err := r.Documents(q, func(d *StoredDocument) error {
+			_, ok, err := d.Source()
+			out.Documents++
+			out.Sources += int64(b2i(ok))
+			return cmp.Or(err, ctx.Err())
+		})
+		if err != nil {
+			return nil, err
+		}
+		if q.After = st.Next; st.Next == "" {
+			return out, nil
+		}
+	}
+}
+
+// DocumentsFile reads documents from a file.
+type DocumentsFile struct {
+	Format string   // lines (default): a JSON text on each line; array: one array of documents; export: what Export wrote
+	ID     *DocPath // where a document says its key: a string, or a number, whose digits are the key. nil: each gets a new one, or has the one of the export
+	Keep   bool     // the text of each is kept beside it
+	Dup    DocDuplicates
+}
+
+// Read calls fn with the operation that inserts each document.
+func (f *DocumentsFile) Read(in io.Reader, fn func(DocumentOp) error) error {
+	br := bufio.NewReaderSize(in, 1<<20)
+	n := 0
+	give := func(text []byte, id json.RawMessage) error {
+		if n++; id == nil {
+			var err error
+			if id, err = f.key(text); err != nil {
+				return fmt.Errorf("document %d: %w", n, err)
+			}
+		}
+		o := DocumentOp{Op: "insert", ID: id}
+		if f.Keep {
+			o.Text, o.Source = text, true
+		} else {
+			o.Doc = text
+		}
+		return fn(o)
+	}
+	line := func() ([]byte, error) { // without its end; io.EOF: there is none
+		var b []byte
+		for {
+			p, err := br.ReadSlice('\n')
+			if b = append(b, p...); len(b) > docMaxText+docMaxText/2 {
+				return nil, docErr("a line of more than %d bytes", docMaxText+docMaxText/2)
+			}
+			if err == nil {
+				return b[:len(b)-1], nil
+			}
+			if err == io.EOF && len(b) > 0 {
+				return b, nil
+			}
+			if err != bufio.ErrBufferFull {
+				return nil, err
+			}
+		}
+	}
+	switch f.Format {
+	case "", "lines":
+		for {
+			b, err := line()
+			if err == io.EOF {
+				return nil
+			}
+			if err != nil {
+				return err
+			}
+			if len(bytes.TrimSpace(b)) == 0 {
+				continue
+			}
+			if err := give(b, nil); err != nil {
+				return err
+			}
+		}
+	case "array":
+		dec := json.NewDecoder(br)
+		if t, err := dec.Token(); err != nil || t != json.Delim('[') {
+			return docErr("the file is no array of documents")
+		}
+		for dec.More() {
+			var raw json.RawMessage
+			if err := dec.Decode(&raw); err != nil {
+				return docErr("document %d: %v", n+1, err)
+			}
+			if err := give(raw, nil); err != nil {
+				return err
+			}
+		}
+		if _, err := dec.Token(); err != nil {
+			return docErr("the array does not end")
+		}
+		if _, err := dec.Token(); err != io.EOF {
+			return docErr("there is more after the array")
+		}
+		return nil
+	case "export":
+		if f.ID != nil {
+			return docErr("the keys of an export are in it")
+		}
+		h := sha256.New()
+		b, err := line()
+		var head docExportHead
+		if err != nil || volJSON(b, &head) != nil || head.Version != docAPIVersion {
+			return docErr("the file is no export of documents of version %d", docAPIVersion)
+		}
+		for {
+			h.Write(append(b, '\n'))
+			if b, err = line(); err == io.EOF {
+				return docErr("the export does not end: it is not whole")
+			}
+			if err != nil {
+				return err
+			}
+			if bytes.HasPrefix(b, []byte(`{"documents":`)) {
+				var end DocumentsExported
+				if volJSON(b, &end) != nil || end.Documents != int64(n) || end.SHA256 != hex.EncodeToString(h.Sum(nil)) {
+					return docErr("the export is not what its last line says")
+				}
+				if _, err := br.ReadByte(); err != io.EOF {
+					return docErr("there is more after the export")
+				}
+				return nil
+			}
+			var l docExportLine
+			if err := volJSON(b, &l); err != nil || l.ID == nil || (l.Doc == nil) == (l.Source == nil) {
+				return docErr("document %d of the export", n+1)
+			}
+			o := DocumentOp{Op: "insert", ID: l.ID, Doc: l.Doc, Text: l.Source, Source: l.Source != nil}
+			n++
+			if err := fn(o); err != nil {
+				return err
+			}
+		}
+	}
+	return docErr("a file is lines, array or export, not %q", f.Format)
+}
+
+// key is the key that a document names, or a new one.
+func (f *DocumentsFile) key(text []byte) (json.RawMessage, error) {
+	if f.ID == nil {
+		return json.Marshal(newUUIDv7())
+	}
+	d, err := DocumentOf(text, f.Dup)
+	if err != nil {
+		return nil, err
+	}
+	v, ok, err := DocIn(d).Find(*f.ID)
+	if err != nil {
+		return nil, err
+	}
+	if ok {
+		k, err := v.Kind()
+		if err != nil {
+			return nil, err
+		}
+		if k == DocText || k == DocNumber {
+			b, err := v.AppendJSON(nil)
+			if k == DocNumber {
+				b = docAppendText(nil, b)
+			}
+			return b, err
+		}
+	}
+	return nil, docErr("no string or number at %s to be its key", f.ID)
+}
+
+// ---- the command ----------------------------------------------------------------------------------
+
+const documentUsage = `usage: zeros3 document COMMAND [-store DIR | -endpoint URL] ...
+  create [-note TEXT]               a collection for JSON documents: key "_id" (text), "doc", and "source" for texts that are kept; prints its root.
+                                    Any typed collection (zeros3 typed) with a field of type document does as well; -field names it if there are several
+  import ID FILE [-format lines|array|export] [-id PATH] [-replace] [-source] [-duplicates refuse|first|last] [-batch N] [-note TEXT]
+                                    documents of a file (- is standard input), a generation per N of them. -id: where a document has its key (a string or number); without
+                                    it each gets a new one. A key that is there is refused, or with -replace its document is replaced. -source keeps each text byte for byte
+  put ID KEY FILE [-if absent|present] [-version V] [-source] [-expect N]     one document; -version: only if the one that is there has this version
+  delete ID KEY [-if present] [-version V] [-expect N]
+  batch ID FILE [-expect N]         JSON lines, one generation or nothing: {"op":"put","id":"k","doc":{..},"if":"absent"}, insert, delete, check ("version":V)
+  get ID KEY [-gen N] [-path [NAME=]PATH].. [-places] [-source]     the document, or what paths lead to in it, as {"name":value}
+  scan ID [-gen N] [-path ..] [-places] [-from KEY] [-to KEY] [-prefix KEY] [-reverse] [-limit N] [-after NEXT]   as JSON lines;
+                                    with -limit, what goes on after them is the last line of standard error
+  export ID [-gen N] [-source] [-out FILE]   all documents of one generation, with its commitment; the last line has the count and the SHA-256 of what is before it
+  check ID [-gen N]                 read all of it: every document is in its one form, every source reads as its document
+Paths: $.a.b, $['a b'][0], $[-1], [*] for every element or member, or a pointer /a/b/0. What a path does not lead to is left out; null is a value.
+Numbers are exact, equal documents have equal versions, and JSON is given in one form (members by name, no spaces); the original text is there only with -source.
+KEY is the key itself, or a JSON array of its values. Histories, forks, retention and archives are those of "zeros3 records", schemas those of "zeros3 typed".`
+
+// docPaths collects -path flags.
+type docPaths []DocumentPath
+
+func (l *docPaths) String() string { return "" }
+func (l *docPaths) Set(s string) error {
+	p := DocumentPath{Path: s}
+	if name, path, ok := strings.Cut(s, "="); ok && !strings.HasPrefix(s, "$") && !strings.HasPrefix(s, "/") {
+		p = DocumentPath{Name: name, Path: path}
+	}
+	*l = append(*l, p)
+	return nil
+}
+
+func runDocument(args []string) {
+	fail := func(err error) {
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "zeros3: %s\n", strings.Replace(strings.TrimPrefix(err.Error(), "records: "), "document: ", "", 1))
+			os.Exit(1)
+		}
+	}
+	usage := func() {
+		fmt.Fprintln(os.Stderr, documentUsage)
+		os.Exit(2)
+	}
+	if len(args) == 0 {
+		usage()
+	}
+	cmd := args[0]
+	n, known := map[string]int{"create": 0, "import": 2, "put": 3, "delete": 2, "batch": 2, "get": 2, "scan": 1, "export": 1, "check": 1}[cmd]
+	if !known {
+		usage()
+	}
+	f := flag.NewFlagSet("document "+cmd, flag.ExitOnError)
+	f.Usage = func() { fmt.Fprintln(f.Output(), documentUsage) }
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	f.Lookup("endpoint").Usage = "work on this running server instead of -store"
+	gen, expect, note := f.Uint64("gen", 0, "generation (0: the head)"), f.Uint64("expect", 0, "refuse unless the head is this generation"), f.String("note", "", "a note kept with the new generation")
+	field, source := f.String("field", "", "the field that holds the documents"), f.Bool("source", false, "keep, or give, the texts that documents were read from")
+	format, at, replace := f.String("format", "lines", "import: lines, array or export"), f.String("id", "", "import: the path of a document's key"), f.Bool("replace", false, "import: replace documents that are there")
+	dup, batch := f.String("duplicates", "", "names that an object has twice: refuse (the default), first or last"), f.Int("batch", 20000, "import: documents of one generation")
+	cond, version := f.String("if", "", "put, delete: absent or present"), f.String("version", "", "put, delete: only if the document that is there has this version")
+	from, to, prefix, after := f.String("from", "", "scan: first key"), f.String("to", "", "scan: keys before this one"), f.String("prefix", "", "scan: keys that begin so"), f.String("after", "", "scan: go on with what a scan gave as next")
+	reverse, limit, places := f.Bool("reverse", false, "scan: descending"), f.Int("limit", 0, "scan: at most so many (0: all)"), f.Bool("places", false, "values of paths with [*] with the numbers of their elements")
+	file := f.String("out", "", "export: a file, not standard output")
+	var paths docPaths
+	f.Var(&paths, "path", "[NAME=]PATH; may be given several times")
+	arg := recordsArgs(f, args[1:])
+	if len(arg) != n || *batch < 1 || *batch > typedBatchOps {
+		usage()
+	}
+	key := func(s string) json.RawMessage {
+		if s == "" {
+			return nil
+		}
+		if s[0] == '[' && json.Valid([]byte(s)) {
+			return json.RawMessage(s)
+		}
+		b, err := json.Marshal([]string{s})
+		fail(err)
+		return b
+	}
+	q := url.Values{}
+	if cmd != "create" {
+		q.Set("id", arg[0])
+	}
+	if *gen != 0 {
+		q.Set("gen", strconv.FormatUint(*gen, 10))
+	}
+	writes := slices.Contains([]string{"create", "import", "put", "delete", "batch"}, cmd)
+	if cmd == "export" {
+		documentExportTo(*dir, online, q, *field, *source, *file, fail)
+		return
+	}
+	call, closeStore := recordsTarget(cmd, *dir, online, writes, cmd == "create", fail)
+	do := func(op string, body []byte) json.RawMessage {
+		data, err := call(op, q, body)
+		if err != nil {
+			closeStore()
+			fail(err)
+		}
+		return data
+	}
+	show := func(data json.RawMessage) {
+		var b bytes.Buffer
+		json.Indent(&b, data, "", "  ")
+		b.WriteByte('\n')
+		os.Stdout.Write(b.Bytes())
+	}
+	send := func(ops []DocumentOp) json.RawMessage {
+		b, err := json.Marshal(DocumentBatch{Expect: *expect, Note: *note, Field: *field, Duplicates: *dup, Ops: ops})
+		fail(err)
+		return do("POST document/batch", b)
+	}
+	ask := documentQuery{Field: *field, Paths: paths, Places: *places, Source: *source, Reverse: *reverse, After: *after}
+	setQ := func() {
+		b, err := json.Marshal(&ask)
+		fail(err)
+		q.Set("q", string(b))
+	}
+	out := bufio.NewWriter(os.Stdout)
+	switch cmd {
+	case "create":
+		if *note != "" {
+			q.Set("note", *note)
+		}
+		show(do("POST document/create", nil))
+	case "check":
+		setQ()
+		show(do("GET document/check", nil))
+	case "put", "delete":
+		o := DocumentOp{Op: cmd, ID: key(arg[1]), If: *cond, Version: *version}
+		if cmd == "put" {
+			b, err := readFileOrStdin(arg[2])
+			fail(err)
+			if o.Text = b; len(b) == 0 {
+				fail(docErr("the file is empty"))
+			}
+			o.Source = *source
+		}
+		show(send([]DocumentOp{o}))
+	case "batch":
+		b, err := readFileOrStdin(arg[1])
+		fail(err)
+		var ops []DocumentOp
+		for i, l := range bytes.Split(b, []byte("\n")) {
+			if l = bytes.TrimSpace(l); len(l) > 0 {
+				var o DocumentOp
+				if err := volJSON(l, &o); err != nil {
+					fail(fmt.Errorf("%s:%d: %w", arg[1], i+1, err))
+				}
+				ops = append(ops, o)
+			}
+		}
+		show(send(ops))
+	case "import":
+		in := os.Stdin
+		if arg[1] != "-" {
+			var err error
+			in, err = os.Open(arg[1])
+			fail(err)
+			defer in.Close()
+		}
+		x := DocumentsFile{Format: *format, Keep: *source}
+		var err error
+		x.Dup, err = docDuplicates(*dup)
+		fail(err)
+		if *at != "" {
+			p, err := ParseDocPath(*at)
+			if err == nil && !p.Single() {
+				err = docErr("%s may lead to several values", p)
+			}
+			fail(err)
+			x.ID = &p
+		}
+		var ops []DocumentOp
+		var sum TypedBatchResult
+		size := 0
+		flush := func() error {
+			if len(ops) == 0 {
+				return nil
+			}
+			b, err := json.Marshal(DocumentBatch{Expect: *expect, Note: *note, Field: *field, Duplicates: *dup, Ops: ops})
+			if err != nil {
+				return err
+			}
+			data, err := call("POST document/batch", q, b)
+			if err != nil {
+				return err
+			}
+			var r DocumentResult
+			if err := json.Unmarshal(data, &r); err != nil {
+				return err
+			}
+			sum.Inserted, sum.Updated, sum.Unchanged = sum.Inserted+r.Inserted, sum.Updated+r.Updated, sum.Unchanged+r.Unchanged
+			sum.NodesNew, sum.NodeBytes, sum.ChunksNew, sum.ChunkBytes = sum.NodesNew+r.NodesNew, sum.NodeBytes+r.NodeBytes, sum.ChunksNew+r.ChunksNew, sum.ChunkBytes+r.ChunkBytes
+			sum.Root, sum.Committed = r.Root, sum.Committed || r.Committed
+			if *expect != 0 {
+				*expect = r.Root.Gen
+			}
+			ops, size = nil, 0
+			return nil
+		}
+		err = x.Read(in, func(o DocumentOp) error {
+			if *replace {
+				o.Op = "put"
+			}
+			ops = append(ops, o)
+			if size += len(o.Doc) + len(o.Text); len(ops) < *batch && size < int(recBatchBytes/8) {
+				return nil
+			}
+			return flush()
+		})
+		if err == nil {
+			err = flush()
+		}
+		if err != nil {
+			closeStore()
+			fail(fmt.Errorf("after %d new, %d changed and %d equal documents, which are kept: %w", sum.Inserted, sum.Updated, sum.Unchanged, err))
+		}
+		b, err := json.Marshal(sum)
+		fail(err)
+		show(b)
+	case "get":
+		ask.IDs = []json.RawMessage{key(arg[1])}
+		setQ()
+		var r DocumentReply
+		fail(json.Unmarshal(do("GET document/get", nil), &r))
+		var d struct {
+			Doc, Values json.RawMessage
+			Source      *[]byte
+		}
+		if len(r.Documents) != 1 || string(r.Documents[0]) == "null" {
+			closeStore()
+			fail(fmt.Errorf("%w: %s", errNoSuchRecord, arg[1]))
+		}
+		fail(json.Unmarshal(r.Documents[0], &d))
+		switch {
+		case *source && d.Source == nil:
+			closeStore()
+			fail(docErr("the text of this document was not kept"))
+		case *source:
+			out.Write(*d.Source)
+		case len(paths) > 0:
+			out.Write(append(d.Values, '\n'))
+		default:
+			out.Write(append(d.Doc, '\n'))
+		}
+	case "scan":
+		ask.From, ask.To, ask.Prefix = key(*from), key(*to), key(*prefix)
+		for left := *limit; ; {
+			if left > 0 {
+				ask.Limit = min(left, recScanMax)
+			}
+			setQ()
+			var r DocumentReply
+			fail(json.Unmarshal(do("GET document/scan", nil), &r))
+			for _, d := range r.Documents {
+				out.Write(append(d, '\n'))
+			}
+			if ask.After = r.Next; r.Next == "" {
+				break
+			}
+			if left -= len(r.Documents); *limit > 0 && left <= 0 {
+				fail(out.Flush())
+				fmt.Fprintln(os.Stderr, r.Next)
+				break
+			}
+		}
+	}
+	err := out.Flush()
+	fail(errors.Join(err, closeStore()))
+}
+
+func readFileOrStdin(name string) ([]byte, error) {
+	if name == "-" {
+		return io.ReadAll(os.Stdin)
+	}
+	return os.ReadFile(name)
+}
+
+// documentExportTo writes an export of a store or a running server to a file, which gets its name when it is whole, or to standard output.
+func documentExportTo(dir string, online func() (syncClientConfig, bool), q url.Values, field string, source bool, name string, fail func(error)) {
+	if field != "" {
+		q.Set("field", field)
+	}
+	if source {
+		q.Set("source", "1")
+	}
+	write := func(w io.Writer) error {
+		cfg, ok := online()
+		if !ok {
+			if _, err := os.Stat(filepath.Join(dir, "FORMAT.json")); err != nil {
+				return err
+			}
+			lock, err := acquireStoreLock(dir, false)
+			if err != nil {
+				return err
+			}
+			defer lock.release()
+			s, err := OpenStoreShared(dir)
+			if err != nil {
+				return err
+			}
+			defer s.Close()
+			r, source, err := s.documentExport(q.Encode())
+			if err != nil {
+				return err
+			}
+			defer r.Close()
+			_, err = r.Export(w, source)
+			return err
+		}
+		resp, err := cfg.signAndDoStream(context.Background(), "GET", zeros3RecordsPrefix+"document/export?"+q.Encode(), nil, nil)
+		if err != nil {
+			return err
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+			return cmp.Or(volReplyError("export", resp, b), fmt.Errorf("status %d", resp.StatusCode))
+		}
+		end := &docTail{w: w}
+		if _, err := io.Copy(end, resp.Body); err != nil {
+			return err
+		}
+		return end.whole()
+	}
+	if name == "" {
+		fail(write(os.Stdout))
+		return
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(name), ".zeros3-documents-*")
+	fail(err)
+	if err = write(tmp); err == nil {
+		err = tmp.Sync()
+	}
+	if err = errors.Join(err, tmp.Close()); err == nil {
+		err = os.Rename(tmp.Name(), name)
+	}
+	if err != nil {
+		os.Remove(tmp.Name())
+	}
+	fail(err)
+}
+
+// docTail passes an export on and keeps its end.
+type docTail struct {
+	w    io.Writer
+	last []byte
+}
+
+func (t *docTail) Write(b []byte) (int, error) {
+	t.last = append(t.last, b[max(0, len(b)-1024):]...)
+	t.last = append(t.last[:0], t.last[max(0, len(t.last)-1024):]...)
+	return t.w.Write(b)
+}
+
+func (t *docTail) whole() error {
+	var end DocumentsExported
+	b, ok := bytes.CutSuffix(t.last, []byte{'\n'})
+	if !ok || volJSON(b[bytes.LastIndexByte(b, '\n')+1:], &end) != nil || end.SHA256 == "" {
+		return docErr("the export was cut off: its last line is missing")
+	}
+	return nil
+}
+
+// =============================================================================
 // 17. Lifecycle / main
 // =============================================================================
 
@@ -419569,6 +422450,8 @@ func main() {
 		runVectors(args)
 	case "sql":
 		runSQL(args)
+	case "document":
+		runDocument(args)
 	case "traverse":
 		runTraverse(args)
 	case "consume":
