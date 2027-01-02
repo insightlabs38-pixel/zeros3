@@ -1,0 +1,72 @@
+# code/defects.py on zeros3.go 6afbdf96, zeros3_df266_test.go 0c4603b0 (without the CLI test). 6 of 69 were missed at first; TestDF266Shapes and two checks were written for them.
+none planted: pass
+0 caught an end is inside TestDF266Model
+1 caught a beginning is outside TestDF266Model
+2 caught cut: the longer list goes on TestDF266Model
+3 caught join: meeting ones stay apart TestDF266Shapes
+4 caught join: the end of the last TestDF266Model
+5 caught node: by the end and not the last instant TestDF266Model
+6 caught null is zero TestDF266Model
+7 caught load: periods do not replace TestDF266Model
+8 caught vertex: periods and its own TestDF266Model
+9 caught vertex: one that is never valid always is TestDF266Model
+10 caught clip: one end only TestDF266Model
+11 caught a type that does not count TestDF266Model
+12 caught periods count as edges TestDF266Model
+13 caught diff: changed vertices are not looked at TestDF266Model
+14 caught diff: changed periods are not looked at TestDF266Model
+15 caught diff: only edges out of a changed vertex TestDF266Model
+16 caught diff: only as it is now TestDF266Model
+17 caught diff: names of the other generation TestDF266Life
+18 caught index: levels are not brought on TestDF266Model
+19 caught index: old rows stay TestDF266Model
+20 caught index: an end at the instant is given TestDF266Model
+21 caught index: a beginning at the instant is not TestDF266Model
+22 caught index: nodes at the last instant TestDF266Model
+23 caught toggles: what begins at the first TestDF266Model
+24 caught toggles: what ends at the last TestDF266Model
+25 caught toggles: the node of the first TestDF266Model
+26 caught toggles: node 0 TestDF266Nodes
+27 caught toggles: backwards as forwards TestDF266Model
+28 caught any generation answers TestDF266Life
+29 caught any instant answers TestDF266Shapes
+30 caught a note is believed TestDF266Interrupted
+31 caught whole: a loop has no end TestDF266Model
+32 caught whole: no direction is one TestDF266Model
+33 caught whole: a component by the last name TestDF266Model
+34 caught edge: a loop twice TestDF266Model
+35 caught edge: no direction is one TestDF266Model
+36 caught a pair goes with its first edge TestDF266Model
+37 caught a changed pair keeps its number TestDF266Model
+38 caught triangles of the third corner TestDF266Model
+39 caught wedges when a pair goes TestDF266Model
+40 caught common: asked one by one, the first only TestDF266Shapes
+41 caught join: the greater name TestDF266Model
+42 caught join: sizes TestDF266Model
+43 caught part: a common neighbour does not count TestDF266Model
+44 caught part: the rest keeps the name TestDF266Model
+45 caught part: searches end at once TestDF266Shapes
+46 caught a vertex without edges stays TestDF266Model
+47 caught change: an edge that both found TestDF266Model
+48 caught change: the old at the new instant TestDF266Model
+49 caught series: goes on from the first instant TestDF266Series
+50 caught refresh: published after it was cancelled TestDF266Interrupted
+51 caught events: the last counts TestDF266Events
+52 caught events: late ones count TestDF266Events
+53 caught events: another by the same revision TestDF266Rules
+54 caught events: another in the batch TestDF266Rules
+55 caught events: an edge stays where it is TestDF266Events
+56 caught events: a retraction keeps validity TestDF266Events
+57 caught rules: within one end TestDF266Rules
+58 caught rules: meeting ones overlap TestDF266Rules
+59 caught rules: the other way round TestDF266Rules
+60 caught window: until is inside TestDF266Model
+61 caught way by vertex: a loop on both sides TestDF266Model
+62 caught way by vertex: pieces of one edge TestDF266Shapes
+63 caught after: again TestDF266Server
+64 caught known: the first after TestDF266Series
+65 caught history: only what changed in time TestDF266Series
+66 caught diff of results: after TestDF266Series
+67 caught owner: the graph of an import TestDF266Server
+68 caught owner: the index TestDF266Server
+planted 69 missed or not planted: []

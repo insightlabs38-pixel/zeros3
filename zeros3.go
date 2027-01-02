@@ -331783,6 +331783,9 @@ func (s *Store) recordsOp(ctx context.Context, op, rawQuery string, body []byte)
 	if strings.Contains(op, " typed/") {
 		return s.typedOp(ctx, op, rawQuery, body)
 	}
+	if strings.Contains(op, " graph/temporal/") { // section 16zz28
+		return s.temporalOp(ctx, op, rawQuery, body)
+	}
 	if strings.Contains(op, " graph/") || strings.Contains(op, " rdf/") { // section 16zz22
 		if v, ok, err := s.rdfOp(ctx, op, rawQuery, body); ok { // section 16zz29
 			return v, err
@@ -346194,7 +346197,7 @@ var (
 
 // idxDerived reports a note of a collection that is derived from another and changes by refresh only: an index of section 16zz7 or a vector index.
 func idxDerived(note string) bool {
-	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote)
+	return strings.HasPrefix(note, idxNote) || strings.HasPrefix(note, annNote) || strings.HasPrefix(note, quantNote) || strings.HasPrefix(note, adjNote) || tgrIs(note)
 }
 
 // recDerived reports an index, or a result of graph analytics (section 16zz26), which is no index, so that it can have some.
@@ -388998,6 +389001,14 @@ func runGraph(args []string) {
 		runAnalytics(args[1:])
 		return
 	}
+	if cmd == "temporal" { // section 16zz28
+		err := graphTemporal(args[1:], os.Stdin, os.Stdout, os.Stderr)
+		if errors.Is(err, flag.ErrHelp) {
+			os.Exit(2)
+		}
+		fail(err)
+		return
+	}
 	ok, err := graphLife(cmd, args[1:], os.Stdout, os.Stderr) // section 16zz25
 	if !ok {
 		ok, err = rdfCommand("graph", cmd, args[1:], os.Stdout, os.Stderr) // section 16zz29
@@ -401827,7 +401838,7 @@ type GraphArchived struct {
 // GraphArchivedBy is an index, and the generation of the graph that it answers for.
 type GraphArchivedBy struct {
 	RecordsAt
-	Kind string `json:"kind"` // values, adjacency, analytics, sheet, or vectors of one
+	Kind string `json:"kind"` // values, adjacency, analytics, temporal, sheet, or vectors of one
 	For  uint64 `json:"for,omitempty"`
 	Why  string `json:"why,omitempty"`
 }
@@ -402327,6 +402338,7 @@ const graphLifeUsage = `  fork ID [-gen N] [-note TEXT]     generation N as a ne
   build FILE [-note TEXT]           a graph made of collections and tables: FILE is {"from":{"p":{"records":ID},"d":{"table":ID},"g":{"graph":{"vertices":[{"from":"p",
                                     "label":"P"}],"edges":[{"from":"d","label":"D","source":{"vertices":"P","fields":["a"]},"target":{..}}]}}},"graph":"g"}
   graphml ID [-gen N] [-out FILE]   the graph as GraphML
+  temporal COMMAND                  edges and vertices that are valid from one instant to another: events, edges at an instant, indexes, and results kept up to date (graph temporal: its commands)
 Patterns over graphs are queries: zeros3 sql -from g=ID "SELECT * FROM GRAPH_TABLE (g MATCH (a)-[e IS T]->{1,3}(b) COLUMNS (a._key AS a, b._key AS b))".`
 
 // graphLife carries out the commands of this section; ok is false if cmd is none.
@@ -407211,6 +407223,4100 @@ func runAnalytics(args []string) {
 }
 
 // =============================================================================
+// 16zz28. Graphs in time: edges and vertices that are valid from one instant to another, an index of when, and results kept for an instant (`zeros3 graph temporal`, DF266)
+//
+// Two times. A generation of a graph (section 16zz22) says what was known after a commit; the order of commits is the store's and nobody chooses it. When something was true in the world is said by
+// the application: two properties of an element, of type timestamp, int64 or int32 (TemporalRule.From and To). Nothing here derives one from the other. Every answer names the generation it read and, apart from
+// it, the instant or window it is about, so "what held on 1 March" can be asked as known now, or as known before a correction came.
+//
+// Validity. An element is valid at the instants t with from <= t < to. A bound that is missing or null is none: valid always before, or ever after. from = to is an element that is never valid (so a
+// retraction stays there as one, with its revision), and from > to likewise (GET check counts those). Instants are whole microseconds since 1970 in UTC, or integers; a time as text has its zone ("Z" or an offset), and one
+// without is refused, as everywhere in typed rows. 9223372036854775807 as an end is no end. One element has one interval: what ends and comes back is another edge beside the first (graphs are multigraphs).
+// A vertex that comes back keeps its identity: with Periods, loops of that type say when it is valid, all of them together, and where a vertex has one its own properties do not count.
+//
+// Ends. With Ends "clip" an edge is valid only while both of its ends are (its effective validity is an intersection, and may be several pieces); with "ignore" its own interval counts alone. Overlapping edges between the same
+// vertices are ordinary: each is valid, results count them as one neighbour and as two edges. Applying events can refuse both (TemporalRules).
+//
+// Derived collections. An index and a result are record collections of their own, made of one generation of a graph and brought to another by refresh only. Their note says what they are of: the graph, the generation, its commitment
+// and its contents, for a result the instant, and the digest of the collection's own map: a collection whose map is not the one its note names is none of this section's. The map is a function of the definition, the graph's contents and the
+// instant alone: how it came to be, by differences or anew, in which steps, cannot be seen in it. So verify makes it again and compares, and the same digest says that two results are equal. A refresh is one generation,
+// by one rename; what a refresh that was cut off wrote has no name and is garbage. Nothing counts that is not below a root.
+//
+//	00 'd'   the definition, with properties, types by number          00 's'   sums, as uvarints
+//	index:   10 u64(node) u64(from) n(edge)      uvarint length of the interval | from | type | to         (of the edge, as uvarints)
+//	         20 u64(node) u64(to) n(edge)        the same
+//	         60 n(vertex) side which, and then as after 10 or 20        the same, if the index is by vertex too: side 0 its edges out, 1 those in; which 0 by the beginning, 1 by the end
+//	result:  30 n(vertex)                        out | in | neighbours | triangles, if asked for | least vertex of its component, if asked for
+//	         40 n(vertex) n(neighbour)           how many edges there are between the two, either way; nothing: one
+//	         50 n(least vertex)                  how many vertices its component has
+//
+// u64 is an instant as 8 bytes big-endian with the sign flipped, n a number as in 16zz22.
+//
+// Index. Each piece of an edge's effective validity is at one node, the instant within it at which the ways to its first and its last instant part (the relational interval tree of Kriegel, Poetke, Seidl, VLDB 2000, with its backbone
+// fixed to all of 64 bits): once by its beginning, once by its end. An instant t is on the way of at most 64 nodes; of one after t those pieces hold t that begin by t, of one before it those that end after it, and both are
+// ranges of keys. So each question reads what it gives and a seek for each level that has pieces (the sums say which). What begins or ends between two instants is found likewise.
+// By vertex it is the same for the edges of each vertex alone. They cost four rows more a piece, and are for vertices with many edges over time and few at once: others are read from the graph (tgrHub).
+//
+// Result. Of the edges that are valid at one instant: edges out of and into a vertex (one without direction counts as both at both of its ends, a loop as one of each), and of the simple graph below them, without directions, loops
+// and repetition: neighbours, triangles, components. Vertices without an edge then are not listed. What has to be kept beside the answer to go on from it is the multiplicity of each pair: the simple graph is the
+// distinct of a signed sum, and a pair changes it only when its sum leaves or reaches zero (DBSP's incremental distinct).
+//
+// Going on, from generation and instant to others: those edges are looked at whose rows or whose ends' validity the two generations hold differently (GraphDiff), and those that begin or end between the instants (by an index, or by a
+// scan); each gives -1 where it was valid and +1 where it is. Degrees add that up. Pairs that appear, then those that go, are taken one after the other: triangles change by common neighbours, components join by naming the
+// vertices of the one with the greater least vertex anew, and where a pair goes two searches start from its ends, turn by turn: if one ends without meeting the other, that is a component of its own.
+// A refresh gives up going on, and makes all anew, if the generation that the result is of is gone, if its properties have other names, if too many edges changed, or if the work passes a bound (tgrShare, tgrWork): a component that
+// falls apart in the middle costs a walk over one half, and the worst case is never worse than both together by more than that bound.
+//
+// Events. TemporalApply takes statements "this element is so, by revision r" in any order and any number of times. Of each element the greatest revision counts, one that is less is late and changes nothing, one that is equal must say the same
+// (a repetition) or the batch fails. So every order of the same events gives the same elements; only a vertex that nothing was said of, made because a lesser revision of an edge named it (Make), may be there or not. A retraction is a statement too and keeps its place, without validity. Who sends events chooses revisions; commit order is none.
+// =============================================================================
+
+const (
+	tgrNote  = "zeros3.temporal/1 "
+	tgrDefK  = "\x00d"
+	tgrSumK  = "\x00s"
+	tgrStart = "\x10"
+	tgrEnd   = "\x20"
+	tgrAt    = "\x60"
+	tgrVert  = "\x30"
+	tgrPair  = "\x40"
+	tgrComp  = "\x50"
+
+	tgrMin, tgrMax = math.MinInt64, math.MaxInt64
+	hookTemporal   = "temporal-refresh" // before the root of a derived generation
+)
+
+// Variables for tests and the lab.
+var (
+	tgrShare    = 1.0     // times what most says: the edges up to which a refresh goes on by differences,
+	tgrLeast    = 256     // or so many
+	tgrWork     = 1.0     // and may read this many times the rows of the result,
+	tgrWorkMin  = 1 << 18 // or so many
+	tgrMaxEdges = 1 << 26 // valid at once, in a result: some 50 bytes each while it is made anew
+	tgrAnswer   = 1 << 20 // edges that an answer by an index collects; above, the source is read in order
+	tgrStoreRow = 1 << 17 // rows stored at a time
+	tgrHub      = 256     // edges read at a vertex before an index by vertex is asked
+)
+
+var (
+	errNoTemporal    = fmt.Errorf("%w: the collection is no temporal index or result", errGraph)
+	errTemporalStale = fmt.Errorf("%w (graph temporal refresh brings one up to date)", errIndexStale)
+	errTemporalRow   = fmt.Errorf("%w: graph in time", errRecordsNode)
+	errTgrMuch       = errors.New("graph: more than going on is worth")
+)
+
+func tgrBad(format string, a ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{errTemporalRow}, a...)...)
+}
+
+// ---- instants and intervals ----------------------------------------------------------------
+
+// tgrSpan is [from, to); tgrMin and tgrMax are no bounds.
+type tgrSpan struct{ from, to int64 }
+
+func (s tgrSpan) at(t int64) bool { return s.from <= t && t < s.to }
+
+// tgrCut is the intersection of two lists of disjoint ascending intervals.
+func tgrCut(a, b, out []tgrSpan) []tgrSpan {
+	for len(a) > 0 && len(b) > 0 {
+		if x := (tgrSpan{max(a[0].from, b[0].from), min(a[0].to, b[0].to)}); x.from < x.to {
+			out = append(out, x)
+		}
+		if a[0].to < b[0].to {
+			a = a[1:]
+		} else {
+			b = b[1:]
+		}
+	}
+	return out
+}
+
+// tgrJoin orders intervals and joins those that meet; empty ones go.
+func tgrJoin(l []tgrSpan) []tgrSpan {
+	l = slices.DeleteFunc(l, func(s tgrSpan) bool { return s.from >= s.to })
+	slices.SortFunc(l, func(a, b tgrSpan) int { return cmp.Or(cmp.Compare(a.from, b.from), cmp.Compare(a.to, b.to)) })
+	out := l[:0]
+	for _, s := range l {
+		if n := len(out); n > 0 && s.from <= out[n-1].to {
+			out[n-1].to = max(out[n-1].to, s.to)
+		} else {
+			out = append(out, s)
+		}
+	}
+	return out
+}
+
+func tgrHolds(l []tgrSpan, t int64) bool {
+	return slices.ContainsFunc(l, func(s tgrSpan) bool { return s.at(t) })
+}
+
+// tgrU is an instant as a number that orders as it does.
+func tgrU(t int64) uint64 { return uint64(t) ^ 1<<63 }
+func tgrI(u uint64) int64 { return int64(u ^ 1<<63) }
+
+// tgrNode is the node of an interval that is not empty.
+func tgrNode(s tgrSpan) uint64 {
+	a, b := tgrU(s.from), tgrU(s.to-1)
+	if a == b {
+		return a
+	}
+	k := bits.Len64(a^b) - 1
+	return b >> k << k
+}
+
+// tgrOn is the node of level k on the way to t: the only one of that level whose intervals may hold t.
+func tgrOn(t uint64, k int) uint64 { return t>>k>>1<<1<<k | 1<<k }
+
+// parse reads an instant.
+func (d *tgrDef) parse(s string) (int64, error) {
+	if d.Time == "timestamp" {
+		v, err := TypedType{Kind: TypedTimestamp}.text(s)
+		if err != nil {
+			return 0, gphErr("%.60q is no instant: RFC 3339 with a zone (2024-03-01T00:00:00Z), to the microsecond", s)
+		}
+		return v.Int(), nil
+	}
+	n, err := strconv.ParseInt(s, 10, 64)
+	if err != nil || n == tgrMax {
+		return 0, gphErr("%.60q is no instant: this graph's are integers", s)
+	}
+	return n, nil
+}
+
+func (d *tgrDef) text(t int64) string {
+	if d.Time == "timestamp" {
+		return time.UnixMicro(t).UTC().Format(time.RFC3339Nano)
+	}
+	return strconv.FormatInt(t, 10)
+}
+
+// bound is a side of an interval as JSON.
+func (d *tgrDef) bound(b []byte, t int64) []byte {
+	switch {
+	case t == tgrMin || t == tgrMax:
+		return append(b, "null"...)
+	case d.Time == "timestamp":
+		return append(append(append(b, '"'), d.text(t)...), '"')
+	}
+	return strconv.AppendInt(b, t, 10)
+}
+
+func (d *tgrDef) appendSpans(b []byte, l []tgrSpan) []byte {
+	b = append(b, '[')
+	for i, s := range l {
+		if i > 0 {
+			b = append(b, ',')
+		}
+		b = append(d.bound(append(d.bound(append(b, '['), s.from), ','), s.to), ']')
+	}
+	return append(b, ']')
+}
+
+// ---- definitions ---------------------------------------------------------------------------
+
+// TemporalRule says what of a graph is its time.
+type TemporalRule struct {
+	From    string   `json:"from,omitempty"`    // properties of vertices and edges: "valid_from"
+	To      string   `json:"to,omitempty"`      // "valid_to"
+	Ends    string   `json:"ends,omitempty"`    // clip (the default where vertices have such a property) or ignore
+	Periods string   `json:"periods,omitempty"` // a type whose loops say when a vertex is valid; its edges are not edges of the graph in time
+	Types   []string `json:"types,omitempty"`   // only edges of these; none: all
+}
+
+// TemporalDef defines a derived collection.
+type TemporalDef struct {
+	Kind string `json:"kind"` // index or result
+	TemporalRule
+	Measures []string `json:"measures,omitempty"` // of a result, beside degrees: triangles, components; none: both
+	Vertices bool     `json:"vertices,omitempty"` // of an index: by vertex too
+}
+
+// tgrDef is a definition as it is stored: a name may change, these do not.
+type tgrDef struct {
+	Kind       string    `json:"kind"`
+	Time       string    `json:"time"`   // timestamp or integer
+	Vertex     [2]uint32 `json:"vertex"` // properties from and to; 0: there is none
+	Edge       [2]uint32 `json:"edge"`
+	Clip       bool      `json:"clip"`
+	Periods    uint32    `json:"periods,omitempty"`
+	Types      []uint32  `json:"types,omitempty"`
+	Triangles  bool      `json:"triangles,omitempty"`
+	Components bool      `json:"components,omitempty"`
+	Vertices   bool      `json:"vertices,omitempty"`
+}
+
+func (d *tgrDef) json() []byte {
+	b, _ := json.Marshal(d)
+	return b
+}
+
+// temporal resolves a rule for a generation.
+func (g *GraphReader) temporal(r *TemporalRule) (*tgrDef, error) {
+	d := &tgrDef{}
+	for side, to := range []*[2]uint32{&d.Vertex, &d.Edge} {
+		for i, name := range []string{cmp.Or(r.From, "valid_from"), cmp.Or(r.To, "valid_to")} {
+			id, ok := g.def.property(side)(name)
+			if !ok {
+				if r.From+r.To != "" && side == gphEdges && [2]string{r.From, r.To}[i] != "" {
+					return nil, gphErr("edges have no property %q", name)
+				}
+				continue
+			}
+			j, _ := g.def.side[side].byID(id)
+			kind := ""
+			switch t := g.def.side[side].Fields[j].Type; t.Kind {
+			case TypedTimestamp:
+				kind = "timestamp"
+			case TypedInt64, TypedInt32:
+				kind = "integer"
+			default:
+				return nil, gphErr("property %q is %s: an instant is a timestamp, int64 or int32", name, t)
+			}
+			if d.Time != "" && d.Time != kind {
+				return nil, gphErr("property %q is %s, another that bounds validity is not", name, kind)
+			}
+			d.Time, to[i] = kind, id
+		}
+	}
+	if d.Edge == [2]uint32{} {
+		return nil, gphErr("edges have neither %q nor %q", cmp.Or(r.From, "valid_from"), cmp.Or(r.To, "valid_to"))
+	}
+	var err error
+	if r.Periods != "" {
+		var ok bool
+		if d.Periods, ok = g.Type(r.Periods); !ok {
+			return nil, gphErr("no type %q", r.Periods)
+		}
+	}
+	if d.Types, err = gphNumbers(r.Types, func(n string) (uint32, bool) { return g.Type(n) }); err != nil {
+		return nil, err
+	}
+	if d.Periods != 0 && slices.Contains(d.Types, d.Periods) {
+		return nil, gphErr("edges of type %q say when vertices are valid, and are no others", r.Periods)
+	}
+	has := d.Vertex != [2]uint32{} || d.Periods != 0
+	switch r.Ends {
+	case "":
+		d.Clip = has
+	case "clip":
+		if d.Clip = true; !has {
+			return nil, gphErr("vertices have no validity that could clip that of edges")
+		}
+	case "ignore":
+	default:
+		return nil, gphErr("ends are clip or ignore")
+	}
+	return d, nil
+}
+
+func (g *GraphReader) temporalDef(x *TemporalDef) (*tgrDef, error) {
+	d, err := g.temporal(&x.TemporalRule)
+	if err != nil {
+		return nil, err
+	}
+	d.Kind, d.Vertices = x.Kind, x.Vertices
+	switch {
+	case x.Kind != "index" && x.Kind != "result":
+		return nil, gphErr("a derived collection is an index or a result")
+	case x.Kind == "index" && len(x.Measures) > 0:
+		return nil, gphErr("an index has no measures")
+	case x.Kind == "result" && x.Vertices:
+		return nil, gphErr("a result is by vertex as it is")
+	case x.Kind == "result" && len(x.Measures) == 0:
+		d.Triangles, d.Components = true, true
+	}
+	for _, m := range x.Measures {
+		switch m {
+		case "degrees":
+		case "triangles":
+			d.Triangles = true
+		case "components":
+			d.Components = true
+		default:
+			return nil, gphErr("no measure %q: degrees, triangles, components", m)
+		}
+	}
+	return d, nil
+}
+
+// ---- a generation of a graph, in time --------------------------------------------------------
+
+type tgrEdge struct {
+	gphLink
+	spans []tgrSpan // while it is valid, effectively
+}
+
+// tgrGraph reads a generation of a graph by a definition.
+type tgrGraph struct {
+	g      *GraphReader
+	d      *tgrDef
+	fields [2][]string // names of from and to that the schema has, in this order
+	at     [2][2]int   // their places among the fields read; -1: none
+	ids    []uint64    // after load: the vertices that are not always valid
+	span   []tgrSpan
+	many   map[uint64][]tgrSpan // and those whose validity is not one interval, or was asked for
+	loaded bool
+	verts  *gphSel
+	edges  *gphSel
+	room   [3][]tgrSpan
+}
+
+func (g *GraphReader) inTime(d *tgrDef) (*tgrGraph, error) {
+	x := &tgrGraph{g: g, d: d, many: map[uint64][]tgrSpan{}}
+	for side, ids := range [][2]uint32{d.Vertex, d.Edge} {
+		x.fields[side] = []string{}
+		for i, id := range ids {
+			if x.at[side][i] = -1; id == 0 {
+				continue
+			}
+			j, ok := g.def.side[side].byID(id)
+			if !ok {
+				return nil, gphErr("generation %d has no property %d any more, which said when its elements are valid", g.rd.root.Gen, id)
+			}
+			x.at[side][i] = len(x.fields[side])
+			x.fields[side] = append(x.fields[side], g.def.side[side].Fields[j].Name)
+		}
+	}
+	for _, t := range append([]uint32{d.Periods}, d.Types...) {
+		if int(t) > len(g.def.Types) {
+			return nil, gphErr("generation %d has no type %d", g.rd.root.Gen, t)
+		}
+	}
+	var err error
+	if x.verts, err = g.pick(gphVertices, x.fields[gphVertices], false); err == nil {
+		x.edges, err = g.pick(gphEdges, x.fields[gphEdges], false)
+	}
+	return x, err
+}
+
+func (x *tgrGraph) own(at [2]int, vals []TypedValue) tgrSpan {
+	s := tgrSpan{tgrMin, tgrMax}
+	if i := at[0]; i >= 0 && vals[i].State == TypedPresent {
+		s.from = vals[i].Int()
+	}
+	if i := at[1]; i >= 0 && vals[i].State == TypedPresent {
+		s.to = vals[i].Int()
+	}
+	return s
+}
+
+// counts reports whether edges of a type are edges of the graph in time.
+func (x *tgrGraph) counts(typ uint32) bool {
+	return typ != x.d.Periods && (x.d.Types == nil || slices.Contains(x.d.Types, typ))
+}
+
+var tgrAlways = []tgrSpan{{tgrMin, tgrMax}}
+
+// load reads the validity of all vertices.
+func (x *tgrGraph) load() error {
+	if x.loaded || !x.d.Clip {
+		return nil
+	}
+	clear(x.many)
+	if len(x.fields[gphVertices]) > 0 {
+		err := x.g.Vertices(GraphScan{Fields: x.fields[gphVertices]}, func(v *GraphVertex) error {
+			if s := x.own(x.at[gphVertices], v.Values); s != tgrAlways[0] {
+				x.ids, x.span = append(x.ids, v.ID), append(x.span, s)
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+	}
+	if x.d.Periods != 0 {
+		err := x.g.Edges(GraphScan{Fields: x.fields[gphEdges]}, func(e *GraphEdge) error {
+			if e.Type == x.d.Periods && e.From == e.To {
+				x.many[e.From] = append(x.many[e.From], x.own(x.at[gphEdges], e.Values))
+			}
+			return nil
+		})
+		if err != nil {
+			return err
+		}
+		for v, l := range x.many {
+			x.many[v] = tgrJoin(l)
+		}
+	}
+	x.loaded = true
+	return nil
+}
+
+// vertex is when a vertex is valid; one that is not there is never.
+func (x *tgrGraph) vertex(v uint64) ([]tgrSpan, error) {
+	if l, ok := x.many[v]; ok {
+		return l, nil
+	}
+	if x.loaded {
+		if i, ok := slices.BinarySearch(x.ids, v); ok {
+			if x.span[i].from >= x.span[i].to {
+				return nil, nil
+			}
+			return x.span[i : i+1], nil
+		}
+		return tgrAlways, nil
+	}
+	l, periods := []tgrSpan(nil), false
+	if x.d.Periods != 0 {
+		err := x.g.Adjacent(v, GraphAdjacency{Dir: GraphOut, Types: []uint32{x.d.Periods}, GraphScan: GraphScan{Fields: x.fields[gphEdges]}}, func(e *GraphEdge, _ string) error {
+			if e.From == e.To {
+				l, periods = append(l, x.own(x.at[gphEdges], e.Values)), true
+			}
+			return nil
+		})
+		if err != nil {
+			return nil, err
+		}
+	}
+	if !periods {
+		y, ok, err := x.g.Vertex(v, x.fields[gphVertices])
+		if err != nil {
+			return nil, err
+		}
+		if ok {
+			l = append(l, x.own(x.at[gphVertices], y.Values))
+		}
+	}
+	l = tgrJoin(l)
+	if len(x.many) >= 1<<20 {
+		clear(x.many)
+	}
+	x.many[v] = l
+	return l, nil
+}
+
+// effective is when an edge with its own interval s is valid. It is lent until the next call.
+func (x *tgrGraph) effective(from, to uint64, s tgrSpan) ([]tgrSpan, error) {
+	if s.from >= s.to {
+		return nil, nil
+	}
+	x.room[0] = append(x.room[0][:0], s)
+	if !x.d.Clip {
+		return x.room[0], nil
+	}
+	l := x.room[0]
+	for i, v := range [2]uint64{from, to} {
+		if i == 1 && from == to {
+			break
+		}
+		y, err := x.vertex(v)
+		if err != nil {
+			return nil, err
+		}
+		x.room[i+1] = tgrCut(l, y, x.room[i+1][:0])
+		l = x.room[i+1]
+	}
+	return l, nil
+}
+
+// each gives all edges that are ever valid, in the canonical order, after a place. They are lent.
+func (x *tgrGraph) each(ctx context.Context, after string, fn func(e *tgrEdge, raw *GraphEdge) error) error {
+	if err := x.load(); err != nil {
+		return err
+	}
+	n := 0
+	var out tgrEdge
+	return x.g.Edges(GraphScan{Fields: x.fields[gphEdges], After: after}, func(e *GraphEdge) (err error) {
+		if n++; n&0xfff == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if !x.counts(e.Type) {
+			return nil
+		}
+		out.gphLink = gphLink{e.From, e.To, e.ID, e.Type}
+		if out.spans, err = x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values)); err != nil || len(out.spans) == 0 {
+			return err
+		}
+		return fn(&out, e)
+	})
+}
+
+// adjacent gives the edges at v that are ever valid, in the order of Adjacent.
+func (x *tgrGraph) adjacent(v uint64, dir GraphDirection, types []uint32, fn func(e *tgrEdge) error) error {
+	var out tgrEdge
+	return x.g.Adjacent(v, GraphAdjacency{Dir: dir, Types: types, GraphScan: GraphScan{Fields: x.fields[gphEdges]}}, func(e *GraphEdge, _ string) (err error) {
+		if !x.counts(e.Type) {
+			return nil
+		}
+		out.gphLink = gphLink{e.From, e.To, e.ID, e.Type}
+		if out.spans, err = x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values)); err != nil {
+			return err
+		}
+		return fn(&out)
+	})
+}
+
+// tgrMoved is an edge as two generations have it; nil: it is not there, or never valid.
+type tgrMoved struct{ was, is *tgrEdge }
+
+// tgrDiff finds the edges whose validity or ends differ between two generations, and maybe some whose do not; more than most are errTgrMuch.
+func tgrDiff(a, b *tgrGraph, most int) (map[uint64]*tgrMoved, error) {
+	out := map[uint64]*tgrMoved{}
+	if !slices.Equal(a.fields[0], b.fields[0]) || !slices.Equal(a.fields[1], b.fields[1]) {
+		return nil, errTgrMuch
+	}
+	fields := append([]string{}, a.fields[1]...)
+	for _, f := range a.fields[0] {
+		if !slices.Contains(fields, f) {
+			fields = append(fields, f)
+		}
+	}
+	places := func(x *tgrGraph, side int) (at [2]int) { // as GraphDiff leaves out what a side does not have
+		f := slices.DeleteFunc(slices.Clone(fields), func(n string) bool { _, ok := x.g.def.property(side)(n); return !ok })
+		for i := range at {
+			if at[i] = x.at[side][i]; at[i] >= 0 {
+				at[i] = slices.Index(f, x.fields[side][at[i]])
+			}
+		}
+		return at
+	}
+	at := [2][2][2]int{{places(a, 0), places(a, 1)}, {places(b, 0), places(b, 1)}}
+	moved := map[uint64]bool{}
+	put := func(x *tgrGraph, l gphLink, own tgrSpan) error {
+		m := out[l.id]
+		if m == nil {
+			if len(out) >= most {
+				return errTgrMuch
+			}
+			m = &tgrMoved{}
+			out[l.id] = m
+		}
+		s, err := x.effective(l.from, l.to, own)
+		if err != nil || len(s) == 0 {
+			return err
+		}
+		if e := (&tgrEdge{l, slices.Clone(s)}); x == a {
+			m.was = e
+		} else {
+			m.is = e
+		}
+		return nil
+	}
+	type change struct {
+		x   *tgrGraph
+		l   gphLink
+		own tgrSpan
+	}
+	var later []change // ends' validity is read when the difference has been
+	err := GraphDiff(a.g, b.g, GraphScan{Fields: fields}, func(c *GraphChange) error {
+		for i, x := range []*tgrGraph{a, b} {
+			v, e := [2]*GraphVertex{c.FromV, c.ToV}[i], [2]*GraphEdge{c.FromE, c.ToE}[i]
+			if v != nil && x.d.Clip {
+				moved[v.ID] = true
+			}
+			if e == nil {
+				continue
+			}
+			if e.Type == x.d.Periods {
+				if e.From == e.To && x.d.Clip {
+					moved[e.From] = true
+				}
+			} else if x.counts(e.Type) {
+				if len(later) >= 2*most {
+					return errTgrMuch
+				}
+				later = append(later, change{x, gphLink{e.From, e.To, e.ID, e.Type}, x.own(at[i][1], e.Values)})
+			}
+		}
+		if len(moved) > 2*most {
+			return errTgrMuch
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range later {
+		if err := put(c.x, c.l, c.own); err != nil {
+			return nil, err
+		}
+	}
+	for _, v := range slices.Sorted(maps.Keys(moved)) {
+		was, err := a.vertex(v)
+		if err != nil {
+			return nil, err
+		}
+		is, err := b.vertex(v)
+		if err != nil {
+			return nil, err
+		}
+		if slices.Equal(was, is) {
+			continue
+		}
+		for _, x := range []*tgrGraph{a, b} {
+			err := x.g.Adjacent(v, GraphAdjacency{Dir: GraphBoth, Types: x.d.Types, GraphScan: GraphScan{Fields: x.fields[gphEdges]}}, func(e *GraphEdge, _ string) error {
+				if !x.counts(e.Type) {
+					return nil
+				}
+				return put(x, gphLink{e.From, e.To, e.ID, e.Type}, x.own(x.at[gphEdges], e.Values))
+			})
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
+	return out, nil
+}
+
+// ---- the index -----------------------------------------------------------------------------
+
+// tgrLevels are the sums of an index: edges, pieces, and pieces by the level of their node.
+type tgrLevels struct {
+	edges, pieces int64
+	level         [65]int64
+}
+
+func (l *tgrLevels) add(e *tgrEdge, n int64) {
+	if e == nil || len(e.spans) == 0 {
+		return
+	}
+	l.edges += n
+	for _, s := range e.spans {
+		l.pieces += n
+		l.level[bits.TrailingZeros64(tgrNode(s))] += n
+	}
+}
+
+func (l *tgrLevels) encode() []byte {
+	b := binary.AppendUvarint(binary.AppendUvarint(nil, uint64(l.edges)), uint64(l.pieces))
+	for _, n := range l.level {
+		b = binary.AppendUvarint(b, uint64(n))
+	}
+	return b
+}
+
+func tgrNumbers(b []byte, to ...*int64) error {
+	r := typedBuf{b: b}
+	for _, p := range to {
+		if *p = int64(r.uvarint()); *p < 0 {
+			r.bad = true
+		}
+	}
+	if r.bad || len(r.b) > 0 {
+		return tgrBad("numbers")
+	}
+	return nil
+}
+
+func tgrKey(part string, node uint64, t int64, id uint64) string {
+	b := binary.BigEndian.AppendUint64(append(make([]byte, 0, len(part)+25), part...), node)
+	return string(gphAppendID(binary.BigEndian.AppendUint64(b, tgrU(t)), id))
+}
+
+// tgrParts are the two parts of an index that hold the edges of a vertex on one side.
+func tgrParts(v uint64, in bool) (start, end string) {
+	p := string(append(gphAppendID([]byte(tgrAt), v), byte(b2i(in))))
+	return p + "\x00", p + "\x01"
+}
+
+// index gives the rows of an edge.
+func (d *tgrDef) index(e *tgrEdge, emit func(key string, val []byte)) {
+	if e == nil {
+		return
+	}
+	parts := []string{tgrStart, tgrEnd, "", "", "", ""}
+	if d.Vertices {
+		parts[2], parts[3] = tgrParts(e.from, false)
+		parts[4], parts[5] = tgrParts(e.to, true)
+	} else {
+		parts = parts[:2]
+	}
+	for _, s := range e.spans {
+		n := tgrNode(s)
+		v := binary.AppendUvarint(make([]byte, 0, 20), uint64(s.to)-uint64(s.from))
+		v = binary.AppendUvarint(binary.AppendUvarint(binary.AppendUvarint(v, e.from), uint64(e.typ)), e.to)
+		for i, p := range parts {
+			emit(tgrKey(p, n, [2]int64{s.from, s.to}[i%2], e.id), v)
+		}
+	}
+}
+
+// tgrPiece reads a row of a part, which is by the beginning or by the end.
+func tgrPiece(part, key string, byEnd bool, raw []byte) (l gphLink, s tgrSpan, err error) {
+	k, in := strings.CutPrefix(key, part)
+	id, rest, ok := uint64(0), "", in && len(k) > 16 && len(raw) > 0 && raw[0] == recFormInline
+	if ok {
+		id, rest, ok = gphTakeID(k[16:])
+	}
+	if !ok || rest != "" {
+		return l, s, tgrBad("row %x", key)
+	}
+	r := typedBuf{b: raw[1:]}
+	n, from, typ, to := r.uvarint(), r.uvarint(), r.uvarint(), r.uvarint()
+	t := binary.BigEndian.Uint64([]byte(k[8:16]))
+	if byEnd {
+		s, ok = tgrSpan{tgrI(t - n), tgrI(t)}, t-n < t
+	} else {
+		s, ok = tgrSpan{tgrI(t), tgrI(t + n)}, t+n > t
+	}
+	if r.bad || len(r.b) > 0 || !ok || typ == 0 || typ > gphMaxLabels || tgrNode(s) != binary.BigEndian.Uint64([]byte(k[:8])) {
+		return l, s, tgrBad("row %x", key)
+	}
+	return gphLink{from, to, id, uint32(typ)}, s, nil
+}
+
+// TemporalReader reads a generation of a derived collection and holds it until Close.
+type TemporalReader struct {
+	rd *RecordsReader
+	d  *tgrDef
+	b  TemporalBinding
+
+	levels tgrLevels
+	sums   TemporalSums
+}
+
+// TemporalBinding is what a derived generation was made of.
+type TemporalBinding struct {
+	Kind       string `json:"kind"`
+	Graph      string `json:"graph"`
+	Generation uint64 `json:"generation"`
+	Commitment string `json:"commitment"`
+	Contents   string `json:"contents"`     // of the graph
+	At         string `json:"at,omitempty"` // of a result
+	State      string `json:"state"`        // the digest of this collection's own map
+}
+
+func tgrIs(note string) bool { return strings.HasPrefix(note, tgrNote) }
+
+func tgrParseNote(r *RecordsRoot) (b TemporalBinding, err error) {
+	rest, ok := strings.CutPrefix(r.Note, tgrNote)
+	if !ok {
+		return b, fmt.Errorf("%w: %s", errNoTemporal, r.ID)
+	}
+	if err := exactJSON([]byte(rest), &b); err != nil {
+		return b, tgrBad("the note of %s: %v", r.ID, err)
+	}
+	if b.State != hex.EncodeToString(r.tree.sum[:]) {
+		return b, tgrBad("%s@%d holds records that no refresh wrote", r.ID, r.Gen)
+	}
+	return b, nil
+}
+
+// TemporalOpen opens a generation of an index or a result (0: the head).
+func (s *Store) TemporalOpen(id string, gen uint64) (*TemporalReader, error) {
+	rd, err := s.RecordsOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	x, err := tgrRead(rd)
+	if err != nil {
+		rd.Close()
+	}
+	return x, err
+}
+
+func tgrRead(rd *RecordsReader) (*TemporalReader, error) {
+	defer rd.s.beginRead()()
+	x := &TemporalReader{rd: rd, d: &tgrDef{}}
+	var err error
+	if x.b, err = tgrParseNote(rd.root); err != nil {
+		return nil, err
+	}
+	def, err := x.get(&rd.view, tgrDefK)
+	if err != nil {
+		return nil, err
+	}
+	if err := exactJSON(def, x.d); err != nil || !bytes.Equal(x.d.json(), def) || x.d.Kind != x.b.Kind {
+		return nil, tgrBad("the definition of %s (%v)", rd.root.ID, err)
+	}
+	sums, err := x.get(&rd.view, tgrSumK)
+	if err != nil {
+		return nil, err
+	}
+	if x.d.Kind == "index" {
+		to := []*int64{&x.levels.edges, &x.levels.pieces}
+		for i := range x.levels.level {
+			to = append(to, &x.levels.level[i])
+		}
+		return x, tgrNumbers(sums, to...)
+	}
+	return x, tgrNumbers(sums, x.sums.numbers()...)
+}
+
+func (x *TemporalReader) get(v *ftView, key string) ([]byte, error) {
+	raw, ok, err := v.get(key)
+	if err == nil && !ok {
+		err = tgrBad("%s@%d lacks %x", x.rd.root.ID, x.rd.root.Gen, key)
+	}
+	if err != nil {
+		return nil, err
+	}
+	val, err := recDecode(raw)
+	if err != nil {
+		return nil, err
+	}
+	return x.rd.s.recValue(&val)
+}
+
+func (x *TemporalReader) Close() error             { return x.rd.Close() }
+func (x *TemporalReader) Root() *RecordsRoot       { return x.rd.root }
+func (x *TemporalReader) Binding() TemporalBinding { return x.b }
+func (x *TemporalReader) Sums() TemporalSums       { return x.sums }
+
+// of reports whether it answers for a generation of a graph: by contents, so for a fork and a state come back to as well.
+func (b *TemporalBinding) of(r *RecordsRoot) bool {
+	c := r.Contents()
+	return b.Contents == hex.EncodeToString(c[:])
+}
+
+// region gives the rows of a node, in a part, with an instant in [lo, hi].
+func (x *TemporalReader) region(part string, byEnd bool, node, lo, hi uint64, fn func(l gphLink, s tgrSpan) error) error {
+	if lo > hi {
+		return nil
+	}
+	p := binary.BigEndian.AppendUint64([]byte(part), node)
+	from := string(binary.BigEndian.AppendUint64(slices.Clone(p), lo))
+	return x.rows(part, byEnd, from, string(binary.BigEndian.AppendUint64(p, hi)), fn)
+}
+
+func (x *TemporalReader) rows(part string, byEnd bool, from, last string, fn func(l gphLink, s tgrSpan) error) error {
+	it := x.rd.view.iter(from)
+	for it.next() && it.key[:min(len(it.key), len(last))] <= last {
+		l, s, err := tgrPiece(part, it.key, byEnd, it.val)
+		if err == nil {
+			err = fn(l, s)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return it.err()
+}
+
+// between gives the pieces of a part by the beginning whose nodes are in [a, b].
+func (x *TemporalReader) between(part string, a, b uint64, fn func(l gphLink, s tgrSpan) error) error {
+	return x.rows(part, false, string(binary.BigEndian.AppendUint64([]byte(part), a)), string(binary.BigEndian.AppendUint64([]byte(part), b)), fn)
+}
+
+// overlapping gives each piece of an edge's validity that has an instant in [a, b], once, in no order, of two parts that hold the same pieces by their beginnings and ends.
+func (x *TemporalReader) overlapping(start, end string, a, b int64, fn func(l gphLink, s tgrSpan) error) error {
+	defer x.rd.s.beginRead()()
+	lo, hi := tgrU(a), tgrU(b)
+	if err := x.between(start, lo, hi, fn); err != nil {
+		return err
+	}
+	for k := range 64 {
+		if x.levels.level[k] == 0 {
+			continue
+		}
+		if n := tgrOn(lo, k); n < lo {
+			if err := x.region(end, true, n, lo+1, math.MaxUint64, fn); err != nil {
+				return err
+			}
+		}
+		if n := tgrOn(hi, k); n > hi {
+			if err := x.region(start, false, n, 0, hi, fn); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// toggles gives the pieces that hold one of two instants a < b and not the other: on says whether it is b.
+func (x *TemporalReader) toggles(a, b int64, fn func(l gphLink, on bool) error) error {
+	defer x.rd.s.beginRead()()
+	lo, hi := tgrU(a), tgrU(b)
+	on := func(l gphLink, _ tgrSpan) error { return fn(l, true) }
+	off := func(l gphLink, _ tgrSpan) error { return fn(l, false) }
+	err := x.between(tgrStart, lo+1, hi, func(l gphLink, s tgrSpan) error {
+		if s.at(a) != s.at(b) {
+			return fn(l, s.at(b))
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for k := range 64 {
+		if x.levels.level[k] == 0 {
+			continue
+		}
+		if n := tgrOn(hi, k); n > hi {
+			if err := x.region(tgrStart, false, n, lo+1, hi, on); err != nil {
+				return err
+			}
+		}
+		if n := tgrOn(lo, k); n <= lo {
+			if err := x.region(tgrEnd, true, n, lo+1, hi, off); err != nil {
+				return err
+			}
+		}
+	}
+	if x.levels.level[64] > 0 { // node 0 is on the way to itself alone, and holds [0, 1) only
+		return x.region(tgrEnd, true, 0, lo+1, hi, off)
+	}
+	return nil
+}
+
+// ---- results: made anew ----------------------------------------------------------------------
+
+// TemporalSums are the sums of a result.
+type TemporalSums struct {
+	Edges      int64 `json:"edges"`    // valid then
+	Pairs      int64 `json:"pairs"`    // of different vertices with an edge between them, either way
+	Vertices   int64 `json:"vertices"` // that have an edge
+	Triangles  int64 `json:"triangles"`
+	Components int64 `json:"components"`
+	Wedges     int64 `json:"wedges"` // pairs of neighbours of one vertex: 3*triangles/wedges is the share that are neighbours themselves
+}
+
+func (x *TemporalSums) numbers() []*int64 {
+	return []*int64{&x.Edges, &x.Pairs, &x.Vertices, &x.Triangles, &x.Components, &x.Wedges}
+}
+
+func (x *TemporalSums) encode() (b []byte) {
+	for _, p := range x.numbers() {
+		b = binary.AppendUvarint(b, uint64(*p))
+	}
+	return b
+}
+
+// TemporalVertex is a vertex in a result.
+type TemporalVertex struct {
+	ID         uint64 `json:"id"`
+	Out        int64  `json:"out"`
+	In         int64  `json:"in"`
+	Neighbours int64  `json:"neighbours"`
+	Triangles  int64  `json:"triangles"`
+	Component  uint64 `json:"component"` // its least vertex
+}
+
+func (d *tgrDef) vertexRow(v *TemporalVertex) []byte {
+	b := make([]byte, 0, 16)
+	for _, n := range []int64{v.Out, v.In, v.Neighbours} {
+		b = binary.AppendUvarint(b, uint64(n))
+	}
+	if d.Triangles {
+		b = binary.AppendUvarint(b, uint64(v.Triangles))
+	}
+	if d.Components {
+		b = binary.AppendUvarint(b, v.Component)
+	}
+	return b
+}
+
+func (d *tgrDef) vertexOf(key string, raw []byte) (v TemporalVertex, err error) {
+	id, rest, ok := gphTakeID(key[1:])
+	if !ok || rest != "" || len(raw) == 0 || raw[0] != recFormInline {
+		return v, tgrBad("row %x", key)
+	}
+	v.ID = id
+	r := typedBuf{b: raw[1:]}
+	v.Out, v.In, v.Neighbours = int64(r.uvarint()), int64(r.uvarint()), int64(r.uvarint())
+	if d.Triangles {
+		v.Triangles = int64(r.uvarint())
+	}
+	if d.Components {
+		v.Component = r.uvarint()
+	}
+	if r.bad || len(r.b) > 0 || v.Out < 0 || v.In < 0 || v.Neighbours < 0 || v.Triangles < 0 || v.Out+v.In <= 0 {
+		return v, tgrBad("row %x", key)
+	}
+	return v, nil
+}
+
+func tgrVertKey(v uint64) string { return string(gphAppendID([]byte(tgrVert), v)) }
+func tgrCompKey(v uint64) string { return string(gphAppendID([]byte(tgrComp), v)) }
+func tgrPairKey(u, v uint64) string {
+	return string(gphAppendID(gphAppendID(append(make([]byte, 0, 20), tgrPair...), u), v))
+}
+
+// tgrTimes is how many edges a pair has, in a row.
+func tgrTimes(n int64) []byte {
+	if n == 1 {
+		return []byte{}
+	}
+	return binary.AppendUvarint(nil, uint64(n))
+}
+
+func tgrTimesOf(raw []byte) (int64, error) {
+	if len(raw) == 1 && raw[0] == recFormInline {
+		return 1, nil
+	}
+	if len(raw) > 1 && raw[0] == recFormInline {
+		if n, k := binary.Uvarint(raw[1:]); k == len(raw)-1 && n > 1 && n < math.MaxInt64 {
+			return int64(n), nil
+		}
+	}
+	return 0, tgrBad("the edges of a pair")
+}
+
+// tgrEmit takes rows in the order of their keys.
+type tgrEmit func(key string, val []byte) error
+
+// tgrWhole is a result made of all edges.
+type tgrWhole struct {
+	d     *tgrDef
+	ids   []uint64 // vertices with edges, ascending; below they go by their place
+	out   []uint32
+	in    []uint32
+	first []int // of a vertex's neighbours
+	near  []uint32
+	times []uint32
+	tri   []int64
+	comp  []uint32
+	sums  TemporalSums
+}
+
+// whole computes the result of a graph at an instant.
+func (x *tgrGraph) whole(ctx context.Context, at int64) (*tgrWhole, error) {
+	w := &tgrWhole{d: x.d}
+	type link struct{ a, b uint64 }
+	var links []link
+	var plain []bool // without direction
+	err := x.each(ctx, "", func(e *tgrEdge, _ *GraphEdge) error {
+		if tgrHolds(e.spans, at) {
+			if len(links) >= tgrMaxEdges {
+				return gphErr("more than %d edges are valid then: a result holds no more", tgrMaxEdges)
+			}
+			links, plain = append(links, link{e.from, e.to}), append(plain, x.g.Undirected(e.typ))
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	w.ids = make([]uint64, 0, len(links))
+	last := uint64(gphNoID)
+	for _, l := range links { // they come by their first end
+		if l.a != last {
+			w.ids, last = append(w.ids, l.a), l.a
+		}
+		w.ids = append(w.ids, l.b)
+	}
+	slices.Sort(w.ids)
+	w.ids = slices.Compact(w.ids)
+	n := len(w.ids)
+	w.out, w.in, w.first, w.tri, w.comp = make([]uint32, n), make([]uint32, n), make([]int, n+1), make([]int64, n), make([]uint32, n)
+	pairs := make([]uint64, 0, len(links))
+	a := 0
+	for i, l := range links {
+		for w.ids[a] != l.a {
+			a++
+		}
+		b, _ := slices.BinarySearch(w.ids, l.b)
+		w.out[a]++
+		w.in[b]++
+		if a == b {
+			continue
+		}
+		if plain[i] {
+			w.out[b]++
+			w.in[a]++
+		}
+		pairs = append(pairs, uint64(min(a, b))<<32|uint64(max(a, b)))
+	}
+	w.sums.Edges, w.sums.Vertices = int64(len(links)), int64(n)
+	links, plain = nil, nil
+	slices.Sort(pairs)
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	less := make([]uint32, n) // neighbours that come before it
+	each := func(fn func(a, b uint32, times int)) {
+		for i := 0; i < len(pairs); {
+			j := i + 1
+			for j < len(pairs) && pairs[j] == pairs[i] {
+				j++
+			}
+			fn(uint32(pairs[i]>>32), uint32(pairs[i]), j-i)
+			i = j
+		}
+	}
+	each(func(a, b uint32, _ int) {
+		w.first[a+1]++
+		w.first[b+1]++
+		less[b]++
+		w.sums.Pairs++
+	})
+	for i := range n {
+		d := int64(w.first[i+1])
+		w.sums.Wedges += d * (d - 1) / 2
+		w.first[i+1] += w.first[i]
+	}
+	w.near, w.times = make([]uint32, 2*w.sums.Pairs), make([]uint32, 2*w.sums.Pairs)
+	lo, hi := make([]int, n), make([]int, n)
+	for i := range n {
+		lo[i], hi[i] = w.first[i], w.first[i]+int(less[i])
+	}
+	each(func(a, b uint32, times int) {
+		w.near[lo[b]], w.times[lo[b]] = a, uint32(times)
+		w.near[hi[a]], w.times[hi[a]] = b, uint32(times)
+		lo[b]++
+		hi[a]++
+	})
+	pairs, less, lo, hi = nil, nil, nil, nil
+	if w.d.Triangles {
+		w.triangles()
+	}
+	if w.d.Components {
+		w.components()
+	}
+	return w, ctx.Err()
+}
+
+func (w *tgrWhole) neighbours(i uint32) []uint32 { return w.near[w.first[i]:w.first[i+1]] }
+
+// triangles finds each once, from its corner of the least degree: no vertex has more than sqrt(2*pairs) neighbours of a greater one.
+func (w *tgrWhole) triangles() {
+	n := len(w.ids)
+	degree := func(i uint32) int { return w.first[i+1] - w.first[i] }
+	before := func(a, b uint32) bool { return degree(a) < degree(b) || degree(a) == degree(b) && a < b }
+	up := make([]uint32, 0, len(w.near)/2)
+	from := make([]int, n+1)
+	for i := range uint32(n) {
+		for _, j := range w.neighbours(i) {
+			if before(i, j) {
+				up = append(up, j)
+			}
+		}
+		from[i+1] = len(up)
+	}
+	mark := make([]uint32, n) // i+1: a greater neighbour of i
+	for i := range uint32(n) {
+		l := up[from[i]:from[i+1]]
+		if len(l) < 2 {
+			continue
+		}
+		for _, j := range l {
+			mark[j] = i + 1
+		}
+		for _, j := range l {
+			for _, k := range up[from[j]:from[j+1]] {
+				if mark[k] == i+1 {
+					w.tri[i]++
+					w.tri[j]++
+					w.tri[k]++
+					w.sums.Triangles++
+				}
+			}
+		}
+	}
+}
+
+func (w *tgrWhole) components() {
+	for i := range w.comp {
+		w.comp[i] = uint32(i)
+	}
+	root := func(i uint32) uint32 {
+		for w.comp[i] != i {
+			w.comp[i] = w.comp[w.comp[i]]
+			i = w.comp[i]
+		}
+		return i
+	}
+	for i := range uint32(len(w.ids)) {
+		for _, j := range w.neighbours(i) {
+			if j > i {
+				break
+			}
+			if a, b := root(i), root(j); a != b {
+				w.comp[max(a, b)] = min(a, b)
+			}
+		}
+	}
+	for i := range uint32(len(w.ids)) { // what it names comes before it and is done
+		if w.comp[i] = w.comp[w.comp[i]]; w.comp[i] == i {
+			w.sums.Components++
+		}
+	}
+}
+
+func (w *tgrWhole) vertex(i int) *TemporalVertex {
+	v := &TemporalVertex{ID: w.ids[i], Out: int64(w.out[i]), In: int64(w.in[i]), Neighbours: int64(w.first[i+1] - w.first[i])}
+	if w.d.Triangles {
+		v.Triangles = w.tri[i]
+	}
+	if w.d.Components {
+		v.Component = w.ids[w.comp[i]]
+	}
+	return v
+}
+
+// rows gives the whole map.
+func (w *tgrWhole) rows(emit tgrEmit) error {
+	if err := cmp.Or(emit(tgrDefK, w.d.json()), emit(tgrSumK, w.sums.encode())); err != nil {
+		return err
+	}
+	for i, id := range w.ids {
+		if err := emit(tgrVertKey(id), w.d.vertexRow(w.vertex(i))); err != nil {
+			return err
+		}
+	}
+	for i, id := range w.ids {
+		for k := w.first[i]; k < w.first[i+1]; k++ {
+			if err := emit(tgrPairKey(id, w.ids[w.near[k]]), tgrTimes(int64(w.times[k]))); err != nil {
+				return err
+			}
+		}
+	}
+	if !w.d.Components {
+		return nil
+	}
+	size := make([]int64, len(w.ids))
+	for _, c := range w.comp {
+		size[c]++
+	}
+	for i, n := range size {
+		if n > 0 {
+			if err := emit(tgrCompKey(w.ids[i]), binary.AppendUvarint(nil, uint64(n))); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// ---- results: brought on -----------------------------------------------------------------------
+
+// tgrGo is a result being brought to another graph or instant: what changed lies over the map of a generation until it is stored.
+type tgrGo struct {
+	s       *Store
+	d       *tgrDef
+	view    ftView
+	sums    TemporalSums
+	verts   map[uint64]*TemporalVertex // read, and maybe changed
+	sizes   map[uint64]int64
+	read    int64 // rows
+	last    int64 // what read was when it was last settled
+	most    int64 // of them; above: errTgrMuch
+	signed  map[[2]uint64]int64
+	degrees map[uint64]*[2]int64
+}
+
+func (x *TemporalReader) goOn() *tgrGo {
+	y := &tgrGo{s: x.rd.s, d: x.d, view: x.rd.view, sums: x.sums}
+	y.view.delta = &ftRows{}
+	y.reset()
+	return y
+}
+
+// tgrGoFrom goes on from a whole result that is not stored.
+func (s *Store) tgrGoFrom(w *tgrWhole) (*tgrGo, error) {
+	y := &tgrGo{s: s, d: w.d, view: ftView{s: s, kind: recMap, delta: &ftRows{}}, sums: w.sums}
+	y.reset()
+	return y, w.rows(func(key string, val []byte) error { y.put(key, val); return nil })
+}
+
+func (y *tgrGo) reset() {
+	y.verts, y.sizes, y.signed, y.degrees, y.read = map[uint64]*TemporalVertex{}, map[uint64]int64{}, map[[2]uint64]int64{}, map[uint64]*[2]int64{}, 0
+	y.most = max(int64(tgrWork*float64(y.sums.Vertices+2*y.sums.Pairs)), int64(tgrWorkMin))
+}
+
+func (y *tgrGo) put(key string, val []byte) {
+	y.view.delta.set(key, append(append(make([]byte, 0, 1+len(val)), recFormInline), val...))
+}
+func (y *tgrGo) del(key string) { y.view.delta.set(key, nil) }
+
+func (y *tgrGo) work(n int64) error {
+	if y.read += n; y.read > y.most {
+		return errTgrMuch
+	}
+	return nil
+}
+
+// edge counts an edge n times more.
+func (y *tgrGo) edge(l gphLink, undirected bool, n int64) {
+	y.sums.Edges += n
+	at := func(v uint64) *[2]int64 {
+		d := y.degrees[v]
+		if d == nil {
+			d = &[2]int64{}
+			y.degrees[v] = d
+		}
+		return d
+	}
+	at(l.from)[0] += n
+	at(l.to)[1] += n
+	if l.from == l.to {
+		return
+	}
+	if undirected {
+		at(l.to)[0] += n
+		at(l.from)[1] += n
+	}
+	y.signed[[2]uint64{min(l.from, l.to), max(l.from, l.to)}] += n
+}
+
+func (y *tgrGo) vertex(v uint64) (*TemporalVertex, error) {
+	if x := y.verts[v]; x != nil {
+		return x, nil
+	}
+	key := tgrVertKey(v)
+	raw, ok, err := y.view.get(key)
+	if err != nil {
+		return nil, err
+	}
+	x := TemporalVertex{ID: v}
+	if ok {
+		if x, err = y.d.vertexOf(key, raw); err != nil {
+			return nil, err
+		}
+	} else { // alone
+		y.sums.Vertices++
+		if y.d.Components {
+			x.Component, y.sizes[v] = v, 1
+			y.sums.Components++
+		}
+	}
+	y.verts[v] = &x
+	return &x, y.work(1)
+}
+
+func (y *tgrGo) size(c uint64) (int64, error) {
+	if n, ok := y.sizes[c]; ok {
+		return n, nil
+	}
+	raw, ok, err := y.view.get(tgrCompKey(c))
+	if err != nil {
+		return 0, err
+	}
+	n, k := uint64(0), 0
+	if ok && len(raw) > 1 && raw[0] == recFormInline {
+		n, k = binary.Uvarint(raw[1:])
+	}
+	if k <= 0 || k != len(raw)-1 || n == 0 || n > math.MaxInt64 {
+		return 0, tgrBad("the size of component %d", c)
+	}
+	y.sizes[c] = int64(n)
+	return int64(n), nil
+}
+
+func (y *tgrGo) times(u, v uint64) (int64, error) {
+	raw, ok, err := y.view.get(tgrPairKey(u, v))
+	if err != nil || !ok {
+		return 0, err
+	}
+	return tgrTimesOf(raw)
+}
+
+func (y *tgrGo) setTimes(u, v uint64, n int64) {
+	for _, k := range []string{tgrPairKey(u, v), tgrPairKey(v, u)} {
+		if n == 0 {
+			y.del(k)
+		} else {
+			y.put(k, tgrTimes(n))
+		}
+	}
+}
+
+// near walks the neighbours of a vertex in order.
+type tgrNear struct {
+	it *ftIter
+	p  string
+	v  uint64
+}
+
+func (y *tgrGo) near(v uint64) *tgrNear {
+	p := string(gphAppendID([]byte(tgrPair), v))
+	return &tgrNear{it: y.view.iter(p), p: p}
+}
+
+func (n *tgrNear) next() (bool, error) {
+	if !n.it.next() || !strings.HasPrefix(n.it.key, n.p) {
+		return false, n.it.err()
+	}
+	v, rest, ok := gphTakeID(n.it.key[len(n.p):])
+	if !ok || rest != "" {
+		return false, tgrBad("row %x", n.it.key)
+	}
+	n.v = v
+	return true, nil
+}
+
+// common lists the neighbours that two vertices share.
+func (y *tgrGo) common(u, v *TemporalVertex) (out []uint64, err error) {
+	if u.Neighbours > v.Neighbours {
+		u, v = v, u
+	}
+	if u.Neighbours == 0 {
+		return nil, nil
+	}
+	a := y.near(u.ID)
+	if v.Neighbours/16 > u.Neighbours { // ask for each
+		for {
+			ok, err := a.next()
+			if err != nil || !ok {
+				return out, err
+			}
+			if err := y.work(4); err != nil {
+				return nil, err
+			}
+			if _, ok, err = y.view.get(tgrPairKey(v.ID, a.v)); err != nil {
+				return nil, err
+			} else if ok {
+				out = append(out, a.v)
+			}
+		}
+	}
+	b := y.near(v.ID)
+	oka, err := a.next()
+	if err != nil {
+		return nil, err
+	}
+	okb, err := b.next()
+	for err == nil && oka && okb {
+		if err = y.work(1); err != nil {
+			break
+		}
+		c := cmp.Compare(a.v, b.v)
+		if c == 0 {
+			out = append(out, a.v)
+		}
+		if c <= 0 {
+			oka, err = a.next()
+		}
+		if c >= 0 && err == nil {
+			okb, err = b.next()
+		}
+	}
+	return out, err
+}
+
+// triangle adds n to the triangles of two neighbours with each of l.
+func (y *tgrGo) triangle(u, v *TemporalVertex, l []uint64, n int64) error {
+	for _, w := range l {
+		x, err := y.vertex(w)
+		if err != nil {
+			return err
+		}
+		x.Triangles += n
+	}
+	u.Triangles += n * int64(len(l))
+	v.Triangles += n * int64(len(l))
+	y.sums.Triangles += n * int64(len(l))
+	return nil
+}
+
+// rename gives the component that v is in, of so many vertices, another name.
+func (y *tgrGo) rename(v *TemporalVertex, to uint64) error {
+	from := v.Component
+	v.Component = to
+	for l := []uint64{v.ID}; len(l) > 0; {
+		n := y.near(l[len(l)-1])
+		l = l[:len(l)-1]
+		for {
+			ok, err := n.next()
+			if err == nil && ok {
+				err = y.work(1)
+			}
+			if err != nil {
+				return err
+			}
+			if !ok {
+				break
+			}
+			x, err := y.vertex(n.v)
+			if err != nil {
+				return err
+			}
+			if x.Component == from {
+				x.Component = to
+				l = append(l, x.ID)
+			}
+		}
+	}
+	return nil
+}
+
+// join is a new edge between two vertices, which are not neighbours yet.
+func (y *tgrGo) join(u, v *TemporalVertex) error {
+	if u.Component == v.Component {
+		return nil
+	}
+	if u.Component > v.Component {
+		u, v = v, u
+	}
+	a, err := y.size(u.Component)
+	if err != nil {
+		return err
+	}
+	b, err := y.size(v.Component)
+	if err != nil {
+		return err
+	}
+	if y.read+b > y.most {
+		return errTgrMuch
+	}
+	gone := v.Component
+	if err := y.rename(v, u.Component); err != nil {
+		return err
+	}
+	y.sizes[u.Component], y.sizes[gone] = a+b, 0
+	y.sums.Components--
+	return nil
+}
+
+// tgrSearch goes through a component from one vertex, a vertex at a time.
+type tgrSearch struct {
+	seen map[uint64]struct{}
+	todo []uint64
+	at   *tgrNear
+	done bool
+}
+
+func newTgrSearch(v uint64) *tgrSearch {
+	return &tgrSearch{seen: map[uint64]struct{}{v: {}}, todo: []uint64{v}}
+}
+
+// step looks at up to n more neighbours; met: one of them is in other.
+func (x *tgrSearch) step(y *tgrGo, other *tgrSearch, n int) (met bool, err error) {
+	for ; n > 0; n-- {
+		if x.at == nil {
+			if len(x.todo) == 0 {
+				x.done = true
+				return false, nil
+			}
+			x.at, x.todo = y.near(x.todo[0]), x.todo[1:]
+		}
+		ok, err := x.at.next()
+		if err != nil {
+			return false, err
+		}
+		if !ok {
+			x.at = nil
+			continue
+		}
+		if err := y.work(1); err != nil {
+			return false, err
+		}
+		if _, ok := other.seen[x.at.v]; ok {
+			return true, nil
+		}
+		if _, ok := x.seen[x.at.v]; !ok {
+			x.seen[x.at.v] = struct{}{}
+			x.todo = append(x.todo, x.at.v)
+		}
+	}
+	return false, nil
+}
+
+// part is the end of the last edge between two vertices, which are not neighbours any more.
+func (y *tgrGo) part(u, v *TemporalVertex) error {
+	a, b := newTgrSearch(u.ID), newTgrSearch(v.ID)
+	for {
+		for _, x := range [][2]*tgrSearch{{a, b}, {b, a}} {
+			met, err := x[0].step(y, x[1], 64)
+			if met || err != nil {
+				return err
+			}
+		}
+		if a.done || b.done {
+			break
+		}
+	}
+	if !a.done {
+		a, b, u, v = b, a, v, u
+	}
+	c := u.Component // a is a component of its own now, and b's is the rest
+	all, err := y.size(c)
+	if err != nil {
+		return err
+	}
+	n := int64(len(a.seen))
+	if n >= all {
+		return tgrBad("component %d has %d vertices and a part of %d", c, all, n)
+	}
+	if _, ok := a.seen[c]; ok { // the rest needs a name
+		if y.read+all-n > y.most {
+			return errTgrMuch
+		}
+		for met := false; !b.done; {
+			if met, err = b.step(y, a, 1024); err != nil {
+				return err
+			} else if met {
+				return tgrBad("component %d", c)
+			}
+		}
+		a, n = b, all-n
+		if int64(len(a.seen)) != n {
+			return tgrBad("component %d has %d vertices and parts of %d and %d", c, all, all-n, len(a.seen))
+		}
+	}
+	least := uint64(math.MaxUint64)
+	for w := range a.seen {
+		least = min(least, w)
+	}
+	for w := range a.seen {
+		x, err := y.vertex(w)
+		if err != nil {
+			return err
+		}
+		x.Component = least
+	}
+	y.sizes[c], y.sizes[least] = all-n, n
+	y.sums.Components++
+	return nil
+}
+
+// settle takes what edge counted into the map. After an error the state is of no use.
+func (y *tgrGo) settle(ctx context.Context) error {
+	defer y.s.beginRead()()
+	y.last = 0
+	defer func() { y.last = max(y.last, y.read) }() // after a success read is 0 again
+	for _, v := range slices.Sorted(maps.Keys(y.degrees)) {
+		d := y.degrees[v]
+		if *d == [2]int64{} {
+			continue
+		}
+		x, err := y.vertex(v)
+		if err != nil {
+			return err
+		}
+		x.Out, x.In = x.Out+d[0], x.In+d[1]
+		if x.Out < 0 || x.In < 0 {
+			return tgrBad("vertex %d has fewer edges than none", v)
+		}
+	}
+	type pair struct {
+		u, v uint64
+		n    int64
+	}
+	var come, gone []pair
+	for _, p := range slices.SortedFunc(maps.Keys(y.signed), func(a, b [2]uint64) int { return slices.Compare(a[:], b[:]) }) { // neighbours in the map are read together
+		n := y.signed[p]
+		if n == 0 {
+			continue
+		}
+		was, err := y.times(p[0], p[1])
+		if err != nil {
+			return err
+		}
+		switch is := was + n; {
+		case is < 0:
+			return tgrBad("vertices %d and %d have fewer edges than none", p[0], p[1])
+		case was == 0:
+			come = append(come, pair{p[0], p[1], is})
+		case is == 0:
+			gone = append(gone, pair{p[0], p[1], 0})
+		default:
+			y.setTimes(p[0], p[1], is)
+		}
+	}
+	for i, l := range [][]pair{come, gone} {
+		for j, p := range l {
+			if j&0xff == 0 && ctx.Err() != nil {
+				return ctx.Err()
+			}
+			u, err := y.vertex(p.u)
+			if err != nil {
+				return err
+			}
+			v, err := y.vertex(p.v)
+			if err != nil {
+				return err
+			}
+			if i == 1 {
+				y.setTimes(p.u, p.v, 0)
+				u.Neighbours--
+				v.Neighbours--
+				y.sums.Wedges -= u.Neighbours + v.Neighbours
+				y.sums.Pairs--
+			}
+			var both []uint64
+			if y.d.Triangles {
+				if both, err = y.common(u, v); err == nil {
+					err = y.triangle(u, v, both, int64(1-2*i))
+				}
+				if err != nil {
+					return err
+				}
+			}
+			if y.d.Components && i == 0 {
+				err = y.join(u, v)
+			} else if y.d.Components && len(both) == 0 {
+				err = y.part(u, v)
+			}
+			if err != nil {
+				return err
+			}
+			if i == 0 {
+				y.setTimes(p.u, p.v, p.n)
+				y.sums.Wedges += u.Neighbours + v.Neighbours
+				u.Neighbours++
+				v.Neighbours++
+				y.sums.Pairs++
+			}
+		}
+	}
+	for id, v := range y.verts {
+		if v.Out+v.In > 0 {
+			y.put(tgrVertKey(id), y.d.vertexRow(v))
+			continue
+		}
+		if v.Neighbours != 0 || v.Triangles != 0 || y.d.Components && (v.Component != id || y.sizes[id] > 1) {
+			return tgrBad("vertex %d has neighbours and no edge", id)
+		}
+		y.del(tgrVertKey(id))
+		y.sums.Vertices--
+		if y.d.Components {
+			y.sizes[id] = 0
+			y.sums.Components--
+		}
+	}
+	for c, n := range y.sizes {
+		if n > 0 {
+			y.put(tgrCompKey(c), binary.AppendUvarint(nil, uint64(n)))
+		} else {
+			y.del(tgrCompKey(c))
+		}
+	}
+	y.put(tgrSumK, y.sums.encode())
+	y.last = y.read
+	y.reset()
+	return nil
+}
+
+// ---- making and refreshing ---------------------------------------------------------------------
+
+// TemporalRefreshOptions say what a derived collection is brought to.
+type TemporalRefreshOptions struct {
+	Generation uint64 // of the graph; 0: the head
+	At         string // of a result; "": the instant it has
+	Index      string // an index of the same graph, for what begins or ends between two instants; "": that is found by a scan
+	Anew       bool   // without going on from what there is
+	Expect     uint64 // refuse unless this is the head of the derived collection
+}
+
+// TemporalMade says what a refresh did.
+type TemporalMade struct {
+	Root      *RecordsRoot    `json:"root"`
+	Binding   TemporalBinding `json:"of"`
+	Sums      *TemporalSums   `json:"sums,omitempty"`
+	Edges     *int64          `json:"edges,omitempty"`  // of an index: that are ever valid
+	Pieces    *int64          `json:"pieces,omitempty"` // of their validity
+	How       string          `json:"how"`              // differences, anew, or same: there was nothing to do
+	Why       string          `json:"why,omitempty"`    // anew, and why
+	Changed   int64           `json:"changed"`          // edges that the difference was about
+	Read      int64           `json:"rows_read"`        // of a result that went on
+	Rows      int64           `json:"rows_written"`
+	NodesNew  int64           `json:"nodes_new"`
+	NodeBytes int64           `json:"node_bytes"`
+}
+
+func tgrBinding(d *tgrDef, r *RecordsRoot, at int64) TemporalBinding {
+	c, t := r.Commitment(), r.Contents()
+	b := TemporalBinding{Kind: d.Kind, Graph: r.ID, Generation: r.Gen, Commitment: hex.EncodeToString(c[:]), Contents: hex.EncodeToString(t[:])}
+	if d.Kind == "result" {
+		b.At = d.text(at)
+	}
+	return b
+}
+
+// tgrPublish gives r, whose map is stored, its note and its name.
+func (s *Store) tgrPublish(ctx context.Context, r *RecordsRoot, b *TemporalBinding) error {
+	b.State = hex.EncodeToString(r.tree.sum[:])
+	note, err := json.Marshal(b)
+	if err != nil {
+		return err
+	}
+	if r.Note = tgrNote + string(note); len(r.Note) > recMaxNote {
+		return gphErr("a note of %d bytes", len(r.Note))
+	}
+	fireTestHook(hookTemporal)
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return s.recPublish(r)
+}
+
+// tgrAnew stores all rows as the generation after head, which is without a generation if there is none yet. What head has too is not stored again.
+func (s *Store) tgrAnew(ctx context.Context, head *RecordsRoot, res *TemporalMade, rows func(tgrEmit) error) error {
+	defer s.beginOp()() // nodes without a root are safe from maintenance until it is there
+	r := head.succeed("")
+	r.tree, r.Records, r.KeyBytes, r.ValueBytes = volRef{}, 0, 0, 0
+	st := VolumeCommitStats{}
+	var l []ftRow
+	size := 0
+	store := func() error {
+		if len(l) == 0 {
+			return nil
+		}
+		k := s.newVolSink(int64(size), &st)
+		defer k.abort()
+		for i := range l {
+			v, err := recCut(k, l[i].val)
+			if err != nil {
+				return err
+			}
+			r.Records++
+			r.KeyBytes += int64(len(l[i].key))
+			r.ValueBytes += int64(len(l[i].val))
+			l[i].val = v.encode()
+		}
+		var err error
+		if r.tree, err = recMap.edit(s, k, r.tree, l); err == nil {
+			err = cmp.Or(k.flush(), ctx.Err()) // the next edit reads nodes of this one
+		}
+		clear(l)
+		l, size = l[:0], 0
+		return err
+	}
+	err := rows(func(key string, val []byte) error {
+		if l = append(l, ftRow{key, val}); len(l) < tgrStoreRow {
+			size += len(key) + len(val)
+			return nil
+		}
+		return store()
+	})
+	if err == nil {
+		err = store()
+	}
+	if err != nil {
+		return err
+	}
+	if err := s.tgrPublish(ctx, r, &res.Binding); err != nil {
+		return err
+	}
+	res.Root, res.Rows, res.NodesNew, res.NodeBytes = r, r.Records, st.NodesNew, st.NodeBytes
+	return nil
+}
+
+// tgrEdit stores changes of head's rows as the next generation.
+func (s *Store) tgrEdit(ctx context.Context, head *RecordsRoot, res *TemporalMade, ops []RecordOp) error {
+	p, err := s.recPlan(head.tree, ops)
+	if err != nil {
+		return err
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(p.size, &st)
+	defer k.abort()
+	r := head.succeed("")
+	if err = p.apply(s, k, r); err == nil {
+		err = k.flush()
+	}
+	if err != nil {
+		return err
+	}
+	if err := s.tgrPublish(ctx, r, &res.Binding); err != nil {
+		return err
+	}
+	res.Root, res.Rows, res.NodesNew, res.NodeBytes = r, int64(p.Put+p.Deleted), st.NodesNew, st.NodeBytes
+	return nil
+}
+
+// tgrFeed gives the rows of an index, unsorted, as an operator of section 16zz19.
+type tgrFeed struct {
+	fs   []tqField
+	pull func() (*bagBatch, error, bool)
+	stop func()
+	st   BagStats
+}
+
+func (x *tgrFeed) fields() []tqField    { return x.fs }
+func (x *tgrFeed) ordered() []tqOrdered { return nil }
+func (x *tgrFeed) close()               { x.stop() }
+func (x *tgrFeed) stats() *BagStats     { return &x.st }
+func (x *tgrFeed) next() (*bagBatch, error) {
+	b, err, _ := x.pull()
+	return b, err
+}
+
+// index gives the whole map of an index, sorted in a budget of memory.
+func (x *tgrGraph) index(ctx context.Context, levels *tgrLevels, emit tgrEmit) error {
+	s := x.g.rd.s
+	limit, err := bagGrant(gphLoadDefault)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		bagGrants.Lock()
+		bagGrants.held -= limit
+		bagGrants.Unlock()
+	}()
+	m, err := bagMemory(ctx, limit, filepath.Join(s.root, "tmp"), math.MaxInt64/2)
+	if err != nil {
+		return err
+	}
+	defer m.close()
+	in := &tgrFeed{fs: []tqField{{Name: "key", Type: TypedType{Kind: TypedBinary}}, {Name: "value", Type: TypedType{Kind: TypedBinary}}}, st: BagStats{Op: "edges"}}
+	for i := range in.fs {
+		in.fs[i].seal()
+	}
+	in.pull, in.stop = iter.Pull2(func(yield func(*bagBatch, error) bool) {
+		b := bagBatch{cols: make([]tqCol, 2)}
+		row := func(key string, val []byte) {
+			for i, v := range [][]byte{[]byte(key), val} {
+				b.cols[i].state, b.cols[i].b = append(b.cols[i].state, TypedPresent), append(b.cols[i].b, v)
+			}
+			b.n++
+		}
+		err := x.each(ctx, "", func(e *tgrEdge, _ *GraphEdge) error {
+			levels.add(e, 1)
+			for i := 0; i < len(e.spans); i += 16 { // a batch has bagBatchRows rows at most
+				if b.n+6*16 > bagBatchRows {
+					if !yield(&b, nil) {
+						return GraphStop()
+					}
+					b.n = 0
+					for i := range b.cols {
+						b.cols[i].state, b.cols[i].b = b.cols[i].state[:0], b.cols[i].b[:0]
+					}
+				}
+				x.d.index(&tgrEdge{e.gphLink, e.spans[i:min(i+16, len(e.spans))]}, row)
+			}
+			return nil
+		})
+		if err != nil {
+			yield(nil, err)
+		} else if b.n > 0 {
+			yield(&b, nil)
+		}
+	})
+	sorted, err := bagSortBy(m, in, []bagOrder{{field: 0}}, -1, 0)
+	if err != nil {
+		in.stop()
+		return err
+	}
+	defer sorted.close()
+	b, err := sorted.next() // all edges are read here, and so the sums are known
+	if err == nil {
+		err = cmp.Or(emit(tgrDefK, x.d.json()), emit(tgrSumK, levels.encode()))
+	}
+	for ; b != nil && err == nil; b, err = sorted.next() {
+		for i := range b.rows() {
+			r := b.at(i)
+			if err := emit(string(b.cols[0].b[r]), bytes.Clone(b.cols[1].b[r])); err != nil {
+				return err
+			}
+		}
+	}
+	return err
+}
+
+// anew makes a whole derived generation.
+func (x *tgrGraph) anew(ctx context.Context, head *RecordsRoot, at int64, res *TemporalMade) error {
+	res.How = "anew"
+	if x.d.Kind == "result" {
+		w, err := x.whole(ctx, at)
+		if err != nil {
+			return err
+		}
+		res.Sums = &w.sums
+		return x.g.rd.s.tgrAnew(ctx, head, res, w.rows)
+	}
+	var l tgrLevels
+	err := x.g.rd.s.tgrAnew(ctx, head, res, func(emit tgrEmit) error { return x.index(ctx, &l, emit) })
+	res.Edges, res.Pieces = &l.edges, &l.pieces
+	return err
+}
+
+// TemporalCreate makes a derived collection of a generation of a graph. at is the instant of a result.
+func (s *Store) TemporalCreate(ctx context.Context, graph string, gen uint64, def TemporalDef, at string) (*TemporalMade, error) {
+	return s.tgrCreateAs(ctx, newUUIDv7(), graph, gen, def, at)
+}
+
+func (s *Store) tgrCreateAs(ctx context.Context, id, graph string, gen uint64, def TemporalDef, at string) (*TemporalMade, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	g, err := s.GraphOpen(graph, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	d, err := g.temporalDef(&def)
+	if err != nil {
+		return nil, err
+	}
+	t := int64(0)
+	if d.Kind == "result" {
+		if t, err = d.parse(at); err != nil {
+			return nil, err
+		}
+	} else if at != "" {
+		return nil, gphErr("an index is for all instants")
+	}
+	x, err := g.inTime(d)
+	if err != nil {
+		return nil, err
+	}
+	defer s.recLock(id)()
+	res := &TemporalMade{Binding: tgrBinding(d, g.rd.root, t)}
+	return res, x.anew(ctx, &RecordsRoot{ID: id}, t, res)
+}
+
+// rule is the part of a definition that says what is valid when.
+func (d tgrDef) rule() string {
+	d.Kind, d.Triangles, d.Components, d.Vertices = "", false, false, false
+	return string(d.json())
+}
+
+// TemporalFor opens the newest generation of a derived collection that answers for a generation of a graph, and of a result for an instant; otherwise the error is errTemporalStale.
+func (s *Store) TemporalFor(id string, r *RecordsRoot, at string) (*TemporalReader, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	for _, gen := range slices.Backward(slices.Sorted(slices.Values(gens))) {
+		y, err := s.RecordsRootAt(id, gen)
+		if err != nil {
+			if errors.Is(err, errNoSuchRecords) { // deleted since
+				continue
+			}
+			return nil, err
+		}
+		b, err := tgrParseNote(y)
+		if err != nil {
+			return nil, err
+		}
+		if b.of(r) && b.At == at {
+			return s.TemporalOpen(id, gen)
+		}
+	}
+	return nil, fmt.Errorf("%w: %s, %s@%d", errTemporalStale, id, r.ID, r.Gen)
+}
+
+// toggles gives what begins or ends between two instants, by an index or a scan.
+func (x *tgrGraph) toggles(ctx context.Context, ix *TemporalReader, a, b int64, fn func(l gphLink, on bool) error) error {
+	if a == b {
+		return nil
+	}
+	if ix != nil {
+		if a > b {
+			return ix.toggles(b, a, func(l gphLink, on bool) error { return fn(l, !on) })
+		}
+		return ix.toggles(a, b, fn)
+	}
+	return x.each(ctx, "", func(e *tgrEdge, _ *GraphEdge) error {
+		if on := tgrHolds(e.spans, b); on != tgrHolds(e.spans, a) {
+			return fn(e.gphLink, on)
+		}
+		return nil
+	})
+}
+
+// by opens the index that a result is to use.
+func (x *tgrGraph) by(index string) (*TemporalReader, error) {
+	if index == "" {
+		return nil, nil
+	}
+	ix, err := x.g.rd.s.TemporalFor(index, x.g.rd.root, "")
+	if err != nil {
+		return nil, err
+	}
+	if ix.d.Kind != "index" || ix.d.rule() != x.d.rule() {
+		ix.Close()
+		return nil, gphErr("%s is no index by the same rule of what is valid when", index)
+	}
+	return ix, nil
+}
+
+// most is how many edges may have changed for going on to cost less than making anew (DF266 raw/lab.txt): a result reads all edges of the graph and counts those that are valid, an index sorts rows of all.
+func (d *tgrDef) most(all, valid int64) int {
+	n := float64(all) / 8
+	if d.Kind == "result" {
+		n = float64(all)/64 + float64(valid)/32
+	}
+	return max(int(tgrShare*n), tgrLeast)
+}
+
+// TemporalRefresh brings a derived collection to a generation of its graph, and a result to an instant, as one new generation.
+func (s *Store) TemporalRefresh(ctx context.Context, id string, o TemporalRefreshOptions) (*TemporalMade, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	unlock, err := s.recLockFor(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	head, err := s.TemporalOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer head.Close()
+	if o.Expect != 0 && o.Expect != head.rd.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the refresh is for %d", errRecordsConflict, head.rd.root.Gen, o.Expect)
+	}
+	g, err := s.GraphOpen(head.b.Graph, o.Generation)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	d, was := head.d, int64(0)
+	at := was
+	if d.Kind == "result" {
+		if was, err = d.parse(head.b.At); err == nil {
+			at, err = d.parse(cmp.Or(o.At, head.b.At))
+		}
+	} else if o.At != "" || o.Index != "" {
+		err = gphErr("an index is for all instants, and needs no other")
+	}
+	if err != nil {
+		return nil, err
+	}
+	x, err := g.inTime(d)
+	if err != nil {
+		return nil, err
+	}
+	res := &TemporalMade{Root: head.rd.root, Binding: tgrBinding(d, g.rd.root, at)}
+	if o.Anew {
+		res.Why = "it was asked for"
+		return res, x.anew(ctx, head.rd.root, at, res)
+	}
+	same := head.b.of(g.rd.root)
+	if same && at == was {
+		if res.How, res.Binding = "same", head.b; d.Kind == "result" {
+			res.Sums = &head.sums
+		} else {
+			res.Edges, res.Pieces = &head.levels.edges, &head.levels.pieces
+		}
+		return res, nil
+	}
+	ix, err := x.by(o.Index)
+	if err != nil {
+		return nil, err
+	}
+	if ix != nil {
+		defer ix.Close()
+	}
+	old, why := (*tgrGraph)(nil), ""
+	if !same {
+		if old, why = s.tgrOld(&head.b, d); old != nil {
+			defer old.g.Close()
+		}
+	}
+	if why == "" {
+		if d.Kind == "result" {
+			err = head.goResult(ctx, old, x, ix, was, at, res)
+		} else {
+			err = head.goIndex(ctx, old, x, res)
+		}
+		if !errors.Is(err, errTgrMuch) {
+			return res, err
+		}
+		why = "so much changed that going on is not worth it"
+	}
+	res.Why, res.Changed = why, 0
+	return res, x.anew(ctx, head.rd.root, at, res)
+}
+
+// tgrOld opens the generation that a derived one was made of, or says why there is none.
+func (s *Store) tgrOld(b *TemporalBinding, d *tgrDef) (*tgrGraph, string) {
+	gone := fmt.Sprintf("generation %d of the graph, which it was made of, is gone", b.Generation)
+	g, err := s.GraphOpen(b.Graph, b.Generation)
+	if err != nil {
+		return nil, gone
+	}
+	if c := g.rd.root.Commitment(); hex.EncodeToString(c[:]) == b.Commitment {
+		if x, err := g.inTime(d); err == nil {
+			return x, ""
+		}
+	}
+	g.Close()
+	return nil, gone
+}
+
+func (x *TemporalReader) goIndex(ctx context.Context, old, to *tgrGraph, res *TemporalMade) error {
+	moved, err := tgrDiff(old, to, x.d.most(x.levels.edges, 0))
+	if err != nil {
+		return err
+	}
+	rows, n := map[string][]byte{}, x.levels
+	for _, m := range moved {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		n.add(m.was, -1)
+		n.add(m.is, 1)
+		x.d.index(m.was, func(k string, _ []byte) { rows[k] = nil })
+		x.d.index(m.is, func(k string, v []byte) { rows[k] = v })
+	}
+	rows[tgrSumK] = n.encode()
+	ops := make([]RecordOp, 0, len(rows))
+	for k, v := range rows {
+		if v == nil {
+			ops = append(ops, RecordOp{Op: "delete", Key: k})
+		} else {
+			ops = append(ops, RecordOp{Op: "put", Key: k, Value: v})
+		}
+	}
+	res.How, res.Changed, res.Edges, res.Pieces = "differences", int64(len(moved)), &n.edges, &n.pieces
+	defer x.rd.s.beginOp()()
+	return x.rd.s.tgrEdit(ctx, x.rd.root, res, ops)
+}
+
+// change counts in what differs between two graphs (old nil: they are the same) and two instants.
+func (y *tgrGo) change(ctx context.Context, old, to *tgrGraph, ix *TemporalReader, was, at int64) (n int64, err error) {
+	_, all := to.g.Counts()
+	most := y.d.most(int64(all), y.sums.Edges)
+	var moved map[uint64]*tgrMoved
+	if old != nil {
+		if moved, err = tgrDiff(old, to, most); err != nil {
+			return 0, err
+		}
+		for _, m := range moved {
+			if m.was != nil && tgrHolds(m.was.spans, was) {
+				y.edge(m.was.gphLink, old.g.Undirected(m.was.typ), -1)
+				n++
+			}
+			if m.is != nil && tgrHolds(m.is.spans, at) {
+				y.edge(m.is.gphLink, to.g.Undirected(m.is.typ), 1)
+				n++
+			}
+		}
+	}
+	return n, to.toggles(ctx, ix, was, at, func(l gphLink, on bool) error {
+		if moved[l.id] != nil { // both of its states are counted
+			return nil
+		}
+		if n++; n > int64(most) {
+			return errTgrMuch
+		}
+		y.edge(l, to.g.Undirected(l.typ), int64(2*b2i(on)-1))
+		return nil
+	})
+}
+
+func (x *TemporalReader) goResult(ctx context.Context, old, to *tgrGraph, ix *TemporalReader, was, at int64, res *TemporalMade) error {
+	y := x.goOn()
+	n, err := y.change(ctx, old, to, ix, was, at)
+	if err != nil {
+		return err
+	}
+	err = y.settle(ctx)
+	if res.Read = y.last; err != nil {
+		return err
+	}
+	rows := y.view.delta.all()
+	ops := make([]RecordOp, len(rows))
+	for i, r := range rows {
+		if r.val == nil {
+			ops[i] = RecordOp{Op: "delete", Key: r.key}
+		} else {
+			ops[i] = RecordOp{Op: "put", Key: r.key, Value: r.val[1:]}
+		}
+	}
+	res.How, res.Changed, res.Sums = "differences", n, &y.sums
+	defer x.rd.s.beginOp()()
+	return x.rd.s.tgrEdit(ctx, x.rd.root, res, ops)
+}
+
+// ---- checking, listing ---------------------------------------------------------------------------
+
+// TemporalChecked says that a derived generation is what its graph makes of it.
+type TemporalChecked struct {
+	Root     *RecordsRoot    `json:"root"`
+	Binding  TemporalBinding `json:"of"`
+	Rows     int64           `json:"rows"`
+	Verified bool            `json:"verified"`
+}
+
+// TemporalVerify makes a derived generation again from its graph, storing nothing, and compares row by row.
+func (s *Store) TemporalVerify(ctx context.Context, id string, gen uint64) (*TemporalChecked, error) {
+	x, err := s.TemporalOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer x.Close()
+	g, err := s.GraphOpen(x.b.Graph, x.b.Generation)
+	if err != nil {
+		return nil, fmt.Errorf("the graph that it was made of: %w", err)
+	}
+	defer g.Close()
+	if !x.b.of(g.rd.root) {
+		return nil, tgrBad("%s@%d has other contents than %s names", g.rd.root.ID, g.rd.root.Gen, id)
+	}
+	y, err := g.inTime(x.d)
+	if err != nil {
+		return nil, err
+	}
+	res := &TemporalChecked{Root: x.rd.root, Binding: x.b}
+	it := x.rd.view.iter("")
+	emit := func(key string, val []byte) error {
+		more := it.next()
+		if err := it.err(); err != nil {
+			return err
+		}
+		if !more || it.key != key {
+			return tgrBad("%s@%d: row %x is not where the graph puts it", id, x.rd.root.Gen, key)
+		}
+		have, err := recDecode(it.val)
+		if err != nil {
+			return err
+		}
+		b, err := s.recValue(&have)
+		if err != nil {
+			return err
+		}
+		if res.Rows++; !bytes.Equal(b, val) {
+			return tgrBad("%s@%d: row %x is %x, the graph says %x", id, x.rd.root.Gen, key, b, val)
+		}
+		return nil
+	}
+	if x.d.Kind == "result" {
+		at, err := x.d.parse(x.b.At)
+		if err != nil {
+			return nil, err
+		}
+		w, err := y.whole(ctx, at)
+		if err == nil {
+			err = w.rows(emit)
+		}
+		if err != nil {
+			return nil, err
+		}
+	} else if err := y.index(ctx, &tgrLevels{}, emit); err != nil {
+		return nil, err
+	}
+	if it.next() {
+		return nil, tgrBad("%s@%d: row %x is not of the graph", id, x.rd.root.Gen, it.key)
+	}
+	if res.Verified = it.err() == nil; res.Rows != x.rd.root.Records {
+		return nil, tgrBad("%s@%d counts %d rows, there are %d", id, x.rd.root.Gen, x.rd.root.Records, res.Rows)
+	}
+	return res, it.err()
+}
+
+// TemporalListed is a derived collection, by its head.
+type TemporalListed struct {
+	ID         string          `json:"id"`
+	Generation uint64          `json:"generation"`
+	Binding    TemporalBinding `json:"of"`
+	Current    bool            `json:"current"` // it answers for the graph's head
+}
+
+// TemporalDerived lists the derived collections of a graph, or ("") all.
+func (s *Store) TemporalDerived(graph string) ([]TemporalListed, error) {
+	ids, err := s.Records()
+	if err != nil {
+		return nil, err
+	}
+	out := []TemporalListed{}
+	for _, id := range ids {
+		r, err := s.RecordsRootAt(id, 0)
+		if errors.Is(err, errNoSuchRecords) {
+			continue
+		} else if err != nil {
+			return nil, err
+		}
+		if !tgrIs(r.Note) {
+			continue
+		}
+		b, err := tgrParseNote(r)
+		if err != nil {
+			return nil, err
+		}
+		if graph != "" && b.Graph != graph {
+			continue
+		}
+		x := TemporalListed{ID: id, Generation: r.Gen, Binding: b}
+		if g, err := s.RecordsRootAt(b.Graph, 0); err == nil {
+			x.Current = b.of(g)
+		}
+		out = append(out, x)
+	}
+	return out, nil
+}
+
+// ---- results: reading ------------------------------------------------------------------------------
+
+// Vertex is what a result says of a vertex; ok is false if it has no edge then.
+func (x *TemporalReader) Vertex(id uint64) (v TemporalVertex, ok bool, err error) {
+	defer x.rd.s.beginRead()()
+	if x.d.Kind != "result" {
+		return v, false, gphErr("%s is no result", x.rd.root.ID)
+	}
+	key := tgrVertKey(id)
+	raw, ok, err := x.rd.view.get(key)
+	if err != nil || !ok {
+		return v, false, err
+	}
+	v, err = x.d.vertexOf(key, raw)
+	return v, err == nil, err
+}
+
+// Vertices gives the vertices of a result that come after one (nil: all), by ID.
+func (x *TemporalReader) Vertices(after *uint64, fn func(v *TemporalVertex) error) error {
+	defer x.rd.s.beginRead()()
+	if x.d.Kind != "result" {
+		return gphErr("%s is no result", x.rd.root.ID)
+	}
+	from := tgrVert
+	if after != nil {
+		from = tgrVertKey(*after) + "\x00"
+	}
+	it := x.rd.view.iter(from)
+	for it.next() && it.key[:1] == tgrVert {
+		v, err := x.d.vertexOf(it.key, it.val)
+		if err == nil {
+			err = fn(&v)
+		}
+		if err != nil {
+			return gphStopped(err)
+		}
+	}
+	return it.err()
+}
+
+// TemporalChange is a vertex that two results say different things of; nil: it has no edge there.
+type TemporalChange struct {
+	From *TemporalVertex `json:"from"`
+	To   *TemporalVertex `json:"to"`
+}
+
+// TemporalDiff gives exactly the vertices for which two results of one definition differ, after one (nil: all), reading only what they do not share.
+func TemporalDiff(a, b *TemporalReader, after *uint64, fn func(c *TemporalChange) error) error {
+	defer a.rd.s.beginRead()()
+	if a.d.Kind != "result" || !bytes.Equal(a.d.json(), b.d.json()) || a.rd.s != b.rd.s {
+		return gphErr("two results of one definition are compared")
+	}
+	from := tgrVert
+	if after != nil {
+		from = tgrVertKey(*after) + "\x00"
+	}
+	d := a.rd.s.idxDiffFrom(a.rd.root.tree, b.rd.root.tree, from)
+	for {
+		k, x, y, ok := d.next()
+		if !ok || k[:1] > tgrVert {
+			return d.err
+		}
+		if k < from {
+			continue
+		}
+		var c TemporalChange
+		for i, raw := range [][]byte{x, y} {
+			if raw == nil {
+				continue
+			}
+			v, err := a.d.vertexOf(k, raw)
+			if err != nil {
+				return err
+			}
+			*[]**TemporalVertex{&c.From, &c.To}[i] = &v
+		}
+		if err := fn(&c); err != nil {
+			return gphStopped(err)
+		}
+	}
+}
+
+// TemporalStep is a result at one of several instants.
+type TemporalStep struct {
+	At      string       `json:"at"`
+	Sums    TemporalSums `json:"sums"`
+	How     string       `json:"how"`
+	Changed int64        `json:"changed"` // edges that began or ended since the step before
+}
+
+// TemporalSeries goes from instant to instant, from since until before until, by a step, and gives the sums at each, for the generation that a result was made of. It stores nothing.
+func (s *Store) TemporalSeries(ctx context.Context, id string, gen uint64, since, until, step, index string, fn func(*TemporalStep) error) error {
+	x, err := s.TemporalOpen(id, gen)
+	if err != nil {
+		return err
+	}
+	defer x.Close()
+	if x.d.Kind != "result" {
+		return gphErr("%s is no result", id)
+	}
+	var t [3]int64
+	for i, v := range []string{since, until, x.b.At} {
+		if t[i], err = x.d.parse(v); err != nil {
+			return err
+		}
+	}
+	by, err := x.d.step(step)
+	if err != nil {
+		return err
+	}
+	if t[0] < t[1] && (uint64(t[1])-uint64(t[0])-1)/uint64(by) >= tgrSteps {
+		return gphErr("a series has at most %d steps", tgrSteps)
+	}
+	g, err := s.GraphOpen(x.b.Graph, x.b.Generation)
+	if err != nil {
+		return fmt.Errorf("the graph that it was made of: %w", err)
+	}
+	defer g.Close()
+	if !x.b.of(g.rd.root) {
+		return tgrBad("%s has other contents than %s names", g.rd.root.ID, id)
+	}
+	to, err := g.inTime(x.d)
+	if err != nil {
+		return err
+	}
+	ix, err := to.by(index)
+	if err != nil {
+		return err
+	}
+	if ix != nil {
+		defer ix.Close()
+	}
+	y, was := x.goOn(), t[2]
+	for at := t[0]; at < t[1]; at += by {
+		out := TemporalStep{At: x.d.text(at), How: "differences"}
+		if out.Changed, err = y.change(ctx, nil, to, ix, was, at); err == nil {
+			err = y.settle(ctx)
+		}
+		if errors.Is(err, errTgrMuch) {
+			out.How = "anew"
+			var w *tgrWhole
+			if w, err = to.whole(ctx, at); err == nil {
+				y, err = s.tgrGoFrom(w)
+			}
+		}
+		if err != nil {
+			return err
+		}
+		out.Sums = y.sums
+		if err := fn(&out); err != nil {
+			return gphStopped(err)
+		}
+		if was = at; at > tgrMax-by {
+			break
+		}
+	}
+	return nil
+}
+
+const tgrSteps = 100000
+
+// step reads a length of time: of timestamps as Go writes durations, or days ("7d"); of integers a number.
+func (d *tgrDef) step(s string) (int64, error) {
+	n, err := int64(0), error(nil)
+	if d.Time != "timestamp" {
+		n, err = strconv.ParseInt(s, 10, 64)
+	} else if days, ok := strings.CutSuffix(s, "d"); ok {
+		if n, err = strconv.ParseInt(days, 10, 32); err == nil {
+			n *= 86400e6
+		}
+	} else {
+		var x time.Duration
+		x, err = time.ParseDuration(s)
+		if n = x.Microseconds(); time.Duration(n)*time.Microsecond != x {
+			n = 0
+		}
+	}
+	if err != nil || n <= 0 {
+		return 0, gphErr("%.60q is no step: whole microseconds, as 36h or 7d, or for instants that are integers a number, above 0", s)
+	}
+	return n, nil
+}
+
+// ---- edges at an instant ------------------------------------------------------------------------------
+
+// TemporalQuery asks for the edges that are valid at an instant, or at some instant of [Since, Until).
+type TemporalQuery struct {
+	TemporalRule          // not with an index, whose rule counts
+	At           string   `json:"at,omitempty"`
+	Since        string   `json:"since,omitempty"` // "": from the first instant on
+	Until        string   `json:"until,omitempty"` // "": to the last
+	Vertex       GraphRef `json:"vertex,omitzero"` // only edges at it
+	Dir          string   `json:"dir,omitempty"`   // out (the default), in, both
+	Fields       []string `json:"fields,omitempty"`
+	Bare         bool     `json:"bare,omitempty"` // only ID, type, ends and validity
+	Count        bool     `json:"count,omitempty"`
+	Limit        int      `json:"limit,omitempty"`
+	After        string   `json:"after,omitempty"`
+}
+
+// TemporalEdge is an edge with those pieces of its effective validity that the window meets.
+type TemporalEdge struct {
+	GraphEdge
+	Valid []tgrSpan
+}
+
+// window is the first and the last instant that a question is about.
+func (q *TemporalQuery) window(d *tgrDef) (a, b int64, err error) {
+	if q.At != "" {
+		if q.Since+q.Until != "" {
+			return 0, 0, gphErr("a question is about one instant or about a window, not both")
+		}
+		a, err = d.parse(q.At)
+		return a, a, err
+	}
+	if q.Since+q.Until == "" {
+		return 0, 0, gphErr("a question is about an instant (at) or a window (since, until)")
+	}
+	a, b = tgrMin, tgrMax-1
+	if q.Since != "" {
+		if a, err = d.parse(q.Since); err != nil {
+			return 0, 0, err
+		}
+	}
+	if q.Until != "" {
+		if b, err = d.parse(q.Until); err != nil {
+			return 0, 0, err
+		}
+		if b--; a > b {
+			return 0, 0, gphErr("a window [since, until) has an instant in it")
+		}
+	}
+	return a, b, nil
+}
+
+// asked calls fn for the edges that q asks for, in the canonical order (of those at a vertex: of Adjacent), after a place, and says which way it took: index, scan or vertex. What a callback gets is lent. An index by vertex is asked once a vertex turns out to have more than tgrHub edges over all time.
+func (x *tgrGraph) asked(ctx context.Context, q *TemporalQuery, ix *TemporalReader, v uint64, after string, fn func(e *tgrEdge, place string) error) (way string, err error) {
+	a, b, err := q.window(x.d)
+	if err != nil {
+		return "", err
+	}
+	meets := func(l []tgrSpan) []tgrSpan {
+		for len(l) > 0 && l[0].to <= a {
+			l = l[1:]
+		}
+		n := 0
+		for n < len(l) && l[n].from <= b {
+			n++
+		}
+		return l[:n]
+	}
+	if q.Vertex.kind != 0 {
+		dir, ok := map[string]GraphDirection{"": GraphOut, "out": GraphOut, "in": GraphIn, "both": GraphBoth}[q.Dir]
+		if !ok {
+			return "", gphErr("a direction is out, in or both")
+		}
+		n := 0
+		type found struct {
+			tgrEdge
+			place string
+		}
+		var held []found // as long as it is not known which way is taken
+		hold := ix != nil && ix.d.Vertices
+		var out tgrEdge
+		err := x.g.Adjacent(v, GraphAdjacency{Dir: dir, Types: x.d.Types, GraphScan: GraphScan{Fields: x.fields[gphEdges], After: after}}, func(e *GraphEdge, place string) error {
+			if n++; hold && n > tgrHub {
+				return errTgrMuch
+			} else if n&0xfff == 0 && ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if !x.counts(e.Type) {
+				return nil
+			}
+			out.gphLink = gphLink{e.From, e.To, e.ID, e.Type}
+			l, err := x.effective(e.From, e.To, x.own(x.at[gphEdges], e.Values))
+			if out.spans = meets(l); err != nil || len(out.spans) == 0 {
+				return err
+			}
+			if hold {
+				held = append(held, found{tgrEdge{out.gphLink, slices.Clone(out.spans)}, place})
+				return nil
+			}
+			return fn(&out, place)
+		})
+		way = "vertex"
+		if hold && err == errTgrMuch {
+			way, err, held = "index", nil, held[:0]
+			for i := range 2 {
+				start, end := tgrParts(v, i == 1)
+				err = ix.overlapping(start, end, a, b, func(l gphLink, s tgrSpan) error {
+					if len(held)&0xfff == 0 && ctx.Err() != nil {
+						return ctx.Err()
+					}
+					if place := x.placeAt(v, dir, l, i == 1); place > after {
+						held = append(held, found{tgrEdge{l, []tgrSpan{s}}, place})
+					}
+					return nil
+				})
+				if err != nil {
+					return way, err
+				}
+			}
+			slices.SortFunc(held, func(a, b found) int {
+				return cmp.Or(cmp.Compare(a.place, b.place), cmp.Compare(a.spans[0].from, b.spans[0].from))
+			})
+		}
+		for i := 0; i < len(held) && err == nil; {
+			e := &held[i]
+			for i++; i < len(held) && held[i].place == e.place; i++ {
+				e.spans = append(e.spans, held[i].spans...)
+			}
+			err = fn(&e.tgrEdge, e.place)
+		}
+		return way, gphStopped(err)
+	}
+	if q.Dir != "" {
+		return "", gphErr("a direction is of the edges at a vertex")
+	}
+	if ix != nil {
+		type piece struct {
+			gphLink
+			s tgrSpan
+		}
+		var l []piece
+		err := ix.overlapping(tgrStart, tgrEnd, a, b, func(e gphLink, s tgrSpan) error {
+			if len(l)&0xfff == 0 && ctx.Err() != nil {
+				return ctx.Err()
+			}
+			if after != "" && e.key() <= after {
+				return nil
+			}
+			if len(l) >= tgrAnswer {
+				return errTgrMuch
+			}
+			l = append(l, piece{e, s})
+			return nil
+		})
+		if err == nil {
+			slices.SortFunc(l, func(a, b piece) int {
+				return cmp.Or(cmp.Compare(a.from, b.from), cmp.Compare(a.typ, b.typ), cmp.Compare(a.to, b.to), cmp.Compare(a.id, b.id), cmp.Compare(a.s.from, b.s.from))
+			})
+			var out tgrEdge
+			for i := 0; i < len(l); {
+				out.gphLink, out.spans = l[i].gphLink, out.spans[:0]
+				for ; i < len(l) && l[i].gphLink == out.gphLink; i++ {
+					out.spans = append(out.spans, l[i].s)
+				}
+				if err := fn(&out, out.key()); err != nil {
+					return "index", gphStopped(err)
+				}
+			}
+			return "index", nil
+		}
+		if err != errTgrMuch {
+			return "index", err
+		}
+	}
+	return "scan", x.each(ctx, after, func(e *tgrEdge, _ *GraphEdge) error {
+		y := *e
+		if y.spans = meets(y.spans); len(y.spans) == 0 {
+			return nil
+		}
+		return fn(&y, e.key())
+	})
+}
+
+// placeAt is the place at which Adjacent gives an edge that an index has among those out of or into v; "": it does not, there.
+func (x *tgrGraph) placeAt(v uint64, dir GraphDirection, l gphLink, in bool) string {
+	plain := x.g.Undirected(l.typ)
+	switch {
+	case !in && (dir != GraphIn || plain):
+		return l.key()
+	case in && (dir != GraphOut || plain) && (l.from != l.to || dir == GraphIn && !plain):
+		return l.in()
+	}
+	return ""
+}
+
+// TemporalEdges calls fn for the edges of a generation that q asks for. index is a derived collection that may answer ("": none); one that does not answer for this generation is an error.
+// It returns the way that was taken, which changes no answer.
+func (s *Store) TemporalEdges(ctx context.Context, g *GraphReader, q *TemporalQuery, index string, fn func(e *TemporalEdge, place string) error) (way string, err error) {
+	d, ix := (*tgrDef)(nil), (*TemporalReader)(nil)
+	if index != "" {
+		if q.From+q.To+q.Ends+q.Periods != "" || q.Types != nil {
+			return "", gphErr("an index has its own rule of what is valid when")
+		}
+		if ix, err = s.TemporalFor(index, g.rd.root, ""); err != nil {
+			return "", err
+		}
+		defer ix.Close()
+		if d = ix.d; d.Kind != "index" {
+			return "", gphErr("%s is no index", index)
+		}
+	} else if d, err = g.temporal(&q.TemporalRule); err != nil {
+		return "", err
+	}
+	x, err := g.inTime(d)
+	if err != nil {
+		return "", err
+	}
+	v := uint64(0)
+	if q.Vertex.kind != 0 {
+		if v, err = g.named(gphVertices, q.Vertex); err != nil {
+			return "", err
+		}
+	}
+	sel := (*gphSel)(nil)
+	if !q.Bare && !q.Count {
+		if sel, err = g.pick(gphEdges, q.Fields, false); err != nil {
+			return "", err
+		}
+	}
+	return x.asked(ctx, q, ix, v, q.After, func(e *tgrEdge, place string) error {
+		out := TemporalEdge{GraphEdge{ID: e.id, Type: e.typ, From: e.from, To: e.to}, e.spans}
+		if sel != nil {
+			if err := sel.at(e.gphLink, &out.GraphEdge); err != nil {
+				return err
+			}
+		}
+		return fn(&out, place)
+	})
+}
+
+// named finds the element that a reference names by ID or key.
+func (g *GraphReader) named(side int, r GraphRef) (id uint64, err error) {
+	ok := r.kind == gphRefID
+	if id = r.id; r.kind == gphRefKey {
+		id, ok, err = g.byKey(side, r.key)
+	} else if ok && side == gphVertices {
+		_, ok, err = g.Vertex(id, []string{})
+	} else if ok {
+		_, ok, err = g.place(id)
+	}
+	if err == nil && !ok {
+		err = fmt.Errorf("%w: %s %s", errNoSuchRecord, [2]string{"vertex", "edge"}[side], r)
+	}
+	return id, err
+}
+
+// GraphKnown is the last generation of a graph that there was at a time of the store's clock. Generations that were deleted are not known of.
+func (s *Store) GraphKnown(id string, at time.Time) (uint64, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return 0, err
+	}
+	for _, gen := range slices.Backward(slices.Sorted(slices.Values(gens))) {
+		r, err := s.RecordsRootAt(id, gen)
+		if err != nil {
+			return 0, err
+		}
+		if !r.Created.After(at) {
+			return gen, nil
+		}
+	}
+	return 0, fmt.Errorf("%w: %s had no generation at %s that is still there", errNoSuchRecords, id, at.UTC().Format(time.RFC3339Nano))
+}
+
+// TemporalKnown is what was known of one element from a generation on, until the next of a history.
+type TemporalKnown struct {
+	Generation uint64          `json:"generation"`
+	Created    time.Time       `json:"created"`
+	Element    json.RawMessage `json:"element"` // null: it was not there
+	Valid      json.RawMessage `json:"valid,omitempty"`
+}
+
+// TemporalHistory lists the generations, of those that there are, in which an element changed, with what it was from then on and when that says it is valid (its own interval, or for a vertex its periods).
+func (s *Store) TemporalHistory(ctx context.Context, id string, side int, ref GraphRef, rule *TemporalRule) ([]TemporalKnown, error) {
+	gens, err := s.RecordsGenerations(id)
+	if err != nil {
+		return nil, err
+	}
+	out, last := []TemporalKnown{}, ""
+	one := func(gen uint64) error {
+		g, err := s.GraphOpen(id, gen)
+		if err != nil {
+			if errors.Is(err, errNoSuchRecords) {
+				return nil
+			}
+			return err
+		}
+		defer g.Close()
+		k := TemporalKnown{Generation: gen, Created: g.rd.root.Created, Element: json.RawMessage("null")}
+		n, err := g.named(side, ref)
+		if err != nil && !errors.Is(err, errNoSuchRecord) {
+			return err
+		}
+		if err == nil {
+			d, err := g.temporal(rule)
+			if err != nil {
+				return err
+			}
+			x, err := g.inTime(d)
+			if err != nil {
+				return err
+			}
+			var l []tgrSpan
+			if side == gphVertices {
+				v, _, err := g.Vertex(n, nil)
+				if err != nil {
+					return err
+				}
+				sel, err := g.pick(side, nil, false)
+				if err != nil {
+					return err
+				}
+				k.Element = sel.appendVertex(nil, &v)
+				if l, err = x.vertex(n); err != nil {
+					return err
+				}
+			} else {
+				e, _, err := g.Edge(n, nil)
+				if err != nil {
+					return err
+				}
+				sel, err := g.pick(side, nil, false)
+				if err != nil {
+					return err
+				}
+				k.Element = sel.appendEdge(nil, &e)
+				if e, _, err = g.Edge(n, x.fields[side]); err != nil {
+					return err
+				}
+				l = tgrJoin([]tgrSpan{x.own(x.at[side], e.Values)})
+			}
+			k.Valid = d.appendSpans(nil, l)
+		}
+		if now := string(k.Element) + string(k.Valid); now != last && (len(out) > 0 || string(k.Element) != "null") {
+			out, last = append(out, k), now
+		}
+		return nil
+	}
+	for _, gen := range slices.Sorted(slices.Values(gens)) {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		if err := one(gen); err != nil {
+			return nil, err
+		}
+	}
+	if len(out) == 0 {
+		return nil, fmt.Errorf("%w: %s", errNoSuchRecord, ref)
+	}
+	return out, nil
+}
+
+// ---- events ------------------------------------------------------------------------------------------------
+
+// TemporalRules say how events become a graph.
+type TemporalRules struct {
+	TemporalRule        // Ends and Types do not matter here
+	Rev          string `json:"rev,omitempty"`      // the property of an element's revision, int64, on both sides: "rev"
+	Within       bool   `json:"within,omitempty"`   // refuse an edge that is valid while one of its ends is not, by whatever event that came to be
+	Disjoint     bool   `json:"disjoint,omitempty"` // refuse edges of one type between the same two vertices that are valid at the same time
+	Make         bool   `json:"make,omitempty"`     // vertices that edges name and that are not there are made, without labels, properties and a revision, so that what is said of them later counts
+}
+
+// TemporalEvent states all there is to an element, by a revision. Elements are named by keys.
+type TemporalEvent struct {
+	Vertex  *GraphElement     `json:"vertex,omitempty"` // key, labels, properties
+	Edge    *GraphElement     `json:"edge,omitempty"`   // key, type, from, to, properties
+	Rev     *int64            `json:"rev"`
+	Valid   []json.RawMessage `json:"valid,omitempty"`   // [from, to]: text or a number, null: no bound
+	Retract bool              `json:"retract,omitempty"` // it was never so: no validity, and no properties
+}
+
+// TemporalApplied says what events came to.
+type TemporalApplied struct {
+	Root      *RecordsRoot   `json:"root"`
+	Committed bool           `json:"committed"`
+	New       int            `json:"new"`
+	Changed   int            `json:"changed"`
+	Moved     int            `json:"moved"`     // edges that got another type or other ends, and so another ID
+	Retracted int            `json:"retracted"` // of the new and changed
+	Late      int            `json:"late"`      // of a lesser revision than is known, in the graph or in the same batch
+	Repeated  int            `json:"repeated"`  // said before, the same
+	Made      int            `json:"made"`      // vertices that edges named
+	Batch     *GraphResult   `json:"batch,omitempty"`
+	Refreshed []TemporalMade `json:"refreshed,omitempty"`
+}
+
+// tgrSaid is an event, read.
+type tgrSaid struct {
+	n     int // its place
+	side  int
+	e     *GraphElement
+	rev   int64
+	cells []TypedCell
+	gone  bool
+}
+
+func (x *tgrSaid) what() string {
+	return [2]string{"vertex ", "edge "}[x.side] + strconv.Quote(x.e.Key)
+}
+
+// TemporalApply applies events to the head of a graph as one new generation, or none. The order of events, in a batch and among batches, changes no element.
+func (s *Store) TemporalApply(ctx context.Context, id string, rules *TemporalRules, events []TemporalEvent, expect uint64, note string) (*TemporalApplied, error) {
+	if s.sharedOpen {
+		return nil, errors.New("records: the store is open read-only")
+	}
+	unlock, err := s.recLockFor(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	defer s.beginOp()()
+	g, err := s.GraphOpen(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	if expect != 0 && expect != g.rd.root.Gen {
+		return nil, fmt.Errorf("%w: the head is %d, the events are for %d", errRecordsConflict, g.rd.root.Gen, expect)
+	}
+	rule := rules.TemporalRule
+	rule.Ends, rule.Types = "", nil
+	d, err := g.temporal(&rule)
+	if err != nil {
+		return nil, err
+	}
+	if rules.Within && !d.Clip {
+		return nil, gphErr("vertices have no validity that edges could be within")
+	}
+	out := &TemporalApplied{Root: g.rd.root}
+	b, by, err := g.said(d, rules, events, out)
+	if err != nil || len(b.Ops) == 0 {
+		return out, err
+	}
+	b.Note = note
+	rb, res, err := g.staged(b)
+	if err != nil {
+		return nil, fmt.Errorf("the events: %w", err)
+	}
+	if len(rb.Ops) == 0 {
+		return out, nil
+	}
+	p, err := s.recPlan(g.rd.root.tree, rb.Ops)
+	if err != nil {
+		return nil, err
+	}
+	st := VolumeCommitStats{}
+	k := s.newVolSink(p.size, &st)
+	defer k.abort()
+	r := g.rd.root.succeed(rb.Note)
+	if err = p.apply(s, k, r); err == nil {
+		err = k.flush()
+	}
+	if err != nil {
+		return nil, err
+	}
+	if rules.Within || rules.Disjoint { // of the generation as it will be, before it has a name
+		now, err := gphReaderOf(&RecordsReader{s: s, root: r, view: ftView{s: s, kind: recMap, tree: r.tree}, closed: true})
+		if err != nil {
+			return nil, err
+		}
+		if err := tgrKeeps(g, now, d, rules, by); err != nil {
+			return nil, err
+		}
+	}
+	if err = ctx.Err(); err == nil {
+		err = s.recPublish(r)
+	}
+	if err != nil {
+		return nil, err
+	}
+	res.Root, res.Committed, res.IDs = r, true, nil
+	res.NodesNew, res.NodeBytes, res.ChunksNew, res.ChunkBytes = st.NodesNew, st.NodeBytes, st.BlocksNew, st.BlockBytes
+	out.Root, out.Committed, out.Batch = r, true, res
+	return out, nil
+}
+
+// said makes a batch of events. by is the event that an edge's key was last about.
+func (g *GraphReader) said(d *tgrDef, rules *TemporalRules, events []TemporalEvent, out *TemporalApplied) (*GraphBatch, map[string]int, error) {
+	defer g.rd.s.beginRead()()
+	rev := [2]uint32{}
+	for side := range rev {
+		id, ok := g.def.property(side)(cmp.Or(rules.Rev, "rev"))
+		i, _ := g.def.side[side].byID(id)
+		if !ok || g.def.side[side].Fields[i].Type.Kind != TypedInt64 {
+			return nil, nil, gphErr("%s have no property %q of type int64, which a revision goes to", [2]string{"vertices", "edges"}[side], cmp.Or(rules.Rev, "rev"))
+		}
+		rev[side] = id
+	}
+	bounds := [2][2]uint32{d.Vertex, d.Edge}
+	last := map[string]*tgrSaid{}
+	var order []*tgrSaid
+	for n := range events {
+		x, err := g.event(d, bounds, rev, n, &events[n])
+		if err != nil {
+			return nil, nil, fmt.Errorf("event %d: %w", n, err)
+		}
+		k := x.what()
+		switch y := last[k]; {
+		case y == nil:
+			last[k] = x
+			order = append(order, x)
+		case x.rev == y.rev:
+			if !g.sameSaid(x, y) {
+				return nil, nil, &RecordsFailed{n, x.e.Key, fmt.Sprintf("event %d says something else of it by the same revision %d", y.n, x.rev)}
+			}
+			out.Repeated++
+		case x.rev < y.rev:
+			out.Late++
+		default:
+			out.Late++
+			*y = *x
+		}
+	}
+	slices.SortStableFunc(order, func(a, b *tgrSaid) int { return cmp.Compare(a.side, b.side) }) // vertices first
+	b, made, by := &GraphBatch{}, map[string]bool{}, map[string]int{}
+	var ends []GraphOp
+	var edges []GraphOp
+	for _, x := range order {
+		e := *x.e
+		e.Properties, e.Set = nil, x.cells
+		by[x.what()] = x.n
+		id, ok, err := g.byKey(x.side, e.Key)
+		if err != nil {
+			return nil, nil, err
+		}
+		if x.side == gphVertices {
+			if made[e.Key] = true; e.Labels == nil {
+				e.Labels = &[]string{}
+			}
+			if ok {
+				same, err := g.compare(x, id, rev[0], out)
+				if err != nil {
+					return nil, nil, err
+				}
+				if same {
+					continue
+				}
+				out.Changed++
+			} else {
+				out.New++
+			}
+			out.Retracted += b2i(x.gone)
+			b.Ops = append(b.Ops, GraphOp{Op: "put", Vertex: &e})
+			continue
+		}
+		for _, r := range []GraphRef{e.From, e.To} {
+			if r.kind != gphRefKey || made[r.key] {
+				continue
+			}
+			if _, there, err := g.byKey(gphVertices, r.key); err != nil {
+				return nil, nil, err
+			} else if !there && !rules.Make {
+				return nil, nil, &RecordsFailed{x.n, e.Key, fmt.Sprintf("vertex %q, which it names, is not there", r.key)}
+			} else if !there {
+				ends = append(ends, GraphOp{Op: "insert", Vertex: &GraphElement{Key: r.key}})
+				out.Made++
+			}
+			made[r.key] = true
+		}
+		if ok {
+			same, err := g.compare(x, id, rev[1], out)
+			if err != nil {
+				return nil, nil, err
+			}
+			if same {
+				continue
+			}
+			l, _, err := g.place(id)
+			if err != nil {
+				return nil, nil, err
+			}
+			if x.gone && e.Type == "" && e.From.kind == 0 && e.To.kind == 0 { // where it is, is known
+				e.Type, e.From, e.To = g.TypeName(l.typ), GraphID(l.from), GraphID(l.to)
+			}
+			moved, err := g.elsewhere(&e, l)
+			if err != nil {
+				return nil, nil, err
+			}
+			if moved {
+				edges = append(edges, GraphOp{Op: "delete", Edge: &GraphElement{Key: e.Key}})
+				out.Moved++
+			}
+			out.Changed++
+		} else if e.Type == "" || e.From.kind == 0 || e.To.kind == 0 {
+			return nil, nil, &RecordsFailed{x.n, e.Key, "it is not known, so an event says its type and ends, a retraction too"}
+		} else {
+			out.New++
+		}
+		out.Retracted += b2i(x.gone)
+		edges = append(edges, GraphOp{Op: "put", Edge: &e})
+	}
+	b.Ops = slices.Concat(b.Ops, ends, edges)
+	return b, by, nil
+}
+
+// event reads one event.
+func (g *GraphReader) event(d *tgrDef, bounds [2][2]uint32, rev [2]uint32, n int, ev *TemporalEvent) (*tgrSaid, error) {
+	x := &tgrSaid{n: n, e: ev.Vertex, gone: ev.Retract}
+	if ev.Edge != nil {
+		x.side, x.e = gphEdges, ev.Edge
+	}
+	if (ev.Vertex == nil) == (ev.Edge == nil) || ev.Rev == nil {
+		return nil, gphErr("an event is of a vertex or of an edge, and has a revision (rev)")
+	}
+	e := x.e
+	if x.rev = *ev.Rev; e.Key == "" || e.ID != nil || e.Of.kind != 0 || e.Unset != nil || e.Rename != nil || x.side == gphVertices && (e.Type != "" || e.From.kind+e.To.kind != 0) || x.side == gphEdges && e.Labels != nil ||
+		e.From.kind == gphRefOp || e.To.kind == gphRefOp {
+		return nil, gphErr("an event names its element by key and says all there is: of a vertex labels and properties, of an edge type, from, to and properties")
+	}
+	if ev.Retract && (ev.Valid != nil || e.Properties != nil || e.Set != nil) {
+		return nil, gphErr("a retraction has no validity and no properties")
+	}
+	if !ev.Retract && len(ev.Valid) != 2 {
+		return nil, gphErr("an event says when its element is valid: [from, to), null for no bound")
+	}
+	var err error
+	if x.cells, err = g.def.cells(x.side, &GraphElement{Properties: e.Properties, Set: slices.Clone(e.Set)}); err != nil {
+		return nil, err
+	}
+	ids := bounds[x.side]
+	if slices.ContainsFunc(x.cells, func(c TypedCell) bool {
+		return c.ID == rev[x.side] || c.ID == ids[0] && c.ID != 0 || c.ID == ids[1] && c.ID != 0
+	}) {
+		return nil, gphErr("validity and revision are said by valid and rev, not as properties")
+	}
+	x.cells = append(x.cells, TypedCell{rev[x.side], TypedInt(x.rev)})
+	s := tgrSpan{} // of a retraction: [0, 0)
+	if !ev.Retract {
+		s = tgrSpan{tgrMin, tgrMax}
+		for i, raw := range ev.Valid {
+			text := strings.Trim(string(raw), " \t\r\n")
+			if text == "null" {
+				continue
+			}
+			if d.Time == "timestamp" {
+				if err := json.Unmarshal(raw, &text); err != nil {
+					return nil, gphErr("%.60s is no instant", raw)
+				}
+			}
+			t, err := d.parse(text)
+			if err != nil {
+				return nil, err
+			}
+			*[]*int64{&s.from, &s.to}[i] = t
+		}
+		if s.from >= s.to {
+			return nil, gphErr("an element is valid from an instant to a later one; what was never so is retracted")
+		}
+	}
+	for i, t := range []int64{s.from, s.to} {
+		if t == tgrMin || t == tgrMax {
+			continue
+		}
+		if ids[i] == 0 {
+			return nil, gphErr("%s have no property for this bound of their validity", [2]string{"vertices", "edges"}[x.side])
+		}
+		x.cells = append(x.cells, TypedCell{ids[i], TypedInt(t)})
+	}
+	return x, nil
+}
+
+// valuesOf are the properties of an element that has what cells give it and no others.
+func (g *GraphReader) valuesOf(side int, cells []TypedCell) ([]TypedValue, error) {
+	out := make([]TypedValue, len(g.def.side[side].vals))
+	return out, g.def.set(side, out, slices.Clone(cells))
+}
+
+func (g *GraphReader) equalValues(side int, a, b []TypedValue) bool {
+	for j, i := range g.def.side[side].vals {
+		if !g.def.side[side].Fields[i].Type.equal(&a[j], &b[j]) {
+			return false
+		}
+	}
+	return true
+}
+
+func (g *GraphReader) sameSaid(x, y *tgrSaid) bool {
+	a, err1 := g.valuesOf(x.side, x.cells)
+	b, err2 := g.valuesOf(y.side, y.cells)
+	if err1 != nil || err2 != nil || x.gone != y.gone || !g.equalValues(x.side, a, b) || x.e.Type != y.e.Type || x.e.From != y.e.From || x.e.To != y.e.To {
+		return false
+	}
+	labels := func(e *GraphElement) []string {
+		if e.Labels == nil {
+			return nil
+		}
+		return slices.Sorted(slices.Values(*e.Labels))
+	}
+	return slices.Equal(labels(x.e), labels(y.e))
+}
+
+// elsewhere reports whether an event gives an edge another type or other ends than it has.
+func (g *GraphReader) elsewhere(e *GraphElement, l gphLink) (bool, error) {
+	if t, ok := g.Type(e.Type); !ok || t != l.typ {
+		return true, nil
+	}
+	for i, r := range []GraphRef{e.From, e.To} {
+		id, ok := r.id, r.kind == gphRefID
+		if !ok {
+			var err error
+			if id, ok, err = g.byKey(gphVertices, r.key); err != nil {
+				return false, err
+			}
+		}
+		if !ok || id != [2]uint64{l.from, l.to}[i] {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+// compare looks at what is known of an element: same reports that the event changes nothing.
+func (g *GraphReader) compare(x *tgrSaid, id uint64, rev uint32, out *TemporalApplied) (same bool, err error) {
+	var vals []TypedValue
+	var v GraphVertex
+	if x.side == gphVertices {
+		v, _, err = g.Vertex(id, nil)
+		vals = v.Values
+	} else {
+		var e GraphEdge
+		e, _, err = g.Edge(id, nil)
+		vals = e.Values
+	}
+	if err != nil {
+		return false, err
+	}
+	if has := vals[g.def.place[x.side][rev]]; has.State != TypedPresent || has.Int() < x.rev {
+		return false, nil
+	} else if has.Int() > x.rev {
+		out.Late++
+		return true, nil
+	}
+	want, err := g.valuesOf(x.side, x.cells)
+	if err != nil {
+		return false, err
+	}
+	equal := g.equalValues(x.side, vals, want)
+	if x.side == gphVertices {
+		var names []string
+		if x.e.Labels != nil {
+			names = *x.e.Labels
+		}
+		l, err := g.def.labelSet(names)
+		if err != nil {
+			return false, err
+		}
+		equal = equal && slices.Equal(l, v.Labels)
+	} else if !x.gone || x.e.Type != "" {
+		l, _, err := g.place(id)
+		if err != nil {
+			return false, err
+		}
+		moved, err := g.elsewhere(x.e, l)
+		if err != nil {
+			return false, err
+		}
+		equal = equal && !moved
+	}
+	if !equal {
+		return false, &RecordsFailed{x.n, x.e.Key, fmt.Sprintf("something else is known of it by the same revision %d", x.rev)}
+	}
+	out.Repeated++
+	return true, nil
+}
+
+// tgrBreach is a rule that a graph breaks.
+type tgrBreach struct {
+	edge, other uint64
+	why         string
+}
+
+// breaks says how an edge of x, with its own interval, breaks the rules; "": not.
+func (x *tgrGraph) breaks(l gphLink, own tgrSpan, rules *TemporalRules) (b tgrBreach, err error) {
+	b.edge = l.id
+	if own.from >= own.to {
+		return b, nil
+	}
+	if rules.Within {
+		for _, v := range [2]uint64{l.from, l.to} {
+			y, err := x.vertex(v)
+			if err != nil {
+				return b, err
+			}
+			if got := tgrCut([]tgrSpan{own}, y, nil); len(got) != 1 || got[0] != own {
+				b.other, b.why = v, fmt.Sprintf("it is valid while vertex %d, an end of it, is not", v)
+				return b, nil
+			}
+		}
+	}
+	if rules.Disjoint {
+		sides := [2]gphLink{l, {from: l.to, to: l.from, typ: l.typ}}
+		n := 1 + b2i(x.g.Undirected(l.typ) && l.from != l.to)
+		for _, y := range sides[:n] {
+			p := gphPartEdge + string(y.ends())
+			end, _ := recPrefixEnd(p)
+			err := x.g.each(p, end, func(k string, raw []byte) error {
+				var e GraphEdge
+				if err := x.edges.edge(k, raw, &e); err != nil || e.ID == l.id {
+					return err
+				}
+				if s := x.own(x.at[gphEdges], e.Values); max(s.from, own.from) < min(s.to, own.to) {
+					b.other, b.why = e.ID, fmt.Sprintf("edge %d between the same vertices is valid at the same time", e.ID)
+					return errGraphStop
+				}
+				return nil
+			})
+			if gphStopped(err) != nil || b.why != "" {
+				return b, gphStopped(err)
+			}
+		}
+	}
+	return b, nil
+}
+
+// tgrKeeps checks the rules for what a batch changed.
+func tgrKeeps(was, now *GraphReader, d *tgrDef, rules *TemporalRules, by map[string]int) error {
+	defer now.rd.s.beginRead()()
+	d.Clip = d.Clip && rules.Within
+	a, err := was.inTime(d)
+	if err != nil {
+		return err
+	}
+	b, err := now.inTime(d)
+	if err != nil {
+		return err
+	}
+	moved, err := tgrDiff(a, b, math.MaxInt/4)
+	if err != nil {
+		return err
+	}
+	for _, id := range slices.Sorted(maps.Keys(moved)) {
+		e, ok, err := now.Edge(id, b.fields[gphEdges])
+		if err != nil {
+			return err
+		}
+		if !ok {
+			continue
+		}
+		x, err := b.breaks(gphLink{e.From, e.To, e.ID, e.Type}, b.own(b.at[gphEdges], e.Values), rules)
+		if err != nil {
+			return err
+		}
+		if x.why != "" {
+			n, ok := by["edge "+strconv.Quote(e.Key)]
+			if !ok { // a vertex changed below it
+				n = -1
+			}
+			return &RecordsFailed{n, cmp.Or(e.Key, "edge "+strconv.FormatUint(id, 10)), x.why}
+		}
+	}
+	return nil
+}
+
+// TemporalBroken says where a generation breaks rules that its events may not have had.
+type TemporalBroken struct {
+	Generation uint64              `json:"generation"`
+	Edges      int64               `json:"edges"`
+	Never      int64               `json:"never"`    // edges without an instant of validity, retracted ones among them
+	Reversed   int64               `json:"reversed"` // of these, those that end before they begin
+	Broken     int64               `json:"broken"`   // edges that break a rule
+	Some       []TemporalBrokenRow `json:"some"`     // the first of them
+}
+
+type TemporalBrokenRow struct {
+	Edge uint64 `json:"edge"`
+	Key  string `json:"key,omitempty"`
+	Why  string `json:"why"`
+}
+
+// TemporalCheck reads a whole generation and counts what breaks the rules.
+func (s *Store) TemporalCheck(ctx context.Context, id string, gen uint64, rules *TemporalRules) (*TemporalBroken, error) {
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	d, err := g.temporal(&rules.TemporalRule)
+	if err != nil {
+		return nil, err
+	}
+	if rules.Within && !d.Clip {
+		return nil, gphErr("vertices have no validity that edges could be within")
+	}
+	x, err := g.inTime(d)
+	if err == nil {
+		err = x.load()
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := &TemporalBroken{Generation: g.rd.root.Gen, Some: []TemporalBrokenRow{}}
+	return out, g.Edges(GraphScan{Fields: x.fields[gphEdges]}, func(e *GraphEdge) error {
+		if !x.counts(e.Type) {
+			return nil
+		}
+		if out.Edges++; out.Edges&0xfff == 0 && ctx.Err() != nil {
+			return ctx.Err()
+		}
+		own := x.own(x.at[gphEdges], e.Values)
+		out.Never += int64(b2i(own.from >= own.to))
+		out.Reversed += int64(b2i(own.from > own.to))
+		b, err := x.breaks(gphLink{e.From, e.To, e.ID, e.Type}, own, rules)
+		if err == nil && b.why != "" {
+			if out.Broken++; len(out.Some) < 20 {
+				out.Some = append(out.Some, TemporalBrokenRow{e.ID, e.Key, b.why})
+			}
+		}
+		return err
+	})
+}
+
+// ---- the API ---------------------------------------------------------------------------------------------------
+
+func init() { // below an owner's prefix too; ownRecords checks the collection that id names, temporalOp the others
+	for _, op := range []string{"POST create", "POST refresh", "POST apply", "GET edges", "GET history", "GET result", "GET diff", "GET series", "GET verify", "GET check", "GET list"} {
+		method, name, _ := strings.Cut(op, " ")
+		ownerOps[method+" "+zeros3RecordsPrefix+"graph/temporal/"+name] = true
+	}
+}
+
+// temporalApply is the body of "POST graph/temporal/apply".
+type temporalApply struct {
+	Rules   TemporalRules   `json:"rules"`
+	Events  []TemporalEvent `json:"events"`
+	Expect  uint64          `json:"expect,omitempty"`
+	Note    string          `json:"note,omitempty"`
+	Refresh []string        `json:"refresh,omitempty"` // derived collections to bring to the new generation: indexes first, which those after them use
+}
+
+// TemporalReply answers questions for edges.
+type TemporalReply struct {
+	Generation uint64            `json:"generation"`
+	Commitment string            `json:"commitment"`
+	Way        string            `json:"way"` // index, scan or vertex
+	Edges      []json.RawMessage `json:"edges,omitempty"`
+	Count      *int64            `json:"count,omitempty"`
+	Next       string            `json:"next,omitempty"`
+}
+
+// TemporalResult answers questions for a result.
+type TemporalResult struct {
+	Root     *RecordsRoot      `json:"root"`
+	Binding  TemporalBinding   `json:"of"`
+	Sums     TemporalSums      `json:"sums"`
+	Vertices []*TemporalVertex `json:"vertices,omitempty"` // null: it has no edge then
+	Next     *uint64           `json:"next,omitempty"`     // go on after this vertex
+}
+
+// TemporalDifference lists what two results say differently.
+type TemporalDifference struct {
+	Gens    [2]uint64        `json:"generations"`
+	From    TemporalBinding  `json:"from"`
+	To      TemporalBinding  `json:"to"`
+	Sums    [2]TemporalSums  `json:"sums"`
+	Changes []TemporalChange `json:"changes"`
+	Next    *uint64          `json:"next,omitempty"`
+}
+
+// temporalOp carries out one operation below "graph/temporal/".
+func (s *Store) temporalOp(ctx context.Context, op, rawQuery string, body []byte) (any, error) {
+	o, _ := ctx.Value(ownScopeKey{}).(*owner)
+	mine := func(ids ...string) error {
+		for _, id := range ids {
+			if id != "" {
+				if err := s.ownHas(o, "records", id, errNoSuchRecords); err != nil {
+					return err
+				}
+			}
+		}
+		return nil
+	}
+	derived := func(id string, gen uint64) error { // what it is of is the owner's too: an import may name anything
+		r, err := s.RecordsRootAt(id, gen)
+		if err != nil {
+			return err
+		}
+		b, err := tgrParseNote(r)
+		if err != nil {
+			return err
+		}
+		return mine(b.Graph)
+	}
+	method, name, _ := strings.Cut(op, " ")
+	name = strings.TrimPrefix(name, "graph/temporal/")
+	allowed := map[string][]string{"POST create": {"at"}, "POST refresh": {"at", "index", "anew", "expect"}, "POST apply": {}, "GET edges": {"known", "index", "q"}, "GET history": {"q"}, "GET result": {"vertices", "after", "limit"},
+		"GET diff": {"to", "after", "limit"}, "GET series": {"since", "until", "step", "index"}, "GET verify": {}, "GET check": {"known", "q"}, "GET list": {}}[method+" "+name]
+	if allowed == nil {
+		return nil, fmt.Errorf("%w: no records operation %q", errVolumeArgument, op)
+	}
+	q, id, gen := recordsQuery(rawQuery, allowed...)
+	after, limit, anew, expect := (*uint64)(nil), int(q.num("limit", false)), q.flag("anew"), uint64(q.num("expect", false))
+	if q.q.Has("after") {
+		n, err := strconv.ParseUint(q.q.Get("after"), 10, 64)
+		if err != nil {
+			return nil, gphErr("after is the ID of a vertex")
+		}
+		after = &n
+	}
+	if q.err != nil {
+		return nil, q.err
+	}
+	if limit = cmp.Or(limit, recScanMax); limit > recScanMax {
+		return nil, gphErr("an answer has at most %d elements", recScanMax)
+	}
+	index := q.q.Get("index")
+	if err := mine(index); err != nil {
+		return nil, err
+	}
+	if known := q.q.Get("known"); known != "" {
+		at, err := time.Parse(time.RFC3339Nano, known)
+		if err != nil || gen != 0 {
+			return nil, gphErr("known is a time with a zone, in the place of a generation")
+		}
+		if gen, err = s.GraphKnown(id, at); err != nil {
+			return nil, err
+		}
+	}
+	switch name {
+	case "create":
+		var def TemporalDef
+		if err := exactJSON(body, &def); err != nil {
+			return nil, err
+		}
+		to := newUUIDv7()
+		if o != nil {
+			if err := s.ownClaims([]ownClaim{{o, ownKey{"records", to}}}); err != nil {
+				return nil, err
+			}
+		}
+		return s.tgrCreateAs(ctx, to, id, gen, def, q.q.Get("at"))
+	case "refresh":
+		if err := derived(id, 0); err != nil {
+			return nil, err
+		}
+		return s.TemporalRefresh(ctx, id, TemporalRefreshOptions{Generation: gen, At: q.q.Get("at"), Index: index, Anew: anew, Expect: expect})
+	case "apply":
+		var b temporalApply
+		if err := exactJSON(body, &b); err != nil {
+			return nil, err
+		}
+		if gen != 0 {
+			return nil, gphErr("events are applied to the head")
+		}
+		for _, x := range b.Refresh {
+			r, err := s.RecordsRootAt(x, 0)
+			if err == nil {
+				err = mine(x)
+			}
+			if err != nil {
+				return nil, err
+			}
+			if of, err := tgrParseNote(r); err != nil {
+				return nil, err
+			} else if of.Graph != id {
+				return nil, gphErr("%s is not derived from this graph", x)
+			}
+		}
+		res, err := s.TemporalApply(ctx, id, &b.Rules, b.Events, b.Expect, b.Note)
+		if err != nil {
+			return nil, err
+		}
+		for _, x := range b.Refresh {
+			m, err := s.TemporalRefresh(ctx, x, TemporalRefreshOptions{Generation: res.Root.Gen})
+			if err != nil {
+				return nil, fmt.Errorf("the events are generation %d; refresh of %s: %w", res.Root.Gen, x, err)
+			}
+			res.Refreshed = append(res.Refreshed, *m)
+		}
+		return res, nil
+	case "edges":
+		return s.temporalEdgesOp(ctx, id, gen, index, q.q.Get("q"))
+	case "history":
+		var x struct {
+			TemporalRule
+			Vertex GraphRef `json:"vertex,omitzero"`
+			Edge   GraphRef `json:"edge,omitzero"`
+		}
+		if err := exactJSON([]byte(cmp.Or(q.q.Get("q"), "{}")), &x); err != nil {
+			return nil, err
+		}
+		if gen != 0 || (x.Vertex.kind == 0) == (x.Edge.kind == 0) {
+			return nil, gphErr("a history is of one vertex or edge, in all generations")
+		}
+		if x.Vertex.kind != 0 {
+			return s.TemporalHistory(ctx, id, gphVertices, x.Vertex, &x.TemporalRule)
+		}
+		return s.TemporalHistory(ctx, id, gphEdges, x.Edge, &x.TemporalRule)
+	case "result":
+		x, err := s.TemporalOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer x.Close()
+		out := &TemporalResult{Root: x.rd.root, Binding: x.b, Sums: x.sums}
+		if l := q.q.Get("vertices"); l != "" && l != "all" {
+			ids := strings.Split(l, ",")
+			if len(ids) > recScanMax {
+				return nil, gphErr("an answer has at most %d elements", recScanMax)
+			}
+			for _, t := range ids {
+				n, err := strconv.ParseUint(t, 10, 64)
+				if err != nil {
+					return nil, gphErr("vertices are IDs, or all")
+				}
+				v, ok, err := x.Vertex(n)
+				if err != nil {
+					return nil, err
+				}
+				if out.Vertices = append(out.Vertices, nil); ok {
+					out.Vertices[len(out.Vertices)-1] = &v
+				}
+			}
+			return out, nil
+		} else if l == "" {
+			if x.d.Kind != "result" {
+				err = gphErr("%s is no result", id)
+			}
+			return out, err
+		}
+		err = x.Vertices(after, func(v *TemporalVertex) error {
+			if n := len(out.Vertices); n == limit {
+				out.Next = &out.Vertices[n-1].ID
+				return GraphStop()
+			}
+			y := *v
+			out.Vertices = append(out.Vertices, &y)
+			return ctx.Err()
+		})
+		return out, err
+	case "diff":
+		to := uint64(q.num("to", false))
+		if q.err != nil {
+			return nil, q.err
+		}
+		a, err := s.TemporalOpen(id, gen)
+		if err != nil {
+			return nil, err
+		}
+		defer a.Close()
+		b, err := s.TemporalOpen(id, to)
+		if err != nil {
+			return nil, err
+		}
+		defer b.Close()
+		out := &TemporalDifference{Gens: [2]uint64{a.rd.root.Gen, b.rd.root.Gen}, From: a.b, To: b.b, Sums: [2]TemporalSums{a.sums, b.sums}, Changes: []TemporalChange{}}
+		last := uint64(0)
+		err = TemporalDiff(a, b, after, func(c *TemporalChange) error {
+			if len(out.Changes) == limit {
+				out.Next = &last
+				return GraphStop()
+			}
+			out.Changes = append(out.Changes, *c)
+			last = cmp.Or(c.From, c.To).ID
+			return ctx.Err()
+		})
+		return out, err
+	case "series":
+		if err := derived(id, gen); err != nil {
+			return nil, err
+		}
+		out := []TemporalStep{}
+		return &out, s.TemporalSeries(ctx, id, gen, q.q.Get("since"), q.q.Get("until"), q.q.Get("step"), index, func(x *TemporalStep) error {
+			out = append(out, *x)
+			return nil
+		})
+	case "verify":
+		if err := derived(id, gen); err != nil {
+			return nil, err
+		}
+		return s.TemporalVerify(ctx, id, gen)
+	case "check":
+		var r TemporalRules
+		if err := exactJSON([]byte(cmp.Or(q.q.Get("q"), "{}")), &r); err != nil {
+			return nil, err
+		}
+		return s.TemporalCheck(ctx, id, gen, &r)
+	}
+	l, err := s.TemporalDerived(id) // "list"
+	return slices.DeleteFunc(l, func(x TemporalListed) bool { return mine(x.ID) != nil }), err
+}
+
+func (s *Store) temporalEdgesOp(ctx context.Context, id string, gen uint64, index, text string) (*TemporalReply, error) {
+	var q TemporalQuery
+	if err := exactJSON([]byte(text), &q); err != nil {
+		return nil, err
+	}
+	var after typedCursor
+	if q.After != "" {
+		var err error
+		if after, err = parseTypedCursor(q.After); err != nil {
+			return nil, err
+		}
+		if gen = cmp.Or(gen, after.gen); gen != after.gen {
+			return nil, gphErr("after belongs to generation %d", after.gen)
+		}
+	}
+	g, err := s.GraphOpen(id, gen)
+	if err != nil {
+		return nil, err
+	}
+	defer g.Close()
+	plain := q
+	plain.After, plain.Limit = "", 0
+	b, err := json.Marshal(&plain)
+	if err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(append(append(b, index...), "temporal"...))
+	cur := typedCursor{gen: g.rd.root.Gen, commit: g.rd.root.commit, query: [8]byte(sum[:8])}
+	if q.After != "" {
+		if after.commit != cur.commit || after.query != cur.query || after.tuple == "" {
+			return nil, gphErr("after belongs to another question")
+		}
+		q.After = after.tuple
+	}
+	limit := cmp.Or(q.Limit, recScanMax)
+	if limit < 0 || limit > recScanMax {
+		return nil, gphErr("an answer has at most %d elements", recScanMax)
+	}
+	out := &TemporalReply{Generation: g.rd.root.Gen, Commitment: hex.EncodeToString(g.rd.root.commit[:])}
+	sel := &gphSel{g: g, side: gphEdges}
+	if !q.Bare && !q.Count {
+		if sel, err = g.pick(gphEdges, q.Fields, false); err != nil {
+			return nil, err
+		}
+	}
+	d := &tgrDef{} // for how instants are written
+	if index == "" {
+		d, err = g.temporal(&q.TemporalRule)
+	} else if x, err2 := s.TemporalOpen(index, 0); err2 == nil {
+		d = x.d
+		x.Close()
+	} else {
+		err = err2
+	}
+	if err != nil {
+		return nil, err
+	}
+	size, n := 0, int64(0)
+	if !q.Count {
+		out.Edges = []json.RawMessage{}
+	}
+	out.Way, err = s.TemporalEdges(ctx, g, &q, index, func(e *TemporalEdge, place string) error {
+		if q.Count {
+			n++
+			return nil
+		}
+		if len(out.Edges) == limit || size >= gphPageBytes {
+			out.Next = cur.String()
+			return errGraphStop
+		}
+		b := sel.appendEdge(nil, &e.GraphEdge)
+		b = append(d.appendSpans(append(b[:len(b)-1], `,"valid":`...), e.Valid), '}')
+		out.Edges = append(out.Edges, b)
+		size, cur.tuple = size+len(b), place
+		return ctx.Err()
+	})
+	if q.Count {
+		out.Count = &n
+	}
+	return out, err
+}
+
+// ---- the command --------------------------------------------------------------------------------------------------
+
+const graphTemporalUsage = `usage: zeros3 graph temporal COMMAND [-store DIR | -endpoint URL] ...
+  apply ID FILE [-rules JSON] [-expect N] [-refresh ID2,..]   events as JSON lines (-: standard input), one generation: {"edge":{"key":"e1","type":"T","from":"a","to":"b","properties":{..}},"rev":3,
+                                    "valid":["2024-01-01T00:00:00Z",null]}, {"vertex":{"key":"a","labels":[..],"properties":{..}},"rev":1,"valid":[null,null]}, {"edge":{"key":"e1"},"rev":4,"retract":true};
+                                    in any order and any number of times: the greatest revision of each element counts. Rules: {"make":true,"within":true,"disjoint":true,"from":..,"to":..,"rev":..}
+  edges ID -at T | -since T [-until T]   edges valid at an instant, or at some instant of a window; [-gen N | -known TIME] [-index ID2] [-vertex REF] [-key] [-dir out|in|both] [-fields A,B] [-bare] [-count] [-limit N]
+  history ID -vertex REF | -edge REF [-key]   what was known of an element, by generation
+  check ID [-gen N] [-rules JSON]   count edges that are never valid, and those that break rules
+  create ID index|result [-at T] [-gen N] [-measures triangles,components] [-vertices]   an index of when edges are valid (-vertices: by vertex too, for those with many edges), or degrees, triangles and components at an instant, as a collection of its own
+  refresh ID2 [-gen N] [-at T] [-index ID3] [-anew] [-expect N]   bring an index or a result to another generation of its graph, and a result to another instant
+  show ID2 [-gen N] [-vertex IDS | -all]   a result: its sums, and some or all vertices, as JSON lines
+  diff ID2 [-gen N] [-to N]         the vertices for which two generations of a result differ, as JSON lines
+  series ID2 -since T -until T -step 7d [-index ID3]   the sums of a result at each of many instants; nothing is stored
+  verify ID2 [-gen N]               make it again from its graph, and compare
+  list [ID]                         the indexes and results of a graph
+-rule JSON (edges, history, create): which properties say when: {"from":"valid_from","to":"valid_to","ends":"clip|ignore","periods":TYPE,"types":[..]}. T has a zone (2024-03-01T00:00:00Z), or is an integer where the graph's times are.`
+
+// graphTemporal carries out the commands of this section.
+func graphTemporal(args []string, stdin io.Reader, stdout, stderr io.Writer) (err error) {
+	f := flag.NewFlagSet("graph temporal", flag.ContinueOnError)
+	f.SetOutput(stderr)
+	f.Usage = func() { fmt.Fprintln(stderr, graphTemporalUsage) }
+	usage := func() error { f.Usage(); return flag.ErrHelp }
+	if len(args) == 0 {
+		return usage()
+	}
+	cmd := args[0]
+	n, known := map[string][2]int{"apply": {2, 2}, "edges": {1, 1}, "history": {1, 1}, "check": {1, 1}, "create": {2, 2}, "refresh": {1, 1}, "show": {1, 1}, "diff": {1, 1}, "series": {1, 1}, "verify": {1, 1}, "list": {0, 1}}[cmd]
+	if !known {
+		return usage()
+	}
+	dir := f.String("store", "./zeros3-data", "path to an offline store")
+	online := snapshotExportFlags(f)
+	text := map[string]*string{}
+	for name, what := range map[string]string{"rules": "JSON", "rule": "JSON", "refresh": "collections to refresh after", "at": "an instant", "since": "the first instant", "until": "the instant after the last", "step": "36h, 7d, or a number", "known": "the generation that there was at this time",
+		"index": "an index to use", "vertex": "a vertex, by ID (show: several)", "edge": "an edge, by ID", "dir": "out, in or both", "fields": "only these properties", "measures": "triangles, components, degrees"} {
+		text[name] = f.String(name, "", what)
+	}
+	num := map[string]*uint64{"gen": f.Uint64("gen", 0, "generation (0: the head)"), "to": f.Uint64("to", 0, "the second generation"), "expect": f.Uint64("expect", 0, "refuse unless the head is this generation")}
+	isKey, bare, count, anew, all := f.Bool("key", false, "the element is named by its key"), f.Bool("bare", false, "no properties"), f.Bool("count", false, "only how many"), f.Bool("anew", false, "not by differences"), f.Bool("all", false, "all vertices")
+	limit, byVertex := f.Int("limit", 0, "at most so many (0: all)"), f.Bool("vertices", false, "create: an index by vertex too")
+	var arg []string
+	for rest := args[1:]; ; {
+		if f.Parse(rest) != nil {
+			return flag.ErrHelp
+		}
+		if rest = f.Args(); len(rest) == 0 {
+			break
+		}
+		arg, rest = append(arg, rest[0]), rest[1:]
+	}
+	if len(arg) < n[0] || len(arg) > n[1] {
+		return usage()
+	}
+	type failed struct{ error }
+	defer func() {
+		if x := recover(); x != nil {
+			y, is := x.(failed)
+			if !is {
+				panic(x)
+			}
+			err = y.error
+		}
+	}()
+	must := func(err error) {
+		if err != nil {
+			panic(failed{err})
+		}
+	}
+	list := func(s string) []string {
+		if s == "" {
+			return nil
+		}
+		return strings.Split(s, ",")
+	}
+	q, op, body := url.Values{}, "GET graph/temporal/"+cmd, []byte(nil)
+	set := func(names ...string) {
+		for _, name := range names {
+			if p := text[name]; p != nil && *p != "" {
+				q.Set(name, *p)
+			} else if p := num[name]; p != nil && *p != 0 {
+				q.Set(name, strconv.FormatUint(*p, 10))
+			}
+		}
+	}
+	if len(arg) > 0 {
+		q.Set("id", arg[0])
+	}
+	ref := func(s string) (r GraphRef) {
+		if s != "" && *isKey {
+			r = GraphKey(s)
+		} else if s != "" {
+			must(r.UnmarshalJSON([]byte(s)))
+		}
+		return r
+	}
+	ask := func(v any) {
+		b, err := json.Marshal(v)
+		must(err)
+		q.Set("q", string(b))
+	}
+	var rule TemporalRule
+	must(exactJSON([]byte(cmp.Or(*text["rule"], "{}")), &rule))
+	set("gen")
+	edges := TemporalQuery{TemporalRule: rule, At: *text["at"], Since: *text["since"], Until: *text["until"], Dir: *text["dir"], Fields: list(*text["fields"]), Bare: *bare, Count: *count}
+	switch cmd {
+	case "apply":
+		op = "POST graph/temporal/apply"
+		b := temporalApply{Expect: *num["expect"], Refresh: list(*text["refresh"])}
+		must(exactJSON([]byte(cmp.Or(*text["rules"], "{}")), &b.Rules))
+		in := stdin
+		if arg[1] != "-" {
+			file, err := os.Open(arg[1])
+			must(err)
+			defer file.Close()
+			in = file
+		}
+		for lines := gphLinesOf(in); ; {
+			l, err := lines.line()
+			must(err)
+			if l == nil {
+				break
+			}
+			var e TemporalEvent
+			if err := exactJSON(l, &e); err != nil {
+				return fmt.Errorf("%s:%d: %w", arg[1], lines.n, err)
+			}
+			b.Events = append(b.Events, e)
+		}
+		body, err = json.Marshal(&b)
+		must(err)
+	case "edges":
+		edges.Vertex = ref(*text["vertex"])
+		set("known", "index")
+	case "history":
+		ask(struct {
+			TemporalRule
+			Vertex GraphRef `json:"vertex,omitzero"`
+			Edge   GraphRef `json:"edge,omitzero"`
+		}{rule, ref(*text["vertex"]), ref(*text["edge"])})
+	case "check":
+		q.Set("q", cmp.Or(*text["rules"], "{}"))
+		set("known")
+	case "create":
+		op = "POST graph/temporal/create"
+		body, err = json.Marshal(&TemporalDef{Kind: arg[1], TemporalRule: rule, Measures: list(*text["measures"]), Vertices: *byVertex})
+		must(err)
+		set("at")
+	case "refresh":
+		op = "POST graph/temporal/refresh"
+		set("at", "index", "expect")
+		if *anew {
+			q.Set("anew", "1")
+		}
+	case "show":
+		op = "GET graph/temporal/result"
+		if *text["vertex"] != "" {
+			q.Set("vertices", *text["vertex"])
+		} else if *all {
+			q.Set("vertices", "all")
+		}
+	case "diff":
+		set("to")
+	case "series":
+		set("since", "until", "step", "index")
+	}
+	call, shut := recordsTarget("graph", *dir, online, strings.HasPrefix(op, "POST"), false, must)
+	defer func() { err = errors.Join(err, shut()) }()
+	w := bufio.NewWriter(stdout)
+	defer func() { err = errors.Join(err, w.Flush()) }()
+	get := func() json.RawMessage {
+		data, err := call(op, q, body)
+		must(err)
+		return data
+	}
+	show := func(v any) {
+		b, err := json.MarshalIndent(v, "", "  ")
+		must(err)
+		w.Write(append(b, '\n'))
+	}
+	line := func(v any) {
+		b, err := json.Marshal(v)
+		must(err)
+		w.Write(append(b, '\n'))
+	}
+	switch {
+	case cmd == "edges":
+		for left := *limit; ; {
+			if edges.Limit = 0; left > 0 {
+				edges.Limit = min(left, recScanMax)
+			}
+			ask(&edges)
+			var r TemporalReply
+			must(json.Unmarshal(get(), &r))
+			for _, e := range r.Edges {
+				w.Write(append(e, '\n'))
+			}
+			if r.Count != nil {
+				fmt.Fprintln(w, *r.Count)
+			}
+			left -= len(r.Edges)
+			if edges.After = r.Next; r.Next == "" || *limit > 0 && left <= 0 {
+				return nil
+			}
+			q.Set("gen", strconv.FormatUint(r.Generation, 10))
+			q.Del("known")
+		}
+	case cmd == "show" && q.Has("vertices"):
+		for {
+			var r TemporalResult
+			must(json.Unmarshal(get(), &r))
+			for _, v := range r.Vertices {
+				line(v)
+			}
+			if r.Next == nil {
+				return nil
+			}
+			q.Set("gen", strconv.FormatUint(r.Root.Gen, 10))
+			q.Set("after", strconv.FormatUint(*r.Next, 10))
+		}
+	case cmd == "diff":
+		for {
+			var r TemporalDifference
+			must(json.Unmarshal(get(), &r))
+			for i := range r.Changes {
+				line(&r.Changes[i])
+			}
+			if r.Next == nil {
+				return nil
+			}
+			for i, name := range []string{"gen", "to"} {
+				q.Set(name, strconv.FormatUint(r.Gens[i], 10))
+			}
+			q.Set("after", strconv.FormatUint(*r.Next, 10))
+		}
+	case cmd == "series":
+		var l []json.RawMessage
+		must(json.Unmarshal(get(), &l))
+		for _, x := range l {
+			line(x)
+		}
+	default:
+		show(get())
+	}
+	return nil
+}
+
+// =============================================================================
 // 16zz29. RDF: datasets as graphs, and graphs with rows and vectors (`zeros3 rdf`, `zeros3 graph sheet`, DF267)
 //
 // A dataset of RDF 1.2 is a graph (section 16zz22) with a schema of its own, which marks it: a vertex is a term, an edge is a quad, and its type is the predicate. So
@@ -410847,7 +414953,7 @@ func (s *Store) sheetFollows(head *RecordsReader, made *TransactionRooted, sink 
 	return r, nil
 }
 
-// sheetsArchived adds to an archive of a graph the sheets that are of its generations, and the vector indexes that answer for these.
+// sheetsArchived adds to an archive of a graph the sheets that are of its generations, the vector indexes that answer for these, and what section 16zz28 derives of them.
 func (s *Store) sheetsArchived(ids []string, roots []*RecordsRoot, out *GraphArchived) error {
 	at := func(r *RecordsRoot) RecordsAt { return RecordsAt{r.ID, r.Gen, fmt.Sprintf("%x", r.commit)} }
 	each := func(id string, fn func(*RecordsRoot) bool) error { // generations, the newest first
@@ -410906,6 +415012,32 @@ func (s *Store) sheetsArchived(ids []string, roots []*RecordsRoot, out *GraphArc
 		}
 		if err != nil {
 			return err
+		}
+		if tgrIs(head.Note) { // of section 16zz28: an index, or results at one instant or many
+			b, err := tgrParseNote(head)
+			if err != nil {
+				return err
+			}
+			if b.Graph != out.Graph {
+				continue
+			}
+			some := false
+			err = each(id, func(r *RecordsRoot) bool {
+				if b, e := tgrParseNote(r); e == nil {
+					if i := slices.IndexFunc(roots, b.of); i >= 0 {
+						some = true
+						out.Indexes = append(out.Indexes, GraphArchivedBy{RecordsAt: at(r), Kind: "temporal", For: roots[i].Gen})
+					}
+				}
+				return true
+			})
+			if err != nil {
+				return err
+			}
+			if !some {
+				out.LeftOut = append(out.LeftOut, GraphArchivedBy{RecordsAt: at(head), Kind: "temporal", For: b.Generation, Why: "no generation of it is of what is archived"})
+			}
+			continue
 		}
 		b, _, ok := vectorNoteParse(head.Note)
 		if !ok {

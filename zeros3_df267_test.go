@@ -1474,3 +1474,45 @@ JOIN s ON s._id = n._id JOIN r ON r.vertex = n._id JOIN (SELECT id, COUNT(*) AS 
 		t.Fatal("the archive answers otherwise")
 	}
 }
+
+// An archive of a graph takes what section 16zz28 derives of the generation that is archived, at every instant, and nothing of another one; where it arrives it answers.
+func TestDF267Temporal(t *testing.T) {
+	s := newTestStore(t)
+	id := df266Graph(t, s, 20, 60, 3)
+	index := must2(s.TemporalCreate(t.Context(), id, 0, TemporalDef{Kind: "index"}, "")).Root.ID
+	result := must2(s.TemporalCreate(t.Context(), id, 0, TemporalDef{Kind: "result"}, "5")).Root.ID
+	must2(s.TemporalRefresh(t.Context(), result, TemporalRefreshOptions{At: "9"}))
+	late := df266Graph(t, s, 5, 5, 4)
+	must2(s.TemporalCreate(t.Context(), late, 0, TemporalDef{Kind: "index"}, ""))
+	must2(s.GraphCommit(id, &GraphBatch{Ops: []GraphOp{{Op: "delete", Edge: &GraphElement{Key: "e7"}}}}))
+	must2(s.TemporalRefresh(t.Context(), result, TemporalRefreshOptions{At: "9"}))
+	x := must2(s.GraphArchive(t.Context(), id, 2, false))
+	roots := []archiveRoot{{Kind: "records", ID: id, Generation: 2}}
+	n := map[string]int{}
+	for _, y := range x.Indexes {
+		n[y.Kind+y.ID]++
+		roots = append(roots, archiveRoot{Kind: "records", ID: y.ID, Generation: y.Generation})
+	}
+	if !maps.Equal(n, map[string]int{"temporal" + index: 1, "temporal" + result: 2}) || len(x.LeftOut) != 0 {
+		t.Fatalf("%+v", x)
+	}
+	if y := must2(s.GraphArchive(t.Context(), id, 0, false)); len(y.Indexes) != 1 || len(y.LeftOut) != 1 || y.LeftOut[0].ID != index {
+		t.Fatalf("%+v", y)
+	}
+	name := filepath.Join(t.TempDir(), "a.zsa")
+	f := must2(os.Create(name))
+	must2(writeArchive(s, nil, roots, f, archiveOptions{codec: archLZMA}))
+	mustOK(t, f.Close())
+	d := t.TempDir()
+	must2(importArchiveFiles(d, []string{name}, nil))
+	o := must2(OpenStore(d))
+	defer o.Close()
+	for _, at := range []string{"5", "9"} {
+		a, b := must2(s.TemporalFor(result, must2(s.RecordsRootAt(id, 2)), at)), must2(o.TemporalFor(result, must2(o.RecordsRootAt(id, 2)), at))
+		if a.Root().Contents() != b.Root().Contents() {
+			t.Error("at", at)
+		}
+		a.Close()
+		b.Close()
+	}
+}

@@ -1,0 +1,122 @@
+# Lab on engine blob c99d571b (after it only comments and the refusal of a series of too many steps changed). 4 vCPU, 15 GiB, ext4, go1.27.5. One trace at a time, nothing beside. Traces by code/trace.py of SNAP as-caida, cit-HepPh, sx-mathoverflow, made messy with seed 7.
+# 'anew' among the refreshes: most() said so. 'index anew', 'result anew': asked for, every 61st (127th) batch and the last. hepph-mess.2 is the same again (A/A).
+== caida-mess.1
+caida-mess.events.jsonl: 703134 events in 122 batches; 31379 vertices, 357008 edges, 354624 pieces; at the end {Edges:52530 Pairs:52530 Vertices:26341 Triangles:33573 Components:2 Wedges:14654201}
+how map[index anew:7 index anew anew:2 index differences:115 result anew:62 result anew anew:2 result differences:60]; edges that changed in a result, mean 1995; its rows written, mean 57897
+apply        p50 469.4 p95 994.8 max 4263 ms (122)
+index        p50 159.9 p95 265.1 max 544.9 ms (122)
+index anew   p50 1639 p95 1639 max 1639 ms (2)
+result       p50 165.4 p95 249.9 max 503.8 ms (122)
+result anew  p50 267.6 p95 267.6 max 267.6 ms (2)
+a copy of each version instead: graph 2326023522 index 1475737606 result 96773130 bytes of rows
+node bytes new by kind, all batches: graph 1208112612 index 340323444 result 96600775; rows: index 23321736 bytes, result 925467 bytes; store 1689269836 bytes
+an index by vertex too: 2127746 rows, 76792474 bytes, 39325450 new on nodes
+edges at an instant, mean 45061; at the hub over all time 10136
+at: index              p50 45.69 p95 59.64 max 62.43 ms (60)
+at: scan               p50 217.7 p95 252.9 max 252.9 ms (10)
+few: index             p50 33.77 p95 43.9 max 47.93 ms (70)
+few: scan              p50 206.9 p95 273.9 max 273.9 ms (10)
+day: index             p50 39.07 p95 56.5 max 58.57 ms (60)
+at hub, both ways      p50 72.49 p95 94.95 max 105.5 ms (60)
+at hub: by vertex      p50 3.996 p95 6.49 max 8.526 ms (60)
+at a vertex, out       p50 0.14 p95 0.425 max 0.826 ms (60)
+a vertex of a result   p50 0.061 p95 0.164 max 0.353 ms (60)
+one: apply             p50 1.608 p95 4.77 max 5.948 ms (80)
+one: index             p50 2.143 p95 4.657 max 7.334 ms (80)
+one: index by vertex   p50 2.497 p95 4.434 max 6.305 ms (80)
+one: result            p50 1.66 p95 3.969 max 5.315 ms (80)
+to another year        p50 87.7 p95 308.6 max 308.6 ms (20)
+a day on               p50 4.669 p95 9.318 max 9.318 ms (20)
+node bytes for one event, mean: graph 14626 index 43147 by vertex 47740 result 11574; map[a day on differences:20 index anew:7 index anew anew:2 index differences:115 result anew:62 result anew anew:2 result differences:60 to another year anew:5 to another year differences:15]
+heap from the system 523 MB
+--- PASS: TestDF266Lab (136.22s)
+== hepph-mess.1
+hepph-mess.events.jsonl: 406866 events in 122 batches; 36265 vertices, 347472 edges, 345162 pieces; at the end {Edges:345162 Pairs:344602 Vertices:30554 Triangles:967840 Components:60 Wedges:19591423}
+how map[index anew:13 index anew anew:2 index differences:109 result anew:45 result anew anew:2 result differences:77]; edges that changed in a result, mean 2692; its rows written, mean 27940
+apply        p50 69.64 p95 334.1 max 572.9 ms (122)
+index        p50 36.72 p95 125.9 max 251.8 ms (122)
+index anew   p50 1313 p95 1313 max 1313 ms (2)
+result       p50 84.6 p95 478.4 max 670.8 ms (122)
+result anew  p50 715.5 p95 715.5 max 715.5 ms (2)
+a copy of each version instead: graph 1125096994 index 890639959 result 189610596 bytes of rows
+node bytes new by kind, all batches: graph 282541644 index 82513749 result 160294437; rows: index 24788860 bytes, result 5097311 bytes; store 539616543 bytes
+an index by vertex too: 2070974 rows, 81259574 bytes, 34816136 new on nodes
+edges at an instant, mean 104490; at the hub over all time 660
+at: index              p50 26.39 p95 361.8 max 376.4 ms (60)
+at: scan               p50 230.5 p95 322.9 max 322.9 ms (10)
+few: index             p50 0.273 p95 0.588 max 0.978 ms (70)
+few: scan              p50 229.7 p95 261.9 max 261.9 ms (10)
+day: index             p50 17.58 p95 343 max 374 ms (60)
+at hub, both ways      p50 4.853 p95 26.87 max 29.35 ms (60)
+at hub: by vertex      p50 1.759 p95 3.693 max 4.325 ms (60)
+at a vertex, out       p50 0.213 p95 0.886 max 1.219 ms (60)
+a vertex of a result   p50 0.051 p95 0.124 max 0.165 ms (60)
+one: apply             p50 1.437 p95 2.112 max 2.899 ms (80)
+one: index             p50 1.228 p95 1.751 max 2.444 ms (80)
+one: index by vertex   p50 1.12 p95 2.09 max 6.022 ms (80)
+one: result            p50 1.035 p95 1.581 max 1.738 ms (80)
+to another year        p50 70.29 p95 332.8 max 332.8 ms (20)
+a day on               p50 8.008 p95 27.13 max 27.13 ms (20)
+node bytes for one event, mean: graph 13152 index 267 by vertex 490 result 0; map[a day on differences:20 index anew:13 index anew anew:2 index differences:109 result anew:45 result anew anew:2 result differences:77 to another year anew:1 to another year differences:19]
+heap from the system 515 MB
+--- PASS: TestDF266Lab (65.19s)
+== hepph-mess.2
+hepph-mess.events.jsonl: 406866 events in 122 batches; 36265 vertices, 347472 edges, 345162 pieces; at the end {Edges:345162 Pairs:344602 Vertices:30554 Triangles:967840 Components:60 Wedges:19591423}
+how map[index anew:13 index anew anew:1 index differences:109 result anew:45 result anew anew:1 result differences:77]; edges that changed in a result, mean 2692; its rows written, mean 27940
+apply        p50 84.11 p95 268.3 max 428.4 ms (122)
+index        p50 39.03 p95 114.3 max 195.6 ms (122)
+index anew   p50 1293 p95 1293 max 1293 ms (1)
+result       p50 94.06 p95 420.6 max 516 ms (122)
+result anew  p50 535.9 p95 535.9 max 535.9 ms (1)
+a copy of each version instead: graph 1125096994 index 890639959 result 189610596 bytes of rows
+node bytes new by kind, all batches: graph 282541644 index 82513749 result 160294437; rows: index 24788860 bytes, result 5097311 bytes; store 538512867 bytes
+an index by vertex too: 2070974 rows, 81259574 bytes, 34816136 new on nodes
+edges at an instant, mean 104490; at the hub over all time 660
+at: index              p50 22.55 p95 331.9 max 367.6 ms (60)
+at: scan               p50 240.3 p95 289.9 max 289.9 ms (10)
+few: index             p50 0.286 p95 0.535 max 1.234 ms (70)
+few: scan              p50 209.7 p95 230.5 max 230.5 ms (10)
+day: index             p50 17.19 p95 293.5 max 317.6 ms (60)
+at hub, both ways      p50 3.732 p95 21.28 max 23.89 ms (60)
+at hub: by vertex      p50 1.563 p95 2.541 max 2.699 ms (60)
+at a vertex, out       p50 0.21 p95 0.677 max 1.609 ms (60)
+a vertex of a result   p50 0.05 p95 0.107 max 0.161 ms (60)
+one: apply             p50 1.496 p95 2.923 max 3.256 ms (80)
+one: index             p50 1.145 p95 1.944 max 2.553 ms (80)
+one: index by vertex   p50 1.043 p95 1.943 max 2.595 ms (80)
+one: result            p50 0.978 p95 1.807 max 3.285 ms (80)
+to another year        p50 64.12 p95 273.8 max 273.8 ms (20)
+a day on               p50 10.22 p95 23.66 max 23.66 ms (20)
+node bytes for one event, mean: graph 13152 index 267 by vertex 490 result 0; map[a day on differences:20 index anew:13 index anew anew:1 index differences:109 result anew:45 result anew anew:1 result differences:77 to another year anew:1 to another year differences:19]
+heap from the system 479 MB
+--- PASS: TestDF266Lab (59.38s)
+== math-mess.1
+math-mess.events.jsonl: 538777 events in 254 batches; 24818 vertices, 506550 edges, 503132 pieces; at the end {Edges:16351 Pairs:7173 Vertices:3126 Triangles:2165 Components:124 Wedges:166388}
+how map[index anew:9 index anew anew:2 index differences:245 result anew:107 result anew anew:2 result differences:147]; edges that changed in a result, mean 2275; its rows written, mean 12580
+apply        p50 120.4 p95 161.2 max 208.4 ms (254)
+index        p50 54.15 p95 68.28 max 86.93 ms (254)
+index anew   p50 2459 p95 2459 max 2459 ms (2)
+result       p50 55.02 p95 92.9 max 114.4 ms (254)
+result anew  p50 215 p95 215 max 215 ms (2)
+a copy of each version instead: graph 4933883752 index 4176817580 result 37680518 bytes of rows
+node bytes new by kind, all batches: graph 1108212302 index 255618932 result 35444742; rows: index 33089564 bytes, result 132661 bytes; store 1428360504 bytes
+an index by vertex too: 3018794 rows, 109102690 bytes, 54289979 new on nodes
+edges at an instant, mean 19922; at the hub over all time 934
+at: index              p50 18.31 p95 26.55 max 30.42 ms (60)
+at: scan               p50 249.1 p95 275.7 max 275.7 ms (10)
+few: index             p50 9.184 p95 12.07 max 12.83 ms (70)
+few: scan              p50 245.3 p95 274.2 max 274.2 ms (10)
+day: index             p50 13.96 p95 27.78 max 27.95 ms (60)
+at hub, both ways      p50 1.57 p95 6.11 max 6.792 ms (60)
+at hub: by vertex      p50 0.504 p95 1.723 max 2.567 ms (60)
+at a vertex, out       p50 0.036 p95 0.344 max 0.718 ms (60)
+a vertex of a result   p50 0.037 p95 0.182 max 0.883 ms (60)
+one: apply             p50 2.557 p95 5.715 max 8.112 ms (80)
+one: index             p50 2.944 p95 7.195 max 10.25 ms (80)
+one: index by vertex   p50 3.854 p95 7.988 max 9.874 ms (80)
+one: result            p50 2.407 p95 6.926 max 8.917 ms (80)
+to another year        p50 30.48 p95 253.8 max 253.8 ms (20)
+a day on               p50 10.58 p95 17.59 max 17.59 ms (20)
+node bytes for one event, mean: graph 13314 index 49635 by vertex 67469 result 8913; map[a day on differences:20 index anew:9 index anew anew:2 index differences:245 result anew:107 result anew anew:2 result differences:147 to another year anew:1 to another year differences:19]
+heap from the system 607 MB
+--- PASS: TestDF266Lab (77.95s)

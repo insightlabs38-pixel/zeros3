@@ -1,7 +1,7 @@
 # DF267 state
 
 - Status: ACTIVE. Integrator, publisher and sole final qualifier of DF264-DF267.
-- Owner token: df267-46a12903b7cf. Lease claimed 2027-01-02T04:28:24Z, expires 2027-01-02T07:28Z.
+- Owner token: df267-46a12903b7cf. Lease claimed 2027-01-02T04:28:24Z, renewed 06:06Z, expires 2027-01-02T09:36Z.
 - Baseline pin: research/next df9687830115e23c66b70d36935ec02c67afbb3a (DF260_COMPLETE DF261_COMPLETE DF262_COMPLETE DF263_COMPLETE DF260_DF261_DF262_DF263_INTEGRATED,
   all leases released), engine blob 0aea3e26d79dfd120d5dcc56eddc52635883f081. Gates there (DF263 raw/gate.txt): fast clean over two runs of one binary (a shallow clone failed four tests at first), authority PASS 1094 s.
 - Predecessor slot DF263: recovered by this session on the owner's word, completed and published. Launched 2027-01-01 (America/New_York), within EX-2026-12-22-01.
@@ -13,4 +13,7 @@
 4. Repairs found on the way: rows after one of more than 64 KiB in the sorts and groups of 16zz19 (older than this group); when a path pattern reads all edges.
 
 ## Progress (resumable)
-- Own feature: drafted and tested while DF263 was finished; being put on the pin.
+- Own feature done: section 16zz29, tests, lab, judges, defects 44 of 44, race, fuzz, report.
+- Integrated by merge commits (code/merge.py, section by section): DF264_READY 65326a2c, DF266_READY bcdb5c1d; released, on the pin, identities checked. Graph archives take what 16zz26, 16zz28 and 16zz29 derive.
+- Waiting for DF265 (ACTIVE, lease to 07:32Z). Then: merge, srcmap.py rows, ZEROS3_PRODUCER_UPDATE=1 on TestDF45ProducerIdentity, group tests in both modes, costs (t1run -add-costs), freeze, scripts/validate.sh fast, then authority
+  (VALIDATE_LOG_DIR=/tmp/v267; the clone must not be shallow), markers, fast-forward of research/next.
