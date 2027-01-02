@@ -1,0 +1,52 @@
+=== RUN   TestActualNativeJoinPredicate5434
+    reference_test.go:229: layoutnatural epoch0 cohortcluster variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs20931684
+    reference_test.go:229: layoutnatural epoch0 cohortcluster variantrange matches64 probeRows16098 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5890419
+    reference_test.go:229: layoutnatural epoch0 cohortcluster variantset matches64 probeRows16098 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs12582588
+    reference_test.go:229: layoutnatural epoch0 cohortscattered variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs1118536225
+    reference_test.go:229: layoutnatural epoch0 cohortscattered variantrange matches64 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs137681359
+    reference_test.go:229: layoutnatural epoch0 cohortscattered variantset matches64 probeRows21526 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs64596935
+    reference_test.go:229: layoutnatural epoch0 cohortduplicate variantstock matches4 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs43295592
+    reference_test.go:229: layoutnatural epoch0 cohortduplicate variantrange matches4 probeRows15836 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs11320910
+    reference_test.go:229: layoutnatural epoch0 cohortduplicate variantset matches4 probeRows15836 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs8636451
+    reference_test.go:229: layoutnatural epoch0 cohortempty variantstock matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7147845
+    reference_test.go:229: layoutnatural epoch0 cohortempty variantrange matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5736383
+    reference_test.go:229: layoutnatural epoch0 cohortempty variantset matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5545969
+    reference_test.go:229: layoutnatural epoch1 cohortcluster variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs15399574
+    reference_test.go:229: layoutnatural epoch1 cohortcluster variantrange matches64 probeRows21448 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7140273
+    reference_test.go:229: layoutnatural epoch1 cohortcluster variantset matches64 probeRows16132 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs10513904
+    reference_test.go:229: layoutnatural epoch1 cohortscattered variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs7180453
+    reference_test.go:229: layoutnatural epoch1 cohortscattered variantrange matches64 probeRows21559 selected21336 parts1 left0 bytes6158082 spill0 totalScans2 elapsedNs12117266
+    reference_test.go:229: layoutnatural epoch1 cohortscattered variantset matches64 probeRows21526 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs19114100
+    reference_test.go:229: layoutnatural epoch1 cohortduplicate variantstock matches4 probeRows21559 selected21559 parts1 left0 bytes3094725 spill0 totalScans2 elapsedNs9378827
+    reference_test.go:229: layoutnatural epoch1 cohortduplicate variantrange matches4 probeRows15904 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs14768403
+    reference_test.go:229: layoutnatural epoch1 cohortduplicate variantset matches4 probeRows15904 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs21378839
+    reference_test.go:229: layoutnatural epoch1 cohortempty variantstock matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4324571
+    reference_test.go:229: layoutnatural epoch1 cohortempty variantrange matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5133915
+    reference_test.go:229: layoutnatural epoch1 cohortempty variantset matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs3592950
+    reference_test.go:229: layoutordered-value epoch0 cohortcluster variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs10753795
+    reference_test.go:229: layoutordered-value epoch0 cohortcluster variantrange matches64 probeRows98 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4764114
+    reference_test.go:229: layoutordered-value epoch0 cohortcluster variantset matches64 probeRows98 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5160435
+    reference_test.go:229: layoutordered-value epoch0 cohortscattered variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs12416221
+    reference_test.go:229: layoutordered-value epoch0 cohortscattered variantrange matches64 probeRows21559 selected21336 parts1 left0 bytes6158203 spill0 totalScans2 elapsedNs10080131
+    reference_test.go:229: layoutordered-value epoch0 cohortscattered variantset matches64 probeRows2609 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs7367973
+    reference_test.go:229: layoutordered-value epoch0 cohortduplicate variantstock matches4 probeRows21559 selected21559 parts1 left0 bytes3094771 spill0 totalScans2 elapsedNs8579757
+    reference_test.go:229: layoutordered-value epoch0 cohortduplicate variantrange matches4 probeRows114 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs3610476
+    reference_test.go:229: layoutordered-value epoch0 cohortduplicate variantset matches4 probeRows114 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs3370230
+    reference_test.go:229: layoutordered-value epoch0 cohortempty variantstock matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs6159874
+    reference_test.go:229: layoutordered-value epoch0 cohortempty variantrange matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs1415118
+    reference_test.go:229: layoutordered-value epoch0 cohortempty variantset matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs1214108
+    reference_test.go:229: layoutordered-value epoch1 cohortcluster variantstock matches64 probeRows21559 selected21559 parts1 left0 bytes3094804 spill0 totalScans2 elapsedNs11226970
+    reference_test.go:229: layoutordered-value epoch1 cohortcluster variantrange matches64 probeRows21349 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs9112070
+    reference_test.go:229: layoutordered-value epoch1 cohortcluster variantset matches64 probeRows539 selected64 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4349276
+    reference_test.go:229: layoutordered-value epoch1 cohortscattered variantstock matches62 probeRows21559 selected21559 parts1 left0 bytes3094804 spill0 totalScans2 elapsedNs10472296
+    reference_test.go:229: layoutordered-value epoch1 cohortscattered variantrange matches62 probeRows21559 selected21336 parts1 left0 bytes6158269 spill0 totalScans2 elapsedNs11549339
+    reference_test.go:229: layoutordered-value epoch1 cohortscattered variantset matches62 probeRows3807 selected62 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4524399
+    reference_test.go:229: layoutordered-value epoch1 cohortduplicate variantstock matches4 probeRows21559 selected21559 parts1 left0 bytes3094804 spill0 totalScans2 elapsedNs8578836
+    reference_test.go:229: layoutordered-value epoch1 cohortduplicate variantrange matches4 probeRows500 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5996129
+    reference_test.go:229: layoutordered-value epoch1 cohortduplicate variantset matches4 probeRows500 selected4 parts0 left0 bytes0 spill0 totalScans2 elapsedNs5147215
+    reference_test.go:229: layoutordered-value epoch1 cohortempty variantstock matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs4251612
+    reference_test.go:229: layoutordered-value epoch1 cohortempty variantrange matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs8029167
+    reference_test.go:229: layoutordered-value epoch1 cohortempty variantset matches0 probeRows0 selected0 parts0 left0 bytes0 spill0 totalScans2 elapsedNs2034600
+--- PASS: TestActualNativeJoinPredicate5434 (2.70s)
+PASS
+ok  	command-line-arguments	2.718s
