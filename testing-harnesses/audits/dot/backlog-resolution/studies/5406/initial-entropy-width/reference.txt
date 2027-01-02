@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5406/study.py", line 65, in <module>
+    b,plain=codec.run(t);got=restore(np.frombuffer(plain,a.dtype),ls,zig);assert got.tobytes()==original,(family,key,n,ls,zig)
+            ^^^^^^^^^^^^
+  File "/workspace/scratch/59970b1bf780/zs-backlog-recovery-dec31/studies/5406/study.py", line 8, in run
+    cc=zl.CCtx();cc.ref_compressor(self.c);b=cc.compress([zl.Input(zl.Type.Numeric,a)]);out=zl.DCtx().decompress(b);assert len(out)==1 and out[0].type==zl.Type.Numeric;return b,out[0].content.as_bytes()
+                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: OpenZL error code: 55
+OpenZL error string: Input does not respect conditions for this node
+OpenZL error context: Code: Input does not respect conditions for this node
+Message: Check `eltWidth != 2' failed where:
+	lhs = (unsigned long) 4
+	rhs = (unsigned long) 2
+	
+Stack Trace:
+	#0 doEntropyConversion (/project/src/openzl/codecs/entropy/encode_entropy_binding.c:979): Check `eltWidth != 2' failed where:
+	lhs = (unsigned long) 4
+	rhs = (unsigned long) 2
+	
+	#1 EI_entropyDynamicGraph (/project/src/openzl/codecs/entropy/encode_entropy_binding.c:1075): Forwarding error: 
+	#2 CCTX_runGraph_internal (/project/src/openzl/compress/cctx.c:927): Forwarding error: 
+	#3 CCTX_startCompression (/project/src/openzl/compress/cctx.c:1493): Forwarding error: 
+	#4 CCTX_compressInputs_withGraphSet_stage2 (/project/src/openzl/compress/compress2.c:128): Forwarding error: 
+
+

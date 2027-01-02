@@ -10834,3 +10834,7 @@ Read-only exact research/next 7498f738db0ae013e84d3e32864b54b44660912d tree7bb8d
 - **5383 native actual OpenZL comparison0**120 real pages7.7MB native+external exact; weather-air packed int16 native2.017MB/OpenZL1.604MB; MNIST119.5/97.8KB and typed U8 101.3KB; SIFT/time native better. Existing nxShape forced geometry5402 before new codec.
 - **5386 actual native DF259 spill pages0**36 exact arms raw extent16KiB ratio.5–.605,64KiB .432–.5,4KiB1.0. DEFLATE CPU expensive, no default; bounded fast spill codec reference5401 staged. **5388 actual native extent trace0**24 sort/hash join arms exact, split/coalesce no high-water gain, hold complexity.
 - **5394 actual native DF259 merge fence0**324 exact rank cut arms two real corpora: compact+envelope directory median .310/.293x, read max1.037/1.027x, distinct max1.022/1.012x; usable when actual parallel merge, no extra serial metadata.
+
+- **5404/5405 actual120+120 exact external finite transform references0** weather-air two-axis zigzag/plane2.016749MB agrees native2.016818MB; third axis only2.010152MB (-0.33%), still OpenZL1.603864MB. Typed U8 MNIST103.862KB vs external97.827/native101.348; SIFT302.760KB vs native295.722. No new codec default from this result; fixed OpenZL graph and disjoint source study5406 running.
+
+- **5406 actual initial external entropy node refusal:** official OpenZL error55 at width4; preserved first source/error, corrected node-width selection only, numeric6/7/FieldLZ exact checks remain, wider actual NOAA and TLC numeric holdout in progress.
